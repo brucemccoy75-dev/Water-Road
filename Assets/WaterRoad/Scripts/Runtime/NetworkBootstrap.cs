@@ -47,8 +47,12 @@ namespace WaterRoad
                 if (a == "-port" && ushort.TryParse(next, out ushort p)) port = p;
                 else if (a == "-server") forceServer = true;
                 else if (a == "-connect") connectTo = next != null && !next.StartsWith("-") ? next : "127.0.0.1";
+                else if (a == "-quitafter" && float.TryParse(next, out float secs)) Invoke(nameof(QuitNow), secs);
             }
             if (tugboat != null) tugboat.SetPort(port);
+            // We start the server ourselves (with the port above); FishNet's own headless
+            // auto-start would restart it a moment later.
+            networkManager.ServerManager.SetStartOnHeadless(false);
 
             if (IsHeadless) Application.targetFrameRate = 60;
 
@@ -73,6 +77,15 @@ namespace WaterRoad
                 address = connectTo;
                 Join();
             }
+        }
+
+        /// <summary>-quitafter N: a clean exit (disconnects first) for unattended tests.</summary>
+        private void QuitNow()
+        {
+            Log("quitting (-quitafter)");
+            if (networkManager.ClientManager.Started) networkManager.ClientManager.StopConnection();
+            if (networkManager.ServerManager.Started) networkManager.ServerManager.StopConnection(true);
+            Application.Quit();
         }
 
         private void Log(string msg)

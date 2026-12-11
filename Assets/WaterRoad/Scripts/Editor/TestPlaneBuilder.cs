@@ -1,5 +1,4 @@
 using System.IO;
-using FishNet.Component.Spawning;
 using FishNet.Component.Transforming;
 using FishNet.Managing;
 using FishNet.Managing.Object;
@@ -37,6 +36,7 @@ namespace WaterRoad.EditorTools
             Material player = Mat("Player", Color.white);
             Material nose = Mat("Nose", new Color32(0x2E, 0x46, 0x30, 255));
 
+            GameDataBuilder.Build();
             NetworkObject playerPrefab = BuildPlayer(player, nose);
             RegisterPrefab(playerPrefab);
 
@@ -102,9 +102,19 @@ namespace WaterRoad.EditorTools
                 sp.objectReferenceValue = AssetDatabase.LoadAssetAtPath<DefaultPrefabObjects>("Assets/DefaultPrefabObjects.asset");
                 nmSo.ApplyModifiedPropertiesWithoutUndo();
             }
-            var spawner = nmGo.AddComponent<PlayerSpawner>();
-            spawner.SetPlayerPrefab(playerPrefab);
-            spawner.Spawns = spawns;
+            // Players are spawned by GameServer once they log in and pick a character.
+            var server = nmGo.AddComponent<WaterRoad.Server.GameServer>();
+            var serverSo = new SerializedObject(server);
+            serverSo.FindProperty("networkManager").objectReferenceValue = nm;
+            serverSo.FindProperty("playerPrefab").objectReferenceValue = playerPrefab;
+            var spawnsProp = serverSo.FindProperty("spawns");
+            spawnsProp.arraySize = spawns.Length;
+            for (int i = 0; i < spawns.Length; i++) spawnsProp.GetArrayElementAtIndex(i).objectReferenceValue = spawns[i];
+            serverSo.ApplyModifiedPropertiesWithoutUndo();
+            var flow = nmGo.AddComponent<ClientFlow>();
+            var flowSo = new SerializedObject(flow);
+            flowSo.FindProperty("networkManager").objectReferenceValue = nm;
+            flowSo.ApplyModifiedPropertiesWithoutUndo();
             var boot = nmGo.AddComponent<NetworkBootstrap>();
             var bootSo = new SerializedObject(boot);
             bootSo.FindProperty("networkManager").objectReferenceValue = nm;
@@ -126,6 +136,7 @@ namespace WaterRoad.EditorTools
             var nob = root.AddComponent<NetworkObject>();
             var nt = root.AddComponent<NetworkTransform>(); // client authoritative by default
             root.AddComponent<PlayerMotor>();
+            root.AddComponent<PlayerCharacter>();
 
             var capsule = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             capsule.name = "Body";

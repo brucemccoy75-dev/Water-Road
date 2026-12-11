@@ -1,0 +1,215 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using FishNet.Connection;
+using FishNet.Managing;
+using FishNet.Object;
+using FishNet.Transporting;
+using UnityEngine;
+using WaterRoad.Data;
+using WaterRoad.Net;
+
+namespace WaterRoad.Server
+{
+    /// <summary>
+    /// Server side of accounts and characters: login, character creation, spawning the chosen
+    /// character, and saving it (on logout/disconnect and every 60 s). Owns the SQLite file.
+    /// </summary>
+    public sealed class GameServer : MonoBehaviour
+    {
+        [SerializeField] private NetworkManager networkManager;
+        [SerializeField] private NetworkObject playerPrefab;
+        [SerializeField] private Transform[] spawns;
+        [SerializeField] private float autosaveSeconds = 60f;
+
+        sealed class Session
+        {
+            public long AccountId;
+            public string Username;
+            public CharacterRecord Character;
+            public NetworkObject Player;
+        }
+
+        readonly Dictionary<NetworkConnection, Session> sessions = new Dictionary<NetworkConnection, Session>();
+        SaveDatabase db;
+        GameData data;
+        float nextAutosave;
+        int nextSpawn;
+
+        static readonly Regex AccountName = new Regex("^[A-Za-z0-9_]{3,20}$");
+        static readonly Regex CharacterName = new Regex("^[A-Za-z][a-z]{2,15}$");
+
+        private void Awake()
+        {
+            if (networkManager == null) networkManager = GetComponent<NetworkManager>();
+            data = GameData.Get();
+            networkManager.ServerManager.OnServerConnectionState += OnServerState;
+            networkManager.ServerManager.OnRemoteConnectionState += OnRemoteState;
+        }
+
+        private void OnDestroy()
+        {
+            if (networkManager != null)
+            {
+                networkManager.ServerManager.OnServerConnectionState -= OnServerState;
+                networkManager.ServerManager.OnRemoteConnectionState -= OnRemoteState;
+            }
+            CloseDatabase();
+        }
+
+        private void OnApplicationQuit() => CloseDatabase();
+
+        void OnServerState(ServerConnectionStateArgs s)
+        {
+            var sm = networkManager.ServerManager;
+            if (s.ConnectionState == LocalConnectionState.Started && db == null)
+            {
+                db = new SaveDatabase();
+                Debug.Log($"[WaterRoad] save file {db.Path} (sqlite {Sqlite.Version})");
+                sm.RegisterBroadcast<LoginRequest>(OnLogin);
+                sm.RegisterBroadcast<CreateCharacterRequest>(OnCreateCharacter);
+                sm.RegisterBroadcast<PlayRequest>(OnPlay);
+                nextAutosave = Time.unscaledTime + autosaveSeconds;
+            }
+            else if (s.ConnectionState == LocalConnectionState.Stopping || s.ConnectionState == LocalConnectionState.Stopped)
+            {
+                CloseDatabase();
+            }
+        }
+
+        void CloseDatabase()
+        {
+            if (db == null) return;
+            SaveAll("shutdown");
+            var sm = networkManager != null ? networkManager.ServerManager : null;
+            if (sm != null)
+            {
+                sm.UnregisterBroadcast<LoginRequest>(OnLogin);
+                sm.UnregisterBroadcast<CreateCharacterRequest>(OnCreateCharacter);
+                sm.UnregisterBroadcast<PlayRequest>(OnPlay);
+            }
+            db.Dispose();
+            db = null;
+        }
+
+        void OnRemoteState(NetworkConnection conn, RemoteConnectionStateArgs s)
+        {
+            if (s.ConnectionState != RemoteConnectionState.Stopped) return;
+            if (!sessions.TryGetValue(conn, out Session session)) return;
+            Save(session, "logout");
+            sessions.Remove(conn);
+            Debug.Log($"[WaterRoad] {session.Username} logged out");
+        }
+
+        private void Update()
+        {
+            if (db == null) return;
+            if (Time.unscaledTime >= nextAutosave)
+            {
+                nextAutosave = Time.unscaledTime + autosaveSeconds;
+                SaveAll("autosave");
+            }
+        }
+
+        // ---- Handlers ----
+
+        void OnLogin(NetworkConnection conn, LoginRequest msg, Channel channel)
+        {
+            string user = (msg.Username ?? "").Trim();
+            string pass = msg.Password ?? "";
+            if (sessions.ContainsKey(conn)) { Reply(conn, false, "Already logged in."); return; }
+            if (!AccountName.IsMatch(user)) { Reply(conn, false, "Username: 3 to 20 letters, numbers or _."); return; }
+            if (pass.Length < 4) { Reply(conn, false, "Password: at least 4 characters."); return; }
+
+            long id;
+            if (msg.CreateAccount)
+            {
+                id = db.CreateAccount(user, pass);
+                if (id == 0) { Reply(conn, false, "That username is taken."); return; }
+                Debug.Log($"[WaterRoad] account created: {user}");
+            }
+            else
+            {
+                id = db.CheckLogin(user, pass);
+                if (id == 0) { Reply(conn, false, "Wrong username or password."); return; }
+            }
+            if (sessions.Values.Any(x => x.AccountId == id)) { Reply(conn, false, "That account is already playing."); return; }
+
+            sessions[conn] = new Session { AccountId = id, Username = db.AccountName(id) };
+            Debug.Log($"[WaterRoad] {user} logged in (connection {conn.ClientId})");
+            Reply(conn, true, "");
+        }
+
+        void OnCreateCharacter(NetworkConnection conn, CreateCharacterRequest msg, Channel channel)
+        {
+            if (!sessions.TryGetValue(conn, out Session s) || s.Character != null) return;
+            string name = (msg.Name ?? "").Trim();
+            if (name.Length > 0) name = char.ToUpperInvariant(name[0]) + name.Substring(1).ToLowerInvariant();
+            if (!CharacterName.IsMatch(name)) { Reply(conn, false, "Name: 3 to 16 letters, no spaces."); return; }
+            if (data.Era(msg.Era) == null || data.Expertise(msg.Expertise) == null) { Reply(conn, false, "Pick an Era and an Expertise."); return; }
+            if (db.ListCharacters(s.AccountId).Count >= 6) { Reply(conn, false, "Six characters is the limit."); return; }
+            if (db.NameTaken(name)) { Reply(conn, false, $"{name} is already taken."); return; }
+
+            db.CreateCharacter(s.AccountId, name, msg.Era, msg.Expertise);
+            Debug.Log($"[WaterRoad] {s.Username} created {name} ({msg.Era}, {msg.Expertise})");
+            Reply(conn, true, $"{name} is ready.");
+        }
+
+        void OnPlay(NetworkConnection conn, PlayRequest msg, Channel channel)
+        {
+            if (!sessions.TryGetValue(conn, out Session s) || s.Character != null) return;
+            CharacterRecord c = db.LoadCharacter(s.AccountId, msg.CharacterId);
+            if (c == null) { Reply(conn, false, "No such character."); return; }
+            s.Character = c;
+
+            Vector3 pos; Quaternion rot;
+            if (c.HasPosition) { pos = c.Position + Vector3.up * 0.1f; rot = Quaternion.Euler(0, c.Yaw, 0); }
+            else NextSpawn(out pos, out rot);
+
+            NetworkObject nob = networkManager.GetPooledInstantiated(playerPrefab, pos, rot, true);
+            nob.GetComponent<PlayerCharacter>().ServerSetup(c, data);
+            networkManager.ServerManager.Spawn(nob, conn);
+            networkManager.SceneManager.AddOwnerToDefaultScene(nob);
+            s.Player = nob;
+            Debug.Log($"[WaterRoad] {s.Username} plays {c.Name} at ({pos.x:F1},{pos.y:F1},{pos.z:F1})");
+        }
+
+        // ---- Helpers ----
+
+        void Reply(NetworkConnection conn, bool ok, string message)
+        {
+            var state = new AccountState { Ok = ok, Message = message };
+            if (sessions.TryGetValue(conn, out Session s))
+            {
+                state.Username = s.Username;
+                state.Characters = db.ListCharacters(s.AccountId).ToArray();
+            }
+            networkManager.ServerManager.Broadcast(conn, state);
+        }
+
+        void NextSpawn(out Vector3 pos, out Quaternion rot)
+        {
+            if (spawns == null || spawns.Length == 0) { pos = Vector3.up; rot = Quaternion.identity; return; }
+            Transform t = spawns[nextSpawn++ % spawns.Length];
+            pos = t.position; rot = t.rotation;
+        }
+
+        void Save(Session s, string why)
+        {
+            if (db == null || s.Character == null) return;
+            if (s.Player != null)
+            {
+                s.Character.HasPosition = true;
+                s.Character.Position = s.Player.transform.position;
+                s.Character.Yaw = s.Player.transform.eulerAngles.y;
+            }
+            db.SaveCharacter(s.Character);
+            Debug.Log($"[WaterRoad] saved {s.Character.Name} ({why}) at ({s.Character.Position.x:F1},{s.Character.Position.z:F1})");
+        }
+
+        void SaveAll(string why)
+        {
+            foreach (Session s in sessions.Values) Save(s, why);
+        }
+    }
+}

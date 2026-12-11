@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cac005b180e247d40818c46cabf71dc0, type: 3}
+  m_Name: StoneAge
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EraDef
+  id: stone_age
+  displayName: Stone Age
+  statAdjust:
+    STR: 4
+    CON: 3
+    DEX: 1
+    INT: -4
+    WIS: -1
+    LUCK: 0
+  traitName: Thick Hide
+  traitText: 10% less physical damage.
+  blurb: Hits harder and shrugs off more; slower to learn.

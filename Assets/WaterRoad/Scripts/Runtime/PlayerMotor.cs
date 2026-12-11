@@ -178,7 +178,7 @@ namespace WaterRoad
         private int LowestOwner()
         {
             int lowest = int.MaxValue;
-            foreach (var p in FindObjectsByType<PlayerMotor>(FindObjectsSortMode.None))
+            foreach (var p in FindObjectsByType<PlayerMotor>())
                 lowest = Mathf.Min(lowest, p.OwnerId);
             return lowest;
         }
@@ -187,7 +187,7 @@ namespace WaterRoad
         private void Report()
         {
             var sb = new StringBuilder(IsOwner ? $"[WaterRoad] client {OwnerId} sees" : "[WaterRoad] server sees");
-            foreach (var p in FindObjectsByType<PlayerMotor>(FindObjectsSortMode.InstanceID))
+            foreach (var p in FindObjectsByType<PlayerMotor>())
             {
                 Vector3 pos = p.transform.position;
                 sb.Append($" | {p.OwnerId}@({pos.x:F1},{pos.z:F1})");
