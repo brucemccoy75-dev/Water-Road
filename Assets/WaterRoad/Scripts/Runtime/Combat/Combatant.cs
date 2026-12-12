@@ -1,0 +1,182 @@
+using System;
+using FishNet.Object;
+using FishNet.Object.Synchronizing;
+using UnityEngine;
+using WaterRoad.Data;
+using WaterRoad.World;
+
+namespace WaterRoad.Combat
+{
+    /// <summary>What a character fights with: the weapon in hand (or bare hands) and its defences.</summary>
+    [Serializable]
+    public struct CombatGear
+    {
+        public string WeaponName;
+        public int Min, Max;
+        public float Delay;
+        public float Range;            // melee about 2.8 m; bows 25 m
+        public bool Ranged;
+        public DamageType Type;
+        public int Armour;
+        public float Block;            // shield block chance
+        public bool Parry;             // holding a melee weapon
+        public int ResistShock, ResistFire, ResistPoison, ResistNanite;
+
+        public static CombatGear BareHands => new CombatGear { WeaponName = "bare hands", Min = 3, Max = 7, Delay = 2.4f, Range = 2.8f };
+
+        public int Resist(DamageType t) => t switch
+        {
+            DamageType.Shock => ResistShock,
+            DamageType.Fire => ResistFire,
+            DamageType.Poison => ResistPoison,
+            DamageType.Nanite => ResistNanite,
+            _ => 0,
+        };
+    }
+
+    /// <summary>
+    /// Anything that fights, player or NPC, under the same rules: a target, auto-attack at the
+    /// weapon's speed, and damage taken through armour, resists and buffs. Server-side numbers;
+    /// the target and the attack toggle are synced so every client can draw them.
+    /// </summary>
+    public sealed class Combatant : NetworkBehaviour
+    {
+        public readonly SyncVar<NetworkObject> Target = new SyncVar<NetworkObject>();
+        public readonly SyncVar<bool> Attacking = new SyncVar<bool>();
+
+        public PlayerCharacter Pc { get; private set; }
+        public Npc Npc { get; private set; }
+        public Vitals Vitals { get; private set; }
+        public StatusEffects Fx { get; private set; }
+
+        /// <summary>Server: set by the item system (players) or the enemy def (NPCs).</summary>
+        public CombatGear Gear = CombatGear.BareHands;
+
+        /// <summary>Server: fired after every hit this combatant lands (amount, defender).</summary>
+        public event Action<int, Combatant> DealtDamage;
+
+        float nextSwing;
+        float lastOutOfRangeWarn;
+
+        public bool IsPlayer => Pc != null;
+        public int Level => Pc != null ? Pc.Level.Value : Npc != null ? Npc.Level.Value : 1;
+        public Stats Stats => Pc != null ? Pc.Effective() : Npc != null ? Npc.Stats : Stats.All(10);
+        public string DisplayName => Pc != null ? Pc.CharacterName.Value : Npc != null ? Npc.DisplayName : name;
+        public bool Alive => Vitals != null && !Vitals.Dead.Value;
+        public float Radius => Npc != null ? Npc.Radius : 0.35f;
+
+        private void Awake()
+        {
+            Pc = GetComponent<PlayerCharacter>();
+            Npc = GetComponent<Npc>();
+            Vitals = GetComponent<Vitals>();
+            Fx = GetComponent<StatusEffects>();
+        }
+
+        public Combatant TargetCombatant => Target.Value != null ? Target.Value.GetComponent<Combatant>() : null;
+
+        public float DistanceTo(Combatant other)
+        {
+            Vector3 d = other.transform.position - transform.position;
+            d.y *= 0.5f;    // height counts half: a boar below a player on a bank is still in reach
+            return Mathf.Max(0f, d.magnitude - other.Radius - Radius + 0.7f);
+        }
+
+        public bool InReach(Combatant other, float range) => DistanceTo(other) <= range;
+
+        /// <summary>Is either side inside a monolith safe zone (no attacks into or out of it)?</summary>
+        public static bool SafeBetween(Combatant a, Combatant b) =>
+            (a.IsPlayer && Monolith.InSafeZone(a.transform.position)) || (b.IsPlayer && Monolith.InSafeZone(b.transform.position));
+
+        [Server]
+        public void SetTarget(Combatant c)
+        {
+            Target.Value = c != null ? c.NetworkObject : null;
+            if (c == null) Attacking.Value = false;
+        }
+
+        /// <summary>Server: weapon delay with haste/slow effects (Warden's phase 3 is 25% faster).</summary>
+        public float SwingDelay()
+        {
+            float d = Gear.Delay;
+            float haste = Fx != null ? Fx.Magnitude("haste") : 0f;
+            return Mathf.Max(0.6f, d / (1f + haste));
+        }
+
+        private void Update()
+        {
+            if (!IsServerInitialized || !Attacking.Value || !Alive) return;
+            if (Fx != null && (Fx.Stunned || Fx.Has(EffectIds.Returning))) return;
+            Combatant t = TargetCombatant;
+            if (t == null || !t.Alive) { Attacking.Value = false; return; }
+            if (Time.time < nextSwing) return;
+            float range = Gear.Ranged ? Gear.Range : Gear.Range;
+            if (!InReach(t, range))
+            {
+                if (IsPlayer && Time.time - lastOutOfRangeWarn > 3f)
+                {
+                    lastOutOfRangeWarn = Time.time;
+                    CombatEvents.Tell?.Invoke(this, "Your target is out of reach.");
+                }
+                return;
+            }
+            if (SafeBetween(this, t))
+            {
+                if (IsPlayer && Time.time - lastOutOfRangeWarn > 3f)
+                {
+                    lastOutOfRangeWarn = Time.time;
+                    CombatEvents.Tell?.Invoke(this, "The monolith's calm holds: no fighting across its safe zone.");
+                }
+                return;
+            }
+            nextSwing = Time.time + SwingDelay();
+            CombatRules.Swing(this, t);
+        }
+
+        /// <summary>Server: start the swing clock fresh (so the first swing after engaging is not instant spam).</summary>
+        [Server]
+        public void Engage(Combatant t)
+        {
+            SetTarget(t);
+            Attacking.Value = true;
+            nextSwing = Mathf.Max(nextSwing, Time.time + 0.4f);
+        }
+
+        /// <summary>
+        /// Server: take damage of a type from an attacker. Applies the Era trait, buffs, armour has
+        /// already been applied by the caller for weapon hits. Returns the damage taken.
+        /// </summary>
+        [Server]
+        public int ReceiveDamage(Combatant attacker, int amount, DamageType type, bool hateMultiplier = true)
+        {
+            if (!Alive || amount <= 0) return 0;
+            if (Fx != null && Fx.Has(EffectIds.Returning)) return 0;   // leashing NPCs are immune
+            float f = 1f;
+            if (Pc != null && type == DamageType.Physical && Pc.Era.Value == "stone_age") f *= 0.9f;   // Thick Hide
+            if (Fx != null)
+            {
+                if (Fx.Has(EffectIds.Brace)) f *= 0.7f;
+                f *= 1f + Fx.Magnitude("vulnerable");
+            }
+            int dmg = Mathf.Max(1, Mathf.RoundToInt(amount * f));
+            int taken = Vitals.TakeDamage(dmg, attacker != null ? attacker.gameObject : null);
+            if (attacker != null)
+            {
+                attacker.DealtDamage?.Invoke(taken, this);
+                if (attacker.Vitals != null) attacker.Vitals.MarkCombat();
+                if (Npc != null) Npc.AddHate(attacker, taken * (hateMultiplier ? 1f : 0f));
+                // Readying is interrupted by a failed CON check when hit.
+                CombatEvents.Hit?.Invoke(this, attacker, taken);
+            }
+            return taken;
+        }
+    }
+
+    /// <summary>Server-side hooks the GameServer fills in (messages to players, interrupts).</summary>
+    public static class CombatEvents
+    {
+        public static Action<Combatant, string> Tell;                  // to a player combatant
+        public static Action<Combatant, Combatant, int> Hit;            // defender, attacker, damage
+        public static Action<Combatant, Combatant, string, int> Swung;  // attacker, defender, outcome, damage
+    }
+}

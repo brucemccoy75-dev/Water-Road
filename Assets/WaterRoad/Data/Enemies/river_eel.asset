@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7c948d564b8d2c4ab22b6041ae387dc, type: 3}
+  m_Name: river_eel
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EnemyDef
+  id: river_eel
+  displayName: river eel
+  group: eels
+  shape: 2
+  color: {r: 0.18431373, g: 0.3647059, b: 0.34509805, a: 1}
+  size: 1.1
+  healthScale: 0.9
+  damageMin: 2
+  damageMax: 7
+  attackDelay: 2.6
+  damageType: 0
+  armour: 0
+  walkSpeed: 1.6
+  runSpeed: 4.2
+  canParry: 0
+  xpScale: 1
+  behaviour: 0
+  disposition: 0
+  rangedRange: 20
+  aggression: 3
+  courage: 8
+  social: 2
+  cunning: 3
+  immuneStun: 0
+  immuneRoot: 0
+  immuneSlow: 0
+  immunePoison: 0
+  immuneBleed: 0
+  immuneInterrupt: 0
+  waterOnly: 1
+  weakTo: 0
+  resistShock: -20
+  resistFire: 0
+  resistPoison: 0
+  resistNanite: 0
+  loot: []
+  considerText: A long dark shape under the surface.

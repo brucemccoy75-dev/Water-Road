@@ -18,3 +18,12 @@ MonoBehaviour:
   expertises:
   - {fileID: 11400000, guid: 4f88026656c2e864faa4432867bdab78, type: 2}
   - {fileID: 11400000, guid: e5538fd5198449c4390f24a0bd9e78d1, type: 2}
+  enemies:
+  - {fileID: 11400000, guid: ba160e8ac89e4944dbe926b4c2c35789, type: 2}
+  - {fileID: 11400000, guid: b582816b78b56414badf7f0791f2956d, type: 2}
+  - {fileID: 11400000, guid: 1bf5aa8b4c27bae4f83525b0cde43c9a, type: 2}
+  - {fileID: 11400000, guid: 595defb047d66b64a959dd3129090d9c, type: 2}
+  - {fileID: 11400000, guid: d2c29c9a4723d274aa04cf7972b02665, type: 2}
+  - {fileID: 11400000, guid: 883b3aed44a5fa44b9b7534f0fd95e02, type: 2}
+  - {fileID: 11400000, guid: abdd784b608663f47b7fa795fd9d0a3d, type: 2}
+  - {fileID: 11400000, guid: 3e3d204285da4f74f9c05302604f4415, type: 2}

@@ -148,6 +148,7 @@ namespace WaterRoad.EditorTools
             root.AddComponent<WaterRoad.Combat.Vitals>();
             root.AddComponent<WaterRoad.Combat.StatusEffects>();
             root.AddComponent<PlayerActions>();
+            root.AddComponent<WaterRoad.Combat.Combatant>();
             root.AddComponent<PlayerCharacter>();
             ExtendPlayer?.Invoke(root);
 

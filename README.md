@@ -45,3 +45,17 @@ outcomes (damage, XP, loot, death rolls) will be server-side, per the design doc
 Design calls made where the doc is silent: health 60 + 15/level + 5 per CON over 10; energy 100 + 8/level + 2 per WIS
 over 10; regen 0.85%/s out of combat, 0.15%/s in combat, 5%/s inside a safe zone; fall damage 4% of max health per m/s
 over 14 m/s; a respawn restores full health and energy; rations and Rebirth Sickness survive a logout.
+
+## Milestone 4: combat and XP
+
+- **Enemies** are `EnemyDef` assets (Build Game Data writes them from `Editor/ContentTables.cs`): feral boar, grey wolf and river eel for the Forest; raider, raider archer, plains stalker, Husk and the Warden are defined for milestone 8. Each has stats, disposition, temperament (aggression, courage, social, cunning), immunities, resists and a consider line.
+- **One NPC prefab** (`Npc`) with a server-run mind: notice range 6 + 1.5 x aggression; Wary animals warn first (boars snort) and attack at half range; grey-con players are ignored. Hate list with the doc's +10% (melee) / +30% (ranged) switch rule, Taunt forcing, cunning enemies sometimes picking the weakest. Leash at 60 m from home or 8 s without reaching the target; resets heal to full and are immune while walking home; camps (wolf packs, the den) share hate and reset together. Never enters a monolith safe zone; an unreachable target resets it in 3 s. Packs call kin at 50% health, wolves flank (sides, then the back), cowards flee to kin and come back with them. Eels never leave the river.
+- **Combat** (`CombatRules`): auto-attack on the weapon delay; miss, dodge, parry, block, hit, crit in that order; armour mitigation capped at 60%; con colours from level difference. Bodies are blocked out from primitives per shape until the art pass.
+- **XP**: 10 x level x con multiplier; a group splits it by level with +10% per extra member, members must be alive and within 100 m. Level up refills, gives a stat point (spend with + in the C window). Groups: `/invite Name`, `/join`, `/leave`, `/group`.
+- **Spawns** in the Forest: seven boar spawners levels 1-5 rising eastward, three wolf packs levels 3-5, the wolf den (level 5 pack and the Den Mother, level 6) under the north slope at x 760, eels in the river.
+- **HUD**: target frame with con colour, Tab cycles the nearest enemies in front, click to target, Q toggles auto-attack, Esc drops the target, C character window.
+- Dev commands: `/xp n`, `/level n`, `/spawn id level`, `/kill`, `/npcs`.
+
+Design calls where the doc was silent: bare hands hit 3-7 every 2.4 s (everyone starts with a real weapon from milestone 6, so this only matters unarmed); NPC health 28 x (1 + 0.85 per level), NPC damage x (1 + 0.25 per level); a dead player drops off every hate list at once.
+
+Test: `Tools\test-play.ps1 -Test m4` - two bots group up, fight boars (XP split 6/6 for a shared kill), level up, spend stats, one fights a wolf and wins at 25/90, the other gets surrounded by a wolf pack and dies.

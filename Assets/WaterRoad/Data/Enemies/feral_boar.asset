@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7c948d564b8d2c4ab22b6041ae387dc, type: 3}
+  m_Name: feral_boar
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EnemyDef
+  id: feral_boar
+  displayName: feral boar
+  group: boars
+  shape: 0
+  color: {r: 0.47843137, g: 0.3529412, b: 0.2509804, a: 1}
+  size: 1
+  healthScale: 1
+  damageMin: 2
+  damageMax: 6
+  attackDelay: 2.4
+  damageType: 0
+  armour: 4
+  walkSpeed: 2
+  runSpeed: 5
+  canParry: 0
+  xpScale: 1
+  behaviour: 0
+  disposition: 1
+  rangedRange: 20
+  aggression: 4
+  courage: 4
+  social: 3
+  cunning: 2
+  immuneStun: 0
+  immuneRoot: 0
+  immuneSlow: 0
+  immunePoison: 0
+  immuneBleed: 0
+  immuneInterrupt: 0
+  waterOnly: 0
+  weakTo: 0
+  resistShock: 0
+  resistFire: 0
+  resistPoison: 0
+  resistNanite: 0
+  loot: []
+  considerText: Bristling, low to the ground, all tusk and temper.

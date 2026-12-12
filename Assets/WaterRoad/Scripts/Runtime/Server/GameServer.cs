@@ -21,6 +21,10 @@ namespace WaterRoad.Server
         [SerializeField] private NetworkObject playerPrefab;
         [SerializeField] private Transform[] spawns;
         [SerializeField] private float autosaveSeconds = 60f;
+        [SerializeField] private NetworkObject npcPrefab;
+        [SerializeField] private NetworkObject[] extraPrefabs;   // barricades, lamps (milestone 5)
+
+        public bool Running => db != null;
 
         public sealed partial class Session
         {

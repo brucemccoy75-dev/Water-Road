@@ -10,7 +10,7 @@ namespace WaterRoad.EditorTools
     /// GameData registry at Resources/GameData. Existing assets are updated in place, so ids and
     /// references survive. Water Road > Build Game Data.
     /// </summary>
-    public static class GameDataBuilder
+    public static partial class GameDataBuilder
     {
         const string Dir = "Assets/WaterRoad/Data";
         const string Registry = "Assets/WaterRoad/Resources/GameData.asset";
@@ -57,14 +57,19 @@ namespace WaterRoad.EditorTools
             var data = Asset<GameData>(Registry);
             data.eras = new[] { stone, modern };
             data.expertises = new[] { building, electronics };
+            data.enemies = ContentTables.Enemies(Dir);
+            BuildMoreContent(data);
 
             foreach (Object o in new Object[] { stone, modern, building, electronics, data }) EditorUtility.SetDirty(o);
+            foreach (var e in data.enemies) EditorUtility.SetDirty(e);
             AssetDatabase.SaveAssets();
             Debug.Log("[WaterRoad] game data built");
             return data;
         }
 
-        static T Asset<T>(string path) where T : ScriptableObject
+        static partial void BuildMoreContent(GameData data);
+
+        public static T Asset<T>(string path) where T : ScriptableObject
         {
             var a = AssetDatabase.LoadAssetAtPath<T>(path);
             if (a != null) return a;

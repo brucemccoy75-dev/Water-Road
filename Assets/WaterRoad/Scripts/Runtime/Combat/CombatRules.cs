@@ -1,0 +1,179 @@
+using UnityEngine;
+using WaterRoad.Data;
+
+namespace WaterRoad.Combat
+{
+    public enum Con { Grey, Green, Blue, White, Yellow, Red }
+    public enum ResistResult { Landed, Partial, Resisted }
+
+    /// <summary>
+    /// The design doc's formulas, used by players and NPCs alike. Roll order for a swing:
+    /// miss, dodge, parry, block, hit; then crit. All server-side.
+    /// </summary>
+    public static class CombatRules
+    {
+        public const float BaseHit = 0.75f;
+        public const float ArmourCap = 0.6f;
+        public const int NpcBaseHealth = 28;
+
+        // ---- Numbers that scale with level ----
+
+        public static int NpcHealth(EnemyDef def, int level) => Mathf.Max(5, Mathf.RoundToInt(NpcBaseHealth * def.healthScale * (1f + 0.85f * (level - 1))));
+        public static float NpcDamageScale(int level) => 1f + 0.25f * (level - 1);
+        public static float PlayerDamageScale(int level, int str) => (1f + 0.08f * (level - 1)) * (1f + 0.03f * (str - 10));
+
+        public static float HitChance(Combatant a, Combatant d)
+        {
+            float h = BaseHit + 0.03f * (a.Level - d.Level) + 0.005f * (a.Stats.DEX - d.Stats.DEX);
+            return Mathf.Clamp(h, 0.05f, 0.95f);
+        }
+
+        public static float DodgeChance(Combatant d) => Mathf.Clamp(0.02f + 0.004f * (d.Stats.DEX - 10), 0f, 0.15f);
+        public static float CritChance(Combatant a) => Mathf.Clamp(0.05f + 0.005f * (a.Stats.LUCK - 10), 0.01f, 0.4f);
+
+        public static float Mitigation(int armour, int attackerLevel)
+        {
+            if (armour <= 0) return 0f;
+            return Mathf.Min(ArmourCap, armour / (armour + 40f + 12f * attackerLevel));
+        }
+
+        public static int EffectiveArmour(Combatant d)
+        {
+            float a = d.Gear.Armour;
+            if (d.Fx != null)
+            {
+                if (d.Fx.Has(EffectIds.Fortify)) a *= 1.25f;
+                if (d.Fx.Has(EffectIds.Warcry)) a *= 0.8f;
+            }
+            return Mathf.RoundToInt(a);
+        }
+
+        public static float BlockChance(Combatant d)
+        {
+            float b = d.Gear.Block;
+            if (d.Fx != null)
+            {
+                if (d.Fx.Has(EffectIds.Brace)) b += 0.15f;
+                if (d.Fx.Has(EffectIds.Warcry)) b *= 0.8f;
+            }
+            return Mathf.Clamp01(b);
+        }
+
+        /// <summary>One auto-attack swing, resolved and applied.</summary>
+        public static void Swing(Combatant a, Combatant d)
+        {
+            if (Random.value > HitChance(a, d)) { Report(a, d, "miss", 0); return; }
+            if (Random.value < DodgeChance(d)) { Report(a, d, "dodge", 0); return; }
+            if (!a.Gear.Ranged && d.Gear.Parry && Random.value < 0.04f + 0.002f * (d.Stats.DEX - 10)) { Report(a, d, "parry", 0); return; }
+            if (Random.value < BlockChance(d)) { Report(a, d, "block", 0); return; }
+
+            float roll = Random.Range(a.Gear.Min, a.Gear.Max + 1);
+            float scale = a.IsPlayer ? PlayerDamageScale(a.Level, a.Stats.STR) : NpcDamageScale(a.Level);
+            if (a.Fx != null && a.Fx.Has(EffectIds.Warcry)) scale *= 1.3f;
+            float dmg = roll * scale;
+            bool crit = Random.value < CritChance(a);
+            if (crit) dmg *= 2f;
+            if (a.Gear.Type == DamageType.Physical) dmg *= 1f - Mitigation(EffectiveArmour(d), a.Level);
+            else dmg = ResistedDamage(a, d, dmg, a.Gear.Type, false);
+            int taken = d.ReceiveDamage(a, Mathf.Max(1, Mathf.RoundToInt(dmg)), a.Gear.Type);
+            Report(a, d, crit ? "crit" : "hit", taken);
+        }
+
+        static void Report(Combatant a, Combatant d, string outcome, int dmg)
+        {
+            if (outcome != "hit" && outcome != "crit")
+            {
+                if (a.Vitals != null) a.Vitals.MarkCombat();
+                if (d.Vitals != null) d.Vitals.MarkCombat();
+                if (d.Npc != null) d.Npc.AddHate(a, 0.5f);   // a miss still tells it who is attacking
+            }
+            CombatEvents.Swung?.Invoke(a, d, outcome, dmg);
+        }
+
+        // ---- Resists (abilities, Echoes, typed weapons) ----
+
+        public static int ResistValue(Combatant d, DamageType t)
+        {
+            int r = d.Gear.Resist(t);
+            if (d.Npc != null && d.Npc.Def != null) r += d.Npc.Def.Resist(t);
+            if (d.Fx != null)
+            {
+                if (d.Fx.Has(EffectIds.Fortify)) r = Mathf.RoundToInt(r * 1.25f) + 10;
+                if (t == DamageType.Shock && d.Fx.Has(EffectIds.Lamp)) r += 15;
+            }
+            return r;
+        }
+
+        /// <summary>Resist check: target's resist against the attacker's level and INT (WIS for Echoes).</summary>
+        public static ResistResult CheckResist(Combatant a, Combatant d, DamageType t, bool echo)
+        {
+            if (t == DamageType.Physical) return ResistResult.Landed;
+            int mind = echo ? a.Stats.WIS : a.Stats.INT;
+            float score = ResistValue(d, t) - 3f * a.Level - (mind - 10) + 3f * d.Level;
+            float full = Mathf.Clamp(score * 0.006f, 0f, 0.3f);
+            float part = Mathf.Clamp(score * 0.012f, 0f, 0.5f);
+            float r = Random.value;
+            if (r < full) return ResistResult.Resisted;
+            if (r < full + part) return ResistResult.Partial;
+            return ResistResult.Landed;
+        }
+
+        public static float ResistedDamage(Combatant a, Combatant d, float dmg, DamageType t, bool echo)
+        {
+            if (d.Npc != null && d.Npc.Def != null && d.Npc.Def.weakTo == t && t != DamageType.Physical) dmg *= 1.5f;
+            return CheckResist(a, d, t, echo) switch
+            {
+                ResistResult.Resisted => 0f,
+                ResistResult.Partial => dmg * 0.5f,
+                _ => dmg,
+            };
+        }
+
+        // ---- Con colours and XP ----
+
+        public static Con Consider(int playerLevel, int enemyLevel)
+        {
+            int d = enemyLevel - playerLevel;
+            if (d >= 3) return Con.Red;
+            if (d >= 1) return Con.Yellow;
+            if (d == 0) return Con.White;
+            if (d == -1) return Con.Blue;
+            // Low levels have a narrow grey band, like the classics: at level 1 to 4 only far below is grey.
+            int greyAt = playerLevel <= 4 ? -4 : -3;
+            return d <= greyAt ? Con.Grey : Con.Green;
+        }
+
+        public static float XpMultiplier(Con c) => c switch
+        {
+            Con.Grey => 0f,
+            Con.Green => 0.5f,
+            Con.Blue => 0.8f,
+            Con.White => 1f,
+            Con.Yellow => 1.2f,
+            _ => 1.5f,
+        };
+
+        public static Color ConColor(Con c) => c switch
+        {
+            Con.Grey => new Color(0.6f, 0.6f, 0.6f),
+            Con.Green => new Color(0.45f, 0.85f, 0.4f),
+            Con.Blue => new Color(0.4f, 0.65f, 1f),
+            Con.White => new Color(0.93f, 0.95f, 0.92f),
+            Con.Yellow => new Color(0.95f, 0.85f, 0.3f),
+            _ => new Color32(0xB5, 0x43, 0x2F, 255),
+        };
+
+        public static string ConText(Con c) => c switch
+        {
+            Con.Grey => "would hardly be worth your time",
+            Con.Green => "looks like an easy fight",
+            Con.Blue => "looks like you would win",
+            Con.White => "looks like an even fight",
+            Con.Yellow => "looks like a tough fight",
+            _ => "would wipe the floor with you",
+        };
+
+        public static int KillXp(int playerLevel, int enemyLevel, float xpScale) =>
+            Mathf.RoundToInt(10f * enemyLevel * XpMultiplier(Consider(playerLevel, enemyLevel)) * xpScale);
+    }
+}

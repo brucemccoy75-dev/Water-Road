@@ -24,6 +24,8 @@ namespace WaterRoad
         public readonly SyncVar<Stats> GearStats = new SyncVar<Stats>();
         public readonly SyncVar<string> BoundMonolith = new SyncVar<string>();
         public readonly SyncVar<bool> RationReady = new SyncVar<bool>();
+        /// <summary>Stat points earned by levelling and not yet spent.</summary>
+        public readonly SyncVar<int> UnspentStats = new SyncVar<int>();
 
         public static PlayerCharacter Local { get; private set; }
 
@@ -50,6 +52,9 @@ namespace WaterRoad
             Xp.Value = c.Xp;
             Stats.Value = c.TotalStats(data);
             BoundMonolith.Value = c.BoundMonolith;
+            int spent = 0;
+            for (int i = 0; i < 6; i++) spent += c.Allocated[i];
+            UnspentStats.Value = Rules.StatPoints(c.Level) - spent;
         }
 
         /// <summary>Stats with gear and Rebirth Sickness applied: what every formula uses.</summary>

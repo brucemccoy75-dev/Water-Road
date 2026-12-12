@@ -168,6 +168,8 @@ namespace WaterRoad.Server
             if (go == null) return "something";
             var pc = go.GetComponent<PlayerCharacter>();
             if (pc != null) return pc.CharacterName.Value;
+            var npc = go.GetComponent<Npc>();
+            if (npc != null) return string.IsNullOrEmpty(npc.NameOverride.Value) ? "a " + npc.DisplayName : npc.DisplayName;
             return go.name;
         }
 

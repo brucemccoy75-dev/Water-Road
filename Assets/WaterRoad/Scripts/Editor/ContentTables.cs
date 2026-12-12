@@ -1,0 +1,82 @@
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+using WaterRoad.Data;
+
+namespace WaterRoad.EditorTools
+{
+    /// <summary>
+    /// The MVP's content as tables, written into ScriptableObject assets by Build Game Data.
+    /// Balance by editing the assets (or these tables and rebuilding); no code reads these numbers directly.
+    /// </summary>
+    public static partial class ContentTables
+    {
+        static Color Hex(int rgb) => new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
+
+        static EnemyDef E(string dir, string id, string name, string group, EnemyShape shape, int color, float size)
+        {
+            Directory.CreateDirectory(dir + "/Enemies");
+            var e = GameDataBuilder.Asset<EnemyDef>($"{dir}/Enemies/{id}.asset");
+            e.id = id; e.displayName = name; e.group = group; e.shape = shape; e.color = Hex(color); e.size = size;
+            return e;
+        }
+
+        public static EnemyDef[] Enemies(string dir)
+        {
+            // Starting Forest (levels 1 to 5)
+            var boar = E(dir, "feral_boar", "feral boar", "boars", EnemyShape.Boar, 0x7A5A40, 1f);
+            boar.healthScale = 1f; boar.damageMin = 2; boar.damageMax = 6; boar.attackDelay = 2.4f; boar.armour = 4;
+            boar.walkSpeed = 2f; boar.runSpeed = 5f; boar.behaviour = Tactic.Melee; boar.disposition = Disposition.Wary;
+            boar.aggression = 4; boar.courage = 4; boar.social = 3; boar.cunning = 2;
+            boar.considerText = "Bristling, low to the ground, all tusk and temper.";
+
+            var wolf = E(dir, "grey_wolf", "grey wolf", "wolves", EnemyShape.Wolf, 0x7A7E80, 0.95f);
+            wolf.healthScale = 0.85f; wolf.damageMin = 2; wolf.damageMax = 5; wolf.attackDelay = 2.0f; wolf.armour = 2;
+            wolf.walkSpeed = 2.4f; wolf.runSpeed = 6.2f; wolf.behaviour = Tactic.Pack; wolf.disposition = Disposition.Hostile;
+            wolf.aggression = 7; wolf.courage = 6; wolf.social = 8; wolf.cunning = 7;
+            wolf.considerText = "Lean and patient. Where there is one, there are more.";
+
+            var eel = E(dir, "river_eel", "river eel", "eels", EnemyShape.Eel, 0x2F5D58, 1.1f);
+            eel.healthScale = 0.9f; eel.damageMin = 2; eel.damageMax = 7; eel.attackDelay = 2.6f; eel.armour = 0;
+            eel.walkSpeed = 1.6f; eel.runSpeed = 4.2f; eel.behaviour = Tactic.Melee; eel.disposition = Disposition.Hostile;
+            eel.aggression = 3; eel.courage = 8; eel.social = 2; eel.cunning = 3; eel.waterOnly = true; eel.resistShock = -20;
+            eel.considerText = "A long dark shape under the surface.";
+
+            // Plains (levels 6 to 10)
+            var raider = E(dir, "raider", "raider", "raiders", EnemyShape.Humanoid, 0x8A5A3A, 1f);
+            raider.healthScale = 1.05f; raider.damageMin = 3; raider.damageMax = 7; raider.attackDelay = 2.6f; raider.armour = 18;
+            raider.walkSpeed = 2.2f; raider.runSpeed = 5.6f; raider.behaviour = Tactic.Melee; raider.disposition = Disposition.Hostile;
+            raider.aggression = 6; raider.courage = 6; raider.social = 7; raider.cunning = 6; raider.canParry = true;
+            raider.considerText = "Someone who decided early that taking is easier than making.";
+
+            var archer = E(dir, "raider_archer", "raider archer", "raiders", EnemyShape.Humanoid, 0x6E6A4A, 1f);
+            archer.healthScale = 0.85f; archer.damageMin = 3; archer.damageMax = 6; archer.attackDelay = 2.8f; archer.armour = 10;
+            archer.walkSpeed = 2.2f; archer.runSpeed = 5.4f; archer.behaviour = Tactic.Ranged; archer.rangedRange = 20f;
+            archer.disposition = Disposition.Hostile; archer.aggression = 6; archer.courage = 5; archer.social = 7; archer.cunning = 8;
+            archer.considerText = "Keeps its distance and never seems to run out of arrows.";
+
+            var stalker = E(dir, "plains_stalker", "plains stalker", "stalkers", EnemyShape.Stalker, 0xB59A5A, 1.1f);
+            stalker.healthScale = 1.0f; stalker.damageMin = 3; stalker.damageMax = 8; stalker.attackDelay = 2.2f; stalker.armour = 8;
+            stalker.walkSpeed = 2.0f; stalker.runSpeed = 6.8f; stalker.behaviour = Tactic.Pack; stalker.disposition = Disposition.Hostile;
+            stalker.aggression = 5; stalker.courage = 5; stalker.social = 4; stalker.cunning = 8;
+            stalker.considerText = "The grass moves against the wind.";
+
+            var husk = E(dir, "husk", "husk", "husks", EnemyShape.Husk, 0xB8BDB2, 1f);
+            husk.healthScale = 1.2f; husk.damageMin = 3; husk.damageMax = 7; husk.attackDelay = 2.8f; husk.armour = 12;
+            husk.walkSpeed = 1.6f; husk.runSpeed = 3.6f; husk.behaviour = Tactic.Melee; husk.disposition = Disposition.Hostile;
+            husk.aggression = 6; husk.courage = 10; husk.social = 0; husk.cunning = 1; husk.damageType = DamageType.Physical;
+            husk.resistNanite = 30; husk.weakTo = DamageType.Shock;
+            husk.considerText = "Half a person. The face has not finished deciding whose it is.";
+
+            var warden = E(dir, "warden", "the Warden", "architect", EnemyShape.Warden, 0x2B2D33, 1.8f);
+            warden.healthScale = 14f; warden.damageMin = 8; warden.damageMax = 14; warden.attackDelay = 3.0f; warden.armour = 40;
+            warden.walkSpeed = 1.8f; warden.runSpeed = 3.2f; warden.behaviour = Tactic.Melee; warden.disposition = Disposition.Hostile;
+            warden.aggression = 4; warden.courage = 10; warden.social = 0; warden.cunning = 4; warden.xpScale = 6f;
+            warden.immuneStun = true; warden.immuneRoot = true; warden.immuneSlow = true; warden.immunePoison = true; warden.immuneBleed = true;
+            warden.weakTo = DamageType.Shock; warden.resistNanite = 80; warden.resistFire = 30;
+            warden.considerText = "It is not looking at you. It is measuring you.";
+
+            return new[] { boar, wolf, eel, raider, archer, stalker, husk, warden };
+        }
+    }
+}

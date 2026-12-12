@@ -1,0 +1,538 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using FishNet.Object;
+using FishNet.Object.Synchronizing;
+using UnityEngine;
+using UnityEngine.AI;
+using WaterRoad.Combat;
+using WaterRoad.Data;
+using WaterRoad.World;
+
+namespace WaterRoad
+{
+    /// <summary>
+    /// An enemy (or any fighting NPC). The server runs its mind four times a second: notice,
+    /// warn, attack, flank, call for help, flee to kin, leash home. Clients only draw it.
+    /// Rules from the design doc: hate list (1 per damage point, switch at +10% melee / +30%
+    /// ranged, Taunt forces it), leash at 60 m or 8 s without progress, full reset and immune
+    /// while returning, unreachable targets reset within 3 s, never enters a monolith safe zone,
+    /// camps share hate and reset together.
+    /// </summary>
+    public sealed class Npc : NetworkBehaviour
+    {
+        public readonly SyncVar<string> DefId = new SyncVar<string>();
+        public readonly SyncVar<int> Level = new SyncVar<int>(1);
+        public readonly SyncVar<string> NameOverride = new SyncVar<string>();
+
+        public const float LeashDistance = 60f;
+        public const float LeashSeconds = 8f;
+        public const float UnreachableSeconds = 3f;
+
+        public static readonly List<Npc> All = new List<Npc>();
+
+        EnemyDef def;
+        public EnemyDef Def => def != null ? def : (def = GameData.Get().Enemy(DefId.Value));
+        public string DisplayName => !string.IsNullOrEmpty(NameOverride.Value) ? NameOverride.Value : Def != null ? Def.displayName : "something";
+        public float Radius => 0.45f * (Def != null ? Def.size : 1f);
+        public Stats Stats => new Stats { STR = 10 + Level.Value, CON = 10 + Level.Value, DEX = 10 + Level.Value, INT = 10, WIS = 10, LUCK = 10 };
+        public Combatant Combatant { get; private set; }
+        public Vitals Vitals { get; private set; }
+        public StatusEffects Fx { get; private set; }
+
+        // ---- Server state ----
+        public enum State { Idle, Engaged, Fleeing, Returning, Dead }
+        public State Mind { get; private set; } = State.Idle;
+        public Vector3 Home;
+        public NpcSpawner Spawner;
+        public string Camp;
+        /// <summary>A custom brain (the Warden) runs before the normal one; return true to skip it.</summary>
+        public Func<Npc, bool> Brain;
+
+        readonly Dictionary<Combatant, float> hate = new Dictionary<Combatant, float>();
+        NavMeshAgent agent;
+        float nextThink, nextWander, lastProgress, unreachableSince = -1f, engagedAt;
+        bool calledHelp, fled;
+        Npc fleeTo;
+        readonly HashSet<Combatant> warned = new HashSet<Combatant>();
+
+        /// <summary>Server: hate snapshot when it died (for XP and loot).</summary>
+        public IReadOnlyDictionary<Combatant, float> Hate => hate;
+
+        private void Awake()
+        {
+            Combatant = GetComponent<Combatant>();
+            Vitals = GetComponent<Vitals>();
+            Fx = GetComponent<StatusEffects>();
+            agent = GetComponent<NavMeshAgent>();
+        }
+
+        /// <summary>Server, before Spawn.</summary>
+        public void ServerSetup(EnemyDef d, int level, Vector3 home, NpcSpawner spawner, string camp, string nameOverride = null)
+        {
+            def = d;
+            DefId.Value = d.id;
+            Level.Value = level;
+            NameOverride.Value = nameOverride;
+            Home = home;
+            Spawner = spawner;
+            Camp = camp;
+        }
+
+        public override void OnStartNetwork()
+        {
+            base.OnStartNetwork();
+            var cap = GetComponent<CapsuleCollider>();
+            if (cap != null && Def != null)
+            {
+                float s = Def.size;
+                cap.radius = 0.45f * s;
+                cap.height = Def.shape == EnemyShape.Humanoid || Def.shape == EnemyShape.Husk || Def.shape == EnemyShape.Villager ? 1.8f * s : 1.1f * s;
+                cap.center = new Vector3(0, cap.height / 2f, 0);
+            }
+        }
+
+        public override void OnStartServer()
+        {
+            base.OnStartServer();
+            All.Add(this);
+            EnemyDef d = Def;
+            Combatant.Gear = new CombatGear
+            {
+                WeaponName = d.behaviour == Tactic.Ranged ? "bow" : "claws",
+                Min = d.damageMin, Max = d.damageMax, Delay = d.attackDelay,
+                Range = d.behaviour == Tactic.Ranged ? d.rangedRange + 5f : 2.6f + 0.3f * d.size,
+                Ranged = d.behaviour == Tactic.Ranged, Type = d.damageType,
+                Armour = d.armour, Parry = d.canParry,
+            };
+            Vitals.SetPools(CombatRules.NpcHealth(d, Level.Value), 100, true);
+            Vitals.OnDied += OnDied;
+            agent.enabled = true;
+            agent.Warp(transform.position);
+            agent.speed = d.walkSpeed;
+            agent.radius = Radius;
+            agent.stoppingDistance = 0.4f;
+            agent.angularSpeed = 540f;
+            agent.acceleration = 20f;
+            nextWander = Time.time + UnityEngine.Random.Range(2f, 8f);
+        }
+
+        public override void OnStopServer()
+        {
+            base.OnStopServer();
+            All.Remove(this);
+        }
+
+        public override void OnStartClient()
+        {
+            base.OnStartClient();
+            if (NetworkBootstrap.IsHeadless) return;
+            if (!IsServerInitialized && agent != null) agent.enabled = false;
+            NpcVisual.Build(this);
+        }
+
+        // ---- Hate ----
+
+        [Server]
+        public void AddHate(Combatant who, float amount, bool shareWithCamp = true)
+        {
+            if (who == null || !who.IsPlayer || !who.Alive || Mind == State.Dead || Mind == State.Returning) return;
+            hate.TryGetValue(who, out float h);
+            hate[who] = h + Mathf.Max(0.01f, amount);
+            if (Mind == State.Idle) BeginFight();
+            if (shareWithCamp && !string.IsNullOrEmpty(Camp))
+                foreach (Npc n in All)
+                    if (n != this && n.Camp == Camp && n.Mind != State.Dead) n.AddHate(who, amount * 0.5f, false);
+        }
+
+        /// <summary>Taunt: straight to the top of the hate list plus 10%, and it must attack you for 3 s.</summary>
+        [Server]
+        public void Taunt(Combatant who)
+        {
+            float top = hate.Count > 0 ? hate.Values.Max() : 1f;
+            AddHate(who, 0f);
+            hate[who] = top * 1.1f + 1f;
+            Fx.Add(EffectIds.Taunted, 0f, 3f, who.NetworkObject.ObjectId);
+            Combatant.Engage(who);
+        }
+
+        [Server]
+        public void RemoveHate(Combatant who)
+        {
+            if (!hate.Remove(who)) return;
+            if (Combatant.TargetCombatant == who) Combatant.SetTarget(null);
+        }
+
+        public float HateOf(Combatant who) => hate.TryGetValue(who, out float h) ? h : 0f;
+
+        void BeginFight()
+        {
+            Mind = State.Engaged;
+            engagedAt = Time.time;
+            lastProgress = Time.time;
+            calledHelp = false;
+            fled = false;
+            agent.speed = Def.runSpeed;
+            // Social: nearby kin join in.
+            float joinRadius = Def.social * 2f;
+            if (joinRadius > 0)
+                foreach (Npc n in All)
+                    if (n != this && n.Mind == State.Idle && n.Def != null && n.Def.group == Def.group &&
+                        (n.transform.position - transform.position).sqrMagnitude < joinRadius * joinRadius)
+                    {
+                        Combatant top = TopHate();
+                        if (top != null) n.AddHate(top, 0.5f, false);
+                    }
+        }
+
+        Combatant TopHate()
+        {
+            Combatant best = null; float bh = -1f;
+            foreach (var kv in hate) if (kv.Key != null && kv.Value > bh) { bh = kv.Value; best = kv.Key; }
+            return best;
+        }
+
+        // ---- The mind ----
+
+        private void Update()
+        {
+            if (!IsServerInitialized || Mind == State.Dead) return;
+            if (Time.time >= nextThink)
+            {
+                nextThink = Time.time + 0.25f;
+                Think();
+            }
+            if (Mind == State.Engaged && agent.enabled && agent.isOnNavMesh)
+            {
+                Combatant t = Combatant.TargetCombatant;
+                if (t != null && agent.remainingDistance < 0.5f)
+                {
+                    Vector3 to = t.transform.position - transform.position; to.y = 0;
+                    if (to.sqrMagnitude > 0.01f)
+                        transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), 360f * Time.deltaTime);
+                }
+            }
+        }
+
+        void Think()
+        {
+            if (!agent.enabled || !agent.isOnNavMesh) return;
+            bool held = Fx.Stunned || Fx.Rooted;
+            agent.isStopped = held;
+            agent.speed = (Mind == State.Idle ? Def.walkSpeed : Def.runSpeed) * (1f - Mathf.Clamp01(Def.immuneSlow ? 0f : Fx.Magnitude(EffectIds.Slow)));
+            if (Brain != null && Brain(this)) return;
+
+            switch (Mind)
+            {
+                case State.Returning: ThinkReturning(); break;
+                case State.Idle: ThinkIdle(); break;
+                case State.Fleeing: ThinkFleeing(); break;
+                case State.Engaged: ThinkEngaged(held); break;
+            }
+        }
+
+        void ThinkReturning()
+        {
+            agent.speed = Def.runSpeed;
+            agent.SetDestination(Home);
+            if ((transform.position - Home).sqrMagnitude < 4f || (!agent.pathPending && agent.remainingDistance < 1.5f))
+            {
+                Fx.Remove(EffectIds.Returning);
+                Vitals.Heal(99999);
+                Mind = State.Idle;
+            }
+        }
+
+        void ThinkIdle()
+        {
+            Combatant seen = NoticePlayer(out bool warnOnly);
+            if (seen != null)
+            {
+                if (Def.disposition == Disposition.Fearful) { FleeFrom(seen.transform.position); return; }
+                if (warnOnly)
+                {
+                    if (warned.Add(seen)) CombatEvents.Tell?.Invoke(seen, $"The {DisplayName} {WarnVerb()} a warning at you.");
+                }
+                else
+                {
+                    AddHate(seen, 1f);
+                    return;
+                }
+            }
+            if (Time.time >= nextWander)
+            {
+                nextWander = Time.time + UnityEngine.Random.Range(6f, 14f);
+                Vector2 r = UnityEngine.Random.insideUnitCircle * 9f;
+                Vector3 p = Home + new Vector3(r.x, 0, r.y);
+                if (NavMesh.SamplePosition(p, out NavMeshHit hit, 4f, NavMesh.AllAreas) && !Monolith.InSafeZone(hit.position) && (!Def.waterOnly || InRiver(hit.position, 0f)))
+                    agent.SetDestination(hit.position);
+            }
+        }
+
+        string WarnVerb() => Def.shape switch
+        {
+            EnemyShape.Boar => "snorts",
+            EnemyShape.Wolf or EnemyShape.Stalker => "growls",
+            EnemyShape.Humanoid => "shouts",
+            _ => "hisses",
+        };
+
+        /// <summary>Hostile: attack inside the notice range. Wary: warn there, attack at half of it.</summary>
+        Combatant NoticePlayer(out bool warnOnly)
+        {
+            warnOnly = false;
+            if (Def.disposition == Disposition.Neutral || Def.disposition == Disposition.Friendly) return null;
+            float range = 6f + Def.aggression * 1.5f;
+            Combatant best = null; float bestD = float.MaxValue;
+            foreach (Combatant c in PlayerCombatants())
+            {
+                if (!c.Alive || Monolith.InSafeZone(c.transform.position)) continue;
+                // Far weaker players are beneath notice (grey con), unless it is fearful.
+                if (Def.disposition != Disposition.Fearful && CombatRules.Consider(c.Level, Level.Value) == Con.Grey) continue;
+                float d = Vector3.Distance(c.transform.position, transform.position);
+                if (d < range && d < bestD) { bestD = d; best = c; }
+            }
+            if (best != null && Def.disposition == Disposition.Wary) warnOnly = bestD > range * 0.5f;
+            return best;
+        }
+
+        static readonly List<Combatant> players = new List<Combatant>();
+        static int playersFrame = -1;
+        static List<Combatant> PlayerCombatants()
+        {
+            if (playersFrame == Time.frameCount) return players;
+            playersFrame = Time.frameCount;
+            players.Clear();
+            foreach (PlayerCharacter pc in FindObjectsByType<PlayerCharacter>())
+            {
+                var c = pc.GetComponent<Combatant>();
+                if (c != null) players.Add(c);
+            }
+            return players;
+        }
+
+        void ThinkEngaged(bool held)
+        {
+            // Forget the dead and the departed.
+            foreach (Combatant c in hate.Keys.ToList())
+                if (c == null || !c.Alive) hate.Remove(c);
+            if (hate.Count == 0) { ResetCamp("nobody left"); return; }
+
+            Combatant current = Combatant.TargetCombatant;
+            Combatant top = TopHate();
+            Combatant target = current != null && hate.ContainsKey(current) ? current : top;
+            if (Fx.Has(EffectIds.Taunted))
+            {
+                foreach (var e in Fx.All())
+                    if (e.Id == EffectIds.Taunted && NetworkManager.ServerManager.Objects.Spawned.TryGetValue(e.CasterId, out NetworkObject tn))
+                    { var tc = tn.GetComponent<Combatant>(); if (tc != null && hate.ContainsKey(tc)) target = tc; }
+            }
+            else if (top != null && target != top)
+            {
+                float threshold = Def.behaviour == Tactic.Ranged ? 1.3f : 1.1f;
+                if (hate[top] > hate[target] * threshold) target = top;
+            }
+            // High cunning sometimes goes for the weakest instead (a caster or the wounded).
+            if (Def.cunning >= 7 && UnityEngine.Random.value < 0.04f)
+            {
+                Combatant weak = hate.Keys.OrderBy(c => c.Vitals.HealthFraction).FirstOrDefault();
+                if (weak != null) target = weak;
+            }
+            if (target != current) Combatant.Engage(target);
+            else if (!Combatant.Attacking.Value) Combatant.Attacking.Value = true;
+
+            // Leash: dragged too far from home, or no progress for too long.
+            if ((transform.position - Home).magnitude > LeashDistance) { ResetCamp("leashed"); return; }
+            float reach = Combatant.Gear.Range;
+            bool inReach = Combatant.InReach(target, reach);
+            if (inReach) lastProgress = Time.time;
+            if (Time.time - lastProgress > LeashSeconds) { ResetCamp("gave up"); return; }
+
+            // Never into a safe zone; an unreachable target resets it within 3 s (no free kills from a rock).
+            bool unreachable = Monolith.InSafeZone(target.transform.position) || (Def.waterOnly && !InRiver(target.transform.position, 4f));
+            if (!unreachable && !inReach && Def.behaviour != Tactic.Ranged)
+            {
+                var path = new NavMeshPath();
+                if (!NavMesh.SamplePosition(target.transform.position, out NavMeshHit th, 2.5f, NavMesh.AllAreas) ||
+                    !agent.CalculatePath(th.position, path) || path.status != NavMeshPathStatus.PathComplete)
+                    unreachable = true;
+            }
+            if (unreachable)
+            {
+                if (unreachableSince < 0) unreachableSince = Time.time;
+                if (Time.time - unreachableSince > UnreachableSeconds) { ResetCamp("could not reach"); return; }
+            }
+            else unreachableSince = -1f;
+
+            // Courage: flee to kin when badly hurt (once), then come back with them.
+            float fleeAt = (10 - Def.courage) * 0.03f;
+            if (!fled && Def.courage < 10 && Vitals.HealthFraction < fleeAt)
+            {
+                fled = true;
+                fleeTo = NearestKin(40f);
+                Mind = State.Fleeing;
+                Combatant.Attacking.Value = false;
+                CombatEvents.Tell?.Invoke(target, $"The {DisplayName} turns to flee!");
+                return;
+            }
+            // Pack: call nearby allies at 50% health.
+            if (!calledHelp && Vitals.HealthFraction < 0.5f && (Def.behaviour == Tactic.Pack || Def.social >= 6))
+            {
+                calledHelp = true;
+                float r = 12f + Def.social * 3f;
+                int n = 0;
+                foreach (Npc k in All)
+                    if (k != this && k.Mind != State.Dead && k.Def != null && k.Def.group == Def.group &&
+                        (k.transform.position - transform.position).sqrMagnitude < r * r)
+                    { k.AddHate(target, 1f, false); n++; }
+                if (n > 0) CombatEvents.Tell?.Invoke(target, $"The {DisplayName} howls for help!");
+            }
+
+            if (held || unreachable && Monolith.InSafeZone(target.transform.position)) { agent.ResetPath(); return; }
+            Move(target, inReach);
+        }
+
+        void Move(Combatant target, bool inReach)
+        {
+            Vector3 tp = target.transform.position;
+            if (Def.behaviour == Tactic.Ranged)
+            {
+                float d = Vector3.Distance(transform.position, tp);
+                if (d < 9f)
+                {
+                    // Step back to regain range when it can; fight in melee if cornered.
+                    Vector3 away = (transform.position - tp); away.y = 0;
+                    Vector3 p = transform.position + away.normalized * 6f;
+                    if (NavMesh.SamplePosition(p, out NavMeshHit h, 3f, NavMesh.AllAreas) && !Monolith.InSafeZone(h.position) &&
+                        (h.position - Home).magnitude < LeashDistance - 5f)
+                    {
+                        agent.SetDestination(h.position);
+                        Combatant.Gear.Range = 2.6f;
+                        return;
+                    }
+                    Combatant.Gear.Range = 2.6f;   // cornered: melee
+                }
+                else Combatant.Gear.Range = Def.rangedRange + 5f;
+                if (d > Def.rangedRange) agent.SetDestination(tp);
+                else agent.ResetPath();
+                return;
+            }
+
+            Vector3 goal = tp;
+            if (Def.behaviour == Tactic.Pack && Def.cunning >= 5)
+            {
+                // Circle and flank: each extra attacker takes a side or the back.
+                int slot = 0;
+                foreach (Npc n in All)
+                {
+                    if (n == this) break;
+                    if (n.Mind == State.Engaged && n.Combatant.TargetCombatant == target) slot++;
+                }
+                if (slot > 0)
+                {
+                    float ang = slot % 2 == 1 ? 110f : -110f;
+                    if (slot >= 3) ang = 180f;
+                    Vector3 fwd = target.transform.forward; fwd.y = 0;
+                    goal = tp + Quaternion.Euler(0, ang, 0) * fwd.normalized * 1.8f;
+                }
+            }
+            if (inReach && (goal - tp).sqrMagnitude < 0.01f) { agent.ResetPath(); return; }
+            if (NavMesh.SamplePosition(goal, out NavMeshHit gh, 2.5f, NavMesh.AllAreas) && !Monolith.InSafeZone(gh.position) && (!Def.waterOnly || InRiver(gh.position, 0f)))
+                agent.SetDestination(gh.position);
+        }
+
+        /// <summary>Inside the river channel (eels never leave it); margin widens it for reaching onto the bank.</summary>
+        static bool InRiver(Vector3 p, float margin) => Mathf.Abs(p.z - WorldLayout.RiverZ(p.x)) < 12.5f + margin;
+
+        void ThinkFleeing()
+        {
+            Combatant target = Combatant.TargetCombatant;
+            if (fleeTo != null && fleeTo.Mind != State.Dead)
+            {
+                agent.SetDestination(fleeTo.transform.position);
+                if ((fleeTo.transform.position - transform.position).sqrMagnitude < 25f)
+                {
+                    // Back with friends.
+                    foreach (var kv in hate) fleeTo.AddHate(kv.Key, kv.Value * 0.5f, true);
+                    Mind = State.Engaged;
+                    lastProgress = Time.time;
+                    return;
+                }
+            }
+            else if (target != null)
+            {
+                FleeFrom(target.transform.position);
+                if (Vector3.Distance(target.transform.position, transform.position) > 22f || Time.time - lastProgress > LeashSeconds)
+                {
+                    Mind = State.Engaged;
+                    lastProgress = Time.time;
+                }
+            }
+            if ((transform.position - Home).magnitude > LeashDistance) ResetCamp("fled too far");
+        }
+
+        void FleeFrom(Vector3 threat)
+        {
+            Vector3 away = transform.position - threat; away.y = 0;
+            Vector3 p = transform.position + away.normalized * 10f;
+            if (NavMesh.SamplePosition(p, out NavMeshHit h, 5f, NavMesh.AllAreas) && !Monolith.InSafeZone(h.position)) agent.SetDestination(h.position);
+        }
+
+        Npc NearestKin(float r)
+        {
+            Npc best = null; float bd = r * r;
+            foreach (Npc n in All)
+            {
+                if (n == this || n.Mind == State.Dead || n.Def == null || n.Def.group != Def.group) continue;
+                float d = (n.transform.position - transform.position).sqrMagnitude;
+                if (d < bd && d > 36f) { bd = d; best = n; }
+            }
+            return best;
+        }
+
+        /// <summary>Full reset: forget all hate, heal to full, immune until home. The whole camp goes with it.</summary>
+        [Server]
+        public void ResetCamp(string why)
+        {
+            ResetSelf(why);
+            if (string.IsNullOrEmpty(Camp)) return;
+            foreach (Npc n in All)
+                if (n != this && n.Camp == Camp && n.Mind != State.Dead && n.Mind != State.Returning) n.ResetSelf(why);
+        }
+
+        void ResetSelf(string why)
+        {
+            foreach (Combatant c in hate.Keys) if (c != null) CombatEvents.Tell?.Invoke(c, $"The {DisplayName} {(why == "nobody left" ? "loses interest" : "gives up")} and heads home.");
+            hate.Clear();
+            warned.Clear();
+            Combatant.SetTarget(null);
+            Mind = State.Returning;
+            Fx.ClearAll();
+            Fx.Add(EffectIds.Returning, 0f, 0f);
+            Vitals.Heal(99999);
+            unreachableSince = -1f;
+            agent.isStopped = false;
+            agent.SetDestination(Home);
+        }
+
+        // ---- Death ----
+
+        public static event Action<Npc, Combatant> Killed;   // npc, killer (top hate, may be null)
+
+        void OnDied(Vitals v, GameObject killerGo)
+        {
+            Mind = State.Dead;
+            Combatant.Attacking.Value = false;
+            if (agent.enabled && agent.isOnNavMesh) { agent.isStopped = true; agent.ResetPath(); }
+            Combatant killer = killerGo != null ? killerGo.GetComponent<Combatant>() : null;
+            Killed?.Invoke(this, killer);
+            if (Spawner != null) Spawner.OnDied(this);
+            Invoke(nameof(Remove), 8f);
+        }
+
+        void Remove()
+        {
+            if (IsServerInitialized) Despawn();
+        }
+    }
+}

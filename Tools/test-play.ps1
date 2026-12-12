@@ -19,6 +19,12 @@ $tests = @{
     @('wren', 'bob:river456', 'Wren:modern:electronics',
       "wait 3; say hello from the riverbank; say /who; say /tpm 4; wait 1; interact; wait 1; say /status; shot $logs\m3-wren-plains.png; say /die; wait 3; client; say /status; quit")
   )
+  'm4' = @(
+    @('fen', 'carol:river789', 'Fen:stone_age:building',
+      "wait 2; say /tp 322 486; wait 5; say /invite Moss; wait 3; say /group; say /npcs; target feral_boar; attack; wait 5; shot $logs\m4-fen-fight.png; fight feral_boar 70; say /status; client; fight feral_boar 70; say /status; say /xp 250; wait 1; spend STR; spend CON; wait 1; say /status; say /tp 600 520; wait 2; say /spawn grey_wolf 3; wait 1; fight grey_wolf 60; say /npcs; client; say /status; quit"),
+    @('moss', 'dave:river012', 'Moss:modern:electronics',
+      "wait 4; say /tp 326 490; wait 3; say /join; wait 3; fight feral_boar 70; client; say /level 5; say /tp 780 380; wait 2; say /spawn grey_wolf 4; wait 1; target grey_wolf; attack; wait 4; shot $logs\m4-moss-wolves.png; say /spawn grey_wolf 4; wait 4; say /npcs; walk 700 380 20; wait 6; say /npcs; client; say /status; quit")
+  )
 }
 
 $bots = $tests[$Test]

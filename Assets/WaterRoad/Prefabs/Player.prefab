@@ -196,6 +196,7 @@ GameObject:
   - component: {fileID: 7922325488353147406}
   - component: {fileID: 3778458787621129187}
   - component: {fileID: 7603784879294515899}
+  - component: {fileID: 273757937508032251}
   - component: {fileID: 6138175078549543777}
   m_Layer: 0
   m_Name: Player
@@ -419,6 +420,36 @@ MonoBehaviour:
   _componentIndexCache: 255
   _addedNetworkObject: {fileID: 4289451767778136998}
   _networkObjectCache: {fileID: 0}
+--- !u!114 &273757937508032251
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7882426529348115932}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56d9408231ce7fb4b8d6054f18ac43da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Combat.Combatant
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 4289451767778136998}
+  _networkObjectCache: {fileID: 0}
+  Gear:
+    WeaponName: bare hands
+    Min: 2
+    Max: 5
+    Delay: 2.6
+    Range: 2.8
+    Ranged: 0
+    Type: 0
+    Armour: 0
+    Block: 0
+    Parry: 0
+    ResistShock: 0
+    ResistFire: 0
+    ResistPoison: 0
+    ResistNanite: 0
 --- !u!114 &6138175078549543777
 MonoBehaviour:
   m_ObjectHideFlags: 0

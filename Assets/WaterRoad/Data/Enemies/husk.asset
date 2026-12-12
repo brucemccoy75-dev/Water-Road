@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7c948d564b8d2c4ab22b6041ae387dc, type: 3}
+  m_Name: husk
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EnemyDef
+  id: husk
+  displayName: husk
+  group: husks
+  shape: 5
+  color: {r: 0.72156864, g: 0.7411765, b: 0.69803923, a: 1}
+  size: 1
+  healthScale: 1.2
+  damageMin: 3
+  damageMax: 7
+  attackDelay: 2.8
+  damageType: 0
+  armour: 12
+  walkSpeed: 1.6
+  runSpeed: 3.6
+  canParry: 0
+  xpScale: 1
+  behaviour: 0
+  disposition: 0
+  rangedRange: 20
+  aggression: 6
+  courage: 10
+  social: 0
+  cunning: 1
+  immuneStun: 0
+  immuneRoot: 0
+  immuneSlow: 0
+  immunePoison: 0
+  immuneBleed: 0
+  immuneInterrupt: 0
+  waterOnly: 0
+  weakTo: 1
+  resistShock: 0
+  resistFire: 0
+  resistPoison: 0
+  resistNanite: 30
+  loot: []
+  considerText: Half a person. The face has not finished deciding whose it is.

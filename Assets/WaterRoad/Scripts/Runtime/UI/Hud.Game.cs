@@ -1,21 +1,249 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using FishNet.Object;
+using UnityEngine;
 using UnityEngine.InputSystem;
+using WaterRoad.Combat;
+using WaterRoad.Data;
 using WaterRoad.Net;
 
 namespace WaterRoad
 {
-    /// <summary>HUD parts that later milestones grow: target frame, hotbar and the windows.</summary>
+    /// <summary>
+    /// The fighting half of the HUD: target frame, Tab and click targeting, Q auto-attack,
+    /// and the windows (C character; later milestones add theirs to the same list).
+    /// </summary>
     public sealed partial class Hud
     {
-        const string HelpLine = "WASD move, Shift run, Space jump, right mouse look, wheel zoom, E use, X sit, Enter chat, Esc menu";
-        bool TypingInWindow => false;
-        /// <summary>Esc closes the top window first; returns true if one was closed.</summary>
-        public static bool CloseTopWindow() => false;
+        const string HelpLine = "Tab target  Q attack  1-6 hotbar  E use  X sit  C character  I bag  K expertise  L log  Enter chat";
 
-        void AwakeWindows() { }
-        void DestroyWindows() { }
-        void OnChatLine(ChatMessage m) { }
-        void UpdateKeys(Keyboard kb) { }
-        void UpdateWindows() { }
-        void DrawGame(PlayerCharacter me) { }
+        public enum Window { Character, Bag, Expertise, Log, Craft, Dialog }
+        static readonly List<Window> open = new List<Window>();
+        static Hud instance;
+
+        public static bool IsOpen(Window w) => open.Contains(w);
+        public static void Toggle(Window w) { if (!open.Remove(w)) open.Add(w); }
+        public static void Show(Window w) { open.Remove(w); open.Add(w); }
+        public static void Close(Window w) => open.Remove(w);
+
+        /// <summary>Esc closes the top window first, then drops the target; returns true if it did something.</summary>
+        public static bool CloseTopWindow()
+        {
+            if (open.Count > 0) { open.RemoveAt(open.Count - 1); return true; }
+            if (TargetObject != null && PlayerActions.Local != null) { PlayerActions.Local.CmdTarget(null); return true; }
+            return false;
+        }
+
+        bool TypingInWindow => false;
+
+        static Combatant LocalCombatant => PlayerCharacter.Local != null ? PlayerCharacter.Local.GetComponent<Combatant>() : null;
+        public static NetworkObject TargetObject => LocalCombatant != null ? LocalCombatant.Target.Value : null;
+
+        void AwakeWindows()
+        {
+            instance = this;
+            BotScript.Extra = BotCommand;
+            AwakeMore();
+        }
+
+        void DestroyWindows()
+        {
+            if (instance == this) instance = null;
+        }
+
+        partial void AwakeMore();
+        partial void ChatHook(ChatMessage m);
+        partial void KeysMore(Keyboard kb);
+        partial void DrawMore(PlayerCharacter me);
+
+        void OnChatLine(ChatMessage m) => ChatHook(m);
+
+        // ---- Keys ----
+
+        void UpdateKeys(Keyboard kb)
+        {
+            PlayerActions act = PlayerActions.Local;
+            if (act == null) return;
+            if (kb.tabKey.wasPressedThisFrame) CycleTarget();
+            if (kb.qKey.wasPressedThisFrame)
+            {
+                Combatant me = LocalCombatant;
+                if (me != null) act.CmdAutoAttack(!me.Attacking.Value);
+            }
+            if (kb.cKey.wasPressedThisFrame) Toggle(Window.Character);
+            KeysMore(kb);
+
+            Mouse mouse = Mouse.current;
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame && !PointerOverWindow && Camera.main != null)
+            {
+                Ray ray = Camera.main.ScreenPointToRay(mouse.position.ReadValue());
+                foreach (RaycastHit hit in Physics.RaycastAll(ray, 120f, ~0, QueryTriggerInteraction.Collide).OrderBy(h => h.distance))
+                {
+                    if (hit.transform == PlayerCharacter.Local.transform) continue;
+                    var c = hit.collider.GetComponentInParent<Combatant>();
+                    if (c != null) { act.CmdTarget(c.NetworkObject); break; }
+                    if (!hit.collider.isTrigger) break;
+                }
+            }
+        }
+
+        void UpdateWindows()
+        {
+            PlayerCharacter me = PlayerCharacter.Local;
+            if (me == null) return;
+            var motor = me.GetComponent<PlayerMotor>();
+            Combatant c = LocalCombatant;
+            if (motor != null && c != null)
+            {
+                NetworkObject t = c.Target.Value;
+                motor.FaceTarget = c.Attacking.Value && t != null ? t.transform : null;
+            }
+        }
+
+        /// <summary>Tab: the nearest living enemies in front of the camera, cycling outward.</summary>
+        public static Combatant CycleTarget(string onlyId = null, bool nearestOnly = false)
+        {
+            PlayerCharacter me = PlayerCharacter.Local;
+            if (me == null || PlayerActions.Local == null) return null;
+            Vector3 p = me.transform.position;
+            Vector3 fwd = Camera.main != null ? Camera.main.transform.forward : me.transform.forward;
+            fwd.y = 0; fwd.Normalize();
+            List<Combatant> list = Object.FindObjectsByType<Npc>()
+                .Where(n => n.Vitals != null && !n.Vitals.Dead.Value && (onlyId == null || n.DefId.Value == onlyId))
+                .Select(n => n.Combatant)
+                .Where(c => (c.transform.position - p).sqrMagnitude < 45f * 45f)
+                .OrderBy(c =>
+                {
+                    Vector3 to = c.transform.position - p; to.y = 0;
+                    float d = to.magnitude;
+                    bool front = nearestOnly || Vector3.Dot(to.normalized, fwd) > 0.2f;
+                    return (front ? 0f : 1000f) + d;
+                }).ToList();
+            if (list.Count == 0) return null;
+            NetworkObject cur = TargetObject;
+            int i = nearestOnly ? 0 : (list.FindIndex(c => c.NetworkObject == cur) + 1) % list.Count;
+            PlayerActions.Local.CmdTarget(list[i].NetworkObject);
+            return list[i];
+        }
+
+        // ---- Drawing ----
+
+        void DrawGame(PlayerCharacter me)
+        {
+            DrawTarget(me);
+            if (IsOpen(Window.Character)) DrawCharacter(me);
+            DrawMore(me);
+        }
+
+        void DrawTarget(PlayerCharacter me)
+        {
+            NetworkObject t = TargetObject;
+            if (t == null) return;
+            var c = t.GetComponent<Combatant>();
+            if (c == null || c.Vitals == null) return;
+            Rect box = new Rect(Screen.width / 2f - 170, 12, 340, 74);
+            Covers(box);
+            GUI.Box(box, GUIContent.none);
+            int lvl = c.Npc != null ? c.Npc.Level.Value : c.Pc != null ? c.Pc.Level.Value : 1;
+            Con con = CombatRules.Consider(me.Level.Value, lvl);
+            var title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, fontSize = 14 };
+            title.normal.textColor = c.Npc != null ? CombatRules.ConColor(con) : FogWhite;
+            string name = c.Npc != null ? c.Npc.DisplayName : c.Pc != null ? c.Pc.CharacterName.Value : t.name;
+            GUI.Label(new Rect(box.x, box.y + 4, box.width, 20), $"{name}  (level {lvl})", title);
+            string state = c.Vitals.Dead.Value ? "dead" : $"{Mathf.CeilToInt(c.Vitals.HealthFraction * 100)}%";
+            Bar(new Rect(box.x + 10, box.y + 28, box.width - 20, 16), c.Vitals.HealthFraction, DangerRed, state);
+            var small = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 11 };
+            small.normal.textColor = new Color(0.85f, 0.87f, 0.82f);
+            Combatant mine = LocalCombatant;
+            string fx = c.Fx != null ? string.Join(", ", c.Fx.All().Where(e => e.Id != EffectIds.Readying).Select(e => EffectIds.Name(e.Id))) : "";
+            string sub = c.Npc != null ? CombatRules.ConText(con) : "";
+            if (mine != null && mine.Attacking.Value) sub = "attacking  -  " + sub;
+            if (fx.Length > 0) sub += "   [" + fx + "]";
+            GUI.Label(new Rect(box.x, box.y + 48, box.width, 20), sub, small);
+        }
+
+        void DrawCharacter(PlayerCharacter me)
+        {
+            Rect r = new Rect(Screen.width - 330, 90, 310, 300);
+            Covers(r);
+            GUILayout.BeginArea(r, GUI.skin.box);
+            GUILayout.Label($"<b>{me.CharacterName.Value}</b>, level {me.Level.Value} {EraName(me.Era.Value)}");
+            GUILayout.Label($"XP {me.Xp.Value} / {Rules.XpToNext(me.Level.Value)}");
+            Stats baseStats = me.Stats.Value, gear = me.GearStats.Value, eff = me.Effective();
+            int unspent = me.UnspentStats.Value;
+            for (int i = 0; i < 6; i++)
+            {
+                GUILayout.BeginHorizontal();
+                string extra = gear[i] != 0 ? $" (+{gear[i]} gear)" : "";
+                string sick = eff[i] != baseStats[i] + gear[i] ? $"  now {eff[i]}" : "";
+                GUILayout.Label($"{Stats.Names[i]}  {baseStats[i]}{extra}{sick}", GUILayout.Width(220));
+                GUI.enabled = unspent > 0;
+                if (GUILayout.Button("+", GUILayout.Width(30))) PlayerActions.Local?.CmdSpendStat(i);
+                GUI.enabled = true;
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.Label(unspent > 0 ? $"<b>{unspent} stat point{(unspent > 1 ? "s" : "")} to spend</b>" : "No stat points to spend.");
+            GUILayout.Label("STR melee damage, CON health, DEX hit and dodge, INT ability power and resists, WIS energy and Echoes, LUCK crits and flashes.");
+            if (GUILayout.Button("Close (C)")) Close(Window.Character);
+            GUILayout.EndArea();
+        }
+
+        // ---- Bot commands (unattended tests) ----
+
+        IEnumerator BotCommand(string cmd, string[] p)
+        {
+            switch (cmd)
+            {
+                case "target": return BotTarget(p.Length > 1 ? p[1] : null);
+                case "attack": PlayerActions.Local?.CmdAutoAttack(true); return Pause(0.3f);
+                case "fight": return BotFight(p.Length > 1 ? p[1] : null, p.Length > 2 && float.TryParse(p[2], out float s) ? s : 60f);
+                case "spend":
+                    int stat = System.Array.IndexOf(Stats.Names, p.Length > 1 ? p[1].ToUpperInvariant() : "");
+                    if (stat >= 0) PlayerActions.Local?.CmdSpendStat(stat);
+                    return Pause(0.3f);
+            }
+            IEnumerator e = null;
+            BotMoreHook(cmd, p, ref e);
+            return e;
+        }
+
+        static IEnumerator Pause(float s) { yield return new WaitForSeconds(s); }
+
+        partial void BotMoreHook(string cmd, string[] p, ref IEnumerator e);
+
+        IEnumerator BotTarget(string id)
+        {
+            Combatant c = CycleTarget(id, true);
+            Debug.Log("[WaterRoad] bot: target " + (c != null ? $"{c.DisplayName} at {Vector3.Distance(c.transform.position, PlayerCharacter.Local.transform.position):F1}m" : "none"));
+            yield return new WaitForSeconds(0.4f);
+        }
+
+        /// <summary>fight [enemyId] [seconds]: target the nearest, close in, auto-attack until one of us dies.</summary>
+        IEnumerator BotFight(string id, float seconds)
+        {
+            PlayerCharacter me = PlayerCharacter.Local;
+            Combatant c = CycleTarget(id, true);
+            if (c == null) { Debug.Log("[WaterRoad] bot: fight - nothing to fight"); yield break; }
+            yield return new WaitForSeconds(0.3f);
+            PlayerActions.Local.CmdAutoAttack(true);
+            var motor = me.GetComponent<PlayerMotor>();
+            float until = Time.time + seconds;
+            float start = Time.time;
+            while (Time.time < until && c != null && !c.Vitals.Dead.Value && !me.Vitals.Dead.Value)
+            {
+                float d = Vector3.Distance(c.transform.position, me.transform.position);
+                motor.BotGoal = d > 2.2f ? c.transform.position : (Vector3?)null;
+                if (!LocalCombatant.Attacking.Value && Random.value < 0.05f) PlayerActions.Local.CmdAutoAttack(true);
+                BotFightTick(c);
+                yield return null;
+            }
+            motor.BotGoal = null;
+            string result = me.Vitals.Dead.Value ? "died" : c == null || c.Vitals.Dead.Value ? "won" : "timed out";
+            Debug.Log($"[WaterRoad] bot: fight {result} in {Time.time - start:F1}s, hp {me.Vitals.Health.Value}/{me.Vitals.MaxHealth.Value}");
+            yield return new WaitForSeconds(1f);
+        }
+
+        partial void BotFightTick(Combatant target);
     }
 }

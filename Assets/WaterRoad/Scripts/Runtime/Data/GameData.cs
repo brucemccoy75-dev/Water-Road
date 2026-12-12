@@ -8,6 +8,7 @@ namespace WaterRoad.Data
     {
         public EraDef[] eras;
         public ExpertiseDef[] expertises;
+        public EnemyDef[] enemies = Array.Empty<EnemyDef>();
 
         static GameData instance;
         public static GameData Get()
@@ -18,5 +19,6 @@ namespace WaterRoad.Data
 
         public EraDef Era(string id) => Array.Find(eras, e => e.id == id);
         public ExpertiseDef Expertise(string id) => Array.Find(expertises, e => e.id == id);
+        public EnemyDef Enemy(string id) => Array.Find(enemies, e => e.id == id);
     }
 }
