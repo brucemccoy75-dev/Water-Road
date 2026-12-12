@@ -1,0 +1,54 @@
+using System.IO;
+using WaterRoad.Data;
+
+namespace WaterRoad.EditorTools
+{
+    public static partial class ContentTables
+    {
+        static AbilityDef A(string dir, string id, string name, string expertise, int rank, float cost, float ready, float cd,
+            AbilityTarget target, string desc, string icon)
+        {
+            Directory.CreateDirectory(dir + "/Abilities");
+            var a = GameDataBuilder.Asset<AbilityDef>($"{dir}/Abilities/{id}.asset");
+            a.id = id; a.displayName = name; a.expertise = expertise; a.rank = rank; a.cost = cost; a.readying = ready;
+            a.cooldown = cd; a.target = target; a.description = desc; a.iconText = icon;
+            a.range = target == AbilityTarget.Enemy ? 20f : 0f;
+            return a;
+        }
+
+        /// <summary>The design doc's ability table. Costs are a share of the full pool.</summary>
+        public static AbilityDef[] Abilities(string dir)
+        {
+            var taunt = A(dir, "taunt", "Taunt", "building", 1, 0.10f, 0f, 8f, AbilityTarget.Enemy,
+                "Jump to the top of the target's hate list plus 10%; it must attack you for 3 s.", "Ta");
+            taunt.range = 12f;
+            var brace = A(dir, "brace", "Brace", "building", 1, 0.15f, 0f, 20f, AbilityTarget.Self,
+                "Take 30% less damage and block 15% more for 6 s.", "Br");
+            brace.duration = 6f; brace.magnitude = 0.3f;
+            var warcry = A(dir, "warcry", "Warcry", "building", 2, 0.15f, 0f, 30f, AbilityTarget.Self,
+                "Deal 30% more damage but have 20% less armour and block for 10 s; enemies fighting within 10 m turn on you.", "Wc");
+            warcry.duration = 10f; warcry.magnitude = 0.3f; warcry.radius = 10f; warcry.hate = 6f;
+            var wall = A(dir, "quick_wall", "Quick Wall", "building", 2, 0.25f, 1.5f, 30f, AbilityTarget.Self,
+                "Raise a 4 m barricade in front of you for 10 s. It blocks movement and arrows; enemies must go around.", "QW");
+            wall.duration = 10f;
+            var fortify = A(dir, "fortify", "Fortify", "building", 3, 0.40f, 2f, 60f, AbilityTarget.Self,
+                "Everyone within 10 m gets +25% armour and resists for 15 s.", "Fo");
+            fortify.duration = 15f; fortify.magnitude = 0.25f; fortify.radius = 10f;
+
+            var spark = A(dir, "spark", "Spark", "electronics", 1, 0.10f, 1f, 6f, AbilityTarget.Enemy,
+                "Shock damage to one target.", "Sp");
+            spark.damageType = DamageType.Shock; spark.damageMin = 7; spark.damageMax = 12;
+            var snare = A(dir, "galvanic_snare", "Galvanic Snare", "electronics", 1, 0.20f, 1.5f, 20f, AbilityTarget.Enemy,
+                "Root the target for 6 s (damage can break it after 2 s) and pull its attention to you.", "GS");
+            snare.damageType = DamageType.Shock; snare.duration = 6f; snare.hate = 8f;
+            var lamp = A(dir, "lamp_of_clarity", "Lamp of Clarity", "electronics", 2, 0.25f, 2f, 45f, AbilityTarget.Self,
+                "Set down a lamp for 15 s: everyone within 8 m regains energy twice as fast and resists shock. Its light shows hidden things.", "La");
+            lamp.duration = 15f; lamp.radius = 8f; lamp.magnitude = 1f;
+            var arc = A(dir, "arc_chain", "Arc Chain", "electronics", 3, 0.40f, 2.5f, 30f, AbilityTarget.Enemy,
+                "Shock damage to up to 3 enemies within 8 m of each other; the first is stunned for 2 s.", "AC");
+            arc.damageType = DamageType.Shock; arc.damageMin = 10; arc.damageMax = 16; arc.duration = 2f; arc.radius = 8f;
+
+            return new[] { taunt, brace, warcry, wall, fortify, spark, snare, lamp, arc };
+        }
+    }
+}

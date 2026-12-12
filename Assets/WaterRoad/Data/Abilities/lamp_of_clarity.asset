@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 291dda983fc095c4a964e05b9ea20588, type: 3}
+  m_Name: lamp_of_clarity
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.AbilityDef
+  id: lamp_of_clarity
+  displayName: Lamp of Clarity
+  expertise: electronics
+  rank: 2
+  cost: 0.25
+  readying: 2
+  cooldown: 45
+  target: 0
+  range: 0
+  damageType: 0
+  damageMin: 0
+  damageMax: 0
+  duration: 15
+  magnitude: 1
+  radius: 8
+  hate: 0
+  iconText: La
+  description: 'Set down a lamp for 15 s: everyone within 8 m regains energy twice
+    as fast and resists shock. Its light shows hidden things.'

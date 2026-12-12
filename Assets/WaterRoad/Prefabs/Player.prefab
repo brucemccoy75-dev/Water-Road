@@ -437,9 +437,9 @@ MonoBehaviour:
   _networkObjectCache: {fileID: 0}
   Gear:
     WeaponName: bare hands
-    Min: 2
-    Max: 5
-    Delay: 2.6
+    Min: 3
+    Max: 7
+    Delay: 2.4
     Range: 2.8
     Ranged: 0
     Type: 0

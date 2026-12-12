@@ -23,6 +23,7 @@ namespace WaterRoad.Server
             combatHooked = true;
             CombatEvents.Tell = (c, text) => { if (c != null && c.IsPlayer) Tell(SessionOf(c), text, ChatKind.Combat); };
             CombatEvents.Swung = OnSwung;
+            CombatEvents.Hit = OnHitSystems;
             Npc.Killed += OnNpcKilled;
         }
 

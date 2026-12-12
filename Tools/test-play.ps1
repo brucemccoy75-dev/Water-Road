@@ -25,6 +25,12 @@ $tests = @{
     @('moss', 'dave:river012', 'Moss:modern:electronics',
       "wait 4; say /tp 326 490; wait 3; say /join; wait 3; fight feral_boar 70; client; say /level 5; say /tp 780 380; wait 2; say /spawn grey_wolf 4; wait 1; target grey_wolf; attack; wait 4; shot $logs\m4-moss-wolves.png; say /spawn grey_wolf 4; wait 4; say /npcs; walk 700 380 20; wait 6; say /npcs; client; say /status; quit")
   )
+  'm5' = @(
+    @('kit', 'erin:river345', 'Kit:stone_age:building',
+      "wait 2; view; say /tp 236 516; wait 2; talk builder; choose abilities; wait 1; shot $logs\m5-kit-builder.png; choose back; choose bye; say /tp 322 486; wait 3; fightwith feral_boar 70 taunt,brace; say /level 4; say /tp 236 516; wait 2; talk builder; choose train; view; talk tinkerer; choose learn; say /tp 300 470; wait 2; say /spawn river_eel 1; wait 1; target river_eel; say /kill; wait 1; say /spawn river_eel 1; wait 1; target river_eel; say /kill; wait 1; say /spawn river_eel 1; wait 1; target river_eel; say /kill; wait 1; say /tp 236 516; wait 2; talk tinkerer; choose learn; talk tinkerer; choose train; view; say /ranks; say /tp 330 490; wait 2; say /spawn feral_boar 3; wait 1; fightwith feral_boar 60 spark,quick_wall,warcry,taunt,brace; say /ranks; client; quit"),
+    @('lux', 'fran:river678', 'Lux:modern:electronics',
+      "wait 3; view; say /tp 326 490; wait 3; fightwith feral_boar 70 spark,galvanic_snare; say /level 6; say /tp 240 516; wait 2; talk tinkerer; choose train; talk tinkerer; choose train; view; say /tp 640 520; wait 2; say /spawn grey_wolf 3; say /spawn grey_wolf 3; say /spawn grey_wolf 3; wait 2; use lamp_of_clarity; wait 3; say /energy; target grey_wolf; use arc_chain; wait 3; shot $logs\m5-lux-arc.png; fightwith grey_wolf 60 spark,galvanic_snare,arc_chain; client; say /status; quit")
+  )
 }
 
 $bots = $tests[$Test]

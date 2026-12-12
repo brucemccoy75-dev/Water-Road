@@ -20,6 +20,8 @@ namespace WaterRoad
         public static event Action<string, string> Died;          // flash title, flash text (empty if no flash)
         public static event Action<string, string> Dialog;        // speaker, text with options
         public static event Action<byte[]> StateArrived;          // serialized PlayerView (inventory, quests...)
+        public static event Action<string, float> Cooldown;
+        public static event Action<string, float> Readying;
 
         public override void OnStartClient()
         {
@@ -65,6 +67,10 @@ namespace WaterRoad
         [TargetRpc] public void TargetToast(NetworkConnection conn, string text) => Toast?.Invoke(text);
         [TargetRpc] public void TargetDied(NetworkConnection conn, string flashTitle, string flashText) => Died?.Invoke(flashTitle, flashText);
         [TargetRpc] public void TargetDialog(NetworkConnection conn, string speaker, string text) => Dialog?.Invoke(speaker, text);
-        [TargetRpc] public void TargetState(NetworkConnection conn, byte[] view) => StateArrived?.Invoke(view);
+        [TargetRpc] public void TargetState(NetworkConnection conn, byte[] view) { WaterRoad.Data.PlayerView.Receive(view); StateArrived?.Invoke(view); }
+        /// <summary>An ability (or the global cooldown, id "") went on cooldown for this many seconds.</summary>
+        [TargetRpc] public void TargetCooldown(NetworkConnection conn, string id, float seconds) => Cooldown?.Invoke(id, seconds);
+        /// <summary>Readying bar: name and seconds; 0 seconds clears it (fired or interrupted).</summary>
+        [TargetRpc] public void TargetReadying(NetworkConnection conn, string name, float seconds) => Readying?.Invoke(name, seconds);
     }
 }

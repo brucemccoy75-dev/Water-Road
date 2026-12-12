@@ -127,6 +127,8 @@ namespace WaterRoad.Combat
             Sitting.Value = sit;
         }
 
+        StatusEffects fx;
+
         private void Update()
         {
             if (!IsServerInitialized || Dead.Value) return;
@@ -137,6 +139,13 @@ namespace WaterRoad.Combat
             float hRate = atMonolith ? RegenAtMonolith : InCombat.Value ? RegenInCombat : RegenOutOfCombat;
             float eRate = atMonolith ? RegenAtMonolith : InCombat.Value ? EnergyInCombat : EnergyOutOfCombat;
             if (Sitting.Value) { hRate *= SitMultiplier; eRate *= SitMultiplier; }
+            if (fx == null) fx = GetComponent<StatusEffects>();
+            if (fx != null)
+            {
+                float rec = fx.Magnitude(EffectIds.RationRecovery);   // Recovery ration: +50% health and energy regen
+                hRate *= 1f + rec; eRate *= 1f + rec;
+                eRate *= 1f + fx.Magnitude(EffectIds.Lamp);           // Lamp of Clarity
+            }
 
             if (Health.Value < MaxHealth.Value)
             {

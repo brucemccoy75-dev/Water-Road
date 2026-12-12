@@ -58,6 +58,8 @@ namespace WaterRoad.EditorTools
             data.eras = new[] { stone, modern };
             data.expertises = new[] { building, electronics };
             data.enemies = ContentTables.Enemies(Dir);
+            data.abilities = ContentTables.Abilities(Dir);
+            foreach (var a in data.abilities) EditorUtility.SetDirty(a);
             BuildMoreContent(data);
 
             foreach (Object o in new Object[] { stone, modern, building, electronics, data }) EditorUtility.SetDirty(o);

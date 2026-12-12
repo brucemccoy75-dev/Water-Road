@@ -205,23 +205,23 @@ namespace WaterRoad
         {
             StatusEffects fx = me.Effects;
             if (fx == null) return;
-            float x = 310;
+            float x = 20;
             foreach (EffectState e in fx.All())
             {
                 if (e.Id == EffectIds.Readying) continue;
                 float left = fx.Remaining(e);
                 string time = left < 0 ? "" : left >= 60 ? $"{Mathf.CeilToInt(left / 60f)}m" : $"{Mathf.CeilToInt(left)}s";
                 string mag = e.Id == EffectIds.Rebirth ? $" -{e.Magnitude:P0}" : "";
-                Rect r = new Rect(x, 12, 120, 40);
+                Rect r = new Rect(x, 134, 112, 38);
                 Fill(r, EffectIds.IsHarmful(e.Id) ? new Color(0.45f, 0.18f, 0.14f, 0.8f) : new Color(0.18f, 0.3f, 0.22f, 0.8f));
                 GUI.Label(new Rect(r.x + 4, r.y + 2, r.width - 8, r.height), $"{EffectIds.Name(e.Id)}{mag}\n{time}");
-                x += 124;
+                x += 116;
             }
         }
 
         void DrawPrompt(PlayerCharacter me)
         {
-            if (me.Vitals.Dead.Value) return;
+            if (me.Vitals.Dead.Value || IsOpen(Window.Dialog)) return;
             IInteractable i = Interactables.Nearest(me.transform.position);
             if (i == null) return;
             string prompt = i.Prompt;

@@ -167,6 +167,7 @@ namespace WaterRoad
         {
             Rect r = new Rect(Screen.width - 330, 90, 310, 300);
             Covers(r);
+            Fill(r, new Color(0.07f, 0.08f, 0.09f, 0.88f));
             GUILayout.BeginArea(r, GUI.skin.box);
             GUILayout.Label($"<b>{me.CharacterName.Value}</b>, level {me.Level.Value} {EraName(me.Era.Value)}");
             GUILayout.Label($"XP {me.Xp.Value} / {Rules.XpToNext(me.Level.Value)}");
@@ -233,7 +234,7 @@ namespace WaterRoad
             while (Time.time < until && c != null && !c.Vitals.Dead.Value && !me.Vitals.Dead.Value)
             {
                 float d = Vector3.Distance(c.transform.position, me.transform.position);
-                motor.BotGoal = d > 2.2f ? c.transform.position : (Vector3?)null;
+                motor.BotGoal = d > 2.2f && readyName == null ? c.transform.position : (Vector3?)null;
                 if (!LocalCombatant.Attacking.Value && Random.value < 0.05f) PlayerActions.Local.CmdAutoAttack(true);
                 BotFightTick(c);
                 yield return null;

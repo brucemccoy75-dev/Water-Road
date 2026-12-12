@@ -59,3 +59,16 @@ over 14 m/s; a respawn restores full health and energy; rations and Rebirth Sick
 Design calls where the doc was silent: bare hands hit 3-7 every 2.4 s (everyone starts with a real weapon from milestone 6, so this only matters unarmed); NPC health 28 x (1 + 0.85 per level), NPC damage x (1 + 0.25 per level); a dead player drops off every hate list at once.
 
 Test: `Tools\test-play.ps1 -Test m4` - two bots group up, fight boars (XP split 6/6 for a shared kill), level up, spend stats, one fights a wolf and wins at 25/90, the other gets surrounded by a wolf pack and dies.
+
+## Milestone 5: expertise, abilities and trainers
+
+- **Abilities** are `AbilityDef` assets with the design doc's table (cost as a share of the pool, readying, cooldown): Building has Taunt, Brace (rank 1), Warcry, Quick Wall (rank 2), Fortify (rank 3); Electronics has Spark, Galvanic Snare (rank 1), Lamp of Clarity (rank 2), Arc Chain (rank 3). The server does each one (`GameServer.Abilities.cs`): the 1.2 s global cooldown, cooldowns, readying with a CON interrupt check when hit, resist checks and immunities on control effects (full, half duration, resisted), hate bursts, Snare breaking on damage after 2 s. Quick Wall puts down a barricade that carves the navmesh for 10 s; the Lamp is a placed light that doubles energy regen and adds shock resist within 8 m for 15 s.
+- **Ranks**: one expertise point per level. Ranks 1, 2, 3 cost 1, 2, 3 points and are trained at the trainer of that expertise. A level 10 character has 10 points: master one expertise (6) and reach rank 2 in the other (3), with one to spare.
+- **Trainers** in the village: Maud Ashby the Builder (west, by a half-built wall) and Tomas Reyes the Tinkerer (east, at a bench of salvaged copper). Talk with E; they explain their abilities, train ranks, and teach the other expertise.
+- **Learning the other expertise**: the trainer's task first (Builder: kill four feral boars; Tinkerer: kill three river eels), then it starts at rank 0 and rank 1 costs a point. Milestone 6 adds materials to the task.
+- **HUD**: hotbar of six (keys 1-6, click to use), cooldown shading, a readying bar, the expertise window (K: ranks, points, put abilities on slots), the talk window.
+- Dev commands: `/ranks`, `/rank expertise n`, `/energy`.
+
+Design calls: your starting expertise is rank 1 from the start (the level 1 point), so everyone has two abilities on waking; moving more than a metre while readying cancels it; a failed readying locks that ability for 2 s; the hotbar fills itself with new abilities until you clear a slot; the trainers' learning tasks are kills until items exist.
+
+Test: `Tools\test-play.ps1 -Test m5` - a Builder taunts and braces through a boar fight, trains rank 2, does the Tinkerer's eel task, learns Electronics and trains rank 1; an Electronics bot snares and sparks a boar, trains to rank 3, sets down a lamp and arc-chains three wolves.
