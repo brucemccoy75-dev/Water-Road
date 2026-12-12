@@ -782,8 +782,10 @@ namespace WaterRoad
         {
             if (bodyFont != null) return bodyFont;
             // Unity's built-in face (a regular-weight sans). An OS font made at runtime drew no text at all in the player.
-            bodyFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (bodyFont == null) bodyFont = Resources.Load<Font>("Fonts/NunitoSans");
+            // Nunito Sans at weight 500, cut from the variable file as a static font (Unity draws a
+            // variable font at its default weight, which for Nunito Sans is 200, far too thin).
+            bodyFont = Resources.Load<Font>("Fonts/NunitoSans-Medium");
+            if (bodyFont == null) bodyFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             return bodyFont;
         }
 

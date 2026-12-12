@@ -1,7 +1,7 @@
 /* Water Road HUD. Two voices: warm riverbank glass for everything human, and the cold cyan
    "system" voice (.sys) for anything the architect AI touches. Colours from the UI kit. */
 
-.root { position: absolute; left: 0; top: 0; right: 0; bottom: 0; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+.root { position: absolute; left: 0; top: 0; right: 0; bottom: 0; text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.85); }
 
 .glass {
     background-color: rgba(22, 18, 16, 0.88);

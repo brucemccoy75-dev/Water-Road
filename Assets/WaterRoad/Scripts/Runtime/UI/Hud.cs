@@ -171,11 +171,10 @@ namespace WaterRoad
                     DrawChat();
                 }
                 // The windows are drawn at the player's size (and follow the screen's height).
-                Matrix4x4 old = GUI.matrix;
-                float gs = Modern ? GuiScale : 1f;
-                if (Modern) GUI.matrix = Matrix4x4.Scale(new Vector3(gs, gs, 1f));
+                // The windows are laid out in points and drawn in pixels (Hud.Scale.cs), so text is sharp.
+                Z = Modern ? GuiScale : 1f;
                 DrawGame(me);
-                GUI.matrix = old;
+                Z = 1f;
                 if (!Modern) DrawToast();
             }
             DrawFade();
@@ -201,7 +200,7 @@ namespace WaterRoad
         {
             Color old = GUI.color;
             GUI.color = c;
-            GUI.DrawTexture(r, white);
+            GUI.DrawTexture(S(r), white);
             GUI.color = old;
         }
 

@@ -168,26 +168,26 @@ namespace WaterRoad
         void DrawCharacter(PlayerCharacter me)
         {
             Rect r = Win(Window.Character, new Rect(SW - 330, 90, 310, 300));
-            GUILayout.BeginArea(r, GUI.skin.box);
-            GUILayout.Label($"<b>{me.CharacterName.Value}</b>, level {me.Level.Value} {EraName(me.Era.Value)}");
-            GUILayout.Label($"XP {me.Xp.Value} / {Rules.XpToNext(me.Level.Value)}");
+            UL.BeginArea(r, UI.skin.box);
+            UL.Label($"<b>{me.CharacterName.Value}</b>, level {me.Level.Value} {EraName(me.Era.Value)}");
+            UL.Label($"XP {me.Xp.Value} / {Rules.XpToNext(me.Level.Value)}");
             Stats baseStats = me.Stats.Value, gear = me.GearStats.Value, eff = me.Effective();
             int unspent = me.UnspentStats.Value;
             for (int i = 0; i < 6; i++)
             {
-                GUILayout.BeginHorizontal();
+                UL.BeginHorizontal();
                 string extra = gear[i] != 0 ? $" (+{gear[i]} gear)" : "";
                 string sick = eff[i] != baseStats[i] + gear[i] ? $"  now {eff[i]}" : "";
-                GUILayout.Label($"{Stats.Names[i]}  {baseStats[i]}{extra}{sick}", GUILayout.Width(220));
-                GUI.enabled = unspent > 0;
-                if (GUILayout.Button("+", GUILayout.Width(30))) PlayerActions.Local?.CmdSpendStat(i);
-                GUI.enabled = true;
-                GUILayout.EndHorizontal();
+                UL.Label($"{Stats.Names[i]}  {baseStats[i]}{extra}{sick}", UL.Width(220));
+                UI.enabled = unspent > 0;
+                if (UL.Button("+", UL.Width(30))) PlayerActions.Local?.CmdSpendStat(i);
+                UI.enabled = true;
+                UL.EndHorizontal();
             }
-            GUILayout.Label(unspent > 0 ? $"<b>{unspent} stat point{(unspent > 1 ? "s" : "")} to spend</b>" : "No stat points to spend.");
-            GUILayout.Label("STR melee damage, CON health, DEX hit, dodge and jump, INT ability power and resists, WIS energy and Echoes, LUCK crits and flashes.");
-            if (GUILayout.Button("Close (C)")) Close(Window.Character);
-            GUILayout.EndArea();
+            UL.Label(unspent > 0 ? $"<b>{unspent} stat point{(unspent > 1 ? "s" : "")} to spend</b>" : "No stat points to spend.");
+            UL.Label("STR melee damage, CON health, DEX hit, dodge and jump, INT ability power and resists, WIS energy and Echoes, LUCK crits and flashes.");
+            if (UL.Button("Close (C)")) Close(Window.Character);
+            UL.EndArea();
         }
 
         // ---- Bot commands (unattended tests) ----

@@ -36,10 +36,10 @@ namespace WaterRoad
             Rect r = Win(Window.Bag, new Rect(SW - 760, 90, 740, 560));
             Event e = Event.current;
             cells.Clear();
-            GUI.Box(r, GUIContent.none);
-            var title = new GUIStyle(GUI.skin.label) { richText = true };
-            GUI.Label(new Rect(r.x + 12, r.y + 4, r.width - 120, 22), $"<b><color=#FFD27A>Gear and bag</color></b>   <size=13>{me.CharacterName.Value}, level {me.Level.Value}   bag {v.bag.Count}/24</size>", title);
-            if (GUI.Button(new Rect(r.xMax - 86, r.y + 4, 78, 22), "Close (I)")) Close(Window.Bag);
+            UI.Box(r, GUIContent.none);
+            var title = new GUIStyle(UI.skin.label) { richText = true };
+            UI.Label(new Rect(r.x + 12, r.y + 3, r.width - 120, 28), $"<b><color=#FFD27A>Gear and bag</color></b>   <size=13>{me.CharacterName.Value}, level {me.Level.Value}   bag {v.bag.Count}/24</size>", title);
+            if (UI.Button(new Rect(r.xMax - 86, r.y + 4, 78, 22), "Close (I)")) Close(Window.Bag);
 
             const float foot = 62f;
             Rect body = new Rect(r.x + 10, r.y + 32, r.width - 20, r.height - 32 - foot);
@@ -65,11 +65,11 @@ namespace WaterRoad
 
             // Totals under the figure's feet
             Combatant mine = LocalCombatant;
-            var small = new GUIStyle(GUI.skin.label) { fontSize = 13, alignment = TextAnchor.LowerCenter, richText = true, wordWrap = true };
+            var small = new GUIStyle(UI.skin.label) { fontSize = 13, alignment = TextAnchor.LowerCenter, richText = true, wordWrap = true };
             small.normal.textColor = Muted;
             ItemDef wpn = gd.Item(v.equipped.FirstOrDefault(x => x.slot == "eq:MainHand").item);
             int armour = v.equipped.Sum(x => gd.Item(x.item) != null ? gd.Item(x.item).armour : 0);
-            GUI.Label(new Rect(fig.x, fig.yMax - 36, fig.width, 34), $"Armour {armour}\n{(wpn != null ? $"{wpn.Dps:0.0} dps" : "bare hands")}", small);
+            UI.Label(new Rect(fig.x, fig.yMax - 36, fig.width, 34), $"Armour {armour}\n{(wpn != null ? $"{wpn.Dps:0.0} dps" : "bare hands")}", small);
 
             // ---- The bag: 4 by 6 ----
             const int cols = 4, rows = 6;
@@ -83,16 +83,16 @@ namespace WaterRoad
             }
 
             // ---- Mouse: press, drag, drop, click, right-click ----
-            Cell over = cells.FirstOrDefault(x => x.rect.Contains(e.mousePosition));
+            Cell over = cells.FirstOrDefault(x => x.rect.Contains(MouseP));
             if (e.type == EventType.MouseDown && over.slot != null)
             {
                 if (e.button == 1 && over.def != null) { Quick(over); e.Use(); }
-                else if (e.button == 0 && over.def != null) { pressSlot = over.slot; pressAt = e.mousePosition; dragging = false; e.Use(); }
+                else if (e.button == 0 && over.def != null) { pressSlot = over.slot; pressAt = MouseP; dragging = false; e.Use(); }
                 else if (e.button == 0) selectedSlot = null;
             }
             else if (e.type == EventType.MouseDrag && pressSlot != null)
             {
-                if ((e.mousePosition - pressAt).sqrMagnitude > 36f) dragging = true;
+                if ((MouseP - pressAt).sqrMagnitude > 36f) dragging = true;
                 e.Use();
             }
             else if (e.rawType == EventType.MouseUp && pressSlot != null)
@@ -110,40 +110,40 @@ namespace WaterRoad
             // ---- Foot: what is selected, and what you can do with it ----
             Cell sel = selectedSlot != null ? Find(v, gd, selectedSlot) : default;
             Rect footR = new Rect(r.x + 12, r.yMax - foot + 4, r.width - 40, foot - 10);
-            GUILayout.BeginArea(footR);
+            UL.BeginArea(footR);
             if (sel.def != null)
             {
-                GUILayout.Label($"<b>{sel.def.displayName}</b>{(sel.count > 1 ? $" x{sel.count}" : "")}   <size=13>{KindLine(sel.def)}</size>");
-                GUILayout.BeginHorizontal();
+                UL.Label($"<b>{sel.def.displayName}</b>{(sel.count > 1 ? $" x{sel.count}" : "")}   <size=13>{KindLine(sel.def)}</size>");
+                UL.BeginHorizontal();
                 if (sel.slot.StartsWith("eq:"))
                 {
-                    if (GUILayout.Button("Take off", GUILayout.Width(90))) { PlayerActions.Local?.CmdItem("unequip", sel.slot, null); selectedSlot = null; }
+                    if (UL.Button("Take off", UL.Width(90))) { PlayerActions.Local?.CmdItem("unequip", sel.slot, null); selectedSlot = null; }
                 }
                 else
                 {
                     string use = sel.def.Equippable ? "Equip" : sel.def.kind == ItemKind.Material || sel.def.kind == ItemKind.Quest ? null : sel.def.kind == ItemKind.Curious ? "Examine" : "Use";
-                    if (use != null && GUILayout.Button(use, GUILayout.Width(90))) { PlayerActions.Local?.CmdItem("use", sel.slot, null); if (sel.def.Equippable) selectedSlot = null; }
+                    if (use != null && UL.Button(use, UL.Width(90))) { PlayerActions.Local?.CmdItem("use", sel.slot, null); if (sel.def.Equippable) selectedSlot = null; }
                     if (sel.def.kind == ItemKind.Ration || sel.def.kind == ItemKind.Battery || sel.def.kind == ItemKind.Placeable)
-                        if (GUILayout.Button("To hotbar", GUILayout.Width(90)))
+                        if (UL.Button("To hotbar", UL.Width(90)))
                         {
                             int free = System.Array.IndexOf(v.hotbar, "");
                             PlayerActions.Local?.CmdSetHotbar(free >= 0 ? free : 5, "item:" + sel.def.id);
                         }
-                    if (GUILayout.Button("Give to target", GUILayout.Width(120))) PlayerActions.Local?.CmdItem("give", sel.slot, null);
-                    if (GUILayout.Button("Throw away", GUILayout.Width(100))) { PlayerActions.Local?.CmdItem("destroy", sel.slot, null); selectedSlot = null; }
+                    if (UL.Button("Give to target", UL.Width(120))) PlayerActions.Local?.CmdItem("give", sel.slot, null);
+                    if (UL.Button("Throw away", UL.Width(100))) { PlayerActions.Local?.CmdItem("destroy", sel.slot, null); selectedSlot = null; }
                 }
-                GUILayout.EndHorizontal();
+                UL.EndHorizontal();
             }
-            else GUILayout.Label("<size=14>Drag an item onto a socket to wear it, or onto a bag slot to move it or take it off.\nRight-click or double-click to wear, use or take off. Click to select.</size>");
-            GUILayout.EndArea();
+            else UL.Label("<size=14>Drag an item onto a socket to wear it, or onto a bag slot to move it or take it off.\nRight-click or double-click to wear, use or take off. Click to select.</size>");
+            UL.EndArea();
 
             // ---- On top: the dragged item, or the tooltip ----
             if (dragging && held != null)
             {
                 float d = Mathf.Min(s, 56f);
-                Tile(new Rect(e.mousePosition.x - d / 2, e.mousePosition.y - d / 2, d, d), held, 0, 0.9f);
+                Tile(new Rect(MouseP.x - d / 2, MouseP.y - d / 2, d, d), held, 0, 0.9f);
             }
-            else if (over.def != null && pressSlot == null) Tooltip(v, gd, over, e.mousePosition);
+            else if (over.def != null && pressSlot == null) Tooltip(v, gd, over, MouseP);
             else if (BotHover != null)
             {
                 Cell h = cells.FirstOrDefault(x => x.slot == BotHover);   // test scripts: show a slot's tooltip
@@ -190,7 +190,7 @@ namespace WaterRoad
         {
             cells.Add(new Cell { rect = at, slot = slot, def = d, count = count });
             if (Event.current.type != EventType.Repaint) return;
-            bool hover = at.Contains(Event.current.mousePosition);
+            bool hover = at.Contains(MouseP);
             Color edge = invite ? HudGold : selectedSlot == slot ? HudGold : hover ? new Color(0.96f, 0.92f, 0.85f, 0.55f) : new Color(0.96f, 0.92f, 0.85f, 0.16f);
             Fill(at, edge);
             Fill(new Rect(at.x + 1, at.y + 1, at.width - 2, at.height - 2), new Color(0.05f, 0.04f, 0.04f, 0.92f));
@@ -198,9 +198,9 @@ namespace WaterRoad
             if (d != null && !(dragging && pressSlot == slot)) Tile(at, d, count, 1f);
             else if (emptyLabel != null)
             {
-                var st = new GUIStyle(GUI.skin.label) { fontSize = at.width < 44 ? 11 : 12, alignment = TextAnchor.MiddleCenter, wordWrap = true };
+                var st = new GUIStyle(UI.skin.label) { fontSize = at.width < 44 ? 11 : 12, alignment = TextAnchor.MiddleCenter, wordWrap = true };
                 st.normal.textColor = Muted;
-                GUI.Label(at, emptyLabel, st);
+                UI.Label(at, emptyLabel, st);
             }
         }
 
@@ -212,20 +212,20 @@ namespace WaterRoad
             Fill(new Rect(at.x + 3, at.yMax - 3 - (at.height - 6) * 0.45f, at.width - 6, (at.height - 6) * 0.45f), new Color(0f, 0f, 0f, 0.28f * alpha));
             if (d.rare) { Fill(new Rect(at.x + 3, at.y + 3, at.width - 6, 2), new Color(0.37f, 0.95f, 1f, alpha)); }
             bool roomy = at.width >= 58;
-            var big = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(at.width * (roomy ? 0.3f : 0.36f)), fontStyle = FontStyle.Bold, alignment = roomy ? TextAnchor.UpperCenter : TextAnchor.MiddleCenter };
+            var big = new GUIStyle(UI.skin.label) { fontSize = Mathf.RoundToInt(at.width * (roomy ? 0.3f : 0.36f)), fontStyle = FontStyle.Bold, alignment = roomy ? TextAnchor.UpperCenter : TextAnchor.MiddleCenter };
             big.normal.textColor = new Color(1f, 0.97f, 0.9f, alpha);
-            GUI.Label(new Rect(at.x, at.y + (roomy ? 4 : 0), at.width, at.height), Short(d.displayName), big);
+            UI.Label(new Rect(at.x, at.y + (roomy ? 4 : 0), at.width, at.height), Short(d.displayName), big);
             if (roomy)
             {
-                var nm = new GUIStyle(GUI.skin.label) { fontSize = 13, alignment = TextAnchor.LowerCenter, wordWrap = true, clipping = TextClipping.Clip };
+                var nm = new GUIStyle(UI.skin.label) { fontSize = 13, alignment = TextAnchor.LowerCenter, wordWrap = true, clipping = TextClipping.Clip };
                 nm.normal.textColor = new Color(0.96f, 0.92f, 0.85f, 0.92f * alpha);
-                GUI.Label(new Rect(at.x + 3, at.y + at.height * 0.42f, at.width - 6, at.height * 0.58f - 4), d.displayName, nm);
+                UI.Label(new Rect(at.x + 3, at.y + at.height * 0.42f, at.width - 6, at.height * 0.58f - 4), d.displayName, nm);
             }
             if (count > 1)
             {
-                var n = new GUIStyle(GUI.skin.label) { fontSize = 13, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperRight };
+                var n = new GUIStyle(UI.skin.label) { fontSize = 13, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperRight };
                 n.normal.textColor = HudGold;
-                GUI.Label(new Rect(at.x, at.y + 3, at.width - 5, 16), count.ToString(), n);
+                UI.Label(new Rect(at.x, at.y + 3, at.width - 5, 16), count.ToString(), n);
             }
         }
 
@@ -321,18 +321,18 @@ namespace WaterRoad
         void Tooltip(PlayerView v, GameData gd, Cell c, Vector2 mouse)
         {
             if (Event.current.type != EventType.Repaint) return;
-            var st = new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true, fontSize = 15, padding = new RectOffset(0, 0, 0, 0) };
+            var st = new GUIStyle(UI.skin.label) { richText = true, wordWrap = true, fontSize = 15, padding = new RectOffset(0, 0, 0, 0) };
             st.normal.textColor = BagSand;
             string text = TooltipText(v, gd, c);
             const float w = 360f;
-            float h = st.CalcHeight(new GUIContent(text), w - 24f) + 20f;
+            float h = UI.CalcHeight(st, text, w - 24f) + 20f;
             float x = mouse.x + 18f, y = mouse.y + 14f;
             if (x + w > SW - 6f) x = mouse.x - w - 12f;
             if (y + h > SH - 6f) y = Mathf.Max(6f, SH - 6f - h);
             Rect box = new Rect(x, y, w, h);
             Fill(box, c.def.rare ? new Color(0.37f, 0.95f, 1f, 0.7f) : new Color(1f, 0.82f, 0.48f, 0.55f));
             Fill(new Rect(box.x + 1, box.y + 1, box.width - 2, box.height - 2), new Color(0.07f, 0.055f, 0.05f, 1f));
-            GUI.Label(new Rect(box.x + 12, box.y + 10, w - 24f, h - 20f), text, st);
+            UI.Label(new Rect(box.x + 12, box.y + 10, w - 24f, h - 20f), text, st);
         }
     }
 }

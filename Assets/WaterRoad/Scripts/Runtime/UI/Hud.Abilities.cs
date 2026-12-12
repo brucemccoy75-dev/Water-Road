@@ -139,9 +139,9 @@ namespace WaterRoad
             float w = 6 * size + 5 * gap;
             float x0 = Screen.width / 2f - w / 2f, y = Screen.height - size - 34;
             Covers(new Rect(x0, y, w, size));
-            var face = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 18, fontStyle = FontStyle.Bold };
-            var small = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerCenter, fontSize = 13, wordWrap = false, clipping = TextClipping.Clip };
-            var key = new GUIStyle(GUI.skin.label) { fontSize = 13 };
+            var face = new GUIStyle(UI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 18, fontStyle = FontStyle.Bold };
+            var small = new GUIStyle(UI.skin.label) { alignment = TextAnchor.LowerCenter, fontSize = 13, wordWrap = false, clipping = TextClipping.Clip };
+            var key = new GUIStyle(UI.skin.label) { fontSize = 13 };
             int energy = me.Vitals != null ? me.Vitals.Energy.Value : 0, maxE = me.Vitals != null ? me.Vitals.MaxEnergy.Value : 1;
             for (int i = 0; i < 6; i++)
             {
@@ -159,20 +159,20 @@ namespace WaterRoad
                     Color c = d == null ? Gold : d.expertise == "electronics" ? new Color(0.37f, 0.75f, 1f) : d.expertise == "echo" ? new Color(0.37f, 0.89f, 0.88f) : new Color(0.89f, 0.66f, 0.3f);
                     if (!affordable) c = Color.Lerp(c, Color.gray, 0.7f);
                     face.normal.textColor = c;
-                    if (cdLeft <= 1.2f) GUI.Label(r, f, face);
+                    if (cdLeft <= 1.2f) UI.Label(r, f, face);
                     small.normal.textColor = new Color(0.85f, 0.87f, 0.82f);
-                    GUI.Label(new Rect(r.x, r.y, r.width, r.height - 1), name, small);
+                    UI.Label(new Rect(r.x, r.y, r.width, r.height - 1), name, small);
                     float left = d != null ? CooldownLeft(d.id) : 0f;
                     if (left > 0.05f)
                     {
                         float len = cooldownLengths.TryGetValue(d.id, out float l) && cooldownEnds[d.id] - Time.time >= left - 0.01f ? l : 1.2f;
                         float frac = Mathf.Clamp01(left / Mathf.Max(0.1f, len));
                         Fill(new Rect(r.x, r.y + r.height * (1 - frac), r.width, r.height * frac), new Color(0, 0, 0, 0.55f));
-                        if (left > 1.2f) { face.normal.textColor = FogWhite; GUI.Label(r, Mathf.CeilToInt(left).ToString(), face); }
+                        if (left > 1.2f) { face.normal.textColor = FogWhite; UI.Label(r, Mathf.CeilToInt(left).ToString(), face); }
                     }
                 }
-                GUI.Label(new Rect(r.x + 3, r.y + 1, 20, 14), (i + 1).ToString(), key);
-                if (GUI.Button(r, GUIContent.none, GUIStyle.none))
+                UI.Label(new Rect(r.x + 3, r.y + 1, 20, 14), (i + 1).ToString(), key);
+                if (GUI.Button(S(r), GUIContent.none, GUIStyle.none))
                 {
                     if (pickingSlot >= 0) pickingSlot = i;
                     else PlayerActions.Local?.CmdUseSlot(i);
@@ -194,39 +194,39 @@ namespace WaterRoad
             PlayerView v = PlayerView.Current;
             GameData gd = GameData.Get();
             Rect r = Win(Window.Expertise, new Rect(20, 180, 380, Mathf.Min(SH - 260, 470)));
-            GUILayout.BeginArea(r, GUI.skin.box);
-            GUILayout.Label($"<b>Expertise</b>   {v.expertisePoints} point{(v.expertisePoints == 1 ? "" : "s")} to spend at a trainer");
+            UL.BeginArea(r, UI.skin.box);
+            UL.Label($"<b>Expertise</b>   {v.expertisePoints} point{(v.expertisePoints == 1 ? "" : "s")} to spend at a trainer");
             foreach (PlayerView.Rank rk in v.ranks)
             {
                 ExpertiseDef ex = gd.Expertise(rk.expertise);
                 string state = rk.learning ? "learning (the trainer's task)" : $"rank {rk.rank} of 3";
-                GUILayout.Label($"<b>{ex.displayName}</b>: {state}");
+                UL.Label($"<b>{ex.displayName}</b>: {state}");
             }
-            GUILayout.Space(4);
-            GUILayout.Label(pickingSlot >= 0 ? $"Pick an ability for slot {pickingSlot + 1}:" : "Click an ability to put it on the hotbar.");
+            UL.Space(4);
+            UL.Label(pickingSlot >= 0 ? $"Pick an ability for slot {pickingSlot + 1}:" : "Click an ability to put it on the hotbar.");
             foreach (string id in v.abilities)
             {
                 AbilityDef d = gd.Ability(id);
                 if (d == null) continue;
-                GUILayout.BeginHorizontal();
-                if (GUILayout.Button(d.displayName, GUILayout.Width(130)))
+                UL.BeginHorizontal();
+                if (UL.Button(d.displayName, UL.Width(130)))
                 {
                     int slot = pickingSlot >= 0 ? pickingSlot : System.Array.IndexOf(v.hotbar, "");
                     if (slot < 0) slot = 5;
                     PlayerActions.Local?.CmdSetHotbar(slot, d.id);
                     pickingSlot = -1;
                 }
-                GUILayout.Label($"<size=13>{Mathf.RoundToInt(d.cost * 100)}%, {(d.readying > 0 ? d.readying + " s" : "instant")}, {d.cooldown} s cd. {d.description}</size>");
-                GUILayout.EndHorizontal();
+                UL.Label($"<size=13>{Mathf.RoundToInt(d.cost * 100)}%, {(d.readying > 0 ? d.readying + " s" : "instant")}, {d.cooldown} s cd. {d.description}</size>");
+                UL.EndHorizontal();
             }
-            GUILayout.BeginHorizontal();
+            UL.BeginHorizontal();
             for (int i = 0; i < 6; i++)
-                if (GUILayout.Button(pickingSlot == i ? $"[{i + 1}]" : $"Slot {i + 1}")) pickingSlot = pickingSlot == i ? -1 : i;
-            GUILayout.EndHorizontal();
-            if (pickingSlot >= 0 && GUILayout.Button($"Clear slot {pickingSlot + 1}")) { PlayerActions.Local?.CmdSetHotbar(pickingSlot, ""); pickingSlot = -1; }
-            GUILayout.Label("<size=13>Ranks are trained in the village: the Builder for Building, the Tinkerer for Electronics. Each level gives one point.</size>");
-            if (GUILayout.Button("Close (K)")) Close(Window.Expertise);
-            GUILayout.EndArea();
+                if (UL.Button(pickingSlot == i ? $"[{i + 1}]" : $"Slot {i + 1}")) pickingSlot = pickingSlot == i ? -1 : i;
+            UL.EndHorizontal();
+            if (pickingSlot >= 0 && UL.Button($"Clear slot {pickingSlot + 1}")) { PlayerActions.Local?.CmdSetHotbar(pickingSlot, ""); pickingSlot = -1; }
+            UL.Label("<size=13>Ranks are trained in the village: the Builder for Building, the Tinkerer for Electronics. Each level gives one point.</size>");
+            if (UL.Button("Close (K)")) Close(Window.Expertise);
+            UL.EndArea();
         }
 
         // ---- Bot commands ----

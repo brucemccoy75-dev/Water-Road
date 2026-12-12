@@ -73,18 +73,18 @@ namespace WaterRoad
             for (; i < cards.Length - 1; i++) { if (t < acc + cards[i].seconds) break; acc += cards[i].seconds; }
             Card c = cards[i];
             float local = t - acc, fadeIn = Mathf.Clamp01(local / 0.8f), fadeOut = Mathf.Clamp01((c.seconds - local) / 0.8f);
-            Fill(new Rect(0, 0, Screen.width, Screen.height), Color.black);
+            Fill(new Rect(0, 0, SW, SH), Color.black);
             Color wash = c.wash; wash.a = c.wash == Color.white ? Mathf.Min(fadeIn * 3f, 1f) : 1f;
-            Fill(new Rect(0, 0, Screen.width, Screen.height), wash);
+            Fill(new Rect(0, 0, SW, SH), wash);
             if (!string.IsNullOrEmpty(c.text))
             {
-                var style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 24, wordWrap = true, richText = true };
+                var style = new GUIStyle(UI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 24, wordWrap = true, richText = true };
                 style.normal.textColor = new Color(0.87f, 0.89f, 0.86f, Mathf.Min(fadeIn, fadeOut));
-                GUI.Label(new Rect(Screen.width * 0.15f, Screen.height * 0.3f, Screen.width * 0.7f, Screen.height * 0.4f), c.text, style);
+                UI.Label(new Rect(SW * 0.15f, SH * 0.3f, SW * 0.7f, SH * 0.4f), c.text, style);
             }
-            var hint = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerRight, fontSize = 13 };
+            var hint = new GUIStyle(UI.skin.label) { alignment = TextAnchor.LowerRight, fontSize = 13 };
             hint.normal.textColor = new Color(1f, 1f, 1f, 0.35f);
-            GUI.Label(new Rect(0, 0, Screen.width - 20, Screen.height - 16), "Space to skip", hint);
+            UI.Label(new Rect(0, 0, SW - 20, SH - 16), "Space to skip", hint);
         }
 
         // ---- The Discovery Log ----
@@ -106,67 +106,67 @@ namespace WaterRoad
         {
             PlayerView v = PlayerView.Current;
             Rect r = Win(Window.Log, new Rect(SW / 2f - 300, 70, 600, Mathf.Min(SH - 160, 560)));
-            GUILayout.BeginArea(r, GUI.skin.box);
-            GUILayout.Label("<b><color=#E2B65A>Discovery Log</color></b>");
-            logScroll = GUILayout.BeginScrollView(logScroll);
+            UL.BeginArea(r, UI.skin.box);
+            UL.Label("<b><color=#E2B65A>Discovery Log</color></b>");
+            logScroll = UL.BeginScrollView(logScroll);
 
             var quests = v.log.Where(e => e.kind == "quest").ToList();
-            GUILayout.Label("<b>Threads</b>");
-            if (quests.Count == 0) GUILayout.Label("<size=13><i>Nothing yet.</i></size>");
+            UL.Label("<b>Threads</b>");
+            if (quests.Count == 0) UL.Label("<size=13><i>Nothing yet.</i></size>");
             foreach (var e in quests)
             {
                 string src = e.source == "Line" ? "<color=#E2B65A>Where Are We?</color>" : e.source;
                 if (!e.done)
                 {
-                    GUILayout.Label($"<b>{e.title}</b>  <size=13>{src}{(string.IsNullOrEmpty(e.text) ? "" : "  -  " + e.text)}</size>");
-                    GUILayout.Label($"   {e.step}");
-                    if (!string.IsNullOrEmpty(e.hint)) GUILayout.Label($"   <size=13><i><color=#9CC3D9>{e.hint}</color></i></size>");
+                    UL.Label($"<b>{e.title}</b>  <size=13>{src}{(string.IsNullOrEmpty(e.text) ? "" : "  -  " + e.text)}</size>");
+                    UL.Label($"   {e.step}");
+                    if (!string.IsNullOrEmpty(e.hint)) UL.Label($"   <size=13><i><color=#9CC3D9>{e.hint}</color></i></size>");
                 }
                 else
                 {
                     bool openIt = logOpenId == e.id;
-                    if (GUILayout.Button($"<color=#B5D08F>Done:</color> {e.title}", Left(null))) logOpenId = openIt ? null : e.id;
-                    if (openIt && !string.IsNullOrEmpty(e.text)) GUILayout.Label($"   <size=13><i>{e.text}</i></size>");
+                    if (UL.Button($"<color=#B5D08F>Done:</color> {e.title}", Left(null))) logOpenId = openIt ? null : e.id;
+                    if (openIt && !string.IsNullOrEmpty(e.text)) UL.Label($"   <size=13><i>{e.text}</i></size>");
                 }
-                GUILayout.Space(3);
+                UL.Space(3);
             }
 
             var flashes = v.log.Where(e => e.kind == "flash").ToList();
             if (flashes.Count > 0)
             {
-                GUILayout.Space(6);
-                GUILayout.Label("<b>Dreams</b>");
+                UL.Space(6);
+                UL.Label("<b>Dreams</b>");
                 foreach (var e in flashes)
                 {
                     bool openIt = logOpenId == e.id;
-                    if (GUILayout.Button(e.title, Left(null))) logOpenId = openIt ? null : e.id;
-                    if (openIt) GUILayout.Label($"<size=13><i>{e.text}</i></size>");
+                    if (UL.Button(e.title, Left(null))) logOpenId = openIt ? null : e.id;
+                    if (openIt) UL.Label($"<size=13><i>{e.text}</i></size>");
                 }
             }
 
             var places = v.log.Where(e => e.kind == "place").ToList();
             if (places.Count > 0)
             {
-                GUILayout.Space(6);
-                GUILayout.Label("<b>Places</b>");
+                UL.Space(6);
+                UL.Label("<b>Places</b>");
                 foreach (var e in places)
                 {
                     bool openIt = logOpenId == e.id;
-                    if (GUILayout.Button(e.title, Left(null))) logOpenId = openIt ? null : e.id;
-                    if (openIt) GUILayout.Label($"<size=13><i>{e.text}</i></size>");
+                    if (UL.Button(e.title, Left(null))) logOpenId = openIt ? null : e.id;
+                    if (openIt) UL.Label($"<size=13><i>{e.text}</i></size>");
                 }
             }
 
             var slips = v.log.Where(e => e.kind == "slip").ToList();
-            GUILayout.Space(6);
-            GUILayout.Label($"<b>Things that were wrong</b>  <size=13>({v.suspicion} noticed)</size>");
-            if (slips.Count == 0) GUILayout.Label("<size=13><i>Nothing, so far. People here seem ordinary. Mostly.</i></size>");
+            UL.Space(6);
+            UL.Label($"<b>Things that were wrong</b>  <size=13>({v.suspicion} noticed)</size>");
+            if (slips.Count == 0) UL.Label("<size=13><i>Nothing, so far. People here seem ordinary. Mostly.</i></size>");
             foreach (var e in slips)
-                GUILayout.Label($"<size=13><b>{e.title}</b>, {e.source}: <i>{e.text}</i></size>");
+                UL.Label($"<size=13><b>{e.title}</b>, {e.source}: <i>{e.text}</i></size>");
 
-            GUILayout.EndScrollView();
-            if (GUILayout.Button("Close (L)")) Close(Window.Log);
-            GUILayout.EndArea();
+            UL.EndScrollView();
+            if (UL.Button("Close (L)")) Close(Window.Log);
+            UL.EndArea();
         }
 
         // ---- Bot ----

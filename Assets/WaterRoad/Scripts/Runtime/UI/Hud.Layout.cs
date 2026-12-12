@@ -24,8 +24,8 @@ namespace WaterRoad
 
         /// <summary>IMGUI scale for the windows: follows the screen height (1080 = 1) times the player's setting.</summary>
         static float GuiScale => Mathf.Max(0.6f, Screen.height / 1080f * winScale);
-        static float SW => Screen.width / GuiScale;
-        static float SH => Screen.height / GuiScale;
+        static float SW => Screen.width / Z;
+        static float SH => Screen.height / Z;
         static Color PanelColor => new Color(0.086f, 0.07f, 0.063f, winAlpha);
 
         static void LoadLayout()
@@ -70,13 +70,13 @@ namespace WaterRoad
             Rect top = new Rect(r.x, r.y, r.width, 24);
             if (e.type == EventType.MouseDown && e.button == 0)
             {
-                if (grip.Contains(e.mousePosition)) { sizing = w; e.Use(); }
-                else if (top.Contains(e.mousePosition)) moving = w;   // not used up: buttons on the top row still work
+                if (grip.Contains(MouseP)) { sizing = w; e.Use(); }
+                else if (top.Contains(MouseP)) moving = w;   // not used up: buttons on the top row still work
             }
             else if (e.type == EventType.MouseDrag && e.button == 0)
             {
-                if (sizing == w) { r.width += e.delta.x; r.height += e.delta.y; e.Use(); }
-                else if (moving == w) { r.x += e.delta.x; r.y += e.delta.y; e.Use(); }
+                if (sizing == w) { r.width += e.delta.x / Z; r.height += e.delta.y / Z; e.Use(); }
+                else if (moving == w) { r.x += e.delta.x / Z; r.y += e.delta.y / Z; e.Use(); }
             }
             else if (e.rawType == EventType.MouseUp && (sizing == w || moving == w))
             {
@@ -94,7 +94,7 @@ namespace WaterRoad
             Fill(r, PanelColor);
             if (e.type == EventType.Repaint)
             {
-                Color g = new Color(1f, 0.82f, 0.48f, grip.Contains(e.mousePosition) || sizing == w ? 0.95f : 0.45f);
+                Color g = new Color(1f, 0.82f, 0.48f, grip.Contains(MouseP) || sizing == w ? 0.95f : 0.45f);
                 for (int i = 0; i < 3; i++) Fill(new Rect(r.xMax - 6 - i * 5, r.yMax - 6, 3, 3), g);
                 for (int i = 0; i < 2; i++) Fill(new Rect(r.xMax - 6 - i * 5, r.yMax - 11, 3, 3), g);
                 Fill(new Rect(r.xMax - 6, r.yMax - 16, 3, 3), g);
@@ -113,20 +113,20 @@ namespace WaterRoad
 
         static float Slider(string label, float v, float min, float max, string shown)
         {
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(label, GUILayout.Width(130));
-            float n = GUILayout.HorizontalSlider(v, min, max, GUILayout.MinWidth(120));
-            GUILayout.Label(shown, GUILayout.Width(52));
-            GUILayout.EndHorizontal();
+            UL.BeginHorizontal();
+            UL.Label(label, UL.Width(130));
+            float n = UL.HorizontalSlider(v, min, max, UL.MinWidth(120));
+            UL.Label(shown, UL.Width(52));
+            UL.EndHorizontal();
             return n;
         }
 
         void DrawOptions()
         {
             Rect r = Win(Window.Options, new Rect(SW / 2f - 200, 120, 400, 330));
-            GUILayout.BeginArea(r, GUI.skin.box);
-            GUILayout.Label("<b><color=#FFD27A>Interface</color></b>   <size=13>drag a window by its top edge, resize from its corner</size>");
-            GUILayout.Space(4);
+            UL.BeginArea(r, UI.skin.box);
+            UL.Label("<b><color=#FFD27A>Interface</color></b>   <size=13>drag a window by its top edge, resize from its corner</size>");
+            UL.Space(4);
             float a = hudScale, b = hudAlpha, c = winScale, d = winAlpha, f = chatW, g = chatH;
             hudScale = Slider("HUD size", hudScale, 0.7f, 1.6f, $"{hudScale * 100:F0}%");
             hudAlpha = Slider("HUD opacity", hudAlpha, 0.1f, 1f, $"{hudAlpha * 100:F0}%");
@@ -136,12 +136,12 @@ namespace WaterRoad
             chatH = Slider("Chat height", chatH, 140f, 600f, $"{chatH:F0}");
             if (a != hudScale || b != hudAlpha || c != winScale || d != winAlpha || f != chatW || g != chatH) { nextLayoutApply = 0f; layoutDirty = true; }
             if (layoutDirty && Event.current.rawType == EventType.MouseUp) { layoutDirty = false; SaveLayout(); }
-            GUILayout.FlexibleSpace();
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Reset everything")) ResetLayout();
-            if (GUILayout.Button("Close (O)")) Close(Window.Options);
-            GUILayout.EndHorizontal();
-            GUILayout.EndArea();
+            UL.FlexibleSpace();
+            UL.BeginHorizontal();
+            if (UL.Button("Reset everything")) ResetLayout();
+            if (UL.Button("Close (O)")) Close(Window.Options);
+            UL.EndHorizontal();
+            UL.EndArea();
         }
         bool layoutDirty;
 

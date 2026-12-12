@@ -114,7 +114,7 @@ namespace WaterRoad
         {
             Rect r = Win(Window.Dialog, new Rect(SW / 2f - 430, SH - 560, 860, 400));
             Event e = Event.current;
-            GUI.Box(r, GUIContent.none);
+            UI.Box(r, GUIContent.none);
             Talker t = Talker.Find(dialogTalker);
 
             // ---- Left: the talkPortrait in a gold frame, the name and what they do ----
@@ -123,14 +123,14 @@ namespace WaterRoad
             Fill(frame, new Color(1f, 0.82f, 0.48f, 0.85f));
             Rect pic = new Rect(frame.x + 2, frame.y + 2, frame.width - 4, frame.height - 4);
             Fill(pic, new Color(0.16f, 0.13f, 0.11f, 1f));
-            if (talkPortrait != null && e.type == EventType.Repaint) GUI.DrawTexture(pic, talkPortrait, ScaleMode.ScaleAndCrop, false);
-            var name = new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperCenter, wordWrap = true };
+            if (talkPortrait != null && e.type == EventType.Repaint) UI.DrawTexture(pic, talkPortrait, ScaleMode.ScaleAndCrop, false);
+            var name = new GUIStyle(UI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperCenter, wordWrap = true };
             name.normal.textColor = HudGold;
-            GUI.Label(new Rect(frame.x - 10, frame.yMax + 8, frame.width + 20, 26), dialogSpeaker, name);
+            UI.Label(new Rect(frame.x - 10, frame.yMax + 8, frame.width + 20, 26), dialogSpeaker, name);
             string role = t != null && !string.IsNullOrEmpty(t.role) ? (t.role == "Waking" ? "Newly woken" : !string.IsNullOrEmpty(t.trainsExpertise) ? t.role + "  ·  teaches " + t.trainsExpertise : t.role) : "";
-            var sub = new GUIStyle(GUI.skin.label) { fontSize = 13, alignment = TextAnchor.UpperCenter };
+            var sub = new GUIStyle(UI.skin.label) { fontSize = 13, alignment = TextAnchor.UpperCenter };
             sub.normal.textColor = Muted;
-            GUI.Label(new Rect(frame.x - 10, frame.yMax + 32, frame.width + 20, 20), role, sub);
+            UI.Label(new Rect(frame.x - 10, frame.yMax + 32, frame.width + 20, 20), role, sub);
 
             // ---- Right: what they say, written out quickly; a click shows it all ----
             if (dialogRichOf != dialogText) { dialogRichOf = dialogText; dialogRich = Voice(dialogText ?? "", out dialogPlainLength); }
@@ -141,14 +141,14 @@ namespace WaterRoad
             float optsH = n * (optH + optGap);
             float x = frame.xMax + 22f, w = r.xMax - 20f - x;
             Rect textR = new Rect(x, r.y + 28, w, Mathf.Max(60f, r.height - 28 - optsH - 20f));
-            var body = new GUIStyle(GUI.skin.label) { fontSize = 17, richText = true, wordWrap = true, alignment = TextAnchor.UpperLeft };
+            var body = new GUIStyle(UI.skin.label) { fontSize = 17, richText = true, wordWrap = true, alignment = TextAnchor.UpperLeft };
             body.normal.textColor = BagSand;
             string shown = whole ? dialogRich : Reveal(dialogRich, chars);
-            float need = body.CalcHeight(new GUIContent(dialogRich), textR.width - 18f);
-            dialogScroll = GUI.BeginScrollView(textR, dialogScroll, new Rect(0, 0, textR.width - 18f, Mathf.Max(need, textR.height - 2f)));
-            GUI.Label(new Rect(0, 0, textR.width - 18f, Mathf.Max(need, textR.height)), shown, body);
-            GUI.EndScrollView();
-            if (!whole && e.type == EventType.MouseDown && textR.Contains(e.mousePosition)) { dialogShownAt = -100f; e.Use(); }
+            float need = UI.CalcHeight(body, dialogRich, textR.width - 18f);
+            dialogScroll = UI.BeginScrollView(textR, dialogScroll, new Rect(0, 0, textR.width - 18f, Mathf.Max(need, textR.height - 2f)));
+            UI.Label(new Rect(0, 0, textR.width - 18f, Mathf.Max(need, textR.height)), shown, body);
+            UI.EndScrollView();
+            if (!whole && e.type == EventType.MouseDown && textR.Contains(MouseP)) { dialogShownAt = -100f; e.Use(); }
 
             // ---- Replies: numbered rows; story replies in gold, the way out last ----
             float oy = r.yMax - 12f - optsH + optGap;
@@ -156,7 +156,7 @@ namespace WaterRoad
             {
                 var (id, label) = dialogOptions[i];
                 Rect row = new Rect(x, oy + i * (optH + optGap), w, optH);
-                bool hover = row.Contains(e.mousePosition);
+                bool hover = row.Contains(MouseP);
                 bool story = id.StartsWith("q:") || id.StartsWith("start:");
                 bool leave = id == "bye";
                 if (e.type == EventType.Repaint)
@@ -165,12 +165,12 @@ namespace WaterRoad
                     Fill(new Rect(row.x, row.y, 3, row.height), story ? HudGold : leave ? Muted : new Color(0.96f, 0.92f, 0.85f, 0.4f));
                     Rect key = new Rect(row.x + 10, row.y + 6, 22, 22);
                     Fill(key, new Color(0.96f, 0.92f, 0.85f, 0.9f));
-                    var ks = new GUIStyle(GUI.skin.label) { fontSize = 13, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+                    var ks = new GUIStyle(UI.skin.label) { fontSize = 13, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
                     ks.normal.textColor = new Color(0.086f, 0.07f, 0.063f);
-                    GUI.Label(key, (i + 1).ToString(), ks);
-                    var ls = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Clip, richText = true };
+                    UI.Label(key, (i + 1).ToString(), ks);
+                    var ls = new GUIStyle(UI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Clip, richText = true };
                     ls.normal.textColor = story ? HudGold : leave ? new Color(0.96f, 0.92f, 0.85f, 0.7f) : BagSand;
-                    GUI.Label(new Rect(row.x + 42, row.y, row.width - 48, row.height), (story ? "<b>!</b>  " : "") + label, ls);
+                    UI.Label(new Rect(row.x + 42, row.y, row.width - 48, row.height), (story ? "<b>!</b>  " : "") + label, ls);
                 }
                 if (e.type == EventType.MouseDown && e.button == 0 && hover) { ChooseDialog(id); e.Use(); }
             }

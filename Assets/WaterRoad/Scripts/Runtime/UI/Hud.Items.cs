@@ -51,7 +51,7 @@ namespace WaterRoad
 
         static GUIStyle Left(ItemDef d)
         {
-            var st = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Clip };
+            var st = new GUIStyle(UI.skin.button) { alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Clip };
             if (d != null && d.rare) st.normal.textColor = new Color(0.37f, 0.89f, 0.88f);
             return st;
         }
@@ -66,26 +66,26 @@ namespace WaterRoad
             PlayerView v = PlayerView.Current;
             GameData gd = GameData.Get();
             Rect r = Win(Window.Craft, new Rect(20, 180, 420, Mathf.Min(SH - 280, 480)));
-            GUILayout.BeginArea(r, GUI.skin.box);
-            GUILayout.Label("<b>Make</b>   <size=13>recipes from your expertise ranks</size>");
-            craftScroll = GUILayout.BeginScrollView(craftScroll);
+            UL.BeginArea(r, UI.skin.box);
+            UL.Label("<b>Make</b>   <size=13>recipes from your expertise ranks</size>");
+            craftScroll = UL.BeginScrollView(craftScroll);
             foreach (string id in v.recipes)
             {
                 RecipeDef rec = gd.Recipe(id);
                 ItemDef outItem = rec != null ? gd.Item(rec.output) : null;
                 if (outItem == null) continue;
                 bool can = rec.inputs.All(i => v.Count(i.item) >= i.count);
-                GUILayout.BeginHorizontal();
-                GUI.enabled = can;
-                if (GUILayout.Button(rec.count > 1 ? $"{outItem.displayName} x{rec.count}" : outItem.displayName, GUILayout.Width(150))) PlayerActions.Local?.CmdCraft(id);
-                GUI.enabled = true;
+                UL.BeginHorizontal();
+                UI.enabled = can;
+                if (UL.Button(rec.count > 1 ? $"{outItem.displayName} x{rec.count}" : outItem.displayName, UL.Width(150))) PlayerActions.Local?.CmdCraft(id);
+                UI.enabled = true;
                 string inputs = string.Join(", ", rec.inputs.Select(i => $"{(v.Count(i.item) >= i.count ? "" : "<color=#B5432F>")}{i.count} {gd.Item(i.item)?.displayName.ToLower()}{(v.Count(i.item) >= i.count ? "" : "</color>")}"));
-                GUILayout.Label($"<size=13>{inputs}\n{outItem.StatLine()}</size>");
-                GUILayout.EndHorizontal();
+                UL.Label($"<size=13>{inputs}\n{outItem.StatLine()}</size>");
+                UL.EndHorizontal();
             }
-            GUILayout.EndScrollView();
-            if (GUILayout.Button("Close (B)")) Close(Window.Craft);
-            GUILayout.EndArea();
+            UL.EndScrollView();
+            if (UL.Button("Close (B)")) Close(Window.Craft);
+            UL.EndArea();
         }
 
         // ---- Bot commands ----
