@@ -38,6 +38,14 @@ namespace WaterRoad
         IEnumerator Run()
         {
             yield return new WaitForSeconds(2f);
+            yield return RunLines(script);
+            Log("script done");
+        }
+
+        /// <summary>Runs a script of ;-separated commands (also used by the companion bots' setup).
+        /// local gets first go at each command and returns null to pass it on.</summary>
+        public static IEnumerator RunLines(string script, Func<string, string[], IEnumerator> local = null)
+        {
             foreach (string raw in script.Split(';'))
             {
                 string line = raw.Trim();
@@ -55,6 +63,10 @@ namespace WaterRoad
                         break;
                     case "say":
                         act.CmdChat(line.Substring(4));
+                        yield return new WaitForSeconds(0.3f);
+                        break;
+                    case "dev":   // dev /fly: a line as if typed in chat (client tools first, then the server)
+                        DevCommands.Send(line.Substring(4));
                         yield return new WaitForSeconds(0.3f);
                         break;
                     case "walk":
@@ -90,13 +102,14 @@ namespace WaterRoad
                         Application.Quit();
                         yield break;
                     default:
+                        IEnumerator mine = local?.Invoke(cmd, p);
+                        if (mine != null) { yield return mine; break; }
                         IEnumerator extra = Extra?.Invoke(cmd, p);
                         if (extra != null) yield return extra;
                         else Log("unknown command " + cmd);
                         break;
                 }
             }
-            Log("script done");
         }
 
         static float F(string[] p, int i, float fallback) =>

@@ -31,6 +31,16 @@ namespace WaterRoad
             Application.isBatchMode;
 #endif
 
+        /// <summary>The server port this instance uses (the companion bots join on it).</summary>
+        public static ushort Port { get; private set; } = DefaultPort;
+
+        static bool IsServerBuild =>
+#if UNITY_SERVER
+            true;
+#else
+            false;
+#endif
+
         private void Awake()
         {
             if (networkManager == null) networkManager = GetComponent<NetworkManager>();
@@ -50,11 +60,12 @@ namespace WaterRoad
                 else if (a == "-quitafter" && float.TryParse(next, out float secs)) Invoke(nameof(QuitNow), secs);
             }
             if (tugboat != null) tugboat.SetPort(port);
+            Port = port;
             // We start the server ourselves (with the port above); FishNet's own headless
             // auto-start would restart it a moment later.
             networkManager.ServerManager.SetStartOnHeadless(false);
 
-            if (IsHeadless) Application.targetFrameRate = 60;
+            if (IsHeadless) Application.targetFrameRate = connectTo != null ? 30 : 60;
 
             networkManager.ServerManager.OnServerConnectionState += s =>
                 Log($"server {s.ConnectionState} on port {port}");
@@ -66,7 +77,8 @@ namespace WaterRoad
             networkManager.ServerManager.OnRemoteConnectionState += (conn, s) =>
                 Log($"player {conn.ClientId} {s.ConnectionState}");
 
-            if (IsHeadless || forceServer)
+            // A batch-mode client build given -connect is a companion bot (Runtime/Dev): a client.
+            if ((IsHeadless && (connectTo == null || IsServerBuild)) || forceServer)
             {
                 panelOpen = false;
                 networkManager.ServerManager.StartConnection();

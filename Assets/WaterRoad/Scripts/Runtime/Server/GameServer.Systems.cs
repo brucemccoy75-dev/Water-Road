@@ -54,6 +54,7 @@ namespace WaterRoad.Server
 
         bool CommandSystems(Session s, string cmd, string[] p)
         {
+            if (DevCommand(s, cmd, p)) return true;
             if (CombatCommand(s, cmd, p)) return true;
             if (AbilityCommand(s, cmd, p)) return true;
             if (ItemCommand(s, cmd, p)) return true;

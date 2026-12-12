@@ -21,6 +21,10 @@ namespace WaterRoad
         public string campId;            // spawners with the same camp id share hate (defaults to this spawner's name)
         public string nameOverride;      // a named one (the Den Mother)
 
+        public static readonly System.Collections.Generic.List<NpcSpawner> All = new System.Collections.Generic.List<NpcSpawner>();
+        /// <summary>Testing (/despawn): spawns nothing until /respawn.</summary>
+        public bool Paused;
+
         int alive;
         float nextCheck;
         int pending;
@@ -30,10 +34,26 @@ namespace WaterRoad
             pending = count;
         }
 
+        private void OnEnable() => All.Add(this);
+        private void OnDisable() => All.Remove(this);
+
+        /// <summary>Testing (/respawn): forget the dead and the timers, spawn the full count again.</summary>
+        public void Refill()
+        {
+            CancelInvoke(nameof(Queue));
+            alive = 0;
+            pending = count;
+            Paused = false;
+            nextCheck = 0;
+        }
+
+        /// <summary>One of ours was cleared without dying (/despawn): no respawn timer.</summary>
+        public void Removed() => alive--;
+
         private void Update()
         {
             GameServer gs = GameServer.Instance;
-            if (gs == null || !gs.Running || pending <= 0 || Time.time < nextCheck) return;
+            if (gs == null || !gs.Running || Paused || pending <= 0 || Time.time < nextCheck) return;
             nextCheck = Time.time + 0.5f;
             EnemyDef def = GameData.Get().Enemy(enemyId);
             if (def == null) { Debug.LogWarning($"[WaterRoad] spawner {name}: no enemy '{enemyId}'"); pending = 0; return; }

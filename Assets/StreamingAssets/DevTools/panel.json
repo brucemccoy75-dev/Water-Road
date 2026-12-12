@@ -1,0 +1,42 @@
+{
+  "key": "F10",
+
+  "hotkeys": [
+    { "key": "F9", "cmd": "/kill" },
+    { "key": "F8", "cmd": "/fly" },
+    { "key": "F7", "cmd": "/heal" }
+  ],
+
+  "buttons": [
+    { "row": "Move", "label": "Fly", "cmd": "/fly", "toggle": "fly" },
+    { "row": "Move", "label": "Speed x3", "cmd": "/speed", "toggle": "speed" },
+    { "row": "Move", "label": "x8", "cmd": "/speed 8" },
+    { "row": "Move", "label": "Bind stone", "cmd": "/tpm 1" },
+
+    { "row": "Fight", "label": "Kill target (F9)", "cmd": "/kill" },
+    { "row": "Fight", "label": "Kill all near", "cmd": "/killall 25" },
+    { "row": "Fight2", "label": "God mode", "cmd": "/god", "toggle": "god" },
+    { "row": "Fight2", "label": "Heal (F7)", "cmd": "/heal" },
+    { "row": "Fight2", "label": "Hurt 30", "cmd": "/hurt 30" },
+
+    { "row": "World", "label": "Clear near", "cmd": "/despawn 60" },
+    { "row": "World", "label": "Clear all", "cmd": "/despawn all" },
+    { "row": "World", "label": "Respawn all", "cmd": "/respawn all" },
+
+    { "row": "Bots", "label": "Add bot", "cmd": "/bots add" },
+    { "row": "Bots", "label": "Add a group of 3", "cmd": "/bots add 3" },
+    { "row": "Orders", "label": "Follow", "cmd": "/bots follow" },
+    { "row": "Orders", "label": "Stay", "cmd": "/bots stay" },
+    { "row": "Orders", "label": "Attack", "cmd": "/bots attack" },
+    { "row": "Orders", "label": "Come", "cmd": "/summon" },
+    { "row": "Orders2", "label": "Status", "cmd": "/bots status" },
+    { "row": "Orders2", "label": "Heal group", "cmd": "/healgroup" },
+    { "row": "Orders2", "label": "Passive", "cmd": "/bots passive" },
+    { "row": "Orders2", "label": "Dismiss", "cmd": "/bots dismiss" },
+
+    { "row": "Me", "label": "Level +1", "cmd": "/level" },
+    { "row": "Me", "label": "XP +500", "cmd": "/xp 500" },
+    { "row": "Me", "label": "Dawn", "cmd": "/dawn" },
+    { "row": "Me", "label": "Where am I", "cmd": "/where" }
+  ]
+}

@@ -47,6 +47,10 @@ $tests = @{
     ,@('pia', 'pia:river888', 'Pia:modern:building',
       "waitintro; say /tp 126 474; wait 4; walk 134 479 10; wait 2; shot $logs\art-monolith-near.png; say /tp 238 498; wait 4; walk 241 507 10; wait 2; shot $logs\art-village.png; say /tp 271 494; wait 4; walk 266 486 10; wait 2; shot $logs\art-dock.png; say /tp 127 461; wait 4; walk 126 464.5 10; wait 2; shot $logs\art-cairn.png; walk 122 468 10; wait 2; say /tp 372 534; wait 4; walk 377 538 10; wait 2; shot $logs\art-halo.png; walk 386 545 10; wait 3; log; quit")
   )
+  'bots' = @(
+    ,@('lead', 'lead:river999', 'Lead:modern:building',
+      "waitintro; say /level 6; say /rank building 2; say /give rusty_sword; equip rusty_sword; say /tp 322 486; wait 3; dev /bots add 3; wait 30; dev /bots list; dev /bots status; wait 3; shot $logs\bots-group.png; walk 334 470 30; wait 4; shot $logs\bots-follow.png; dev /devpanel; wait 1; shot $logs\bots-panel.png; dev /devpanel; say /spawn feral_boar 5; say /spawn feral_boar 5; wait 1; target feral_boar; fight feral_boar 90; wait 2; shot $logs\bots-fight.png; fight feral_boar 90; wait 6; dev /bots status; wait 3; say /hurt 60; wait 2; dev /bots stay; walk 300 470 30; wait 3; dev /bots follow; wait 8; say /despawn 80; say /npcs; say /respawn all; wait 3; say /npcs; dev /fly; wait 1; walk 360 520 15; dev /fly; wait 3; client; say /tp 640 520; wait 12; say /spawn grey_wolf 6; say /spawn grey_wolf 6; say /spawn grey_wolf 6; wait 1; target grey_wolf; fight grey_wolf 90; wait 4; shot $logs\bots-wolves.png; dev /bots status; wait 4; dev /bots dismiss; wait 8; quit")
+  )
   'm8' = @(
     @('bram', 'kate:river555', 'Bram:stone_age:building',
       "waitintro; say /level 10; say /quest where_carvings; say /quest where_carvings step; say /quest where_carvings step; say /rank building 3; say /echo mend; say /give rusty_sword; equip rusty_sword; say /give raider_buckler; equip raider_buckler; say /give stalker_vest; equip stalker_vest; spend CON; spend CON; spend CON; spend STR; spend STR; spend STR; spend CON; spend CON; spend CON; spend STR; spend STR; spend STR; wait 3; say /invite Ivy; say /invite Rue; wait 6; say /tp 1790 612; wait 4; say /log; say /heal; target warden; fightwith warden 400 taunt,brace,mend,fortify,warcry; wait 2; shot $logs\m8-bram-end.png; wake; say /log; say /bag; wait 10; quit"),
@@ -75,6 +79,10 @@ if (-not $server.HasExited) { Stop-Process -Id $server.Id -Force }
 
 Write-Host "== server =="
 Get-Content "$logs\$Test-server.log" | Select-String '\[WaterRoad\]' | Where-Object { $_.Line -notmatch 'server sees' } | ForEach-Object { $_.Line }
+Get-ChildItem "$logs\bot-*.log" -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt (Get-Date).AddMinutes(-15) } | ForEach-Object {
+  Write-Host "== companion $($_.BaseName) =="
+  Get-Content $_.FullName | Select-String '\[WaterRoad\] companion:|Exception' | ForEach-Object { $_.Line }
+}
 foreach ($b in $bots) {
   Write-Host "== $($b[0]) =="
   Get-Content "$logs\$Test-$($b[0]).log" | Select-String '\[WaterRoad\] bot:|Exception|error CS' | ForEach-Object { $_.Line }

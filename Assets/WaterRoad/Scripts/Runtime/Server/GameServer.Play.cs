@@ -230,7 +230,7 @@ namespace WaterRoad.Server
             switch (cmd)
             {
                 case "help":
-                    Tell(s, "Commands: /who, /where, /status, /sit, /invite name, /leave" + (devMode ? ". Test: /hurt n, /die, /heal, /tp x z, /tpm n, /level n, /xp n, /give item [n], /spawn enemy [level], /flash, /dawn, /quest id, /kill" : ""));
+                    Tell(s, "Commands: /who, /where, /status, /sit, /invite name, /leave" + (devMode ? ". Test: /hurt n, /die, /heal, /tp x z, /tpm n, /level n, /xp n, /give item [n], /spawn enemy [level], /flash, /dawn, /quest id, /kill. More: /devhelp" : "") + ". Group chat: /p text");
                     return;
                 case "who":
                     Tell(s, "Playing: " + string.Join(", ", Playing.Select(x => $"{x.Name} ({x.Pc.Level.Value})")));

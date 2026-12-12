@@ -77,8 +77,20 @@ namespace WaterRoad
             }
         }
 
+        /// <summary>Every chat line this client receives (the companion bots listen here).</summary>
+        public static event System.Action<ChatMessage> ChatArrived;
+
+        /// <summary>A local note in the chat box (client-side tools).</summary>
+        public static void Note(string text)
+        {
+            if (instance == null) { Debug.Log("[WaterRoad] " + text); return; }
+            instance.chat.Add((ChatKind.System, text));
+            if (instance.chat.Count > 60) instance.chat.RemoveAt(0);
+        }
+
         void OnChat(ChatMessage m, Channel channel)
         {
+            ChatArrived?.Invoke(m);
             string line = string.IsNullOrEmpty(m.From) ? m.Text : $"{m.From}: {m.Text}";
             chat.Add((m.Kind, line));
             if (chat.Count > 60) chat.RemoveAt(0);
@@ -158,11 +170,14 @@ namespace WaterRoad
             Vector2 mouse = Event.current.mousePosition;
             if (Event.current.type == EventType.Repaint)
             {
-                bool over = false;
+                bool over = DevPanelRect.Contains(mouse);
                 foreach (Rect r in windowRects) if (r.Contains(mouse)) over = true;
                 PointerOverWindow = over;
             }
         }
+
+        /// <summary>The F10 dev panel's rectangle (zero when closed), so clicks on it do not turn the camera.</summary>
+        public static Rect DevPanelRect;
 
         /// <summary>Remember a window's rectangle so mouse look ignores drags over it.</summary>
         void Covers(Rect r) => windowRects.Add(r);
@@ -284,7 +299,7 @@ namespace WaterRoad
                 Event e = Event.current;
                 if (e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter))
                 {
-                    if (chatLine.Trim().Length > 0) PlayerActions.Local?.CmdChat(chatLine);
+                    if (chatLine.Trim().Length > 0 && !DevCommands.TryRun(chatLine)) PlayerActions.Local?.CmdChat(chatLine);
                     chatLine = "";
                     chatOpen = false;
                     GUI.FocusControl(null);

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Text;
 using FishNet.Object;
 using UnityEngine;
@@ -43,6 +44,14 @@ namespace WaterRoad
 
         /// <summary>Unattended tests (BotScript): walk to this point, then clear it.</summary>
         public Vector3? BotGoal;
+        /// <summary>Bots: walk rather than run to BotGoal; jump once.</summary>
+        public bool BotWalk, BotJump;
+
+        /// <summary>Testing (/fly, /speed, the F10 panel). Fly goes through everything:
+        /// Space rises, Ctrl sinks, Shift is faster.</summary>
+        public static bool DevFly;
+        public static float DevSpeed = 1f;
+        bool flying, softLanding;
         /// <summary>Set by the client while auto-attacking, so the character turns to its target.</summary>
         public Transform FaceTarget;
         public float Yaw => yaw;
@@ -150,7 +159,7 @@ namespace WaterRoad
             {
                 Vector3 to = BotGoal.Value - transform.position; to.y = 0;
                 if (to.magnitude < 1.2f) { BotGoal = null; move = Vector3.zero; }
-                else { move = to.normalized; run = true; yaw = Quaternion.LookRotation(move).eulerAngles.y; }
+                else { move = to.normalized; run = !BotWalk; yaw = Quaternion.LookRotation(move).eulerAngles.y; }
             }
             else
             {
@@ -158,6 +167,11 @@ namespace WaterRoad
                 move = heading * new Vector3(input.x, 0, input.y);
                 if (move.sqrMagnitude > 1f) move.Normalize();
             }
+
+            if (BotJump) { jump = true; BotJump = false; }
+
+            if (DevFly) { Fly(move, run, kb); return; }
+            if (flying) Land();
 
             // What the server says about us: dead, stunned, rooted, sitting, slowed, faster.
             Vitals vitals = character != null ? character.Vitals : null;
@@ -177,6 +191,7 @@ namespace WaterRoad
                 speed *= 1f - Mathf.Clamp01(fx.Magnitude(EffectIds.Slow));
             }
             if (character != null) speed *= 1f + 0.005f * (character.Effective().DEX - 10);
+            speed *= DevSpeed;
 
             if (move.sqrMagnitude > 0.001f)
             {
@@ -193,7 +208,8 @@ namespace WaterRoad
             bool grounded = controller.isGrounded;
             if (grounded)
             {
-                if (!wasGrounded && fallSpeed > 14f) actions.CmdLanded(fallSpeed);
+                if (!wasGrounded && fallSpeed > 14f && !softLanding) actions.CmdLanded(fallSpeed);
+                softLanding = false;
                 fallSpeed = 0f;
                 verticalVelocity = -1f;
                 if (jump) verticalVelocity = jumpSpeed;
@@ -214,6 +230,39 @@ namespace WaterRoad
                 nextUnstuck = Time.time + 3f;
                 actions.CmdInteract("unstuck");
             }
+        }
+
+        /// <summary>Fly switched off: if we are inside the ground, stand on top of it; no fall damage.</summary>
+        void Land()
+        {
+            flying = false; softLanding = true; verticalVelocity = 0f; fallSpeed = 0f;
+            Vector3 p = transform.position;
+            foreach (RaycastHit h in Physics.RaycastAll(p + Vector3.up * 300f, Vector3.down, 600f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
+            {
+                if (!(h.collider is TerrainCollider)) continue;
+                if (h.point.y > p.y - 0.5f) Teleport(h.point + Vector3.up * 0.2f, yaw);
+                break;
+            }
+        }
+
+        /// <summary>Testing: free flight through anything, along the camera's heading.</summary>
+        void Fly(Vector3 move, bool fast, Keyboard kb)
+        {
+            flying = true;
+            float up = 0f;
+            if (kb != null && !Hud.Typing)
+            {
+                if (kb.spaceKey.isPressed) up += 1f;
+                if (kb.leftCtrlKey.isPressed) up -= 1f;
+            }
+            float speed = runSpeed * 2.5f * DevSpeed * (fast ? 2.5f : 1f);
+            if (move.sqrMagnitude > 0.001f)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(move, Vector3.up), turnSpeed * Time.deltaTime);
+            controller.enabled = false;
+            transform.position += (move + Vector3.up * up) * speed * Time.deltaTime;
+            controller.enabled = true;
+            verticalVelocity = 0f;
+            fallSpeed = 0f;
         }
 
         /// <summary>Owner: move instantly (respawn, unstuck, test teleports).</summary>

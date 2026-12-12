@@ -38,6 +38,7 @@ namespace WaterRoad
 
         void IntroUpdate(PlayerCharacter me, Keyboard kb)
         {
+            if (Companion.Active) return;   // the bot sends its own CmdIntroDone
             if (!introPlaying)
             {
                 if (introSent || me == null || PlayerView.Current.introSeen || PlayerView.Current.receivedAt <= 0f) return;
