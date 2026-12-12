@@ -50,7 +50,7 @@ namespace WaterRoad.EditorTools
 
             // The Ford Stone's crown carries the spiral.
             var ford = GameObject.Find("Monolith 2");
-            if (ford != null) Glyphs(ford.transform, new Vector3(0, 7.2f, 0.58f), 0.45f, "the spiral on the Ford Stone's crown");
+            if (ford != null) Glyphs(ford.transform, new Vector3(0, 7.2f, ford.transform.Find("Body") != null ? 0.44f : 0.58f), 0.45f, "the spiral on the Ford Stone's crown");
 
             // Wolf den: a glint in the ashes (the scorched shard, once) and markings under the rocks.
             Vector3 den = DenSpot + new Vector3(-3f, 0, -2f);

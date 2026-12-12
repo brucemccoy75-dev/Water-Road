@@ -43,6 +43,10 @@ $tests = @{
     @('kai', 'jonah:river444', 'Kai:stone_age:electronics',
       "waitintro; say /tpm 1; wait 1; interact; wait 1; say /quest where done; say /flash; say /die; wait 9; wake; say /tpm 1; say /quest fire; say /give wood 3; say /give stone 2; wait 1; say /tp 240 518; wait 3; say /log; echo recall; wait 6; say /where; say /echo mend; say /hurt 25; wait 1; say /status; echo mend; wait 13; say /status; say /give carved_bone; useitem carved_bone; talk elder; choose q:bone; wait 1; say /tpm 1; wait 3; say /log; quit")
   )
+  'art' = @(
+    ,@('pia', 'pia:river888', 'Pia:modern:building',
+      "waitintro; say /tp 126 474; wait 4; walk 134 479 10; wait 2; shot $logs\art-monolith-near.png; say /tp 112 466; wait 4; walk 120 471 10; wait 3; shot $logs\art-monolith-far.png; quit")
+  )
   'm8' = @(
     @('bram', 'kate:river555', 'Bram:stone_age:building',
       "waitintro; say /level 10; say /quest where_carvings; say /quest where_carvings step; say /quest where_carvings step; say /rank building 3; say /echo mend; say /give rusty_sword; equip rusty_sword; say /give raider_buckler; equip raider_buckler; say /give stalker_vest; equip stalker_vest; spend CON; spend CON; spend CON; spend STR; spend STR; spend STR; spend CON; spend CON; spend CON; spend STR; spend STR; spend STR; wait 3; say /invite Ivy; say /invite Rue; wait 6; say /tp 1790 612; wait 4; say /log; say /heal; target warden; fightwith warden 400 taunt,brace,mend,fortify,warcry; wait 2; shot $logs\m8-bram-end.png; wake; say /log; say /bag; wait 10; quit"),

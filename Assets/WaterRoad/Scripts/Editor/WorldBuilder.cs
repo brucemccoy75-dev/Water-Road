@@ -352,6 +352,7 @@ namespace WaterRoad.EditorTools
             var root = new GameObject("Monoliths").transform;
             Material basalt = Mat("Basalt", Basalt, 0.55f);
             Material glyph = Emissive("SignalCyan", SignalCyan, 2.2f);
+            var art = MonolithArt();
             for (int i = 0; i < WorldLayout.MonolithX.Length; i++)
             {
                 Vector3 p = MonolithSpot(i);
@@ -365,35 +366,23 @@ namespace WaterRoad.EditorTools
                 mono.displayName = WorldLayout.MonolithNames[i];
                 mono.biome = i < 3 ? "forest" : "plains";
 
-                // A perfectly geometric pillar: architect work is clean, nothing natural is.
-                var pillar = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                pillar.name = "Pillar";
-                pillar.transform.SetParent(go.transform, false);
-                pillar.transform.localPosition = new Vector3(0, 3.8f, 0);
-                pillar.transform.localScale = new Vector3(1.5f, 8.6f, 1.1f);
-                pillar.GetComponent<Renderer>().sharedMaterial = basalt;
-                pillar.isStatic = true;
-
-                // The glyph: a cyan spiral of bars on both faces.
-                for (int side = -1; side <= 1; side += 2)
-                    for (int k = 0; k < 7; k++)
-                    {
-                        var bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                        Object.DestroyImmediate(bar.GetComponent<Collider>());
-                        bar.name = "Glyph";
-                        bar.transform.SetParent(go.transform, false);
-                        float a = k * 0.9f;
-                        bar.transform.localPosition = new Vector3(Mathf.Cos(a) * 0.12f * k * 0.5f, 4.6f + Mathf.Sin(a) * 0.12f * k * 0.5f + k * 0.18f, side * 0.56f);
-                        bar.transform.localRotation = Quaternion.Euler(0, 0, k * 52f);
-                        bar.transform.localScale = new Vector3(0.5f - k * 0.04f, 0.06f, 0.02f);
-                        bar.GetComponent<Renderer>().sharedMaterial = glyph;
-                    }
+                // The stone itself, modelled in Blender (Art/Blender/monolith.py): a stepped plinth, a split
+                // pillar with a glowing core, the spiral glyph, and a crown that hovers, bobs and turns.
+                if (art.body != null)
+                {
+                    var body = MeshPart(go.transform, "Body", art.body, basalt, glyph);
+                    body.AddComponent<MeshCollider>().sharedMesh = art.body;
+                    body.isStatic = true;
+                    var crown = MeshPart(go.transform, "Crown", art.crown, basalt, glyph);
+                    crown.AddComponent<MonolithCrown>();
+                }
+                else BlockMonolith(go.transform, basalt, glyph);
 
                 // The ration cylinder at its foot.
                 var cyl = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 cyl.name = "Ration Cylinder";
                 cyl.transform.SetParent(go.transform, false);
-                cyl.transform.localPosition = new Vector3(0, 0.45f, -1.1f);
+                cyl.transform.localPosition = new Vector3(0, 0.45f, art.body != null ? -2.25f : -1.1f);
                 cyl.transform.localScale = new Vector3(0.45f, 0.45f, 0.45f);
                 cyl.GetComponent<Renderer>().sharedMaterial = basalt;
                 var band = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -413,6 +402,54 @@ namespace WaterRoad.EditorTools
                 list.Add(mono);
             }
             return list;
+        }
+
+        public const string MonolithFbx = "Assets/WaterRoad/Art/Monolith.fbx";
+
+        static (Mesh body, Mesh crown) MonolithArt()
+        {
+            Mesh body = null, crown = null;
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(MonolithFbx))
+                if (o is Mesh m) { if (m.name == "Monolith_Body") body = m; else if (m.name == "Monolith_Crown") crown = m; }
+            if (body == null || crown == null) { Debug.LogWarning($"[WaterRoad] no monolith art at {MonolithFbx}, using blocks"); return (null, null); }
+            return (body, crown);
+        }
+
+        static GameObject MeshPart(Transform parent, string name, Mesh mesh, params Material[] mats)
+        {
+            var g = new GameObject(name);
+            g.transform.SetParent(parent, false);
+            g.AddComponent<MeshFilter>().sharedMesh = mesh;
+            g.AddComponent<MeshRenderer>().sharedMaterials = mats;
+            return g;
+        }
+
+        /// <summary>The blocked-out stone from milestone 3, used if the Blender art is missing.</summary>
+        static void BlockMonolith(Transform go, Material basalt, Material glyph)
+        {
+            // A perfectly geometric pillar: architect work is clean, nothing natural is.
+            var pillar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            pillar.name = "Pillar";
+            pillar.transform.SetParent(go, false);
+            pillar.transform.localPosition = new Vector3(0, 3.8f, 0);
+            pillar.transform.localScale = new Vector3(1.5f, 8.6f, 1.1f);
+            pillar.GetComponent<Renderer>().sharedMaterial = basalt;
+            pillar.isStatic = true;
+
+            // The glyph: a cyan spiral of bars on both faces.
+            for (int side = -1; side <= 1; side += 2)
+                for (int k = 0; k < 7; k++)
+                {
+                    var bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    Object.DestroyImmediate(bar.GetComponent<Collider>());
+                    bar.name = "Glyph";
+                    bar.transform.SetParent(go, false);
+                    float a = k * 0.9f;
+                    bar.transform.localPosition = new Vector3(Mathf.Cos(a) * 0.12f * k * 0.5f, 4.6f + Mathf.Sin(a) * 0.12f * k * 0.5f + k * 0.18f, side * 0.56f);
+                    bar.transform.localRotation = Quaternion.Euler(0, 0, k * 52f);
+                    bar.transform.localScale = new Vector3(0.5f - k * 0.04f, 0.06f, 0.02f);
+                    bar.GetComponent<Renderer>().sharedMaterial = glyph;
+                }
         }
 
         // ---- The forest village ----
