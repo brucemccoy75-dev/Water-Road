@@ -272,6 +272,12 @@ namespace WaterRoad.Server
                         && float.TryParse(p[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float z))
                         Teleport(s, Ground(new Vector3(x, 0, z)), s.Player.transform.eulerAngles.y);
                     return;
+                case "tpto":
+                {
+                    Session other = sessions.Values.FirstOrDefault(o => o.Player != null && p.Length > 1 && o.Name == p[1]);
+                    if (other != null) Teleport(s, other.Player.transform.position + other.Player.transform.right * 2f, 0);
+                    return;
+                }
                 case "tpm":
                     int i = p.Length > 1 && int.TryParse(p[1], out int mi) ? mi : 1;
                     var mono = Monolith.All.OrderBy(m => m.transform.position.x).ElementAtOrDefault(i - 1);

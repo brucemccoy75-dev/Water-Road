@@ -26,6 +26,8 @@ namespace WaterRoad
         public readonly SyncVar<bool> RationReady = new SyncVar<bool>();
         /// <summary>Stat points earned by levelling and not yet spent.</summary>
         public readonly SyncVar<int> UnspentStats = new SyncVar<int>();
+        /// <summary>Visible gear: main hand, off hand, head, chest item ids separated by '|'.</summary>
+        public readonly SyncVar<string> Appearance = new SyncVar<string>();
 
         public static PlayerCharacter Local { get; private set; }
 
@@ -86,6 +88,8 @@ namespace WaterRoad
             if (IsOwner) Local = this;
             else MakeNameplate();
             CharacterName.OnChange += (_, __, ___) => Refresh();
+            Appearance.OnChange += (_, next, __) => GearVisual.Apply(this, next);
+            GearVisual.Apply(this, Appearance.Value);
             Level.OnChange += (_, __, ___) => Refresh();
             Refresh();
         }

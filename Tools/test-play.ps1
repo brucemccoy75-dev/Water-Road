@@ -31,6 +31,12 @@ $tests = @{
     @('lux', 'fran:river678', 'Lux:modern:electronics',
       "wait 3; view; say /tp 326 490; wait 3; fightwith feral_boar 70 spark,galvanic_snare; say /level 6; say /tp 240 516; wait 2; talk tinkerer; choose train; talk tinkerer; choose train; view; say /tp 640 520; wait 2; say /spawn grey_wolf 3; say /spawn grey_wolf 3; say /spawn grey_wolf 3; wait 2; use lamp_of_clarity; wait 3; say /energy; target grey_wolf; use arc_chain; wait 3; shot $logs\m5-lux-arc.png; fightwith grey_wolf 60 spark,galvanic_snare,arc_chain; client; say /status; quit")
   )
+  'm6' = @(
+    @('ash6', 'gina:river111', 'Hale:stone_age:building',
+      "wait 2; say /tp 200 446; wait 2; gather wood 2; gather reeds 2; gather stone 1; say /bag; craft sharpened_stick; equip sharpened_stick; say /gear; say /give boar_hide 3; craft hide_cap; equip hide_cap; say /gear; say /tpm 1; wait 1; interact; wait 1; interact; wait 1; useitem ration_xp; say /status; say /dawn; wait 7; interact; wait 1; say /bag; say /invite Bea; wait 4; say /tp 322 486; wait 3; fightwith feral_boar 70 taunt,brace; say /give rusty_sword; equip rusty_sword; say /gear; say /tpto Bea; wait 2; targetplayer Bea; give boar_hide; window bag; wait 1; shot $logs\m6-hale-bag.png; say /bag; quit"),
+    @('bea', 'hank:river222', 'Bea:modern:electronics',
+      "wait 6; say /join; wait 2; say /give eel_organ 1; say /give copper_ore 1; craft eel_cell; useitem eel_cell; say /give lean_to 1; useitem lean_to; wait 1; sit; say /hurt 20; wait 4; say /status; window craft; wait 1; shot $logs\m6-bea-craft.png; wait 1; window craft; say /tp 326 490; wait 4; fightwith feral_boar 70 spark,galvanic_snare; wait 150; say /bag; quit")
+  )
 }
 
 $bots = $tests[$Test]

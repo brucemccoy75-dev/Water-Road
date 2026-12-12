@@ -26,6 +26,8 @@ namespace WaterRoad.Server
         public string Hotbar;            // six entries separated by '|': ability, item or echo ids
         public string SavedEffects;      // id:magnitude:seconds;...
         public Dictionary<string, string> Flags = new Dictionary<string, string>();
+        /// <summary>Bag and equipment: slot ("bag0".."bag23", "eq:MainHand", "eq:Ring2"...) to item and count.</summary>
+        public Dictionary<string, ItemCount> Items = new Dictionary<string, ItemCount>();
 
         public Stats TotalStats(GameData data)
         {
@@ -222,6 +224,8 @@ namespace WaterRoad.Server
             }
             foreach (var e in db.Query("SELECT expertise, rank FROM expertise_ranks WHERE character_id = ?;", characterId))
                 c.ExpertiseRanks[(string)e["expertise"]] = (int)(long)e["rank"];
+            foreach (var e in db.Query("SELECT slot, item_id, count FROM inventory WHERE character_id = ?;", characterId))
+                c.Items[(string)e["slot"]] = new ItemCount((string)e["item_id"], (int)(long)e["count"]);
             db.Execute("UPDATE characters SET last_played = ? WHERE id = ?;", Now(), characterId);
             return c;
         }
@@ -242,6 +246,10 @@ namespace WaterRoad.Server
                 foreach (var kv in c.ExpertiseRanks)
                     db.Execute(@"INSERT INTO expertise_ranks (character_id, expertise, rank) VALUES (?,?,?)
                         ON CONFLICT(character_id, expertise) DO UPDATE SET rank = excluded.rank;", c.Id, kv.Key, kv.Value);
+                db.Execute("DELETE FROM inventory WHERE character_id = ?;", c.Id);
+                foreach (var kv in c.Items)
+                    if (!string.IsNullOrEmpty(kv.Value.item) && kv.Value.count > 0)
+                        db.Execute("INSERT INTO inventory (character_id, slot, item_id, count) VALUES (?,?,?,?);", c.Id, kv.Key, kv.Value.item, kv.Value.count);
             });
         }
 

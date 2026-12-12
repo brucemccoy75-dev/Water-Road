@@ -25,6 +25,10 @@ namespace WaterRoad.Data
         public List<LogEntry> log = new List<LogEntry>();
         public List<string> recipes = new List<string>();     // recipe ids this character can craft
         public int rations;                    // waiting in the bound monolith's cylinder
+        public List<string> depleted = new List<string>();     // gather nodes this player has emptied
+        public List<float> depletedLeft = new List<float>();   // seconds until each refills
+        public float nextDawn;                 // seconds until the next dawn
+        public float receivedAt;               // client time it arrived (for the timers above)
 
         public static PlayerView Current { get; private set; } = new PlayerView();
         public static event Action Changed;
@@ -34,7 +38,21 @@ namespace WaterRoad.Data
         public static void Receive(byte[] bytes)
         {
             Current = JsonUtility.FromJson<PlayerView>(Encoding.UTF8.GetString(bytes)) ?? new PlayerView();
+            Current.receivedAt = Time.time;
             Changed?.Invoke();
+        }
+
+        public int Count(string item)
+        {
+            int n = 0;
+            foreach (Slot b in bag) if (b.item == item) n += b.count;
+            return n;
+        }
+
+        public bool Depleted(string node)
+        {
+            int i = depleted.IndexOf(node);
+            return i >= 0 && Time.time - receivedAt < depletedLeft[i];
         }
 
         public int RankOf(string expertise)

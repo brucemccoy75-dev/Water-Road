@@ -72,3 +72,19 @@ Test: `Tools\test-play.ps1 -Test m4` - two bots group up, fight boars (XP split 
 Design calls: your starting expertise is rank 1 from the start (the level 1 point), so everyone has two abilities on waking; moving more than a metre while readying cancels it; a failed readying locks that ability for 2 s; the hotbar fills itself with new abilities until you clear a slot; the trainers' learning tasks are kills until items exist.
 
 Test: `Tools\test-play.ps1 -Test m5` - a Builder taunts and braces through a boar fight, trains rank 2, does the Tinkerer's eel task, learns Electronics and trains rank 1; an Electronics bot snares and sparks a boar, trains to rank 3, sets down a lamp and arc-chains three wolves.
+
+## Milestone 6: loot, gear, rations, gathering and crafting
+
+- **Items** are `ItemDef` assets (`ContentTables.Items.cs`), each unique with fixed stats (no tiers, no random rolls): 13 weapons from a sharpened stick (4-8) to the bone glaive (13-23) and a hunting bow (25 m), shields, armour for every visible slot, neck/ring/waist/charm pieces, materials, three rations, eel cells and batteries, the lean-to and the braced wall. Rare items carry a teal name and are announced to everyone when they drop.
+- **Bag and gear**: 24 bag slots; 15 equipment slots (Head, Neck, Chest, Back, Arms, Hands, Waist, Legs, Feet, Main hand, Off hand, two Rings, Charm, Implant - the Implant slot stays locked). Gear feeds combat: weapon damage, delay and reach, armour, block, resists and stats. Main hand, off hand, head and chest show on your body (blocked out until the art pass). Window: I.
+- **Loot** goes straight into the bag of the killer, or round robin in a group. Each enemy has a loot table (`Loot` in ContentTables), LUCK raises the chances, and the Den Mother has her own drop (two pelts and a 40% wolf-tooth club, else a talisman).
+- **Dawn rations**: dawn comes every two real hours (one shared clock, `dawn_offset` in the save). Bind or touch your monolith after dawn to collect one ration; the kind rotates by dawn (XP +25%, Speed +15%, Recovery +50%, 30 minutes each). Your first bind gives one.
+- **Gathering**: driftwood on the banks, reeds at the water, flint outcrops through both biomes, copper at the foot of the mountains, architect salvage at the far edge of the Plains. A node you take from is spent for you for 5 minutes and disappears on your screen; others still see it.
+- **Crafting** (B): 22 recipes, unlocked by expertise rank (Building: tools, weapons, armour, the lean-to, the braced wall; Electronics: eel cells, batteries, rings, the copper baton). First craft of a recipe gives triple XP. The trainers' learning tasks now also take materials (Builder: 4 wood and 2 flint; Tinkerer: 2 copper ore and 2 eel organs).
+- **Trade by hand**: target a player within 6 m and give a stack. No currency, no vendors.
+- **Lean-to**: lasts 10 minutes; sitting under it heals and restores like a monolith, but does not keep enemies out.
+- Dev commands: `/bag`, `/give item [n]`, `/dawn`, `/gear`, `/tpto name`.
+
+Design calls (the doc is silent on these): loot goes straight to the bag, no corpse window; throwing an item away destroys it (no ground items); crafting works anywhere; the ration kind rotates rather than letting you choose; gather depletion lives in memory and resets on a server restart; there is no tool belt, so you gather bare-handed.
+
+Test: `Tools\test-play.ps1 -Test m6` - a Builder gathers wood, reeds and flint, crafts and equips a sharpened stick and hide cap, collects and uses an XP ration at the monolith, gets the next dawn's speed ration, fights a boar for loot, equips a rusty sword and hands boar hides to an Electronics player, who crafts an eel cell and puts up a lean-to.

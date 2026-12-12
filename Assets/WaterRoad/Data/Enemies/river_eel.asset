@@ -47,5 +47,15 @@ MonoBehaviour:
   resistFire: 0
   resistPoison: 0
   resistNanite: 0
-  loot: []
+  loot:
+  - itemId: eel_organ
+    chance: 0.7
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: copper_ore
+    chance: 0.1
+    min: 1
+    max: 1
+    minLevel: 0
   considerText: A long dark shape under the surface.

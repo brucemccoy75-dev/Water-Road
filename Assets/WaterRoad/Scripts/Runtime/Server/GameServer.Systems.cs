@@ -28,7 +28,10 @@ namespace WaterRoad.Server
 
         void BeforeSaveSystems(Session s) { }
 
-        void ServerTickSystems() { }
+        void ServerTickSystems()
+        {
+            DawnTick();
+        }
 
         void OnPlayerDiedSystems(Session s, GameObject killer)
         {
@@ -39,36 +42,49 @@ namespace WaterRoad.Server
         void InteractSystems(Session s, IInteractable target)
         {
             if (target is Talker t) InteractTalk(s, t);
+            else if (target is GatherNode n) Gather(s, n);
+            else InteractMore(s, target);
         }
 
         bool CommandSystems(Session s, string cmd, string[] p)
         {
             if (CombatCommand(s, cmd, p)) return true;
             if (AbilityCommand(s, cmd, p)) return true;
+            if (ItemCommand(s, cmd, p)) return true;
+            if (StoryCommand(s, cmd, p)) return true;
             return false;
         }
 
         partial void OnKillSystems(Session owner, List<Session> members, Npc npc)
         {
             foreach (Session m in members) LearnOnKill(m, npc);
+            RollLoot(owner, members, npc);
+            StoryOnKill(owner, members, npc);
         }
 
         partial void OnLevelSystems(Session s) => SendState(s);
 
-        void OnBound(Session s, Monolith m, bool first) { }
-        bool TryCollectRation(Session s, Monolith m) => false;
+        void OnBound(Session s, Monolith m, bool first)
+        {
+            ItemsOnBound(s, m, first);
+            StoryOnBound(s, m, first);
+        }
         (string, string) RollFlash(Session s, string zone) => (null, null);
 
-        // Items (milestone 6)
-        public void ItemAction(PlayerActions a, string verb, string slot, string arg) { }
-        public void Craft(PlayerActions a, string recipeId) { }
-        bool IsHotbarItem(Session s, string id) => false;
-        void UseHotbarItem(Session s, string id) { }
-        string LearnMaterialsText(string expertise) => "";
-        bool TakeLearnMaterials(Session s, string expertise, out string missing) { missing = null; return true; }
-        void FillViewMore(Session s, PlayerView v) { }
+        void FillViewMore(Session s, PlayerView v)
+        {
+            FillViewItems(s, v);
+            FillViewStory(s, v);
+        }
 
         // Story (milestone 7)
+        void InteractMore(Session s, IInteractable target) { }
+        bool StoryCommand(Session s, string cmd, string[] p) => false;
+        void StoryOnKill(Session owner, List<Session> members, Npc npc) { }
+        void StoryOnBound(Session s, Monolith m, bool first) { }
+        void FillViewStory(Session s, PlayerView v) { }
+        void ExamineItem(Session s, ItemDef d) => Tell(s, d.description);
+        void OnGotItem(Session s, string item, int count) { }
         public void IntroDone(PlayerActions a) { }
         bool EchoKnown(Session s, string id) => false;
         void UseEcho(Session s, Combatant me, AbilityDef d, Combatant target) { }

@@ -47,5 +47,35 @@ MonoBehaviour:
   resistFire: 0
   resistPoison: 0
   resistNanite: 0
-  loot: []
+  loot:
+  - itemId: wolf_pelt
+    chance: 0.6
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: bone
+    chance: 0.4
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: bone_talisman
+    chance: 0.04
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: rusty_bar
+    chance: 0.05
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: rusty_sword
+    chance: 0.04
+    min: 1
+    max: 1
+    minLevel: 4
+  - itemId: fur_wrap
+    chance: 0.03
+    min: 1
+    max: 1
+    minLevel: 4
   considerText: Lean and patient. Where there is one, there are more.

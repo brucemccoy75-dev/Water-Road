@@ -14,6 +14,10 @@ namespace WaterRoad.Data
         public string itemId;
         [Range(0, 1)] public float chance;
         public int min, max;
+        public int minLevel;          // only enemies of this level or higher drop it
+
+        public LootEntry(string item, float chance, int min = 1, int max = 1, int minLevel = 0)
+        { itemId = item; this.chance = chance; this.min = min; this.max = max; this.minLevel = minLevel; }
     }
 
     /// <summary>

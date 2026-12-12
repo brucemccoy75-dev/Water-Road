@@ -42,9 +42,27 @@ namespace WaterRoad.EditorTools
             TestPlaneBuilder.RegisterPrefab(npcPrefab);
             extraPrefabs.Clear();
             BuildExtraPrefabs();
+            // FishNet keys spawnable prefabs by a hash of their asset path; set them for the new prefabs.
+            AssetDatabase.SaveAssets();
+            RefreshFishNetPrefabs();
         }
 
         static partial void BuildExtraPrefabs();
+
+        /// <summary>FishNet's own "refresh default prefabs" (internal, so by reflection).</summary>
+        public static void RefreshFishNetPrefabs()
+        {
+            foreach (var asm in System.AppDomain.CurrentDomain.GetAssemblies())
+            {
+                var t = asm.GetType("FishNet.Editing.PrefabCollectionGenerator.Generator");
+                if (t == null) continue;
+                var m = t.GetMethod("GenerateFull", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+                m?.Invoke(null, new object[] { null, true, true });
+                Debug.Log("[WaterRoad] FishNet prefabs refreshed");
+                return;
+            }
+            Debug.LogWarning("[WaterRoad] FishNet prefab generator not found");
+        }
 
         static void AddSetPieceExclusions()
         {

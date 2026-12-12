@@ -11,7 +11,7 @@ namespace WaterRoad.World
     /// </summary>
     public sealed class Placed : NetworkBehaviour
     {
-        public enum Kind { Barricade, Lamp }
+        public enum Kind { Barricade, Lamp, Shelter }
         public Kind kind;
         public float lifetime = 10f;
         public float auraRadius = 8f;
@@ -52,6 +52,14 @@ namespace WaterRoad.World
                     if (fx != null && pc.Vitals != null && !pc.Vitals.Dead.Value) fx.Add(EffectIds.Lamp, auraMagnitude, 1.6f);
                 }
             }
+        }
+
+        /// <summary>Under a lean-to (sitting there rests like a monolith)?</summary>
+        public static bool InShelter(Vector3 p)
+        {
+            foreach (Placed pl in All)
+                if (pl != null && pl.kind == Kind.Shelter && (pl.transform.position - p).sqrMagnitude < 3.2f * 3.2f) return true;
+            return false;
         }
 
         /// <summary>Is a point inside a lamp's light (reveals hidden things)?</summary>

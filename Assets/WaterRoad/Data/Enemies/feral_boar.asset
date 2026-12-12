@@ -47,5 +47,35 @@ MonoBehaviour:
   resistFire: 0
   resistPoison: 0
   resistNanite: 0
-  loot: []
+  loot:
+  - itemId: boar_hide
+    chance: 0.7
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: bone
+    chance: 0.3
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: rusty_bar
+    chance: 0.08
+    min: 1
+    max: 1
+    minLevel: 2
+  - itemId: rusty_sword
+    chance: 0.04
+    min: 1
+    max: 1
+    minLevel: 4
+  - itemId: hide_wraps
+    chance: 0.03
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: bone_ring
+    chance: 0.02
+    min: 1
+    max: 1
+    minLevel: 3
   considerText: Bristling, low to the ground, all tusk and temper.

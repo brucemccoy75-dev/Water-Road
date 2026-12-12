@@ -60,6 +60,11 @@ namespace WaterRoad.EditorTools
             data.enemies = ContentTables.Enemies(Dir);
             data.abilities = ContentTables.Abilities(Dir);
             foreach (var a in data.abilities) EditorUtility.SetDirty(a);
+            data.items = ContentTables.Items(Dir);
+            data.recipes = ContentTables.Recipes(Dir);
+            ContentTables.Loot(data.enemies);
+            foreach (var i in data.items) EditorUtility.SetDirty(i);
+            foreach (var r in data.recipes) EditorUtility.SetDirty(r);
             BuildMoreContent(data);
 
             foreach (Object o in new Object[] { stone, modern, building, electronics, data }) EditorUtility.SetDirty(o);
