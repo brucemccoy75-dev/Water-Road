@@ -41,6 +41,14 @@ namespace WaterRoad.EditorTools
             Need("SignalCyan", SignalCyan, 0.4f, 2.2f);
             Need("Plastic", FogWhite, 0.45f);
             Need("Phone", Slate, 0.7f);
+            // Every palette material onto the stylized shader (opaque ones; glass and water stay as they are).
+            foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { $"{Root}/Materials" }))
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid));
+                if (m == null || (m.HasProperty("_Surface") && m.GetFloat("_Surface") > 0.5f)) continue;
+                WaterRoad.World.Look.Apply(m, m.name.StartsWith("Body") ? WaterRoad.World.Look.Kind.Person : LookKind(m.name));
+                EditorUtility.SetDirty(m);
+            }
             // Architect tech glows in HDR so the bloom catches it.
             var cyan = AssetDatabase.LoadAssetAtPath<Material>($"{Root}/Materials/SignalCyan.mat");
             if (cyan != null) { cyan.EnableKeyword("_EMISSION"); cyan.SetColor("_EmissionColor", SignalCyan * 4f); EditorUtility.SetDirty(cyan); }

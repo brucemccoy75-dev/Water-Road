@@ -193,3 +193,32 @@ arms-only layer sword swings, punches, a bow shot, two casts and a flinch when h
   from under it.
 - `Tools/test-play.ps1` uses port 7771 (`-Port`), so a server running on 7770 is left alone.
   `-Test playtest` takes shots of all of the above.
+
+## The look and the HUD (from the look and UI proposal)
+
+- **Light and grade**: a warm sun at about 5200 K and 34 degrees, gradient ambient (warm sky, cool
+  ground), and one global Volume (`Assets/WaterRoad/Settings/Look.asset`, built by
+  `WorldBuilder.Look.cs`): ACES, contrast, split toning (blue-violet shadows, gold highlights),
+  bloom, vignette. SSAO on the PC renderer is stronger.
+- **Sky and fog**: `Shaders/GradientSky.shader`; `World/Atmosphere.cs` sets its colours per biome and
+  makes the fog the horizon colour, so mountains sink into the sky.
+- **Water**: `Shaders/River.shader`, depth-based shallow and deep colour, shore foam, ripples
+  flowing east that catch the sun.
+- **Architect glow**: signal cyan at HDR 4, pulsing on the monoliths (`MonolithLightning`).
+- **Stylized lit shader** (`Shaders/Stylized.shader`, `World/Look.cs`): every palette material,
+  people and NPCs. A soft darkening toward each object's base (the gradient-palette shading), a rim
+  light (strong on people), and wind sway on trees, shrubs and flowers. Scatter prefabs are not
+  static-batched, because the shader reads each object's origin.
+- **Ground**: 256 px tiling terrain textures with blades, needles, pebbles and strata; flower
+  patches and pebbles in the scatter.
+- **HUD** (`UI/Hud.Modern.cs`, `Resources/UI/Hud.uss`, UI Toolkit): unit, party and target frames,
+  the target's readying bar, nameplates, minimap (a top-down render made by Build World), zone
+  name and zone titles, Discovery Log tracker with Suspicion, hotbar with cooldown sweeps, tabbed
+  chat, interact prompt, floating numbers. The windows (bag, character, expertise, log, talk) are
+  still IMGUI, restyled to match. Fonts are free (SIL OFL) in `Resources/Fonts`: Barlow Condensed,
+  Nunito Sans, Cinzel, Chakra Petch.
+- **Two voices**: the architect speaks in cyan Chakra Petch (monolith prompts, slips, Echo
+  abilities). As Suspicion rises, frames pick up a cyan edge and labels now and then glitch into
+  the system voice.
+- **Feel** (`World/Feel.cs`): hit flash, camera shake on big hits, running dust, fireflies in the
+  Starting Forest.

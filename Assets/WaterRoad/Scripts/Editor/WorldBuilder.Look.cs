@@ -35,7 +35,7 @@ namespace WaterRoad.EditorTools
             var col = Get<ColorAdjustments>();
             col.postExposure.Override(0.35f);    // ACES darkens; give it back
             col.contrast.Override(20f);
-            col.saturation.Override(20f);
+            col.saturation.Override(10f);
             var split = Get<SplitToning>();
             split.shadows.Override(new Color(0.42f, 0.4f, 0.62f));     // blue-violet
             split.highlights.Override(new Color(0.9f, 0.74f, 0.45f));  // gold

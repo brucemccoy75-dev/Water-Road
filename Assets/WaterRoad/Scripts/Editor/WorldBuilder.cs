@@ -228,7 +228,7 @@ namespace WaterRoad.EditorTools
             var layers = new[]
             {
                 Layer("Moss", Moss, 0.10f), Layer("PineLitter", Color.Lerp(DeepPine, Bark, 0.35f), 0.12f),
-                Layer("DryGrass", DryGrass, 0.09f), Layer("Earth", Ochre, 0.12f), Layer("Slate", Slate, 0.10f),
+                Layer("DryGrass", DryGrass, 0.09f), Layer("Earth", Color.Lerp(Ochre, StoneGrey, 0.3f), 0.12f), Layer("Slate", Slate, 0.10f),
                 Layer("Sage", Sage, 0.10f),
             };
             td.terrainLayers = layers;
@@ -296,18 +296,96 @@ namespace WaterRoad.EditorTools
             return Mathf.Max(along * 0.8f, Mathf.Max(sq, lane));
         }
 
+        /// <summary>Tileable value noise: the lattice wraps every <paramref name="period"/> cells.</summary>
+        static float TileNoise(float x, float y, int period, int seed)
+        {
+            int x0 = Mathf.FloorToInt(x), y0 = Mathf.FloorToInt(y);
+            float fx = x - x0, fy = y - y0;
+            float H(int a, int b)
+            {
+                a = ((a % period) + period) % period; b = ((b % period) + period) % period;
+                uint hsh = (uint)(a * 374761393 + b * 668265263 + seed * 1442695041);
+                hsh = (hsh ^ (hsh >> 13)) * 1274126177u;
+                return ((hsh ^ (hsh >> 16)) & 0xFFFF) / 65535f;
+            }
+            fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+            return Mathf.Lerp(Mathf.Lerp(H(x0, y0), H(x0 + 1, y0), fx), Mathf.Lerp(H(x0, y0 + 1), H(x0 + 1, y0 + 1), fx), fy);
+        }
+
+        /// <summary>
+        /// A small tiling ground texture in the layer's palette colour: soft blotches at two scales,
+        /// then a stylized detail by kind: blade strokes on grass, needles on the forest floor,
+        /// pebbles on earth, strata on rock. 256 px over 4 m, so it reads up close and never stretches.
+        /// </summary>
         static TerrainLayer Layer(string name, Color color, float variation)
         {
             string texPath = $"{Dir}/Textures/{name}.png";
-            var tex = new Texture2D(64, 64, TextureFormat.RGBA32, true);
-            var rnd = new System.Random(name.GetHashCode());
-            for (int y = 0; y < 64; y++)
-                for (int x = 0; x < 64; x++)
+            const int N = 256;
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, true);
+            int seed = name.Length * 31 + name[0];
+            var px = new Color[N * N];
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
                 {
-                    float n = Mathf.PerlinNoise(x * 0.18f + name.Length, y * 0.18f) - 0.5f;
-                    float k = 1f + n * variation * 2f + ((float)rnd.NextDouble() - 0.5f) * variation;
-                    tex.SetPixel(x, y, new Color(color.r * k, color.g * k, color.b * k, 1f));
+                    float u = x / (float)N, v = y / (float)N;
+                    float n = TileNoise(u * 4, v * 4, 4, seed) * 0.6f + TileNoise(u * 16, v * 16, 16, seed + 1) * 0.3f + TileNoise(u * 64, v * 64, 64, seed + 2) * 0.1f;
+                    float k = 1f + (n - 0.5f) * variation * 3.2f;
+                    px[y * N + x] = new Color(color.r * k, color.g * k, color.b * k, 1f);
                 }
+            var rnd = new System.Random(seed);
+            float R() => (float)rnd.NextDouble();
+            void Dot(int cx, int cy, float r, Color c, float a)
+            {
+                for (int dy = -(int)r - 1; dy <= r + 1; dy++)
+                    for (int dx = -(int)r - 1; dx <= r + 1; dx++)
+                    {
+                        float d = Mathf.Sqrt(dx * dx + dy * dy);
+                        float w = Mathf.Clamp01(r + 0.5f - d) * a;
+                        if (w <= 0) continue;
+                        int ix = ((cx + dx) % N + N) % N, iy = ((cy + dy) % N + N) % N;
+                        px[iy * N + ix] = Color.Lerp(px[iy * N + ix], c, w);
+                    }
+            }
+            bool grass = name == "Moss" || name == "DryGrass" || name == "Sage";
+            if (grass || name == "PineLitter")
+            {
+                // Short strokes: blades (upright-ish) or needles (any angle).
+                int count = grass ? 900 : 700;
+                for (int i = 0; i < count; i++)
+                {
+                    float ang = grass ? Mathf.PI / 2 + (R() - 0.5f) * 0.9f : R() * Mathf.PI;
+                    float len = grass ? 4 + R() * 6 : 3 + R() * 5;
+                    float shade = R() < 0.5f ? 1.18f + R() * 0.12f : 0.78f - R() * 0.1f;
+                    Color c = new Color(color.r * shade, color.g * shade, color.b * shade);
+                    if (grass && R() < 0.06f) c = Color.Lerp(c, SunlitGold, 0.5f);
+                    float x0 = R() * N, y0 = R() * N;
+                    for (float t = 0; t < len; t += 0.5f)
+                        Dot(Mathf.RoundToInt(x0 + Mathf.Cos(ang) * t), Mathf.RoundToInt(y0 + Mathf.Sin(ang) * t), 0.6f, c, 0.55f);
+                }
+            }
+            else if (name == "Earth")
+            {
+                for (int i = 0; i < 260; i++)
+                {
+                    int cx = (int)(R() * N), cy = (int)(R() * N);
+                    float r = 0.8f + R() * 2.2f;
+                    Dot(cx + 1, cy - 1, r, color * 0.62f, 0.5f);   // a little shadow
+                    Dot(cx, cy, r, Color.Lerp(color, StoneGrey, 0.6f) * (1.05f + R() * 0.2f), 0.85f);
+                }
+            }
+            else if (name == "Slate")
+            {
+                for (int y = 0; y < N; y++)
+                {
+                    float band = TileNoise(y / 16f, 0, 16, seed + 5);
+                    for (int x = 0; x < N; x++)
+                        if (Mathf.Abs(TileNoise(x / 32f, y / 6f, 8, seed + 6) - 0.5f) < 0.03f) px[y * N + x] *= 0.72f;
+                        else px[y * N + x] *= 0.94f + band * 0.12f;
+                }
+            }
+            for (int i = 0; i < px.Length; i++) px[i].a = 1f;
+            tex.SetPixels(px);
+            tex.Apply(true);
             File.WriteAllBytes(texPath, tex.EncodeToPNG());
             Object.DestroyImmediate(tex);
             AssetDatabase.ImportAsset(texPath);
@@ -318,7 +396,7 @@ namespace WaterRoad.EditorTools
 
             var layer = Asset($"{Dir}/{name}.terrainlayer", () => new TerrainLayer());
             layer.diffuseTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
-            layer.tileSize = new Vector2(6f, 6f);
+            layer.tileSize = new Vector2(4f, 4f);
             layer.smoothness = 0.05f;
             layer.metallic = 0f;
             EditorUtility.SetDirty(layer);
@@ -572,9 +650,10 @@ namespace WaterRoad.EditorTools
 
         static void Scatter(Terrain terrain)
         {
-            Material bark = Mat("Bark", Bark, 0.1f);
-            Material leaves = Mat("Leaves", Moss, 0.1f);
-            Material needles = Mat("Needles", DeepPine, 0.08f);
+            // Trees get their own materials: they sway in the wind, the huts' bark and thatch do not.
+            Material bark = Mat("TreeBark", Bark, 0.1f);
+            Material leaves = Mat("TreeLeaves", Moss, 0.1f);
+            Material needles = Mat("TreeNeedles", DeepPine, 0.08f);
             Material sage = Mat("SageShrub", Sage, 0.08f);
             Material dry = Mat("DryShrub", Color.Lerp(DryGrass, Sage, 0.4f), 0.06f);
             Material rockMat = Mat("Rock", StoneGrey, 0.2f);
@@ -609,6 +688,35 @@ namespace WaterRoad.EditorTools
                 pr.Blob(0, new Vector3(0, 0.3f, 0), new Vector3(1.6f + v, 1.1f + v * 0.5f, 1.3f + v * 0.6f), 0.35f);
                 rocks.Add(ArtPrefab(RocksFbx, $"Rock_{v}", $"Rock{v}") ?? Prefab($"Rock{v}", pr, new[] { rockMat }, -1f, 0f));
             }
+
+            // Small things for the ground between the trees: flower patches and pebbles.
+            Material stem = Mat("FlowerStem", Color.Lerp(Moss, Sage, 0.4f), 0.05f);
+            Color[] petals = { SunlitGold, Color.Lerp(FogWhite, SunlitGold, 0.15f), Color.Lerp(DangerRed, Ochre, 0.25f) };
+            var flowers = new List<GameObject>();
+            for (int v = 0; v < 3; v++)
+            {
+                Material petal = Mat($"Petal{v}", petals[v], 0.1f);
+                var pf = new ProcMesh(Seed + 500 + v, 2);
+                var fr = new System.Random(Seed + 510 + v);
+                for (int k = 0; k < 7; k++)
+                {
+                    float a = (float)fr.NextDouble() * Mathf.PI * 2f, r = (float)fr.NextDouble() * 0.6f;
+                    float hh = 0.22f + (float)fr.NextDouble() * 0.25f;
+                    var at = new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r);
+                    pf.Frustum(0, at, 0.015f, 0.01f, hh, 3, 0f);
+                    pf.Blob(1, at + Vector3.up * hh, new Vector3(0.11f, 0.06f, 0.11f), 0.2f);
+                }
+                flowers.Add(Prefab($"Flowers{v}", pf, new[] { stem, petal }, 0f, 0f));
+            }
+            var pp = new ProcMesh(Seed + 600, 1);
+            var prr = new System.Random(Seed + 601);
+            for (int k = 0; k < 6; k++)
+            {
+                float a = (float)prr.NextDouble() * Mathf.PI * 2f, r = (float)prr.NextDouble() * 0.5f, sz = 0.08f + (float)prr.NextDouble() * 0.12f;
+                pp.Blob(0, new Vector3(Mathf.Cos(a) * r, sz * 0.25f, Mathf.Sin(a) * r), new Vector3(sz, sz * 0.6f, sz * 0.8f), 0.3f);
+            }
+            GameObject pebbles = Prefab("Pebbles", pp, new[] { rockMat }, 0f, 0f);
+            int details = 0;
 
             var root = new GameObject("Scatter").transform;
             var rng = new System.Random(Seed);
@@ -646,13 +754,25 @@ namespace WaterRoad.EditorTools
                         else if (roll < 0.07f + clump * 0.05f) proto = shrubs[rng.Next(3)];
                         else if (roll < 0.1f) { proto = rocks[rng.Next(3)]; scale = 0.7f + R() * 1.6f; }
                     }
-                    if (proto == null) continue;
+                    if (proto == null)
+                    {
+                        // Open ground: sometimes a patch of flowers (more in the Plains and clearings), sometimes pebbles.
+                        float fl = river > 24f ? (forest ? 0.05f + (1f - clump) * 0.1f : 0.16f) : 0f;
+                        float roll2 = R();
+                        GameObject small = roll2 < fl ? flowers[rng.Next(3)] : roll2 < fl + 0.05f ? pebbles : null;
+                        if (small == null) continue;
+                        var sgo = (GameObject)PrefabUtility.InstantiatePrefab(small, root);
+                        sgo.transform.SetPositionAndRotation(p - Vector3.up * 0.03f, Quaternion.Euler(0, R() * 360f, 0));
+                        sgo.transform.localScale = Vector3.one * (0.8f + R() * 0.6f);
+                        details++;
+                        continue;
+                    }
                     var go = (GameObject)PrefabUtility.InstantiatePrefab(proto, root);
                     go.transform.SetPositionAndRotation(p - Vector3.up * 0.15f, Quaternion.Euler(0, R() * 360f, 0));
                     go.transform.localScale = Vector3.one * scale;
                     if (proto.name.StartsWith("Rock")) stones++; else if (proto.name.StartsWith("Shrub")) bushes++; else trees++;
                 }
-            Debug.Log($"[WaterRoad] scatter: {trees} trees, {bushes} shrubs, {stones} rocks");
+            Debug.Log($"[WaterRoad] scatter: {trees} trees, {bushes} shrubs, {stones} rocks, {details} flower patches and pebbles");
         }
 
         static bool Excluded(float x, float z)
@@ -683,6 +803,9 @@ namespace WaterRoad.EditorTools
             }
             else if (trunk < 0) go.AddComponent<MeshCollider>().sharedMesh = mesh;
             go.isStatic = true;
+            // Not static-batched: the stylized shader reads each object's origin (for the base
+            // gradient and the wind), which batching would bake away. The SRP batcher draws them.
+            GameObjectUtility.SetStaticEditorFlags(go, GameObjectUtility.GetStaticEditorFlags(go) & ~StaticEditorFlags.BatchingStatic);
             string path = $"{Dir}/{name}.prefab";
             var prefab = PrefabUtility.SaveAsPrefabAsset(go, path);
             Object.DestroyImmediate(go);
@@ -758,10 +881,19 @@ namespace WaterRoad.EditorTools
             var m = Asset($"{Root}/Materials/{name}.mat", () => new Material(Shader.Find("Universal Render Pipeline/Lit")));
             m.SetColor("_BaseColor", color);
             m.SetFloat("_Smoothness", smooth);
+            WaterRoad.World.Look.Apply(m, LookKind(name));
             m.enableInstancing = true;
             EditorUtility.SetDirty(m);
             return m;
         }
+
+        static WaterRoad.World.Look.Kind LookKind(string name) => name switch
+        {
+            "Basalt" or "SignalCyan" or "Phone" => WaterRoad.World.Look.Kind.Architect,
+            "TreeBark" or "TreeLeaves" or "TreeNeedles" => WaterRoad.World.Look.Kind.Foliage,
+            "SageShrub" or "DryShrub" or "FlowerStem" or "Petal0" or "Petal1" or "Petal2" => WaterRoad.World.Look.Kind.Shrub,
+            _ => WaterRoad.World.Look.Kind.Prop,
+        };
 
         public static Material Emissive(string name, Color color, float intensity)
         {

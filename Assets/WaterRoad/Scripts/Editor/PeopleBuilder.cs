@@ -44,7 +44,7 @@ namespace WaterRoad.EditorTools
                 TestPlaneBuilder.Mat("Body Cloth", new Color32(0xDD, 0xE3, 0xDC, 255)),
                 TestPlaneBuilder.Mat("Body Wrap", new Color32(0x4F, 0x6B, 0x3A, 255)),
             };
-            foreach (Material m in mats) m.SetFloat("_Smoothness", 0.08f);
+            foreach (Material m in mats) { m.SetFloat("_Smoothness", 0.08f); WaterRoad.World.Look.Apply(m, WaterRoad.World.Look.Kind.Person); EditorUtility.SetDirty(m); }
             AnimatorController ctrl = BuildController();
             var femaleCtrl = new AnimatorOverrideController(ctrl) { name = "PersonF" };
             Override(femaleCtrl, "HumanM@Idle01", Female + "Idles/HumanF@Idle01.fbx");

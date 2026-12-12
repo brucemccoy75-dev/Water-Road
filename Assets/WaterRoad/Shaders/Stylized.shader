@@ -1,0 +1,259 @@
+// Water Road's lit shader for props, plants and people. Flat palette colour (or a texture), the
+// main light with shadows, extra point lights, ambient from the gradient sky and SSAO, plus three
+// stylized touches: a soft darkening towards an object's base (the "gradient palette" shading),
+// a Fresnel rim light that makes figures read against grass and water, and wind sway for foliage
+// (stronger the higher a vertex sits above the object's origin). Emission for architect tech.
+Shader "WaterRoad/Stylized"
+{
+    Properties
+    {
+        _BaseColor ("Colour", Color) = (1, 1, 1, 1)
+        _BaseMap ("Texture", 2D) = "white" {}
+        _Smoothness ("Smoothness", Range(0, 1)) = 0.2
+        [HDR] _EmissionColor ("Emission", Color) = (0, 0, 0, 1)
+        _Cutoff ("Alpha cut-off", Range(0, 1)) = 0
+        _GradeHeight ("Base gradient height (m)", Float) = 3
+        _GradeDark ("Base gradient darkening", Range(0, 1)) = 0.22
+        _RimColor ("Rim colour", Color) = (1, 0.88, 0.7, 1)
+        _RimStrength ("Rim strength", Range(0, 2)) = 0.25
+        _RimPower ("Rim power", Range(0.5, 8)) = 3
+        _Sway ("Wind sway (m at 10 m up)", Range(0, 1)) = 0
+        _SwaySpeed ("Wind speed", Float) = 1.3
+    }
+
+    HLSLINCLUDE
+    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+    CBUFFER_START(UnityPerMaterial)
+    float4 _BaseMap_ST;
+    half4 _BaseColor, _EmissionColor, _RimColor;
+    half _Smoothness, _Cutoff, _GradeHeight, _GradeDark, _RimStrength, _RimPower, _Sway, _SwaySpeed;
+    CBUFFER_END
+
+    TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+
+    // Wind: a slow lean plus a quicker flutter, phase from where the object stands.
+    float3 Sway(float3 posOS, float3 posWS)
+    {
+        if (_Sway <= 0) return posWS;
+        float3 origin = TransformObjectToWorld(float3(0, 0, 0));
+        float h = max(0, posWS.y - origin.y);
+        float k = _Sway * (h * h) / 100.0;
+        float t = _Time.y * _SwaySpeed;
+        float ph = dot(origin.xz, float2(0.13, 0.17));
+        float lean = sin(t + ph) * 0.7 + sin(t * 0.37 + ph * 1.7) * 0.5;
+        float flutter = sin(t * 4.1 + dot(posWS.xz, float2(1.3, 1.7))) * 0.15;
+        posWS.x += (lean + flutter) * k;
+        posWS.z += (lean * 0.4 + flutter) * k * 0.6;
+        return posWS;
+    }
+    ENDHLSL
+
+    SubShader
+    {
+        Tags { "RenderType"="Opaque" "Queue"="Geometry" "RenderPipeline"="UniversalPipeline" }
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode"="UniversalForward" }
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+            #pragma multi_compile_fog
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            struct A { float4 pos : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct V
+            {
+                float4 pos : SV_POSITION;
+                float3 world : TEXCOORD0;
+                float3 normal : TEXCOORD1;
+                float2 uv : TEXCOORD2;
+                float grade : TEXCOORD3;
+                float fog : TEXCOORD4;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            V vert(A a)
+            {
+                V v = (V)0;
+                UNITY_SETUP_INSTANCE_ID(a);
+                UNITY_TRANSFER_INSTANCE_ID(a, v);
+                float3 w = TransformObjectToWorld(a.pos.xyz);
+                float3 origin = TransformObjectToWorld(float3(0, 0, 0));
+                v.grade = saturate((w.y - origin.y) / max(0.01, _GradeHeight));
+                w = Sway(a.pos.xyz, w);
+                v.world = w;
+                v.normal = TransformObjectToWorldNormal(a.normal);
+                v.pos = TransformWorldToHClip(w);
+                v.uv = TRANSFORM_TEX(a.uv, _BaseMap);
+                v.fog = ComputeFogFactor(v.pos.z);
+                return v;
+            }
+
+            half4 frag(V v, bool front : SV_IsFrontFace) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(v);
+                half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, v.uv);
+                half4 albedo = tex * _BaseColor;
+                clip(albedo.a - _Cutoff);
+                albedo.rgb *= lerp(1 - _GradeDark, 1, v.grade);
+
+                float3 n = normalize(v.normal) * (front ? 1 : -1);
+                float3 view = normalize(GetWorldSpaceViewDir(v.world));
+                float2 screenUV = GetNormalizedScreenSpaceUV(v.pos);
+
+                half ao = 1;
+                #if defined(_SCREEN_SPACE_OCCLUSION)
+                    AmbientOcclusionFactor aof = GetScreenSpaceAmbientOcclusion(screenUV);
+                    ao = aof.indirectAmbientOcclusion;
+                #endif
+
+                // Ambient from the sky's gradient (spherical harmonics).
+                half3 color = SampleSH(n) * albedo.rgb * ao;
+
+                Light sun = GetMainLight(TransformWorldToShadowCoord(v.world));
+                half ndl = saturate(dot(n, sun.direction));
+                half3 lit = sun.color * (sun.shadowAttenuation * sun.distanceAttenuation);
+                color += albedo.rgb * lit * ndl;
+                float3 hv = normalize(sun.direction + view);
+                half spec = pow(saturate(dot(n, hv)), exp2(10 * _Smoothness + 1)) * _Smoothness * 0.6;
+                color += lit * spec * ndl;
+
+                #if defined(_ADDITIONAL_LIGHTS)
+                    InputData inputData = (InputData)0;
+                    inputData.positionWS = v.world;
+                    inputData.normalizedScreenSpaceUV = screenUV;
+                    uint count = GetAdditionalLightsCount();
+                    #if USE_CLUSTER_LIGHT_LOOP
+                    UNITY_LOOP for (uint li = 0; li < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); li++)
+                    {
+                        Light l = GetAdditionalLight(li, v.world, half4(1, 1, 1, 1));
+                        color += albedo.rgb * l.color * l.distanceAttenuation * l.shadowAttenuation * saturate(dot(n, l.direction));
+                    }
+                    #endif
+                    LIGHT_LOOP_BEGIN(count)
+                        Light l = GetAdditionalLight(lightIndex, v.world, half4(1, 1, 1, 1));
+                        color += albedo.rgb * l.color * l.distanceAttenuation * l.shadowAttenuation * saturate(dot(n, l.direction));
+                    LIGHT_LOOP_END
+                #endif
+
+                // Rim: a warm edge where the surface turns away from the eye, brighter on the lit side.
+                half rim = pow(1 - saturate(dot(n, view)), _RimPower) * _RimStrength;
+                color += _RimColor.rgb * rim * (0.35 + 0.65 * ndl * sun.shadowAttenuation) * (0.5 + 0.5 * Luminance(sun.color));
+
+                color += _EmissionColor.rgb;
+                color = MixFog(color, v.fog);
+                return half4(color, 1);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode"="ShadowCaster" }
+            ZWrite On ZTest LEqual ColorMask 0
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+            float3 _LightDirection;
+            float3 _LightPosition;
+            struct A { float4 pos : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct V { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
+            V vert(A a)
+            {
+                V v;
+                UNITY_SETUP_INSTANCE_ID(a);
+                float3 w = Sway(a.pos.xyz, TransformObjectToWorld(a.pos.xyz));
+                float3 n = TransformObjectToWorldNormal(a.normal);
+                #if _CASTING_PUNCTUAL_LIGHT_SHADOW
+                    float3 ld = normalize(_LightPosition - w);
+                #else
+                    float3 ld = _LightDirection;
+                #endif
+                float4 cs = TransformWorldToHClip(ApplyShadowBias(w, n, ld));
+                #if UNITY_REVERSED_Z
+                    cs.z = min(cs.z, UNITY_NEAR_CLIP_VALUE);
+                #else
+                    cs.z = max(cs.z, UNITY_NEAR_CLIP_VALUE);
+                #endif
+                v.pos = cs;
+                v.uv = TRANSFORM_TEX(a.uv, _BaseMap);
+                return v;
+            }
+            half4 frag(V v) : SV_Target
+            {
+                clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, v.uv).a * _BaseColor.a - _Cutoff);
+                return 0;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode"="DepthOnly" }
+            ZWrite On ColorMask R
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+            struct A { float4 pos : POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct V { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
+            V vert(A a)
+            {
+                V v;
+                UNITY_SETUP_INSTANCE_ID(a);
+                v.pos = TransformWorldToHClip(Sway(a.pos.xyz, TransformObjectToWorld(a.pos.xyz)));
+                v.uv = TRANSFORM_TEX(a.uv, _BaseMap);
+                return v;
+            }
+            half frag(V v) : SV_Target
+            {
+                clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, v.uv).a * _BaseColor.a - _Cutoff);
+                return v.pos.z;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode"="DepthNormals" }
+            ZWrite On
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+            struct A { float4 pos : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct V { float4 pos : SV_POSITION; float3 normal : TEXCOORD0; float2 uv : TEXCOORD1; };
+            V vert(A a)
+            {
+                V v;
+                UNITY_SETUP_INSTANCE_ID(a);
+                v.pos = TransformWorldToHClip(Sway(a.pos.xyz, TransformObjectToWorld(a.pos.xyz)));
+                v.normal = TransformObjectToWorldNormal(a.normal);
+                v.uv = TRANSFORM_TEX(a.uv, _BaseMap);
+                return v;
+            }
+            half4 frag(V v) : SV_Target
+            {
+                clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, v.uv).a * _BaseColor.a - _Cutoff);
+                return half4(NormalizeNormalPerPixel(v.normal), 0);
+            }
+            ENDHLSL
+        }
+    }
+    Fallback "Universal Render Pipeline/Lit"
+}

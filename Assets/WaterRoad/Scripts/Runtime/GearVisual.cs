@@ -27,9 +27,7 @@ namespace WaterRoad
         static Material Mat(Color c)
         {
             if (mats.TryGetValue(c, out Material m) && m != null) return m;
-            m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            m.SetColor("_BaseColor", c);
-            m.SetFloat("_Smoothness", 0.15f);
+            m = WaterRoad.World.Look.Make(c, 0.15f, WaterRoad.World.Look.Kind.Person);
             return mats[c] = m;
         }
 

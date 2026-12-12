@@ -36,9 +36,7 @@ namespace WaterRoad
         static Material Mat(Color c)
         {
             if (mats.TryGetValue(c, out Material m) && m != null) return m;
-            m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            m.SetColor("_BaseColor", c);
-            m.SetFloat("_Smoothness", 0.12f);
+            m = WaterRoad.World.Look.Make(c, 0.12f, WaterRoad.World.Look.Kind.Person);
             mats[c] = m;
             return m;
         }
@@ -46,8 +44,7 @@ namespace WaterRoad
         static Material Glow()
         {
             if (glow != null) return glow;
-            glow = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            glow.SetColor("_BaseColor", Cyan);
+            glow = WaterRoad.World.Look.Make(Cyan, 0.4f, WaterRoad.World.Look.Kind.Architect);
             glow.EnableKeyword("_EMISSION");
             glow.SetColor("_EmissionColor", Cyan * 4.5f);
             return glow;

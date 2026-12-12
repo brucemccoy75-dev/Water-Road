@@ -239,6 +239,7 @@ namespace WaterRoad
             zoneSub = L(root, "zone-sub");
             helpLabel = L(root, "help", HelpLine);
 
+            Feel.Ensure(transform);
             Modern = true;
             Debug.Log("[WaterRoad] HUD: UI Toolkit");
         }
@@ -690,7 +691,10 @@ namespace WaterRoad
                 {
                     int hp = pl.vitals.Health.Value;
                     if (pl.lastHealth >= 0 && hp != pl.lastHealth && dist < 45f && alive)
+                    {
                         Float(w + Vector3.up * 0.3f, hp - pl.lastHealth);
+                        if (hp < pl.lastHealth) Feel.Hit(pl.vitals.gameObject, (pl.lastHealth - hp) / (float)Mathf.Max(1, pl.vitals.MaxHealth.Value), false);
+                    }
                     pl.lastHealth = hp;
                 }
             }
@@ -698,7 +702,11 @@ namespace WaterRoad
             if (me.Vitals != null)
             {
                 int hp = me.Vitals.Health.Value;
-                if (myLastHealth >= 0 && hp < myLastHealth) Float(me.transform.position + Vector3.up * 2.2f, hp - myLastHealth);
+                if (myLastHealth >= 0 && hp < myLastHealth)
+                {
+                    Float(me.transform.position + Vector3.up * 2.2f, hp - myLastHealth);
+                    Feel.Hit(me.gameObject, (myLastHealth - hp) / (float)Mathf.Max(1, me.Vitals.MaxHealth.Value), true);
+                }
                 myLastHealth = hp;
             }
         }

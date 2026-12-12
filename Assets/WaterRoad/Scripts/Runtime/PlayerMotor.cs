@@ -223,6 +223,8 @@ namespace WaterRoad
 
             Vector3 velocity = move * speed + Vector3.up * verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
+            LocalSpeed = new Vector2(velocity.x, velocity.z).magnitude;
+            LocalGrounded = controller.isGrounded;
 
             // Fell out of the world: ask the server for a safe spot.
             if (transform.position.y < -30f && Time.time > nextUnstuck)
@@ -306,7 +308,22 @@ namespace WaterRoad
                 dist = Mathf.Max(1f, hit.distance - 0.2f);
             cam.position = pivot - rot * Vector3.forward * dist;
             cam.rotation = rot;
+            // A short shake on big hits.
+            if (shake > 0.001f)
+            {
+                float t = Time.time * 38f;
+                cam.position += rot * new Vector3(Mathf.PerlinNoise(t, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, t) - 0.5f, 0f) * shake * 0.5f;
+                shake = Mathf.MoveTowards(shake, 0f, Time.deltaTime * 2.2f);
+            }
         }
+
+        static float shake;
+        /// <summary>Shake the local camera (0.2 a knock, 0.6 a heavy blow).</summary>
+        public static void Shake(float amount) => shake = Mathf.Max(shake, amount);
+
+        /// <summary>The local player's horizontal speed last frame and whether they were on the ground (for dust).</summary>
+        public static float LocalSpeed { get; private set; }
+        public static bool LocalGrounded { get; private set; }
 
         /// <summary>-shot path: one screenshot 8 s after spawning, for unattended tests.</summary>
         private System.Collections.IEnumerator Shoot(string path)
