@@ -322,6 +322,7 @@ namespace WaterRoad
             }
 
             ApplyLayout();
+            TalkUpdate();
             CheckBuild();
             creep = Mathf.Clamp01(PlayerView.Current.suspicion / 12f);
             UpdateUnit(me);

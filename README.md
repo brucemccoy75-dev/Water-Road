@@ -236,3 +236,12 @@ arms-only layer sword swings, punches, a bow shot, two casts and a flinch when h
 - **Jump**: the animator goes to Jump only when rising and hands over to Fall by vertical speed.
 - **Flashes**: one death in ten; the first-death-in-a-biome guarantee is gone, the pity rule stays.
 - **Monoliths**: a low steady glow, and a stir of lightning every 6 to 16 seconds.
+
+## Playtest round 3
+
+- **Monoliths rest neutral**: no glyph glow, no motes and no cyan light at rest; a stir every 8 to
+  22 seconds lights them for a second or two.
+- **Talking** (`Hud.Talk.cs`): a live portrait of the person (a small camera filming them into a
+  texture), name and role, speech in bright type and narration in soft italics, written out
+  quickly, and numbered replies (keys 1-6 or click). Every person answers three standing questions
+  (`GameServer.Answer`): who are you, what is this place, what should I be doing.

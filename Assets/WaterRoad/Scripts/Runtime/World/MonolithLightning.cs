@@ -57,6 +57,9 @@ namespace WaterRoad.World
             pulse = new MaterialPropertyBlock();
             phase = Random.Range(0f, 10f);
             nextStir = Time.time + Random.Range(2f, 12f);
+            Transform glowT = transform.Find("Glow");
+            restGlow = glowT != null ? glowT.GetComponent<Light>() : null;
+            if (restGlow != null) { restGlowFull = restGlow.intensity; restGlow.intensity = 0f; }
 
             lines = new LineRenderer[Bolts];
             born = new float[Bolts];
@@ -110,7 +113,8 @@ namespace WaterRoad.World
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.maxParticles = 300;
             var em = ps.emission;
-            em.rateOverTime = 7f;
+            em.rateOverTime = 0f;
+            moteEmission = em;
             var sh = ps.shape;
             sh.shapeType = ParticleSystemShapeType.Circle;
             sh.radius = Mathf.Max(stone.extents.x, stone.extents.z) + 1.2f;
@@ -185,7 +189,9 @@ namespace WaterRoad.World
         static readonly Color ArchitectCyan = new Color32(0x5F, 0xE3, 0xE0, 255);
         Renderer[] cyanGlyphs;
         MaterialPropertyBlock pulse;
-        float phase, surge, stirUntil, nextStir;
+        float phase, surge, stirUntil, nextStir, restGlowFull;
+        Light restGlow;                       // the builder's steady cyan light: off at rest now
+        ParticleSystem.EmissionModule? moteEmission;
 
         private void Update()
         {
@@ -195,7 +201,10 @@ namespace WaterRoad.World
             {
                 // Mostly at rest, a low steady glow; during a stir they surge, then settle again.
                 surge = Mathf.MoveTowards(surge, Time.time < stirUntil ? 1f : 0f, Time.deltaTime * (Time.time < stirUntil ? 4f : 0.9f));
-                float s = 1.1f + 0.15f * Mathf.Sin((Time.time + phase) * 0.8f) + surge * 3.6f + (flash != null ? flash.intensity * 0.2f : 0f);
+                // At rest the stone is neutral: no glow at all. Only a stir lights the glyphs.
+                float s = surge * 4.5f + (flash != null ? flash.intensity * 0.2f : 0f);
+                if (restGlow != null) restGlow.intensity = restGlowFull * surge;
+                if (moteEmission.HasValue) { var em = moteEmission.Value; em.rateOverTime = Time.time < stirUntil ? 40f : 0f; }
                 pulse.SetColor("_EmissionColor", ArchitectCyan * s);
                 foreach (Renderer r in cyanGlyphs) if (r != null) r.SetPropertyBlock(pulse);
             }
@@ -204,7 +213,7 @@ namespace WaterRoad.World
             if (Time.time >= nextStir)
             {
                 stirUntil = Time.time + Random.Range(0.8f, 2.2f);
-                nextStir = Time.time + Random.Range(6f, 16f);
+                nextStir = Time.time + Random.Range(8f, 22f);
                 next = Time.time;
             }
             if (Time.time < stirUntil && Time.time >= next)

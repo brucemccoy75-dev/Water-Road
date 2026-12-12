@@ -66,6 +66,7 @@ namespace WaterRoad
             }
             dialogText = string.Join("\n", body).TrimEnd();
             dialogScroll = Vector2.zero;
+            dialogShownAt = Time.unscaledTime;
             dialogOpenedAt = PlayerCharacter.Local != null ? PlayerCharacter.Local.transform.position : Vector3.zero;
             Show(Window.Dialog);
             Debug.Log($"[WaterRoad] dialog {dialogSpeaker}: {dialogText.Replace('\n', ' ')} | options: {string.Join(", ", dialogOptions.Select(o => o.id))}");
@@ -88,8 +89,14 @@ namespace WaterRoad
         partial void KeysMore(Keyboard kb)
         {
             Key[] digits = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6 };
+            bool talking = IsOpen(Window.Dialog) && dialogOptions.Count > 0;
             for (int i = 0; i < 6; i++)
-                if (kb[digits[i]].wasPressedThisFrame) PlayerActions.Local?.CmdUseSlot(i);
+                if (kb[digits[i]].wasPressedThisFrame)
+                {
+                    // While talking the number keys pick a reply; otherwise they fire the hotbar.
+                    if (talking) { if (i < dialogOptions.Count) ChooseDialog(dialogOptions[i].id); break; }
+                    PlayerActions.Local?.CmdUseSlot(i);
+                }
             if (kb.kKey.wasPressedThisFrame) { Toggle(Window.Expertise); pickingSlot = -1; }
             if (IsOpen(Window.Dialog) && dialogOptions.Count > 0)
             {
@@ -219,19 +226,6 @@ namespace WaterRoad
             if (pickingSlot >= 0 && GUILayout.Button($"Clear slot {pickingSlot + 1}")) { PlayerActions.Local?.CmdSetHotbar(pickingSlot, ""); pickingSlot = -1; }
             GUILayout.Label("<size=11>Ranks are trained in the village: the Builder for Building, the Tinkerer for Electronics. Each level gives one point.</size>");
             if (GUILayout.Button("Close (K)")) Close(Window.Expertise);
-            GUILayout.EndArea();
-        }
-
-        void DrawDialog()
-        {
-            Rect r = Win(Window.Dialog, new Rect(SW / 2f - 260, SH * 0.18f, 520, Mathf.Min(420, SH * 0.6f)));
-            GUILayout.BeginArea(r, GUI.skin.box);
-            GUILayout.Label($"<b><color=#E2B65A>{dialogSpeaker}</color></b>");
-            dialogScroll = GUILayout.BeginScrollView(dialogScroll);
-            GUILayout.Label(dialogText);
-            GUILayout.EndScrollView();
-            for (int i = 0; i < dialogOptions.Count; i++)
-                if (GUILayout.Button($"{i + 1}. {dialogOptions[i].label}")) ChooseDialog(dialogOptions[i].id);
             GUILayout.EndArea();
         }
 

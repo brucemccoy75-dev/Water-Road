@@ -536,6 +536,14 @@ namespace WaterRoad.Server
             var options = new List<(string, string)>();
             if (!string.IsNullOrEmpty(t.trainsExpertise)) TalkTrainerOpen(s, t, text, options);
             TalkOpenMore(s, t, text, options);
+            // The replies anyone can always give.
+            if (t.role == "Waking") options.Add(("ask:calm", "Easy. You're all right. Breathe."));
+            else
+            {
+                options.Add(("ask:who", "Who are you?"));
+                options.Add(("ask:place", "What is this place?"));
+                options.Add(("ask:advice", "What should I be doing?"));
+            }
             options.Add(("bye", "Goodbye."));
             Dialog(s, t, text.ToString(), options.ToArray());
         }
@@ -559,9 +567,38 @@ namespace WaterRoad.Server
             Talker t = Talker.Find(talker);
             if (t == null || !NearTalker(s, t)) return;
             if (option == "bye") return;
+            if (option.StartsWith("ask:")) { Say(s, t, Answer(t, option.Substring(4))); return; }
             if (TalkTrainer(s, t, option)) return;
             if (TalkChoiceMore(s, t, option)) return;
             TalkTo(s, t);
+        }
+
+        /// <summary>What each person says to the standing questions (who, place, advice; calm for the newly woken).</summary>
+        static string Answer(Talker t, string about)
+        {
+            if (about == "calm")
+                return $"{t.displayName} looks at you properly for the first time. \"Am I? Are you?\" A long breath. \"There's smoke up the bank. People. I'll go when my legs remember how.\"";
+            switch (t.id + ":" + about)
+            {
+                case "builder:who": return "\"Maud Ashby. I laid brick for thirty years, then I woke up here with no bricks. So I'm learning mud and timber. It's the same job. Things fall down unless somebody minds.\"";
+                case "builder:place": return "\"A riverbank with a village on it, because we put one there. Past that, I don't ask. The stone feeds us at dawn and I've stopped wondering who cooks.\"";
+                case "builder:advice": return "\"Gather driftwood on the bank and reeds by the water. Learn to build from me, and put a roof over yourself before you go looking for trouble. The boars in the trees are trouble enough to start with.\"";
+                case "tinkerer:who": return "\"Tomas Reyes. I fixed radios, then phones, then things that didn't have names yet. Here I fix eels.\" He grins. \"It's a living.\"";
+                case "tinkerer:place": return "\"Honestly? Something built. Look at the stones: no tool marks, no weathering, and they hum at a steady pitch. Nature isn't that tidy. But don't quote me by the stones.\"";
+                case "tinkerer:advice": return "\"Catch an eel or two, bring me copper if you find it, and I'll show you how to make a spark do what you want. And bind yourself to the stone before you wander. You wake where you're bound.\"";
+                case "elder:who": return "\"Oru. I was old before your people had a word for old. I have died here more times than I have fingers, and I wake by the same stone each time, and the fire is always this warm.\"";
+                case "elder:place": return "\"The river runs one way and does not end. I walked it for a season. The stones are always the same distance apart. A hunter knows a made thing from a grown thing.\"";
+                case "elder:advice": return "\"Eat what the stone gives at dawn. Learn a craft from the two by the wall. And when you die, listen to what you dream. Then come and tell me.\"";
+                case "dana:who": return "\"Dana Whitfield. Structural engineer. I know what load paths look like and I know what rendering shortcuts look like, and I am telling you this place is full of the second kind.\"";
+                case "dana:place": return "\"Count the tree shapes. There are about nine. Watch the river: the ripples repeat. Somebody built this cheaply and well, which is the worst combination.\"";
+                case "dana:advice": return "\"Keep a log. Write down everything that's wrong. One odd thing is a mistake. Ten odd things are a design.\"";
+            }
+            return about switch
+            {
+                "who" => $"\"{t.displayName}. I woke on the bank like everyone else.\"",
+                "place" => "\"The river. That's all anyone calls it.\"",
+                _ => "\"Stay near the stone until you've got something to hit things with.\"",
+            };
         }
 
         void InteractTalk(Session s, Talker t)
