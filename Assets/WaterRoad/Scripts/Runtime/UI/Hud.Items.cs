@@ -195,7 +195,7 @@ namespace WaterRoad
                     e = Pause(0.6f);
                     return;
                 case "gather":   // gather <item> [times]: walk to the nearest node of that item and take from it
-                    e = BotGather(p.Length > 1 ? p[1] : null, p.Length > 2 && int.TryParse(p[2], out int n) ? n : 1);
+                    e = BotGather(p.Length > 1 ? p[1] : null, p.Length > 2 && int.TryParse(p[2], out int n) ? n : 1, p.Length > 3 ? p[3] : null);
                     return;
                 case "targetplayer":
                 {
@@ -221,7 +221,7 @@ namespace WaterRoad
             yield return new WaitForSeconds(0.6f);
         }
 
-        IEnumerator BotGather(string item, int times)
+        IEnumerator BotGather(string item, int times, string shot = null)
         {
             var motor = PlayerCharacter.Local.GetComponent<PlayerMotor>();
             for (int k = 0; k < times; k++)
@@ -241,7 +241,13 @@ namespace WaterRoad
                 motor.BotGoal = null;
                 Debug.Log($"[WaterRoad] bot: gather {node.id} at {Vector3.Distance(node.transform.position, PlayerCharacter.Local.transform.position):F1}m");
                 PlayerActions.Local?.CmdInteract(node.InteractId);
-                yield return new WaitForSeconds(1f);
+                if (shot != null)
+                {
+                    yield return new WaitForSeconds(WaterRoad.Server.GameServer.GatherSeconds * 0.6f);
+                    ScreenCapture.CaptureScreenshot(shot);
+                    yield return new WaitForSeconds(WaterRoad.Server.GameServer.GatherSeconds * 0.4f + 0.8f);
+                }
+                else yield return new WaitForSeconds(WaterRoad.Server.GameServer.GatherSeconds + 0.8f);
             }
         }
     }

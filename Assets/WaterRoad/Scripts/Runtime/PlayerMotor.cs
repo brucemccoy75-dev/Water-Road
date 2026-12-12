@@ -212,7 +212,7 @@ namespace WaterRoad
                 softLanding = false;
                 fallSpeed = 0f;
                 verticalVelocity = -1f;
-                if (jump) verticalVelocity = jumpSpeed;
+                if (jump) verticalVelocity = JumpVelocity();
             }
             else
             {
@@ -281,6 +281,17 @@ namespace WaterRoad
         /// <summary>Test scripts: hold the camera at this yaw from the character's facing (180 = in
         /// front, looking back at them), distance and pitch. Null is the normal mouse camera.</summary>
         public static Vector3? BotCam;
+
+        /// <summary>Jump height from DEX: 1.1 m at 10 DEX, 4 cm more a point, 0.9 to 2.2 m.</summary>
+        public static float JumpHeight(int dex) => Mathf.Clamp(1.1f + 0.04f * (dex - 10), 0.9f, 2.2f);
+
+        private float JumpVelocity()
+        {
+            int dex = 10;
+            var pc = GetComponent<PlayerCharacter>();
+            try { if (pc != null) dex = pc.Effective().DEX; } catch (System.Exception) { }
+            return Mathf.Max(jumpSpeed, Mathf.Sqrt(2f * -gravity * JumpHeight(dex)));
+        }
 
         private void FollowCamera()
         {

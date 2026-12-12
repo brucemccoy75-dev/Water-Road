@@ -47,6 +47,22 @@ namespace WaterRoad
         float speed, airTime, lastHit, vy;
         int lastHealth = -1;
         int variant;
+        float gatherUntil;
+        Vector3? gatherFace;
+
+        /// <summary>Which way the nearest gathering spot lies, so the body turns to it while gathering.</summary>
+        Vector3? NearestNode()
+        {
+            Vector3? best = null;
+            float bestD = 3.5f * 3.5f;
+            foreach (var n in WaterRoad.World.Interactables.All)
+            {
+                if (!(n is WaterRoad.World.GatherNode g)) continue;
+                Vector3 d = g.transform.position - owner.position; d.y = 0;
+                if (d.sqrMagnitude < bestD && d.sqrMagnitude > 0.01f) { bestD = d.sqrMagnitude; best = d.normalized; }
+            }
+            return best;
+        }
 
         public static bool Available
         {
@@ -137,7 +153,7 @@ namespace WaterRoad
         /// <summary>Play an action: swing, punch, shoot, cast, castall, gather, hit.</summary>
         public void Act(string what)
         {
-            if (Anim == null || (vitals != null && vitals.Dead.Value)) return;
+            if (Anim == null || (vitals != null && vitals.Dead.Value && what != "gatherstop")) return;
             switch (what)
             {
                 case "swing": Anim.SetInteger("Variant", variant = (variant + 1) % 3); Anim.SetTrigger("Swing"); break;
@@ -145,7 +161,12 @@ namespace WaterRoad
                 case "shoot": Anim.SetTrigger("Shoot"); break;
                 case "cast": Anim.SetTrigger("Cast"); break;
                 case "castall": Anim.SetTrigger("CastAll"); break;
-                case "gather": Anim.SetTrigger("Gather"); break;
+                case "gather":
+                    Anim.SetBool("Gathering", true);
+                    gatherUntil = Time.time + 6f;
+                    gatherFace = NearestNode();
+                    break;
+                case "gatherstop": Anim.SetBool("Gathering", false); break;
                 case "hit": Anim.SetTrigger("Hit"); break;
             }
         }
@@ -171,6 +192,10 @@ namespace WaterRoad
             Anim.SetBool("Grounded", airTime < 0.18f || PlayerMotor.DevFly && owner == (PlayerCharacter.Local != null ? PlayerCharacter.Local.transform : null));
             Anim.SetBool("Sit", vitals != null && vitals.Sitting.Value && !dead);
             Anim.SetBool("Dead", dead);
+            if (gatherUntil > 0f && Time.time > gatherUntil) { gatherUntil = 0f; Anim.SetBool("Gathering", false); }
+            bool gathering = Anim.GetBool("Gathering") && speed < 1f;
+            Quaternion want = gathering && gatherFace.HasValue ? Quaternion.LookRotation(gatherFace.Value) : owner.rotation;
+            transform.rotation = Quaternion.Slerp(transform.rotation, want, 1f - Mathf.Exp(-dt * 10f));
 
             if (vitals != null)
             {

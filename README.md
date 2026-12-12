@@ -172,3 +172,24 @@ arms-only layer sword swings, punches, a bow shot, two casts and a flinch when h
 - `Tools/test-play.ps1 -Test people`: a leader with three companion bots, screenshots of them
   standing, running, sitting and fighting. Bot scripts can now place the camera: `cam <yaw> <dist> <pitch>`,
   where yaw is measured from the character's facing and 180 is in front; `cam off` restores it.
+
+## Playtest round 1 (Bruce's notes)
+
+- **Full screen**: F11 switches between borderless full screen and a window, and the choice is
+  kept. The desktop launcher starts the client full screen.
+- **Jump by DEX**: 1.1 m at 10 DEX, 4 cm more per point (0.9 to 2.2 m).
+- **Gathering takes 2.5 s**: the body plays the gather loop facing the node with a progress bar,
+  and the item arrives at the end. Moving more than a metre, or being hit, cancels it.
+- **Boars near the start**: three small packs within about 50 m of the Waking Stone.
+- **Monolith lightning**: purple bolts, a flash light and drifting motes (World/MonolithLightning.cs,
+  client only). Purple rather than signal cyan, so it is not mistaken for architect tech.
+- **Fog**: exp2 density 0.0105, roughly 150 m of view.
+- **The Sea**: at the west end the river's south side opens into deep water with no far shore
+  (`WorldLayout.Sea`, full to x 420 and gone by x 580); the mountains sink under it and invisible
+  walls keep players out of it.
+- **The great wall**: across the river's mouth at x 90 (Art/Blender/mouthwall.py ->
+  Art/MouthWall.fbx), basalt with cyan seams and a sluice at the waterline. `MouthFoam` boils
+  foam, bubbles and spray along its foot where it stands in water, as if the river pours in
+  from under it.
+- `Tools/test-play.ps1` uses port 7771 (`-Port`), so a server running on 7770 is left alone.
+  `-Test playtest` takes shots of all of the above.

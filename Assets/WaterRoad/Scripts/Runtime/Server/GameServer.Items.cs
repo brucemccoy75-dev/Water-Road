@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using FishNet.Object;
@@ -384,17 +385,48 @@ namespace WaterRoad.Server
 
         readonly Dictionary<(long, string), float> depleted = new Dictionary<(long, string), float>();
 
+        /// <summary>Seconds of gathering before the item is taken (the body plays the gather loop meanwhile).</summary>
+        public const float GatherSeconds = 2.5f;
+
         void Gather(Session s, GatherNode node)
         {
             if (StoryGatherBlocked(s, node)) return;
             var key = (s.Character.Id, node.id);
             if (depleted.TryGetValue(key, out float until) && Time.time < until)
             { Tell(s, $"You've already taken what's here. It will be back in {Mathf.CeilToInt((until - Time.time) / 60f)} min."); return; }
+            if (s.GatherRoutine != null || s.ReadyRoutine != null) return;
+            s.GatherRoutine = StartCoroutine(Gathering(s, node));
+        }
+
+        /// <summary>Gather for GatherSeconds standing still, then take the item: moving, being hit or
+        /// dying stops it and nothing is taken.</summary>
+        IEnumerator Gathering(Session s, GatherNode node)
+        {
+            ItemDef def = data.Item(node.item);
+            s.Interrupted = false;
+            s.Actions.TargetReadying(s.Conn, "Gathering " + (def != null ? def.displayName.ToLowerInvariant() : node.item), GatherSeconds);
+            s.Actions.RpcAct("gather");
+            Vector3 start = s.Player.transform.position;
+            float end = Time.time + GatherSeconds;
+            string fail = null;
+            while (Time.time < end)
+            {
+                yield return null;
+                if (s.Player == null || s.Vitals.Dead.Value) { fail = ""; break; }
+                if (s.Interrupted) { fail = "You are hit and drop what you were gathering."; break; }
+                if ((s.Player.transform.position - start).sqrMagnitude > 1f) { fail = "You move and stop gathering."; break; }
+            }
+            s.GatherRoutine = null;
+            if (s.Player == null) yield break;
+            s.Actions.TargetReadying(s.Conn, "", 0f);
+            s.Actions.RpcAct("gatherstop");
+            if (fail != null) { if (fail.Length > 0) Tell(s, fail); yield break; }
+            var key = (s.Character.Id, node.id);
+            if (depleted.TryGetValue(key, out float until) && Time.time < until) yield break;
             int n = UnityEngine.Random.Range(node.min, node.max + 1);
-            if (AddItem(s, node.item, n, true, "gather") == n) return;
+            if (AddItem(s, node.item, n, true, "gather") == n) yield break;
             depleted[key] = Time.time + GatherNode.RespawnSeconds;
             Log($"{s.Name} gathers {n} {node.item} at {node.id}");
-            s.Actions.RpcAct("gather");
             SendState(s);
         }
 

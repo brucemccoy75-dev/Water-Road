@@ -128,7 +128,7 @@ namespace WaterRoad.EditorTools
             RenderSettings.ambientGroundColor = new Color(0.24f, 0.22f, 0.18f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogDensity = 0.005f;
+            RenderSettings.fogDensity = 0.0105f;   // about 150 m of view: the Sea has no far shore
             RenderSettings.fogColor = new Color32(0xC9, 0xD2, 0xC2, 255);
             return sun;
         }
@@ -143,9 +143,12 @@ namespace WaterRoad.EditorTools
             n *= Mathf.Lerp(1f, 0.55f, t);
             float baseH = WorldLayout.GroundBase + n - 2.5f;
 
-            float d = Mathf.Abs(z - WorldLayout.RiverZ(x));
+            float d = WorldLayout.ShoreDistance(x, z);
             float bank = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(11f, 34f, d));
-            float h = Mathf.Lerp(WorldLayout.RiverBed, Mathf.Max(baseH, WorldLayout.WaterLevel + 1.2f), bank);
+            // The Sea is deep: dark water you cannot wade.
+            float sea = z < WorldLayout.RiverZ(x) ? WorldLayout.Sea(x) : 0f;
+            float bed = WorldLayout.RiverBed - 7f * sea * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(10f, 60f, WorldLayout.RiverZ(x) - z));
+            float h = Mathf.Lerp(bed, Mathf.Max(baseH, WorldLayout.WaterLevel + 1.2f), bank);
 
             // Flat ground for the set pieces.
             h = Flatten(h, x, z, VillageCenter, 40f, 58f, 13.2f);
@@ -155,9 +158,17 @@ namespace WaterRoad.EditorTools
 
             // Mountains on every side.
             float e = WorldLayout.EdgeDistance(x, z);
+            // No mountains in the water at the west end: the river and the Sea run up to the great wall.
+            if (x < WorldLayout.MountainBand && d < 60f)
+            {
+                float open = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(20f, 60f, d));
+                e = Mathf.Lerp(e, Mathf.Min(Mathf.Min(WorldLayout.SizeX - x, z), WorldLayout.SizeZ - z), open);
+            }
             if (e < WorldLayout.MountainBand)
             {
                 float m = 1f - e / WorldLayout.MountainBand;
+                // No far shore: the mountains sink under the Sea, so it runs out into the haze.
+                if (z < WorldLayout.RiverZ(x)) m *= 1f - WorldLayout.Sea(x);
                 float ridge = Mathf.PerlinNoise(x * 0.012f + 40f, z * 0.012f + 40f);
                 h += Mathf.Pow(m, 1.6f) * (95f + ridge * 45f) + m * Mathf.PerlinNoise(x * 0.05f, z * 0.05f) * 6f;
             }
@@ -220,7 +231,7 @@ namespace WaterRoad.EditorTools
                     float h = td.GetInterpolatedHeight(nx, nz);
                     float slope = td.GetSteepness(nx, nz);
                     float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WorldLayout.ForestEnd - 140f, WorldLayout.ForestEnd + 140f, x + (Mathf.PerlinNoise(x * 0.02f, z * 0.02f) - 0.5f) * 90f));
-                    float d = Mathf.Abs(z - WorldLayout.RiverZ(x));
+                    float d = WorldLayout.ShoreDistance(x, z);
                     float patch = Mathf.PerlinNoise(x * 0.03f + 5f, z * 0.03f + 9f);
 
                     for (int i = 0; i < w.Length; i++) w[i] = 0;
@@ -333,13 +344,34 @@ namespace WaterRoad.EditorTools
             Wall(root, new Vector3(sx - i, 100, sz / 2), new Vector3(2, 400, sz));
             Wall(root, new Vector3(sx / 2, 100, i), new Vector3(sx, 400, 2));
             Wall(root, new Vector3(sx / 2, 100, sz - i), new Vector3(sx, 400, 2));
+
+            // The Sea cannot be crossed: a fence in the water a little past wading depth along the
+            // river side, and just off the shore on the far side, closed where the Sea ends.
+            var sea = new GameObject("Sea Walls").transform;
+            float end = WorldLayout.SeaEnd + WorldLayout.SeaFade - 20f;
+            Vector3 Near(float x) => new Vector3(x, 100, WorldLayout.RiverZ(x) - 13f);
+            Vector3 Far(float x) => new Vector3(x, 100, Mathf.Max(i, WorldLayout.RiverZ(x) - WorldLayout.Sea(x) * 420f - 4f));
+            for (float x = i; x < end; x += 16f)
+            {
+                WallBetween(sea, Near(x), Near(Mathf.Min(end, x + 16f)));
+                WallBetween(sea, Far(x), Far(Mathf.Min(end, x + 16f)));
+            }
+            WallBetween(sea, Near(end), Far(end));
         }
 
-        static void Wall(Transform root, Vector3 pos, Vector3 size)
+        static void WallBetween(Transform root, Vector3 a, Vector3 b)
+        {
+            Vector3 d = b - a; d.y = 0;
+            if (d.sqrMagnitude < 0.01f) return;
+            Wall(root, (a + b) / 2f, new Vector3(2, 400, d.magnitude + 1f), Quaternion.LookRotation(d));
+        }
+
+        static void Wall(Transform root, Vector3 pos, Vector3 size, Quaternion rot = default)
         {
             var go = new GameObject("Wall");
             go.transform.SetParent(root);
             go.transform.position = pos;
+            if (rot != default) go.transform.rotation = rot;
             go.AddComponent<BoxCollider>().size = size;
             go.isStatic = true;
             // Walls stop players, not the NavMesh bake (they would make it build on their tops).
@@ -570,11 +602,12 @@ namespace WaterRoad.EditorTools
                 {
                     float px = x + R() * cell, pz = z + R() * cell;
                     if (Excluded(px, pz)) continue;
-                    float river = Mathf.Abs(pz - WorldLayout.RiverZ(px));
+                    float river = WorldLayout.ShoreDistance(px, pz);
                     if (river < 17f) continue;
                     if (PathWeight(px, pz) > 0.05f) continue;
                     var p = new Vector3(px, 0, pz);
                     p.y = terrain.SampleHeight(p);
+                    if (p.y < WorldLayout.WaterLevel + 0.4f) continue;
                     float steep = terrain.terrainData.GetSteepness(px / WorldLayout.SizeX, pz / WorldLayout.SizeZ);
                     if (steep > 32f) continue;
                     bool forest = px < WorldLayout.ForestEnd + (Mathf.PerlinNoise(px * 0.02f, pz * 0.02f) - 0.5f) * 120f;

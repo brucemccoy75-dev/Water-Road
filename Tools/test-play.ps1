@@ -1,9 +1,10 @@
-# Unattended play tests: a dev server (test commands on) and scripted bot clients.
+# Unattended play tests: a dev server (test commands on) and scripted bot clients. They use port 7771
+# (-Port), so a server already running on the usual 7770 is left alone.
 #   powershell -ExecutionPolicy Bypass -File Tools\test-play.ps1 -Test m3
 # Each bot logs in (making its account and character if needed) and runs a BotScript
 # (see Assets/WaterRoad/Scripts/Runtime/BotScript.cs). The server's [WaterRoad] lines and
 # the bots' own lines are printed at the end; screenshots land in Builds\Logs.
-param([string]$Test = 'm3', [switch]$Keep, [int]$Width = 960, [int]$Height = 540, [int]$QuitAfter = 240)
+param([string]$Test = 'm3', [switch]$Keep, [int]$Width = 960, [int]$Height = 540, [int]$QuitAfter = 240, [int]$Port = 7771)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $logs = Join-Path $root 'Builds\Logs'
@@ -55,6 +56,10 @@ $tests = @{
     ,@('lead', 'lead:river999', 'Lead:modern:building',
       "waitintro; say /level 6; say /give rusty_sword; equip rusty_sword; say /tp 322 486; wait 3; dev /bots add 3; wait 30; cam 200 5 8; wait 1; shot $logs\people-group.png; cam 160 4 4; walk 340 466 30; shot $logs\people-run.png; wait 6; cam 210 5 10; sit; wait 4; shot $logs\people-sit.png; sit; wait 2; say /spawn feral_boar 3; wait 1; target feral_boar; attack; wait 1.2; cam 90 4 8; shot $logs\people-fight1.png; wait 0.6; shot $logs\people-fight2.png; fight feral_boar 90; cam 150 6 14; wait 1; shot $logs\people-after.png; cam off; dev /bots dismiss; wait 6; quit")
   )
+  'playtest' = @(
+    ,@('tess', 'tess:river121', 'Tess:modern:building',
+      "waitintro; say /tpm 1; wait 3; cam 160 9 12; wait 2; shot $logs\playtest-monolith.png; cam 200 16 22; wait 1; shot $logs\playtest-monolith-wide.png; cam off; jump; say /npcs; gather wood 1; cam 120 4 12; say /tpm 1; wait 2; gather wood 1 $logs\playtest-gather.png; say /bag; say /tp 176 488; wait 2; cam 0 10 20; wait 1; shot $logs\playtest-boars.png; say /npcs; say /tp 120 470; wait 2; walk 104 468 6; cam 0 14 6; wait 2; shot $logs\playtest-wall.png; cam 270 12 4; wait 1; shot $logs\playtest-sea.png; cam 0 30 18; wait 1; shot $logs\playtest-wall-high.png; cam off; say /level 12; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; wait 1; jump; quit")
+  )
   'm8' = @(
     @('bram', 'kate:river555', 'Bram:stone_age:building',
       "waitintro; say /level 10; say /quest where_carvings; say /quest where_carvings step; say /quest where_carvings step; say /rank building 3; say /echo mend; say /give rusty_sword; equip rusty_sword; say /give raider_buckler; equip raider_buckler; say /give stalker_vest; equip stalker_vest; spend CON; spend CON; spend CON; spend STR; spend STR; spend STR; spend CON; spend CON; spend CON; spend STR; spend STR; spend STR; wait 3; say /invite Ivy; say /invite Rue; wait 6; say /tp 1790 612; wait 4; say /log; say /heal; target warden; fightwith warden 400 taunt,brace,mend,fortify,warcry; wait 2; shot $logs\m8-bram-end.png; wake; say /log; say /bag; wait 10; quit"),
@@ -68,12 +73,12 @@ $tests = @{
 $bots = $tests[$Test]
 if (-not $bots) { throw "no test named $Test" }
 $server = Start-Process (Join-Path $root 'Builds\Server\WaterRoadServer.exe') -PassThru -WindowStyle Hidden `
-    -ArgumentList @('-batchmode', '-nographics', '-dev', "-db=$db", '-logFile', "$logs\$Test-server.log")
+    -ArgumentList @('-batchmode', '-nographics', '-dev', '-port', "$Port", "-db=$db", '-logFile', "$logs\$Test-server.log")
 Start-Sleep 4
 $procs = @()
 foreach ($b in $bots) {
   $procs += Start-Process (Join-Path $root 'Builds\Client\WaterRoad.exe') -PassThru -ArgumentList @(
-    '-screen-fullscreen', '0', '-screen-width', "$Width", '-screen-height', "$Height", '-connect', '127.0.0.1',
+    '-screen-fullscreen', '0', '-screen-width', "$Width", '-screen-height', "$Height", '-connect', '127.0.0.1', '-port', "$Port",
     '-login', $b[1], '-character', $b[2], '-script', "`"$($b[3])`"", '-quitafter', "$QuitAfter", '-logFile', "$logs\$Test-$($b[0]).log")
   Start-Sleep 1
 }

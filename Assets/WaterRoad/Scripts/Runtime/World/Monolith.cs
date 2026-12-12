@@ -20,6 +20,7 @@ namespace WaterRoad.World
         public static IReadOnlyList<Monolith> All => all;
 
         private void OnEnable() { if (!all.Contains(this)) all.Add(this); Interactables.Add(this); }
+        private void Start() => MonolithLightning.Attach(this);
         private void OnDisable() { all.Remove(this); Interactables.Remove(this); }
 
         public string InteractId => "monolith:" + id;

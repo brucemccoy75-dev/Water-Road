@@ -26,6 +26,7 @@ namespace WaterRoad.Server
             public readonly Dictionary<string, float> Cooldowns = new Dictionary<string, float>();
             public float GcdUntil;
             public Coroutine ReadyRoutine;
+            public Coroutine GatherRoutine;
             public bool Interrupted;
             public string ReadyingId;
         }
@@ -350,7 +351,8 @@ namespace WaterRoad.Server
             if (defender.IsPlayer)
             {
                 Session s = SessionOf(defender);
-                if (s != null && s.ReadyRoutine != null)
+                if (s != null && s.GatherRoutine != null) s.Interrupted = true;   // any hit stops gathering
+                else if (s != null && s.ReadyRoutine != null)
                 {
                     int con = defender.Stats.CON;
                     float failChance = Mathf.Clamp(0.45f - 0.02f * (con - 10), 0.1f, 0.8f);

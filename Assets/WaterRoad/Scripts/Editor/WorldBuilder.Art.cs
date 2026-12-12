@@ -13,7 +13,8 @@ namespace WaterRoad.EditorTools
     public static partial class WorldBuilder
     {
         public const string HutsFbx = "Assets/WaterRoad/Art/Huts.fbx", DockFbx = "Assets/WaterRoad/Art/Dock.fbx",
-                            RocksFbx = "Assets/WaterRoad/Art/Rocks.fbx", CuriosFbx = "Assets/WaterRoad/Art/Curios.fbx";
+                            RocksFbx = "Assets/WaterRoad/Art/Rocks.fbx", CuriosFbx = "Assets/WaterRoad/Art/Curios.fbx",
+                            MouthWallFbx = "Assets/WaterRoad/Art/MouthWall.fbx";
 
         static Vector3 CairnSpot => WorldLayout.OnBank(WorldLayout.StartX + 13f, 23f);
         static Vector3 HaloSpot => WorldLayout.OnBank(392f, 112f);
@@ -49,6 +50,8 @@ namespace WaterRoad.EditorTools
         {
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
             Transform src = model != null ? model.transform.Find(mesh) : null;
+            // An FBX holding a single object comes in as that object at the root.
+            if (src == null && model != null && model.transform.childCount == 0 && model.GetComponent<MeshFilter>() != null) src = model.transform;
             if (src == null) { Debug.LogWarning($"[WaterRoad] no art {mesh} in {fbx}"); return null; }
             var go = Object.Instantiate(src.gameObject, parent, false);
             go.name = name ?? mesh;
@@ -89,9 +92,46 @@ namespace WaterRoad.EditorTools
             exclusions.Add((new Vector2(d.x, d.z), 9f));
         }
 
+        /// <summary>The great wall across the river's mouth at the west end, the water boiling at its foot.</summary>
+        static void BuildMouthWall(Terrain terrain)
+        {
+            float x = WorldLayout.MouthWallX;
+            var root = new GameObject("River Mouth").transform;
+            root.position = new Vector3(x, WorldLayout.WaterLevel, WorldLayout.SizeZ / 2f);
+            GameObject wall = ArtPiece(MouthWallFbx, "MouthWall", root);
+            if (wall == null)
+            {
+                wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                wall.name = "MouthWall";
+                Object.DestroyImmediate(wall.GetComponent<Collider>());
+                wall.transform.SetParent(root, false);
+                wall.transform.localPosition = new Vector3(0, 40f, 0);
+                wall.transform.localScale = new Vector3(12f, 110f, 660f);
+                wall.GetComponent<Renderer>().sharedMaterial = Mat("Basalt", Basalt, 0.55f);
+            }
+            wall.isStatic = true;
+            var box = root.gameObject.AddComponent<BoxCollider>();
+            box.center = new Vector3(0, 40f, 0);
+            box.size = new Vector3(14f, 120f, 660f);
+
+            // Where the wall stands in water: the foam runs along that stretch of its foot.
+            float zMin = float.MaxValue, zMax = float.MinValue;
+            for (float z = 60f; z < WorldLayout.SizeZ - 60f; z += 2f)
+                if (terrain.SampleHeight(new Vector3(x + 9f, 0, z)) < WorldLayout.WaterLevel - 0.2f) { zMin = Mathf.Min(zMin, z); zMax = Mathf.Max(zMax, z); }
+            if (zMin < zMax)
+            {
+                var foam = new GameObject("Foam").AddComponent<WaterRoad.World.MouthFoam>();
+                foam.transform.SetParent(root, false);
+                foam.transform.position = new Vector3(x + 7f, WorldLayout.WaterLevel, 0f);
+                foam.zMin = zMin; foam.zMax = zMax; foam.waterY = WorldLayout.WaterLevel + 0.05f;
+                Debug.Log($"[WaterRoad] river mouth: water along the wall from z {zMin:0} to {zMax:0}");
+            }
+        }
+
         static void BuildArtPieces(Terrain terrain)
         {
             var root = new GameObject("Art Pieces").transform;
+            BuildMouthWall(terrain);
 
             // ---- The dock below the village, and a dugout tied at its end ----
             // Find where the bank comes down to a metre above the water; the dock starts there and runs out.

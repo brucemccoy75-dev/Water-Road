@@ -16,7 +16,7 @@ namespace WaterRoad
     /// </summary>
     public sealed partial class Hud
     {
-        const string HelpLine = "Tab target  Q attack  1-6 hotbar  E use  X sit  C character  I bag  K expertise  L log  Enter chat";
+        const string HelpLine = "Tab target  Q attack  1-6 hotbar  E use  X sit  C character  I bag  K expertise  L log  Enter chat  F11 full screen";
 
         public enum Window { Character, Bag, Expertise, Log, Craft, Dialog }
         static readonly List<Window> open = new List<Window>();
@@ -185,7 +185,7 @@ namespace WaterRoad
                 GUILayout.EndHorizontal();
             }
             GUILayout.Label(unspent > 0 ? $"<b>{unspent} stat point{(unspent > 1 ? "s" : "")} to spend</b>" : "No stat points to spend.");
-            GUILayout.Label("STR melee damage, CON health, DEX hit and dodge, INT ability power and resists, WIS energy and Echoes, LUCK crits and flashes.");
+            GUILayout.Label("STR melee damage, CON health, DEX hit, dodge and jump, INT ability power and resists, WIS energy and Echoes, LUCK crits and flashes.");
             if (GUILayout.Button("Close (C)")) Close(Window.Character);
             GUILayout.EndArea();
         }

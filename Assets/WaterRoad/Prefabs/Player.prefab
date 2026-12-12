@@ -374,6 +374,8 @@ MonoBehaviour:
   cameraDistance: 6
   cameraHeight: 1.6
   lookSensitivity: 0.15
+  BotWalk: 0
+  BotJump: 0
   FaceTarget: {fileID: 0}
 --- !u!114 &7922325488353147406
 MonoBehaviour:

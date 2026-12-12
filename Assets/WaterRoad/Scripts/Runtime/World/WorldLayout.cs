@@ -29,6 +29,23 @@ namespace WaterRoad.World
         public static readonly string[] MonolithNames =
             { "the Waking Stone", "the Ford Stone", "the Pine Stone", "the Grass Stone", "the Far Stone" };
 
+        /// <summary>The Sea: at the west end, where everyone wakes, the river's far (south) side opens
+        /// into wide water to the mountains, so from the start it reads as an ocean with no far shore.
+        /// Full width until SeaEnd, gone by SeaEnd + SeaFade. The great wall closes the west end.</summary>
+        public const float SeaEnd = 420f, SeaFade = 160f;
+        public const float MouthWallX = 90f;
+
+        /// <summary>1 where the Sea is full, 0 east of it.</summary>
+        public static float Sea(float x) => 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(SeaEnd, SeaEnd + SeaFade, x));
+
+        /// <summary>Distance from the water's middle that the banks are shaped by: the river's own on the
+        /// north side, and pushed out by the Sea on the south side.</summary>
+        public static float ShoreDistance(float x, float z)
+        {
+            float dz = z - RiverZ(x);
+            return dz >= 0f ? dz : Mathf.Max(0f, -dz - Sea(x) * 420f);
+        }
+
         public static float RiverZ(float x) => 400f + 60f * Mathf.Sin(x / 300f) + 25f * Mathf.Sin(x / 97f);
 
         public static Vector3 OnBank(float x, float offset) => new Vector3(x, 0, RiverZ(x) + offset);

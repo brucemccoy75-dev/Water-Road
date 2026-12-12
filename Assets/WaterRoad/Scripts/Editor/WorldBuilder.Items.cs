@@ -51,6 +51,7 @@ namespace WaterRoad.EditorTools
         static void Node(Terrain terrain, Transform root, string kind, string item, string verb, float x, float bankOffset, System.Random rng)
         {
             Vector3 p = WorldLayout.OnBank(x, bankOffset);
+            if (bankOffset < 0f && WorldLayout.Sea(x) > 0.05f) return;   // the Sea has no far bank
             foreach (var ex in exclusions) if (Vector2.Distance(ex.c, new Vector2(p.x, p.z)) < ex.r) return;
             p.y = terrain.SampleHeight(p);
             if (kind != "reeds" && p.y < WorldLayout.WaterLevel + 0.3f) return;

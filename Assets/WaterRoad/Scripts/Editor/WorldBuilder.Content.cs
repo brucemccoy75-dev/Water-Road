@@ -84,9 +84,13 @@ namespace WaterRoad.EditorTools
         static void BuildSetPieces(Terrain terrain)
         {
             var root = new GameObject("Spawners").transform;
-            // Feral boars along both banks, harder the further from the village.
+            // Feral boars along both banks, harder the further from the village. The first three sit
+            // just past the first monolith's safe zone, so there is something to fight from the start.
+            Spawner(root, terrain, "Boars Near A", "feral_boar", 192, 48, 1, 1, 3, 10);
+            Spawner(root, terrain, "Boars Near B", "feral_boar", 175, 110, 1, 1, 3, 10);
+            Spawner(root, terrain, "Boars Near C", "feral_boar", 282, 55, 1, 2, 3, 12);
             Spawner(root, terrain, "Boars A", "feral_boar", 330, 45, 1, 2, 3, 12);
-            Spawner(root, terrain, "Boars B", "feral_boar", 360, -40, 1, 2, 3, 12);
+            Spawner(root, terrain, "Boars B", "feral_boar", 345, 150, 1, 2, 3, 12);
             Spawner(root, terrain, "Boars C", "feral_boar", 420, 95, 2, 2, 3, 14);
             Spawner(root, terrain, "Boars D", "feral_boar", 600, -50, 2, 3, 3, 14);
             Spawner(root, terrain, "Boars E", "feral_boar", 660, 65, 3, 3, 3, 14);

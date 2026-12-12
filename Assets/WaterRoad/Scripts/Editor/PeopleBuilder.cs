@@ -84,9 +84,9 @@ namespace WaterRoad.EditorTools
             AssetDatabase.DeleteAsset(path);
             var ctrl = AnimatorController.CreateAnimatorControllerAtPath(path);
             foreach (string f in new[] { "Speed", "MoveRate" }) ctrl.AddParameter(f, AnimatorControllerParameterType.Float);
-            foreach (string b in new[] { "Grounded", "Sit", "Dead" }) ctrl.AddParameter(b, AnimatorControllerParameterType.Bool);
+            foreach (string b in new[] { "Grounded", "Sit", "Dead", "Gathering" }) ctrl.AddParameter(b, AnimatorControllerParameterType.Bool);
             ctrl.AddParameter("Variant", AnimatorControllerParameterType.Int);
-            foreach (string t in new[] { "Swing", "Punch", "Shoot", "Cast", "CastAll", "Gather", "Hit" }) ctrl.AddParameter(t, AnimatorControllerParameterType.Trigger);
+            foreach (string t in new[] { "Swing", "Punch", "Shoot", "Cast", "CastAll", "Hit" }) ctrl.AddParameter(t, AnimatorControllerParameterType.Trigger);
             var ps = ctrl.parameters;
             foreach (var p in ps) if (p.name == "Grounded") p.defaultBool = true;
             foreach (var p in ps) if (p.name == "MoveRate") p.defaultFloat = 1f;
@@ -126,8 +126,10 @@ namespace WaterRoad.EditorTools
             To(sit, move, 0.25f).AddCondition(AnimatorConditionMode.IfNot, 0, "Sit");
 
             AnimatorState gather = State(sm, "Gather", Male + "Work/Gathering/HumanM@Gathering01.fbx", 550, 0);
-            AnyTo(sm, gather, 0.15f).AddCondition(AnimatorConditionMode.If, 0, "Gather");
-            To(gather, move, 0.2f, 0.9f);
+            // A loop held while the server's gathering timer runs (PersonBody sets Gathering).
+            To(move, gather, 0.15f).AddCondition(AnimatorConditionMode.If, 0, "Gathering");
+            To(gather, move, 0.2f).AddCondition(AnimatorConditionMode.IfNot, 0, "Gathering");
+            To(gather, move, 0.15f).AddCondition(AnimatorConditionMode.Greater, 1f, "Speed");
 
             AnimatorState death = State(sm, "Death", Male + "Combat/HumanM@Death01.fbx", 550, 250);
             AnimatorStateTransition die = AnyTo(sm, death, 0.15f);
