@@ -145,6 +145,19 @@ namespace WaterRoad
                 }
             }
 
+            var places = v.log.Where(e => e.kind == "place").ToList();
+            if (places.Count > 0)
+            {
+                GUILayout.Space(6);
+                GUILayout.Label("<b>Places</b>");
+                foreach (var e in places)
+                {
+                    bool openIt = logOpenId == e.id;
+                    if (GUILayout.Button(e.title, Left(null))) logOpenId = openIt ? null : e.id;
+                    if (openIt) GUILayout.Label($"<size=11><i>{e.text}</i></size>");
+                }
+            }
+
             var slips = v.log.Where(e => e.kind == "slip").ToList();
             GUILayout.Space(6);
             GUILayout.Label($"<b>Things that were wrong</b>  <size=11>({v.suspicion} noticed)</size>");

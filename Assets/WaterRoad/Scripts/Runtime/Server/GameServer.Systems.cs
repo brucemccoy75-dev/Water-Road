@@ -36,6 +36,7 @@ namespace WaterRoad.Server
             DawnTick();
             StoryTick();
             WardenTick();
+            CurioTick();
         }
 
         void OnPlayerDiedSystems(Session s, GameObject killer)

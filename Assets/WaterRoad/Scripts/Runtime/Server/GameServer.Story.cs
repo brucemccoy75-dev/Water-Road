@@ -495,6 +495,7 @@ namespace WaterRoad.Server
             foreach (FlashDef f in StoryTables.Flashes)
                 if (Flag(s, "flash:" + f.id) != null)
                     v.log.Add(new PlayerView.LogEntry { id = f.id, kind = "flash", title = f.title, source = "Flash", text = f.text, done = true });
+            FillViewCurios(s, v);
             for (int i = 0; i < StoryTables.Slips.Length; i++)
             {
                 string f = Flag(s, "slip:" + i);

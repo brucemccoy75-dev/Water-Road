@@ -3,28 +3,68 @@ using UnityEngine;
 
 namespace WaterRoad.EditorTools
 {
-    /// <summary>Import rules for the Blender art in Assets/WaterRoad/Art: meshes only, our materials are assigned in code.</summary>
+    /// <summary>
+    /// Import rules for the Blender art in Assets/WaterRoad/Art: meshes plus material slots, and every
+    /// slot swapped for the game's own palette material of the same name (Assets/WaterRoad/Materials/Bark.mat
+    /// for a Blender material "Bark"), so the art always matches the rest of the world.
+    /// </summary>
     public sealed class ArtImport : AssetPostprocessor
     {
+        public const string ArtDir = "Assets/WaterRoad/Art/";
+        public const string MaterialDir = "Assets/WaterRoad/Materials/";
+
         void OnPreprocessModel()
         {
-            if (!assetPath.StartsWith("Assets/WaterRoad/Art/")) return;
+            if (!assetPath.StartsWith(ArtDir)) return;
             var imp = (ModelImporter)assetImporter;
-            imp.materialImportMode = ModelImporterMaterialImportMode.None;
+            imp.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+            imp.materialLocation = ModelImporterMaterialLocation.InPrefab;
             imp.importAnimation = false;
             imp.importCameras = false;
             imp.importLights = false;
             imp.isReadable = false;
         }
 
+        void OnPostprocessModel(GameObject root)
+        {
+            if (!assetPath.StartsWith(ArtDir)) return;
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null) continue;
+                    string name = mats[i].name;
+                    int dot = name.LastIndexOf('.');
+                    if (dot > 0 && int.TryParse(name.Substring(dot + 1), out _)) name = name.Substring(0, dot);
+                    var palette = AssetDatabase.LoadAssetAtPath<Material>(MaterialDir + name + ".mat");
+                    if (palette != null) mats[i] = palette;
+                    else Debug.LogWarning($"[WaterRoad] art {assetPath}: no palette material {name}");
+                }
+                r.sharedMaterials = mats;
+            }
+        }
+
+        /// <summary>Re-import every model under Art (after the palette materials exist).</summary>
+        public static void ReimportAll()
+        {
+            foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { ArtDir.TrimEnd('/') }))
+                AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(guid), ImportAssetOptions.ForceUpdate);
+        }
+
         public static string Describe(string path)
         {
             var sb = new System.Text.StringBuilder();
             foreach (var o in AssetDatabase.LoadAllAssetsAtPath(path))
-            {
-                if (o is Mesh m) sb.Append($"{m.name} sub={m.subMeshCount} tris={m.triangles.Length / 3} c={m.bounds.center:F2} s={m.bounds.size:F2}; ");
-                if (o is GameObject g && g.transform.parent != null) sb.Append($"{g.name} scale={g.transform.localScale:F2} rot={g.transform.localEulerAngles:F0}; ");
-            }
+                if (o is Mesh m) sb.Append($"{m.name} sub={m.subMeshCount} c={m.bounds.center:F2} s={m.bounds.size:F2}; ");
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (model != null)
+                foreach (var r in model.GetComponentsInChildren<Renderer>())
+                {
+                    sb.Append(r.name + "[");
+                    foreach (var m in r.sharedMaterials) sb.Append((m != null ? AssetDatabase.GetAssetPath(m).Replace(MaterialDir, "") : "null") + ",");
+                    sb.Append("] ");
+                }
             return sb.ToString();
         }
     }

@@ -51,6 +51,7 @@ namespace WaterRoad.EditorTools
             Directory.CreateDirectory(Dir + "/Meshes");
             Directory.CreateDirectory(Root + "/Scenes");
             exclusions.Clear();
+            EnsureArtPalette();
 
             GameDataBuilder.Build();
             NetworkObject playerPrefab = TestPlaneBuilder.BuildPlayer(
@@ -73,6 +74,7 @@ namespace WaterRoad.EditorTools
             BuildWalls();
             var monoliths = BuildMonoliths(terrain);
             BuildVillage(terrain);
+            BuildArtPieces(terrain);
             BuildSetPieces(terrain);
             Scatter(terrain);
             Transform[] spawns = BuildSpawns(terrain);
@@ -471,6 +473,16 @@ namespace WaterRoad.EditorTools
                 Vector3 p = c + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 24f;
                 p.y = terrain.SampleHeight(p);
                 float yaw = -a * Mathf.Rad2Deg - 90f;
+                // The Blender huts (Art/Blender/village.py): a roundhouse, a log longhouse, an open workshop,
+                // each with its door on local +Z, which the yaw above turns toward the hearth.
+                var art = ArtPiece(HutsFbx, HutArt[i % 3], root, $"Hut {i + 1}");
+                if (art != null)
+                {
+                    art.transform.SetPositionAndRotation(p - Vector3.up * 0.05f, Quaternion.Euler(0, yaw, 0));
+                    art.AddComponent<MeshCollider>().sharedMesh = art.GetComponent<MeshFilter>().sharedMesh;
+                    art.isStatic = true;
+                    continue;
+                }
                 var pm = new ProcMesh(Seed + i, 2);
                 float w = 5.5f + (i % 3), d = 4.5f + (i % 2);
                 pm.Box(0, new Vector3(0, 1.3f, 0), new Vector3(w, 2.8f, d));
@@ -545,7 +557,7 @@ namespace WaterRoad.EditorTools
 
                 var pr = new ProcMesh(Seed + 400 + v, 1);
                 pr.Blob(0, new Vector3(0, 0.3f, 0), new Vector3(1.6f + v, 1.1f + v * 0.5f, 1.3f + v * 0.6f), 0.35f);
-                rocks.Add(Prefab($"Rock{v}", pr, new[] { rockMat }, -1f, 0f));
+                rocks.Add(ArtPrefab(RocksFbx, $"Rock_{v}", $"Rock{v}") ?? Prefab($"Rock{v}", pr, new[] { rockMat }, -1f, 0f));
             }
 
             var root = new GameObject("Scatter").transform;

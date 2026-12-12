@@ -45,7 +45,7 @@ $tests = @{
   )
   'art' = @(
     ,@('pia', 'pia:river888', 'Pia:modern:building',
-      "waitintro; say /tp 126 474; wait 4; walk 134 479 10; wait 2; shot $logs\art-monolith-near.png; say /tp 112 466; wait 4; walk 120 471 10; wait 3; shot $logs\art-monolith-far.png; quit")
+      "waitintro; say /tp 126 474; wait 4; walk 134 479 10; wait 2; shot $logs\art-monolith-near.png; say /tp 238 498; wait 4; walk 241 507 10; wait 2; shot $logs\art-village.png; say /tp 271 494; wait 4; walk 266 486 10; wait 2; shot $logs\art-dock.png; say /tp 127 461; wait 4; walk 126 464.5 10; wait 2; shot $logs\art-cairn.png; walk 122 468 10; wait 2; say /tp 372 534; wait 4; walk 377 538 10; wait 2; shot $logs\art-halo.png; walk 386 545 10; wait 3; log; quit")
   )
   'm8' = @(
     @('bram', 'kate:river555', 'Bram:stone_age:building',

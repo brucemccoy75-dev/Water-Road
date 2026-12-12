@@ -21,6 +21,7 @@ namespace WaterRoad.EditorTools
         {
             for (int i = 0; i < Camps.Length; i++) exclusions.Add((new Vector2(CampSpot(i).x, CampSpot(i).z), 15f));
             exclusions.Add((new Vector2(BrokenSite.x, BrokenSite.z), 34f));
+            ArtExclusions();
         }
 
         static partial void MoreFlatten(ref float h, float x, float z)

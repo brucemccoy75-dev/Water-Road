@@ -120,3 +120,13 @@ Test: `Tools\test-play.ps1 -Test m8 -QuitAfter 560` - a Stone Age Builder tank a
 ## Art: the monolith (bind stone)
 
 The first model from Blender. `Art/Blender/monolith.py` builds it from code (run it in Blender 5.x, by hand or through the Blender MCP) and exports `Assets/WaterRoad/Art/Monolith.fbx`. It has two meshes, Body and Crown, each using two materials: basalt and signal cyan. In total it is 1,100 triangles: a stepped plinth with a glowing seam, a split pillar with light in the gap, the spiral glyph and counting marks on both faces, and a crown that floats above it (a shard, a double halo and three orbiting shards). `monolith_render.py` renders the preview in `Art/Renders/`. `ArtImport` imports anything under `Assets/WaterRoad/Art` as meshes only; the world builder assigns its own palette materials. In the game the crown bobs and turns (`MonolithCrown`). If the FBX is missing, the builder falls back to the blocked-out stone.
+
+## Art: huts, the dock, rocks and two curios
+
+`Art/Blender/village.py` builds them with the helpers in `artkit.py` and exports four FBX files to `Assets/WaterRoad/Art` (`village_render.py` makes the lineup render in `Art/Renders/village.png`).
+- **Huts:** a wattle roundhouse with a hide door, a log longhouse with a drying rack, and an open-fronted workshop with a bench and firewood. The village rotates through all three, doors toward the hearth. 300 to 900 triangles each.
+- **Dock:** below the village, on posts where the bank meets the water, with a dugout canoe tied up at the end.
+- **Rocks:** three shapes for the scatter, two of them mossy on top.
+- **Curios:** the phone cairn by the Waking Stone (river stones with a ring of dead phones, and a plastic lawn chair facing the water) and the fallen halo in the woods past the village (an arch of architect material half sunk in the forest floor, its inner edge still lit). Walking up to one the first time logs it under **Places** in the Discovery Log and gives a little XP (`GameServer.Curios`).
+
+Materials: every Blender material is named after a game material (`Bark`, `Thatch`, `Rock`, `SignalCyan`...), and `ArtImport` swaps each slot for `Assets/WaterRoad/Materials/<name>.mat` on import, so the art always uses the shared palette. New names (`Plastic`, `Phone`) are created by the world builder. Every placement keeps its blocked-out fallback if an FBX is missing.
