@@ -285,9 +285,16 @@ namespace WaterRoad
 
         partial void BotFightTick(Combatant target)
         {
-            if (botAbilities.Length == 0 || Time.time < botNextAbility || readyName != null) return;
-            foreach (string id in botAbilities)
+            if (botAbilities.Length == 0 || readyName != null) return;
+            bool windup = target.Fx != null && (target.Fx.Has(EffectIds.WindupBeam) || target.Fx.Has(EffectIds.WindupRecall));
+            foreach (string raw in botAbilities)
             {
+                // "!id": keep it for interrupting a wind-up.
+                bool saved = raw.StartsWith("!");
+                string id = saved ? raw.Substring(1) : raw;
+                if (saved && !windup) continue;
+                if (!saved && windup && botAbilities.Any(b => b.StartsWith("!") && CooldownLeft(b.Substring(1)) <= 0f)) continue;
+                if (!(saved && windup) && Time.time < botNextAbility) return;
                 if (CooldownLeft(id) > 0f) continue;
                 AbilityDef d = GameData.Get().Ability(id);
                 if (d == null) continue;

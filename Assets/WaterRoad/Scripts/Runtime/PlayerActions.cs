@@ -17,7 +17,8 @@ namespace WaterRoad
 
         /// <summary>Client events the HUD listens to.</summary>
         public static event Action<string> Toast;
-        public static event Action<string, string> Died;          // flash title, flash text (empty if no flash)
+        public static event Action<string, string> Died;
+        public static event Action<string, string> Flash;         // a flash without dying (the finale)          // flash title, flash text (empty if no flash)
         public static event Action<string, string> Dialog;        // speaker, text with options
         public static event Action<byte[]> StateArrived;          // serialized PlayerView (inventory, quests...)
         public static event Action<string, float> Cooldown;
@@ -66,6 +67,7 @@ namespace WaterRoad
 
         [TargetRpc] public void TargetToast(NetworkConnection conn, string text) => Toast?.Invoke(text);
         [TargetRpc] public void TargetDied(NetworkConnection conn, string flashTitle, string flashText) => Died?.Invoke(flashTitle, flashText);
+        [TargetRpc] public void TargetFlash(NetworkConnection conn, string title, string text) => Flash?.Invoke(title, text);
         [TargetRpc] public void TargetDialog(NetworkConnection conn, string speaker, string text) => Dialog?.Invoke(speaker, text);
         [TargetRpc] public void TargetState(NetworkConnection conn, byte[] view) { WaterRoad.Data.PlayerView.Receive(view); StateArrived?.Invoke(view); }
         /// <summary>An ability (or the global cooldown, id "") went on cooldown for this many seconds.</summary>

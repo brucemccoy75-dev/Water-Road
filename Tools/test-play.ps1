@@ -3,7 +3,7 @@
 # Each bot logs in (making its account and character if needed) and runs a BotScript
 # (see Assets/WaterRoad/Scripts/Runtime/BotScript.cs). The server's [WaterRoad] lines and
 # the bots' own lines are printed at the end; screenshots land in Builds\Logs.
-param([string]$Test = 'm3', [switch]$Keep, [int]$Width = 960, [int]$Height = 540)
+param([string]$Test = 'm3', [switch]$Keep, [int]$Width = 960, [int]$Height = 540, [int]$QuitAfter = 240)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $logs = Join-Path $root 'Builds\Logs'
@@ -43,6 +43,14 @@ $tests = @{
     @('kai', 'jonah:river444', 'Kai:stone_age:electronics',
       "waitintro; say /tpm 1; wait 1; interact; wait 1; say /quest where done; say /flash; say /die; wait 9; wake; say /tpm 1; say /quest fire; say /give wood 3; say /give stone 2; wait 1; say /tp 240 518; wait 3; say /log; echo recall; wait 6; say /where; say /echo mend; say /hurt 25; wait 1; say /status; echo mend; wait 13; say /status; say /give carved_bone; useitem carved_bone; talk elder; choose q:bone; wait 1; say /tpm 1; wait 3; say /log; quit")
   )
+  'm8' = @(
+    @('bram', 'kate:river555', 'Bram:stone_age:building',
+      "waitintro; say /level 10; say /quest where_carvings; say /quest where_carvings step; say /quest where_carvings step; say /rank building 3; say /echo mend; say /give rusty_sword; equip rusty_sword; say /give raider_buckler; equip raider_buckler; say /give stalker_vest; equip stalker_vest; spend CON; spend CON; spend CON; spend STR; spend STR; spend STR; spend CON; spend CON; spend CON; spend STR; spend STR; spend STR; wait 3; say /invite Ivy; say /invite Rue; wait 6; say /tp 1790 612; wait 4; say /log; say /heal; target warden; fightwith warden 400 taunt,brace,mend,fortify,warcry; wait 2; shot $logs\m8-bram-end.png; wake; say /log; say /bag; wait 10; quit"),
+    @('ivy', 'lena:river666', 'Ivy:modern:electronics',
+      "waitintro; say /level 10; say /quest where_carvings; say /quest where_carvings step; say /quest where_carvings step; say /rank electronics 3; say /echo mend; say /give copper_baton; equip copper_baton; say /give welding_mask; equip welding_mask; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; wait 4; say /join; wait 5; say /tp 1786 605; wait 9; say /heal; target warden; wait 20; shot $logs\m8-ivy-fight.png; fightwith warden 380 !galvanic_snare,!arc_chain,spark,mend; wait 3; wake; wait 12; say /tp 1786 600; wait 12; target warden; say /kill; wait 4; shot $logs\m8-ivy-end.png; wake; say /log; say /bag; wait 2; quit"),
+    @('rue', 'moira:river777', 'Rue:modern:electronics',
+      "waitintro; say /level 10; say /quest where_carvings; say /quest where_carvings step; say /quest where_carvings step; say /rank electronics 3; say /echo mend; say /give copper_baton; equip copper_baton; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; wait 4; say /join; wait 5; say /tp 1794 605; wait 9; say /heal; target warden; wait 6; fightwith warden 380 !arc_chain,!galvanic_snare,spark,mend; wake; say /log; quit")
+  )
 }
 
 $bots = $tests[$Test]
@@ -54,10 +62,10 @@ $procs = @()
 foreach ($b in $bots) {
   $procs += Start-Process (Join-Path $root 'Builds\Client\WaterRoad.exe') -PassThru -ArgumentList @(
     '-screen-fullscreen', '0', '-screen-width', "$Width", '-screen-height', "$Height", '-connect', '127.0.0.1',
-    '-login', $b[1], '-character', $b[2], '-script', "`"$($b[3])`"", '-quitafter', '240', '-logFile', "$logs\$Test-$($b[0]).log")
+    '-login', $b[1], '-character', $b[2], '-script', "`"$($b[3])`"", '-quitafter', "$QuitAfter", '-logFile', "$logs\$Test-$($b[0]).log")
   Start-Sleep 1
 }
-foreach ($p in $procs) { $p.WaitForExit(260000) | Out-Null }
+foreach ($p in $procs) { $p.WaitForExit(($QuitAfter + 20) * 1000) | Out-Null }
 Start-Sleep 2
 if (-not $server.HasExited) { Stop-Process -Id $server.Id -Force }
 

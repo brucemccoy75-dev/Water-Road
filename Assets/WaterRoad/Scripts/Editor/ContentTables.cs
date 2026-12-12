@@ -69,7 +69,7 @@ namespace WaterRoad.EditorTools
             husk.considerText = "Half a person. The face has not finished deciding whose it is.";
 
             var warden = E(dir, "warden", "the Warden", "architect", EnemyShape.Warden, 0x2B2D33, 1.8f);
-            warden.healthScale = 14f; warden.damageMin = 8; warden.damageMax = 14; warden.attackDelay = 3.0f; warden.armour = 40;
+            warden.healthScale = 10f; warden.damageMin = 2; warden.damageMax = 5; warden.attackDelay = 3.0f; warden.armour = 40;
             warden.walkSpeed = 1.8f; warden.runSpeed = 3.2f; warden.behaviour = Tactic.Melee; warden.disposition = Disposition.Hostile;
             warden.aggression = 4; warden.courage = 10; warden.social = 0; warden.cunning = 4; warden.xpScale = 6f;
             warden.immuneStun = true; warden.immuneRoot = true; warden.immuneSlow = true; warden.immunePoison = true; warden.immuneBleed = true;

@@ -51,6 +51,7 @@ namespace WaterRoad
             networkManager.ClientManager.OnClientConnectionState += OnClientState;
             PlayerActions.Toast += ShowToast;
             PlayerActions.Died += OnDied;
+            PlayerActions.Flash += OnDied;
             AwakeWindows();
         }
 
@@ -58,6 +59,7 @@ namespace WaterRoad
         {
             PlayerActions.Toast -= ShowToast;
             PlayerActions.Died -= OnDied;
+            PlayerActions.Flash -= OnDied;
             if (networkManager == null) return;
             networkManager.ClientManager.OnClientConnectionState -= OnClientState;
             networkManager.ClientManager.UnregisterBroadcast<ChatMessage>(OnChat);
@@ -313,12 +315,15 @@ namespace WaterRoad
             var body = new GUIStyle(GUI.skin.label) { fontSize = 19, alignment = TextAnchor.UpperCenter, wordWrap = true };
             body.normal.textColor = Ink;
             float w = Mathf.Min(760, Screen.width - 80);
-            GUI.Label(new Rect((Screen.width - w) / 2, Screen.height * 0.3f, w, 40), flashTitle, title);
-            GUI.Label(new Rect((Screen.width - w) / 2, Screen.height * 0.3f + 56, w, 260), flashText, body);
+            float textH = body.CalcHeight(new GUIContent(flashText), w);
+            float top = Mathf.Max(16f, (Screen.height - (56 + textH + 90)) / 2f);
+            GUI.Label(new Rect((Screen.width - w) / 2, top, w, 40), flashTitle, title);
+            GUI.Label(new Rect((Screen.width - w) / 2, top + 56, w, textH + 4), flashText, body);
+            float below = Mathf.Min(top + 56 + textH + 24, Screen.height - 70);
             var hint = new GUIStyle(GUI.skin.label) { fontSize = 13, alignment = TextAnchor.MiddleCenter };
             hint.normal.textColor = new Color(Ink.r, Ink.g, Ink.b, 0.6f);
-            GUI.Label(new Rect(0, Screen.height * 0.75f, Screen.width, 30), "Press Enter to wake", hint);
-            if (GUI.Button(new Rect(Screen.width / 2f - 60, Screen.height * 0.75f + 34, 120, 28), "Wake")) flashShowing = false;
+            GUI.Label(new Rect(0, below, Screen.width, 24), "Press Enter to wake", hint);
+            if (GUI.Button(new Rect(Screen.width / 2f - 60, below + 28, 120, 28), "Wake")) flashShowing = false;
         }
 
         string EraName(string id) => data != null && data.Era(id) != null ? data.Era(id).displayName : id;

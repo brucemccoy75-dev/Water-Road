@@ -486,6 +486,7 @@ namespace WaterRoad.Server
         /// <summary>A control effect lands, lands at half duration, or is resisted; immunities first.</summary>
         bool Control(Session s, Combatant me, Combatant target, AbilityDef d, string effect, float seconds, string verb)
         {
+            if (WardenInterrupt(s, target, d)) return true;
             EnemyDef def = target.Npc != null ? target.Npc.Def : null;
             bool immune = def != null && (effect == EffectIds.Stun && def.immuneStun || effect == EffectIds.Root && def.immuneRoot || effect == EffectIds.Slow && def.immuneSlow);
             if (immune) { Tell(s, $"{Cap(Det(target))} is immune to being {verb}.", ChatKind.Combat); return false; }

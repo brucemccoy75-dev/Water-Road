@@ -18,9 +18,9 @@ MonoBehaviour:
   shape: 6
   color: {r: 0.16862746, g: 0.1764706, b: 0.2, a: 1}
   size: 1.8
-  healthScale: 14
-  damageMin: 8
-  damageMax: 14
+  healthScale: 10
+  damageMin: 2
+  damageMax: 5
   attackDelay: 3
   damageType: 0
   armour: 40
