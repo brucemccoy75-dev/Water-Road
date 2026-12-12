@@ -19,6 +19,7 @@ Shader "WaterRoad/Stylized"
         _RimPower ("Rim power", Range(0.5, 8)) = 3
         _Sway ("Wind sway (m at 10 m up)", Range(0, 1)) = 0
         _SwaySpeed ("Wind speed", Float) = 1.3
+        [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull (Off for leaf cards)", Float) = 2
     }
 
     HLSLINCLUDE
@@ -52,6 +53,7 @@ Shader "WaterRoad/Stylized"
     SubShader
     {
         Tags { "RenderType"="Opaque" "Queue"="Geometry" "RenderPipeline"="UniversalPipeline" }
+        Cull [_Cull]
 
         Pass
         {

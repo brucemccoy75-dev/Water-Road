@@ -12,10 +12,14 @@ namespace WaterRoad.EditorTools
     {
         public const string ArtDir = "Assets/WaterRoad/Art/";
         public const string MaterialDir = "Assets/WaterRoad/Materials/";
+        // The third-party nature pack keeps its own materials (WorldBuilder.Nature rebuilds them).
+        public const string NatureDir = "Assets/WaterRoad/Art/Nature/";
+
+        bool Ours => assetPath.StartsWith(ArtDir) && !assetPath.StartsWith(NatureDir);
 
         void OnPreprocessModel()
         {
-            if (!assetPath.StartsWith(ArtDir)) return;
+            if (!Ours) return;
             var imp = (ModelImporter)assetImporter;
             imp.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             imp.materialLocation = ModelImporterMaterialLocation.InPrefab;
@@ -27,7 +31,7 @@ namespace WaterRoad.EditorTools
 
         void OnPostprocessModel(GameObject root)
         {
-            if (!assetPath.StartsWith(ArtDir)) return;
+            if (!Ours) return;
             foreach (var r in root.GetComponentsInChildren<Renderer>(true))
             {
                 var mats = r.sharedMaterials;
@@ -49,7 +53,10 @@ namespace WaterRoad.EditorTools
         public static void ReimportAll()
         {
             foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { ArtDir.TrimEnd('/') }))
-                AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(guid), ImportAssetOptions.ForceUpdate);
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!path.StartsWith(NatureDir)) AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            }
         }
 
         public static string Describe(string path)

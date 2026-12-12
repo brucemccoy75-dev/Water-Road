@@ -91,6 +91,8 @@ namespace WaterRoad.EditorTools
         struct WoodKit
         {
             public List<GameObject> conifer, deep, broad, canopy, fern;
+            // From the nature pack only (null with the procedural kit).
+            public List<GameObject> old, dead, floor, grass, rocks, bush;
             public GameObject cairn, glowMoss;
         }
 
@@ -216,9 +218,12 @@ namespace WaterRoad.EditorTools
                 float a = k * 1.3f;
                 pm.Blob(0, new Vector3(Mathf.Cos(a) * 0.7f, 0.05f, Mathf.Sin(a) * 0.7f), new Vector3(1.1f, 0.16f, 0.9f), 0.3f);
             }
-            kit.glowMoss = Prefab("GlowMoss", pm, new[] { Emissive("Glow Moss", Color.Lerp(SignalCyan, Moss, 0.45f), 1.4f) }, 0f, 0f);
+            kit.glowMoss = Prefab("GlowMoss", pm, new[] { Emissive("Glow Moss", Color.Lerp(SignalCyan, Moss, 0.6f), 0.5f) }, 0f, 0f);
+            DressWithNature(ref kit);
             return kit;
         }
+
+        static GameObject Pick(List<GameObject> l, System.Random rng) => l[rng.Next(l.Count)];
 
         /// <summary>A primitive part you cannot walk through (Part leaves colliders off).</summary>
         static GameObject Solid(GameObject g)
@@ -268,7 +273,7 @@ namespace WaterRoad.EditorTools
                 l.Add(p);
             }
             Wilds.Glade perfect = Wilds.FindGlade("glade_perfect");
-            int trees = 0, ferns = 0, gridTrees = 0;
+            int trees = 0, ferns = 0, gridTrees = 0, plants = 0, rocks = 0;
 
             // The Too-Perfect Glade: a ring of one tree, repeated on an exact grid.
             for (float gx = perfect.c.x - 78f; gx <= perfect.c.x + 78f; gx += 6f)
@@ -307,12 +312,18 @@ namespace WaterRoad.EditorTools
                     bool tree = roll < dens * TreeAccept && !Crowded(new Vector2(px, pz));
                     if (!tree)
                     {
+                        float under = R();
+                        p.y = terrain.SampleHeight(p);
+                        if (p.y < WorldLayout.WaterLevel + 0.4f) continue;
                         // The forest floor: a fern now and then, more the deeper you go.
                         if (roll > 0.985f - 0.02f * Wilds.Canopy(px, pz) && dt > 5f && glade < 0.3f)
-                        {
-                            p.y = terrain.SampleHeight(p);
-                            if (p.y > WorldLayout.WaterLevel + 0.4f) { Place(kit.fern[rng.Next(2)], root, p - Vector3.up * 0.05f, yaw, 0.8f + sc * 0.7f); ferns++; }
-                        }
+                        { Place(Pick(kit.fern, rng), root, p - Vector3.up * 0.05f, yaw, 0.8f + sc * 0.7f); ferns++; }
+                        else if (kit.grass != null && glade > 0.45f && under < 0.16f)
+                        { Place(Pick(kit.grass, rng), root, p - Vector3.up * 0.04f, yaw, 0.8f + sc * 0.6f); plants++; }
+                        else if (kit.floor != null && glade < 0.3f && dt > 3.5f && under < 0.012f + 0.012f * Wilds.Canopy(px, pz))
+                        { Place(Pick(kit.floor, rng), root, p - Vector3.up * 0.03f, yaw, 0.8f + sc * 0.6f); plants++; }
+                        else if (kit.rocks != null && glade < 0.3f && dt > 4f && under > 0.996f)
+                        { Place(Pick(kit.rocks, rng), root, p - Vector3.up * (0.3f + sc * 0.3f), yaw, 0.6f + sc * 0.9f); rocks++; }
                         continue;
                     }
                     p.y = terrain.SampleHeight(p);
@@ -321,10 +332,20 @@ namespace WaterRoad.EditorTools
                     Wilds.Zone zone = Wilds.ZoneAt(px, pz);
                     GameObject proto;
                     float scale = 0.85f + sc * 0.4f;
-                    if (dt < 7.5f && pick < 0.75f) proto = kit.canopy[rng.Next(3)];
-                    else if (zone == Wilds.Zone.Deep) { proto = pick < 0.7f ? kit.deep[rng.Next(2)] : kit.canopy[rng.Next(3)]; scale = 0.95f + sc * 0.4f; }
-                    else if (zone == Wilds.Zone.Wood) proto = pick < 0.45f ? kit.conifer[rng.Next(3)] : kit.broad[rng.Next(3)];
-                    else proto = pick < 0.25f ? kit.conifer[rng.Next(3)] : kit.broad[rng.Next(3)];
+                    if (dt < 7.5f && pick < 0.75f) proto = Pick(kit.canopy, rng);
+                    else if (zone == Wilds.Zone.Deep)
+                    {
+                        scale = 0.95f + sc * 0.4f;
+                        if (kit.old != null && pick > 0.95f && dt > 9f) { proto = Pick(kit.old, rng); scale = 0.9f + sc * 0.3f; }
+                        else if (kit.dead != null && pick > 0.91f) proto = Pick(kit.dead, rng);
+                        else proto = pick < 0.7f ? Pick(kit.deep, rng) : Pick(kit.canopy, rng);
+                    }
+                    else if (zone == Wilds.Zone.Wood)
+                    {
+                        if (kit.dead != null && pick > 0.97f) proto = Pick(kit.dead, rng);
+                        else proto = pick < 0.45f ? Pick(kit.conifer, rng) : Pick(kit.broad, rng);
+                    }
+                    else proto = pick < 0.25f ? Pick(kit.conifer, rng) : Pick(kit.broad, rng);
                     Place(proto, root, p - Vector3.up * 0.15f, yaw, scale);
                     Add(new Vector2(px, pz));
                     trees++;
@@ -344,11 +365,12 @@ namespace WaterRoad.EditorTools
                     if (WorldLayout.ShoreDistance(q.x, q.y) < 20f) continue;
                     var p = new Vector3(q.x, 0, q.y); p.y = terrain.SampleHeight(p);
                     if (p.y < WorldLayout.WaterLevel + 0.4f) continue;
-                    Place(kit.fern[rng.Next(2)], root, p - Vector3.up * 0.05f, R() * 360f, 0.9f + R() * 0.7f);
+                    if (kit.bush != null && R() < 0.3f) Place(Pick(kit.bush, rng), root, p - Vector3.up * 0.1f, R() * 360f, 0.8f + R() * 0.5f);
+                    else Place(Pick(kit.fern, rng), root, p - Vector3.up * 0.05f, R() * 360f, 0.9f + R() * 0.7f);
                     ferns++;
                 }
             }
-            Debug.Log($"[WaterRoad] woods: {trees} trees by density, {gridTrees} in the too-perfect grid, {ferns} ferns");
+            Debug.Log($"[WaterRoad] woods: {trees} trees by density, {gridTrees} in the too-perfect grid, {ferns} ferns, {plants} floor plants and grasses, {rocks} rocks");
         }
 
         // ---- Set pieces in the woods and on the hill ----
@@ -700,7 +722,7 @@ namespace WaterRoad.EditorTools
                     }
                     var nodes = GameObject.Find("Gather Nodes")?.transform ?? root;
                     for (int k = 0; k < 3; k++)
-                        WildNode(terrain, nodes, "lantern_moss", "lantern_moss", "Pick", Edge(k * 2.1f + 1f, 0.55f), 1, 1, Emissive("Glow Moss", Color.Lerp(SignalCyan, Moss, 0.45f), 1.4f));
+                        WildNode(terrain, nodes, "lantern_moss", "lantern_moss", "Pick", Edge(k * 2.1f + 1f, 0.55f), 1, 1, Emissive("Glow Moss", Color.Lerp(SignalCyan, Moss, 0.6f), 0.5f));
                     AddWorldMarker(go.gameObject, "curio_moss", "the Moss Lantern Glade", 16f);
                     RestFireAt(terrain, root, Edge(-1.2f, 0.7f));
                     WildSpawner(spawners, terrain, "Moss Wolves", "grey_wolf", g.c.x - 14f, g.c.y - 12f, 4, 5, 3, 12f, true, "moss_wolves");
@@ -736,7 +758,7 @@ namespace WaterRoad.EditorTools
         {
             if (shaftMat == null)
             {
-                string path = $"{Root}/Materials/Light Shaft.mat";
+                string path = $"{Dir}/LightShaft.mat";   // not under Materials: the palette pass would make it opaque
                 shaftMat = AssetDatabase.LoadAssetAtPath<Material>(path);
                 Shader s = Shader.Find("WaterRoad/LightShaft");
                 if (shaftMat == null && s != null) { shaftMat = new Material(s); AssetDatabase.CreateAsset(shaftMat, path); }
@@ -867,7 +889,7 @@ namespace WaterRoad.EditorTools
                 Vector2 q = Wilds.HillTop + new Vector2(R() * 200f - 100f, R() * 200f - 100f);
                 if (Wilds.HillLift(q.x, q.y) < 12f || Wilds.TrailDistance(q.x, q.y) < 6f || Excluded(q.x, q.y)) continue;
                 if (terrain.terrainData.GetSteepness(q.x / WorldLayout.SizeX, q.y / WorldLayout.SizeZ) > 36f) continue;
-                var pine = Place(kit.conifer[pines % 3], hill, Ground(terrain, q) - Vector3.up * 0.2f, R() * 360f, 0.7f + R() * 0.3f);
+                var pine = Place(kit.conifer[pines % kit.conifer.Count], hill, Ground(terrain, q) - Vector3.up * 0.2f, R() * 360f, 0.7f + R() * 0.3f);
                 pine.transform.rotation = Quaternion.Euler(7f + R() * 5f, 250f + R() * 30f, 0);   // leaning away from the west wind
                 pines++;
             }

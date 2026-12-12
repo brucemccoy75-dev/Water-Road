@@ -277,3 +277,11 @@ All code, seed 1977, rebuilt by **Water Road > Build World**. The shared data is
 - **Ten new curios** (Discovery Log entries) at the clearings and landmarks.
 - `Tools/test-terrain.ps1`: a bot walks the stops, takes `terrain-*.png` into `Builds/Logs`, reads
   the frame rate, binds, gathers and wakes the Stone Ring.
+- **Trees and plants from a CC0 pack**: Quaternius' Stylized Nature MegaKit, free Standard tier
+  (`Art/Nature`, licence beside it), rebuilt by `Editor/WorldBuilder.Nature.cs` onto the stylized
+  shader: pines, broadleaves, gnarled twisted trees for the trail roofs and the deep woods, dead trees,
+  ferns, plants, mushrooms, leaf litter, bushes, clearing grass and flowers, mossy rocks. The leaf
+  atlases are the pack's white cuts coloured from the palette (no autumn reds); the shader gained a
+  `_Cull` switch for the leaf cards. One LOD that culls in the fog plus the importer's generated mesh
+  LODs. Without the pack the procedural kit is used. `Builds/Logs/terrain-packs-compare.png` shows
+  the two side by side.
