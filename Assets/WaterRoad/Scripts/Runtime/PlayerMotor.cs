@@ -118,7 +118,7 @@ namespace WaterRoad
             Vector2 input = Vector2.zero;
             bool run = false, jump = false;
             Keyboard kb = Keyboard.current;
-            if (kb != null && !Hud.Typing)
+            if (kb != null && !Hud.Typing && !Hud.IntroPlaying)
             {
                 if (kb.wKey.isPressed) input.y += 1;
                 if (kb.sKey.isPressed) input.y -= 1;

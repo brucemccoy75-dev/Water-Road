@@ -18,7 +18,10 @@ namespace WaterRoad.Server
         {
             CombatOnSpawned(s);
             AbilitiesOnSpawned(s);
+            StoryOnSpawned(s);
         }
+
+        partial void StoryOnSpawned(Session s);
 
         void OnLogoutSystems(Session s)
         {
@@ -31,6 +34,7 @@ namespace WaterRoad.Server
         void ServerTickSystems()
         {
             DawnTick();
+            StoryTick();
         }
 
         void OnPlayerDiedSystems(Session s, GameObject killer)
@@ -69,29 +73,12 @@ namespace WaterRoad.Server
             ItemsOnBound(s, m, first);
             StoryOnBound(s, m, first);
         }
-        (string, string) RollFlash(Session s, string zone) => (null, null);
 
         void FillViewMore(Session s, PlayerView v)
         {
             FillViewItems(s, v);
             FillViewStory(s, v);
         }
-
-        // Story (milestone 7)
-        void InteractMore(Session s, IInteractable target) { }
-        bool StoryCommand(Session s, string cmd, string[] p) => false;
-        void StoryOnKill(Session owner, List<Session> members, Npc npc) { }
-        void StoryOnBound(Session s, Monolith m, bool first) { }
-        void FillViewStory(Session s, PlayerView v) { }
-        void ExamineItem(Session s, ItemDef d) => Tell(s, d.description);
-        void OnGotItem(Session s, string item, int count) { }
-        public void IntroDone(PlayerActions a) { }
-        bool EchoKnown(Session s, string id) => false;
-        void UseEcho(Session s, Combatant me, AbilityDef d, Combatant target) { }
-        void OnLampPlaced(Session s, Vector3 at) { }
-        string TalkGreeting(Session s, Talker t) => null;
-        void TalkOpenMore(Session s, Talker t, StringBuilder text, List<(string, string)> options) { }
-        bool TalkChoiceMore(Session s, Talker t, string option) => false;
 
         bool AbilityCommand(Session s, string cmd, string[] p)
         {

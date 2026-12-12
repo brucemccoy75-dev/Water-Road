@@ -37,6 +37,12 @@ $tests = @{
     @('bea', 'hank:river222', 'Bea:modern:electronics',
       "wait 6; say /join; wait 2; say /give eel_organ 1; say /give copper_ore 1; craft eel_cell; useitem eel_cell; say /give lean_to 1; useitem lean_to; wait 1; sit; say /hurt 20; wait 4; say /status; window craft; wait 1; shot $logs\m6-bea-craft.png; wait 1; window craft; say /tp 326 490; wait 4; fightwith feral_boar 70 spark,galvanic_snare; wait 150; say /bag; quit")
   )
+  'm7' = @(
+    @('wren', 'iris:river333', 'Wren:modern:building',
+      "wait 1; shot $logs\m7-intro.png; waitintro; log; say /tp 118 458; wait 3; say /tp 240 518; wait 3; say /tpm 1; wait 1; interact; wait 2; log; say /slip; talk builder; wait 1; talk elder; choose start:hum; say /tpm 3; wait 3; say /tp 240 518; wait 2; talk dana; choose q:hum; say /flash; say /die; wait 3; shot $logs\m7-wren-flash.png; wake; wait 8; say /tp 585 541; wait 3; say /tpm 2; wait 1; interact; wait 2; say /give scorched_shard; useitem scorched_shard; say /tp 240 518; wait 2; talk tinkerer; choose q:shard; talk elder; choose q:shard; wait 1; say /log; say /tp 1440 224; wait 4; echo sight_of_makers; wait 3; shot $logs\m7-wren-sight.png; wait 1; say /log; log; window log; wait 1; shot $logs\m7-wren-log.png; quit"),
+    @('kai', 'jonah:river444', 'Kai:stone_age:electronics',
+      "waitintro; say /tpm 1; wait 1; interact; wait 1; say /quest where done; say /flash; say /die; wait 9; wake; say /tpm 1; say /quest fire; say /give wood 3; say /give stone 2; wait 1; say /tp 240 518; wait 3; say /log; echo recall; wait 6; say /where; say /echo mend; say /hurt 25; wait 1; say /status; echo mend; wait 13; say /status; say /give carved_bone; useitem carved_bone; talk elder; choose q:bone; wait 1; say /tpm 1; wait 3; say /log; quit")
+  )
 }
 
 $bots = $tests[$Test]

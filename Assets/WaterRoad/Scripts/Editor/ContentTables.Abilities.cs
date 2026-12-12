@@ -48,7 +48,17 @@ namespace WaterRoad.EditorTools
                 "Shock damage to up to 3 enemies within 8 m of each other; the first is stunned for 2 s.", "AC");
             arc.damageType = DamageType.Shock; arc.damageMin = 10; arc.damageMax = 16; arc.duration = 2f; arc.radius = 8f;
 
-            return new[] { taunt, brace, warcry, wall, fortify, spark, snare, lamp, arc };
+            // Echoes: architect nanite tech, learned from Memory Threads (any Era, any expertise). WIS powers them.
+            var recall = A(dir, "recall", "Recall", "echo", 0, 0.20f, 4f, 600f, AbilityTarget.Self,
+                "Fold the world and step out at the stone you are bound to. 4 s to ready; any hit can break it.", "Rc");
+            var mend = A(dir, "mend", "Mend", "echo", 0, 0.20f, 1f, 30f, AbilityTarget.Self,
+                "Hum the three notes: heal 30% of your health over 12 s (more with WIS).", "Me");
+            mend.duration = 12f; mend.magnitude = 0.3f;
+            var sight = A(dir, "sight_of_makers", "Sight of the Makers", "echo", 0, 0.10f, 0f, 60f, AbilityTarget.Self,
+                "For 30 s (longer with WIS) see the architects' hidden markings within 40 m.", "Si");
+            sight.duration = 30f; sight.radius = 40f;
+
+            return new[] { taunt, brace, warcry, wall, fortify, spark, snare, lamp, arc, recall, mend, sight };
         }
     }
 }

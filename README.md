@@ -88,3 +88,19 @@ Test: `Tools\test-play.ps1 -Test m5` - a Builder taunts and braces through a boa
 Design calls (the doc is silent on these): loot goes straight to the bag, no corpse window; throwing an item away destroys it (no ground items); crafting works anywhere; the ration kind rotates rather than letting you choose; gather depletion lives in memory and resets on a server restart; there is no tool belt, so you gather bare-handed.
 
 Test: `Tools\test-play.ps1 -Test m6` - a Builder gathers wood, reeds and flint, crafts and equips a sharpened stick and hide cap, collects and uses an XP ration at the monolith, gets the next dawn's speed ration, fights a boar for loot, equips a rusty sword and hands boar hides to an Electronics player, who crafts an eel cell and puts up a lean-to.
+
+## Milestone 7: the story layer
+
+- **The Earth-death intro**: a new character sees how they died, by Era (a phone glance on the highway home; the ice on the big river), then white, then the hum, then wakes on the riverbank among panicking strangers from both Eras who shout at anyone near. Space skips it.
+- **Clue flashes**: 5 per Era (3 Forest, 2 Plains), played in tier order. Each death rolls 10% + 1% per LUCK over 10; the first death in each biome always flashes; after 6 deaths without one the next is a flash. A flash is a short text dream with a nod to the machine (the quilt's spiral pulses, the cake hums, the fire never flickers) and opens a Memory Thread.
+- **"Where Are We?"**: find water, follow the crowd, touch the stone; then three Forest threads in any order (the Spiral from the first dream, the Hum in the Stones from Elder Oru and Dana Whitfield, the Scorched Shard from the wolf den); then the carvings on the Plains, read with Sight of the Makers. The last two steps (the broken site and the Warden) land in milestone 8.
+- **Memory Threads**: 12 quests of 1 to 4 steps (go somewhere, touch a stone, collect, bring to a place, defeat, talk, see hidden markings). Hints only, no markers. Groupmates on the same step get it too.
+- **Echoes**: Recall (to your bound stone), Mend (heal over time) and Sight of the Makers (see hidden architect glyphs), learned from threads; WIS makes them stronger. A Lamp of Clarity also shows glyphs.
+- **Curious objects**: the scorched shard (in the wolf den's ashes, or on the Den Mother) and a carved bone (wolves, 4%) start threads when examined.
+- **The Discovery Log** (L): threads with their current step and hint, finished threads with their lore, the dreams, and "things that were wrong".
+- **Slips**: Maud, Tomas, Oru and Dana sometimes say something the person under the role didn't mean to. Each one noticed is logged; the number noticed is your suspicion, which unlocks deeper slips and more nervous greetings. More likely out on the Plains.
+- Dev commands: `/log`, `/quest id [done|step|reset]`, `/flash`, `/slip`, `/echo id`, `/intro`.
+
+Design calls: the quilt (or the woven mat, for the Stone Age) is always the first flash, so the line always has its spiral; the flash text stays on screen until you wake (Enter); "bake the cake" and "build the fire" are done by bringing the materials to the village hearth; Echoes don't cost expertise points; slips are rolled once per conversation; quests and the Discovery Log are saved in the character's flags.
+
+Test: `Tools\test-play.ps1 -Test m7` - a Modern Builder watches the intro, walks the waking steps, notices two slips, does the hum with Oru and Dana, dies into the quilt flash, finds the burned tree and the Ford Stone (learns Sight), examines the shard, finishes the three threads, and reads the Plains carvings with Sight; a Stone Age Tinkerer dies into the woven mat, builds the fire (learns Recall), recalls home, heals with Mend and follows the carved bone to the Waking Stone.

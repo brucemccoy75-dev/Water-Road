@@ -386,6 +386,7 @@ namespace WaterRoad.Server
 
         void Gather(Session s, GatherNode node)
         {
+            if (StoryGatherBlocked(s, node)) return;
             var key = (s.Character.Id, node.id);
             if (depleted.TryGetValue(key, out float until) && Time.time < until)
             { Tell(s, $"You've already taken what's here. It will be back in {Mathf.CeilToInt((until - Time.time) / 60f)} min."); return; }

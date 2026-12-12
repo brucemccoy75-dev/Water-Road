@@ -107,6 +107,8 @@ namespace WaterRoad
             fade = Mathf.MoveTowards(fade, hold ? 1f : 0f, Time.unscaledDeltaTime / (hold ? 0.7f : 1.2f));
 
             if (me == null || kb == null) { Typing = false; return; }
+            IntroUpdate(me, kb);
+            if (IntroPlaying) return;
 
             if (flashShowing && fade >= 1f && (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
                 flashShowing = false;
@@ -149,6 +151,7 @@ namespace WaterRoad
                 DrawToast();
             }
             DrawFade();
+            DrawIntro(me);
 
             Vector2 mouse = Event.current.mousePosition;
             if (Event.current.type == EventType.Repaint)

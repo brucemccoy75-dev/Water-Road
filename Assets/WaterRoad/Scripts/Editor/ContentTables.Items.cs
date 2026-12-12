@@ -185,7 +185,7 @@ namespace WaterRoad.EditorTools
                 {
                     "feral_boar" => new[] { new LootEntry("boar_hide", 0.7f), new LootEntry("bone", 0.3f), new LootEntry("rusty_bar", 0.08f, 1, 1, 2),
                         new LootEntry("rusty_sword", 0.04f, 1, 1, 4), new LootEntry("hide_wraps", 0.03f), new LootEntry("bone_ring", 0.02f, 1, 1, 3) },
-                    "grey_wolf" => new[] { new LootEntry("wolf_pelt", 0.6f), new LootEntry("bone", 0.4f), new LootEntry("bone_talisman", 0.04f),
+                    "grey_wolf" => new[] { new LootEntry("wolf_pelt", 0.6f), new LootEntry("bone", 0.4f), new LootEntry("bone_talisman", 0.04f), new LootEntry("carved_bone", 0.04f),
                         new LootEntry("rusty_bar", 0.05f), new LootEntry("rusty_sword", 0.04f, 1, 1, 4), new LootEntry("fur_wrap", 0.03f, 1, 1, 4) },
                     "river_eel" => new[] { new LootEntry("eel_organ", 0.7f), new LootEntry("copper_ore", 0.1f) },
                     "raider" => new[] { new LootEntry("salvage", 0.3f), new LootEntry("copper_ore", 0.25f), new LootEntry("raider_machete", 0.07f),
