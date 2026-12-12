@@ -1,0 +1,187 @@
+using UnityEngine;
+using WaterRoad.Combat;
+
+namespace WaterRoad
+{
+    /// <summary>
+    /// The animated low-poly body on a player (client only): the Human Mega Animations rig with our
+    /// own mesh (Water Road > Build People). Reads everything it shows from what is already synced:
+    /// ground speed from the position, sitting and dead from Vitals, a flinch when health drops; swings,
+    /// shots, casts and gathering arrive as Act() from the server's observer calls.
+    ///
+    /// The prefabs live under the gitignored Assets/ThirdParty (paid pack), so a clone without them
+    /// keeps the capsule: Available is false and Attach returns null.
+    /// </summary>
+    public sealed class PersonBody : MonoBehaviour
+    {
+        static GameObject male, female;
+        static bool looked;
+
+        // Palette: skin from the people's range, grail cloth near fog white, wraps in the earth colours.
+        static readonly Color[] Skins =
+        {
+            new Color32(0xE0, 0xB8, 0x92, 255), new Color32(0xC0, 0x8A, 0x64, 255), new Color32(0xA0, 0x6E, 0x4A, 255),
+            new Color32(0x86, 0x5A, 0x3C, 255), new Color32(0x6B, 0x4A, 0x32, 255),
+        };
+        static readonly Color[] Cloths =
+        {
+            new Color32(0xDD, 0xE3, 0xDC, 255), new Color32(0xD6, 0xD0, 0xBC, 255), new Color32(0xC9, 0xB4, 0x6A, 255),
+            new Color32(0xB4, 0x9A, 0x5A, 255),
+        };
+        static readonly Color[] Wraps =
+        {
+            new Color32(0x4F, 0x6B, 0x3A, 255), new Color32(0x6B, 0x4A, 0x32, 255), new Color32(0x8E, 0x6A, 0x45, 255),
+            new Color32(0xB5, 0x43, 0x2F, 255), new Color32(0x5D, 0x66, 0x73, 255), new Color32(0x2E, 0x46, 0x30, 255),
+        };
+
+        public Animator Anim { get; private set; }
+        public string Seed { get; private set; }
+        public bool Female { get; private set; }
+        public Color Wrap { get; private set; }
+
+        Transform owner, handR, handL, head;
+        SkinnedMeshRenderer skin;
+        MaterialPropertyBlock mpb;
+        Vitals vitals;
+        Vector3 lastPos;
+        float speed, airTime, lastHit, vy;
+        int lastHealth = -1;
+        int variant;
+
+        public static bool Available
+        {
+            get
+            {
+                if (!looked)
+                {
+                    looked = true;
+                    male = Resources.Load<GameObject>("People/HumanM");
+                    female = Resources.Load<GameObject>("People/HumanF");
+                }
+                return male != null;
+            }
+        }
+
+        /// <summary>A stable hash (string.GetHashCode differs between runs and machines).</summary>
+        public static uint Hash(string s)
+        {
+            uint h = 2166136261;
+            foreach (char c in s ?? "") { h ^= c; h *= 16777619; }
+            return h;
+        }
+
+        /// <summary>Put a body on `owner` (local origin at the feet, +Z forward). The seed picks the
+        /// build and colours, so everyone sees the same person for the same name.</summary>
+        public static PersonBody Attach(Transform owner, string seed)
+        {
+            if (NetworkBootstrap.IsHeadless || !Available) return null;
+            uint h = Hash(seed);
+            bool fem = female != null && (h & 1) == 1;
+            GameObject go = Instantiate(fem ? female : male, owner, false);
+            go.name = "Person";
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = Quaternion.identity;
+            var pb = go.AddComponent<PersonBody>();
+            pb.Setup(owner, seed, fem, h);
+            return pb;
+        }
+
+        void Setup(Transform o, string seed, bool fem, uint h)
+        {
+            owner = o;
+            Seed = seed;
+            Female = fem;
+            Anim = GetComponent<Animator>();
+            skin = GetComponentInChildren<SkinnedMeshRenderer>();
+            vitals = o.GetComponent<Vitals>();
+            foreach (Transform t in GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "B-handProp.R") handR = t;
+                else if (t.name == "B-handProp.L") handL = t;
+                else if (t.name == "B-head") head = t;
+            }
+            handR = handR != null ? handR : transform;
+            handL = handL != null ? handL : transform;
+            head = head != null ? head : transform;
+            Wrap = Wraps[(h >> 9) % Wraps.Length];
+            Tint(Skins[(h >> 1) % Skins.Length], Cloths[(h >> 5) % Cloths.Length], Wrap);
+            lastPos = o.position;
+        }
+
+        public Transform Hand(bool right) => right ? handR : handL;
+        public Transform Head => head;
+
+        public void Tint(Color skinColour, Color cloth, Color wrap)
+        {
+            if (skin == null) return;
+            mpb ??= new MaterialPropertyBlock();
+            Color[] cs = { skinColour, cloth, wrap };
+            for (int i = 0; i < 3 && i < skin.sharedMaterials.Length; i++)
+            {
+                mpb.Clear();
+                mpb.SetColor("_BaseColor", cs[i]);
+                skin.SetPropertyBlock(mpb, i);
+            }
+        }
+
+        /// <summary>Worn chest gear shows as the wrap's colour; null puts the person's own back.</summary>
+        public void ChestColour(Color? c)
+        {
+            if (skin == null) return;
+            mpb ??= new MaterialPropertyBlock();
+            mpb.Clear();
+            mpb.SetColor("_BaseColor", c ?? Wrap);
+            skin.SetPropertyBlock(mpb, 2);
+        }
+
+        /// <summary>Play an action: swing, punch, shoot, cast, castall, gather, hit.</summary>
+        public void Act(string what)
+        {
+            if (Anim == null || (vitals != null && vitals.Dead.Value)) return;
+            switch (what)
+            {
+                case "swing": Anim.SetInteger("Variant", variant = (variant + 1) % 3); Anim.SetTrigger("Swing"); break;
+                case "punch": Anim.SetInteger("Variant", variant = (variant + 1) % 2); Anim.SetTrigger("Punch"); break;
+                case "shoot": Anim.SetTrigger("Shoot"); break;
+                case "cast": Anim.SetTrigger("Cast"); break;
+                case "castall": Anim.SetTrigger("CastAll"); break;
+                case "gather": Anim.SetTrigger("Gather"); break;
+                case "hit": Anim.SetTrigger("Hit"); break;
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (owner == null || Anim == null) return;
+            float dt = Mathf.Max(Time.deltaTime, 0.0001f);
+            Vector3 d = owner.position - lastPos;
+            lastPos = owner.position;
+            // Teleports and respawns jump the position: ignore anything faster than a sprint by far.
+            float flat = new Vector3(d.x, 0, d.z).magnitude / dt;
+            if (flat > 25f) flat = 0f;
+            speed = Mathf.Lerp(speed, flat, 1f - Mathf.Exp(-dt * 10f));
+            vy = Mathf.Lerp(vy, d.y / dt, 1f - Mathf.Exp(-dt * 12f));
+
+            bool onGround = Physics.Raycast(owner.position + Vector3.up * 0.3f, Vector3.down, 0.55f, ~0, QueryTriggerInteraction.Ignore);
+            airTime = onGround && vy < 2f ? 0f : airTime + dt;
+            bool dead = vitals != null && vitals.Dead.Value;
+
+            Anim.SetFloat("Speed", Mathf.Min(speed, 6f));
+            Anim.SetFloat("MoveRate", speed > 6f ? speed / 6f : 1f);
+            Anim.SetBool("Grounded", airTime < 0.18f || PlayerMotor.DevFly && owner == (PlayerCharacter.Local != null ? PlayerCharacter.Local.transform : null));
+            Anim.SetBool("Sit", vitals != null && vitals.Sitting.Value && !dead);
+            Anim.SetBool("Dead", dead);
+
+            if (vitals != null)
+            {
+                int hp = vitals.Health.Value;
+                if (lastHealth >= 0 && hp < lastHealth && !dead && Time.time - lastHit > 0.7f)
+                {
+                    lastHit = Time.time;
+                    Act("hit");
+                }
+                lastHealth = hp;
+            }
+        }
+    }
+}

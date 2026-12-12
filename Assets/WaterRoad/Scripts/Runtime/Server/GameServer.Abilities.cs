@@ -369,6 +369,16 @@ namespace WaterRoad.Server
             }
         }
 
+        /// <summary>What the body shows for an ability: a cast for anything not physical, a strike or a
+        /// shot for a physical one at an enemy, nothing for a physical one on yourself (brace, warcry).</summary>
+        static string BodyAction(Combatant me, AbilityDef d)
+        {
+            bool enemy = d.target == AbilityTarget.Enemy;
+            if (d.damageType != DamageType.Physical || d.expertise == "echo") return enemy ? "cast" : "castall";
+            if (!enemy) return null;
+            return me.Gear.Ranged ? "shoot" : me.Gear.Parry ? "swing" : "punch";
+        }
+
         void Fire(Session s, Combatant me, AbilityDef d, Combatant target)
         {
             if (!s.Vitals.SpendEnergy(EnergyCost(s, d))) { Tell(s, $"Not enough {EnergyName(s)}.", ChatKind.Combat); return; }
@@ -376,6 +386,8 @@ namespace WaterRoad.Server
             s.Actions.TargetCooldown(s.Conn, d.id, d.cooldown);
             s.Vitals.MarkCombat();
             Log($"{s.Name} uses {d.id}" + (target != null ? $" on {target.DisplayName}" : ""));
+            string body = BodyAction(me, d);
+            if (body != null) s.Actions.RpcAct(body);
             int level = s.Pc.Level.Value;
             Vector3 pos = s.Player.transform.position;
             Vector3 fwd = s.Player.transform.forward; fwd.y = 0; fwd.Normalize();

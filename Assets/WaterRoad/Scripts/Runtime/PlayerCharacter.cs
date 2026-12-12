@@ -36,6 +36,10 @@ namespace WaterRoad
 
         TextMesh nameplate;
         Transform body;
+        PersonBody person;
+
+        /// <summary>The animated body, when the people art is installed (client only; null otherwise).</summary>
+        public PersonBody Person => person;
 
         private void Awake()
         {
@@ -115,8 +119,25 @@ namespace WaterRoad
             go.GetComponent<MeshRenderer>().sharedMaterial = nameplate.font.material;
         }
 
+        /// <summary>Swap the capsule for an animated body picked by the character's name.</summary>
+        void EnsurePerson()
+        {
+            string seed = CharacterName.Value;
+            if (string.IsNullOrEmpty(seed) || (person != null && person.Seed == seed)) return;
+            if (person != null) Destroy(person.gameObject);
+            person = PersonBody.Attach(transform, seed);
+            if (person == null) return;
+            foreach (string n in new[] { "Body", "Facing" })
+            {
+                Transform t = transform.Find(n);
+                if (t != null) t.gameObject.SetActive(false);
+            }
+            GearVisual.Apply(this, Appearance.Value, force: true);
+        }
+
         void Refresh()
         {
+            EnsurePerson();
             gameObject.name = $"{CharacterName.Value}{(IsOwner ? " (you)" : "")}";
             if (nameplate != null) nameplate.text = $"{CharacterName.Value}\n<size=36>level {Level.Value}</size>";
         }

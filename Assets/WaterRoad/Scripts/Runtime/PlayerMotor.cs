@@ -278,11 +278,16 @@ namespace WaterRoad
             BotGoal = null;
         }
 
+        /// <summary>Test scripts: hold the camera at this yaw from the character's facing (180 = in
+        /// front, looking back at them), distance and pitch. Null is the normal mouse camera.</summary>
+        public static Vector3? BotCam;
+
         private void FollowCamera()
         {
             if (cam == null) return;
-            Quaternion rot = Quaternion.Euler(pitch, yaw, 0);
-            Vector3 pivot = transform.position + Vector3.up * cameraHeight;
+            Quaternion rot = BotCam.HasValue ? Quaternion.Euler(BotCam.Value.z, transform.eulerAngles.y + BotCam.Value.x, 0) : Quaternion.Euler(pitch, yaw, 0);
+            Vector3 pivot = transform.position + Vector3.up * (BotCam.HasValue ? 1.1f : cameraHeight);
+            float cameraDistance = BotCam.HasValue ? BotCam.Value.y : this.cameraDistance;
             float dist = cameraDistance;
             // Keep the camera out of the ground and the trees.
             if (Physics.SphereCast(pivot, 0.3f, -(rot * Vector3.forward), out RaycastHit hit, cameraDistance, ~0, QueryTriggerInteraction.Ignore)

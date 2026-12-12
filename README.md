@@ -144,3 +144,31 @@ Everything here needs a server started with `-dev` (or the editor). The desktop 
 Their behaviour lives in `StreamingAssets/DevTools/bots.json`: names, follow distance and positions, assist and chase ranges, when to rest, and four roles (tank, striker, archer, support). A role has an era and expertise, a fighting range, a targeting style (`assist`: the leader's target; `peel`: whatever is attacking someone else; `weakest`), a setup script (the bot-script commands, with `{level}` and `{rank}`; `gear a,b` gives and equips, `spendall CON,STR` spends stat points), and rules read top to bottom, first one that passes fires: `"taunt if fighting and not targetOnMe"`. Rule words: `always, fighting, healthBelow/Above x, energyBelow/Above x, leaderHealthBelow x, groupHealthBelow x, targetHealthAbove/Below x, targetOnMe, targetWindup, enemyOnMe, enemyOnLeader, enemiesNear n, enemiesOnGroup n, chance x`, any of them with `not` in front. New words go in `Companion.CheckWord`. Edits to the roles reach running bots on their next rule check; setup changes on `/bots setup`.
 
 `Tools/test-play.ps1 -Test bots` runs it unattended: a leader adds three bots, walks, fights boars and wolves with them, tries the orders, clears and refills the world, flies, and dismisses them.
+
+## Art: people (animated low-poly bodies)
+
+Players are no longer capsules. Each one gets a faceted body of about 2,100 triangles in a grail-cloth
+kilt, a cord belt and a sash (or a chest wrap). Everyone is hairless, as on the river's first morning.
+Body type and colours come from a hash of the character's name, so everyone sees the same person.
+The body runs on the rig of the **Human Mega Animations** pack (Kevin Iglesias, Asset Store), so its
+animations drive it: idle, walk, run, sprint, jump and fall, sitting down, gathering, death, and on an
+arms-only layer sword swings, punches, a bow shot, two casts and a flinch when hit.
+
+- What plays when: speed, sitting, death and flinches are read on every client from what is already
+  synced (position, `Vitals`). Swings come from `Combatant.RpcSwung`; abilities and gathering from
+  `PlayerActions.RpcAct` ("cast", "castall", "shoot", "swing", "punch", "gather").
+- Gear sits on the rig's hand-prop bones and the head bone; worn chest gear colours the wrap.
+- **The pack is paid and this repo is public**, so the pack and everything made from it stay out of
+  git (`Assets/ThirdParty/`). On a fresh clone:
+  1. `python Tools/import_store_assets.py` (needs the pack downloaded in the Package Manager, My Assets).
+     It copies the two mannequins and the clips listed in the script.
+  2. In Blender: `exec(open(r"<repo>\Art\Blender\people.py").read()); build_all()`. This writes
+     `Assets/ThirdParty/People/Human{M,F}.json`.
+  3. In Unity: **Water Road > Build People**. This makes the meshes, the prefabs under
+     `Assets/ThirdParty/People/Resources/People` and the animator.
+  Without these, the game runs as before with capsules (`PersonBody.Available` is false).
+- Adding an animation: add the clip to the list in `import_store_assets.py`, re-run it, then add a
+  state in `PeopleBuilder.BuildController`.
+- `Tools/test-play.ps1 -Test people`: a leader with three companion bots, screenshots of them
+  standing, running, sitting and fighting. Bot scripts can now place the camera: `cam <yaw> <dist> <pitch>`,
+  where yaw is measured from the character's facing and 180 is in front; `cam off` restores it.

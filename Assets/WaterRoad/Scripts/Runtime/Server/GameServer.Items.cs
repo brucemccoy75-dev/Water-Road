@@ -394,6 +394,7 @@ namespace WaterRoad.Server
             if (AddItem(s, node.item, n, true, "gather") == n) return;
             depleted[key] = Time.time + GatherNode.RespawnSeconds;
             Log($"{s.Name} gathers {n} {node.item} at {node.id}");
+            s.Actions.RpcAct("gather");
             SendState(s);
         }
 

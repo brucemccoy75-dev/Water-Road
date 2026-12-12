@@ -131,6 +131,15 @@ namespace WaterRoad.Combat
             }
             nextSwing = Time.time + SwingDelay();
             CombatRules.Swing(this, t);
+            if (IsPlayer) RpcSwung(Gear.Ranged ? 2 : Gear.Parry ? 1 : 0);
+        }
+
+        /// <summary>Every client: a player swung (0 bare hands, 1 a weapon, 2 a bow), for the body to show it.</summary>
+        [ObserversRpc]
+        void RpcSwung(int kind)
+        {
+            PersonBody pb = Pc != null ? Pc.Person : null;
+            if (pb != null) pb.Act(kind == 2 ? "shoot" : kind == 1 ? "swing" : "punch");
         }
 
         /// <summary>Server: start the swing clock fresh (so the first swing after engaging is not instant spam).</summary>

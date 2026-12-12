@@ -65,6 +65,14 @@ namespace WaterRoad
             GetComponent<PlayerMotor>().Teleport(pos, yaw);
         }
 
+        /// <summary>Every client: this player's body plays an action (cast, castall, shoot, swing, gather).</summary>
+        [ObserversRpc]
+        public void RpcAct(string what)
+        {
+            PersonBody pb = GetComponent<PlayerCharacter>()?.Person;
+            if (pb != null) pb.Act(what);
+        }
+
         [TargetRpc] public void TargetToast(NetworkConnection conn, string text) => Toast?.Invoke(text);
         [TargetRpc] public void TargetDied(NetworkConnection conn, string flashTitle, string flashText) => Died?.Invoke(flashTitle, flashText);
         [TargetRpc] public void TargetFlash(NetworkConnection conn, string title, string text) => Flash?.Invoke(title, text);

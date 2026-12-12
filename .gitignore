@@ -143,3 +143,9 @@ InitTestScene*.unity*
 /Assets/WaterRoad/World.meta
 /Assets/WaterRoad/Scenes/World.unity
 /Assets/WaterRoad/Scenes/World.unity.meta
+
+# Paid Asset Store content (licensed to Bruce, not redistributable) and anything built from it.
+# Rebuild on a fresh clone: python Tools/import_store_assets.py, then Blender Art/Blender/people.py.
+/[Aa]ssets/ThirdParty/
+/[Aa]ssets/ThirdParty.meta
+/Art/Private/

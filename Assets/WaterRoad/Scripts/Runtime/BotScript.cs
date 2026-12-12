@@ -95,6 +95,10 @@ namespace WaterRoad
                         ScreenCapture.CaptureScreenshot(p[1]);
                         yield return new WaitForSeconds(0.5f);
                         break;
+                    case "cam":   // cam 180 4 10: camera at yaw 180 from facing, 4 m, pitch 10; cam off
+                        PlayerMotor.BotCam = p.Length > 1 && p[1] == "off" ? (Vector3?)null : new Vector3(F(p, 1, 0f), F(p, 2, 5f), F(p, 3, 12f));
+                        yield return new WaitForSeconds(0.2f);
+                        break;
                     case "client":
                         Log($"hp {me.Vitals.Health.Value}/{me.Vitals.MaxHealth.Value} dead {me.Vitals.Dead.Value} pos ({me.transform.position.x:F1},{me.transform.position.y:F1},{me.transform.position.z:F1}) bound {me.BoundMonolith.Value}");
                         break;
