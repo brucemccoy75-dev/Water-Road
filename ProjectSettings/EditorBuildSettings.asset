@@ -6,7 +6,7 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/WaterRoad/Scenes/TestPlane.unity
-    guid: 1bb10c1f94b4b0d44b4deed656ae1430
+    path: Assets/WaterRoad/Scenes/World.unity
+    guid: 26a95c1f01c1cb94bbe336cd04165b40
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

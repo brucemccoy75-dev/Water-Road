@@ -136,3 +136,10 @@ InitTestScene*.unity*
 *.db-journal
 *.db-wal
 *.db-shm
+
+# The valley is generated from code (Water Road > Build World, or automatically by the
+# build menu when missing): terrain, navmesh and the 18 MB scene are not committed.
+/Assets/WaterRoad/World/
+/Assets/WaterRoad/World.meta
+/Assets/WaterRoad/Scenes/World.unity
+/Assets/WaterRoad/Scenes/World.unity.meta

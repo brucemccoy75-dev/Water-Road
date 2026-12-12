@@ -39,6 +39,21 @@ namespace WaterRoad.Data
         public static int XpToNext(int level) => 100 * level * level;
         /// <summary>Expertise points a character of this level has earned (1 per level after 1).</summary>
         public static int ExpertisePoints(int level) => Mathf.Max(0, level - 1);
+        /// <summary>Stat points a character of this level has earned (+1 stat per level after 1).</summary>
+        public static int StatPoints(int level) => Mathf.Max(0, level - 1);
+
+        /// <summary>Health: 60 at level 1 with CON 10, +15 a level, +5 per CON point (design call).</summary>
+        public static int MaxHealth(int level, int con) => Mathf.Max(20, 60 + 15 * (level - 1) + 5 * (con - 10));
+        /// <summary>Energy pool (Grit or Charge): 100, +8 a level, +2 per WIS point (design call).</summary>
+        public static int MaxEnergy(int level, int wis) => Mathf.Max(40, 100 + 8 * (level - 1) + 2 * (wis - 10));
+
+        /// <summary>Stats scaled by a fraction (Rebirth Sickness), rounded, never below 1.</summary>
+        public static Stats Scale(Stats s, float factor)
+        {
+            var r = new Stats();
+            for (int i = 0; i < 6; i++) r[i] = Mathf.Max(1, Mathf.RoundToInt(s[i] * factor));
+            return r;
+        }
     }
 
     /// <summary>

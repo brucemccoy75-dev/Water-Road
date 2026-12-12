@@ -1,0 +1,686 @@
+using System.Collections.Generic;
+using System.IO;
+using FishNet.Object;
+using Unity.AI.Navigation;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Rendering;
+using WaterRoad.World;
+
+namespace WaterRoad.EditorTools
+{
+    /// <summary>
+    /// Builds the MVP valley from code, reproducibly from a seed: Unity Terrain (2000 x 800 m)
+    /// with the river carved down the middle, the Starting Forest in the west, the Plains in the
+    /// east, mountains on every side, palette-coloured ground painted by slope and height,
+    /// scattered trees, shrubs and rocks, five monoliths on the north bank, the forest village,
+    /// and a baked NavMesh. Set pieces carry an exclusion radius the scatter respects.
+    /// Water Road > Build World.
+    /// </summary>
+    public static partial class WorldBuilder
+    {
+        public const string Root = "Assets/WaterRoad";
+        public const string ScenePath = Root + "/Scenes/World.unity";
+        const string Dir = Root + "/World";
+        const int Seed = 1977;
+        const int HeightRes = 1025;
+        const int AlphaRes = 1024;
+
+        // Palette (design doc)
+        public static readonly Color Moss = Hex(0x4F6B3A), DeepPine = Hex(0x2E4630), Bark = Hex(0x6B4A32), RiverTeal = Hex(0x3E7C7A),
+            SunlitGold = Hex(0xE2B65A), DryGrass = Hex(0xC9B46A), Sage = Hex(0x8FA07A), Ochre = Hex(0xA9773F), StoneGrey = Hex(0x8C8A82),
+            Slate = Hex(0x5D6673), FogWhite = Hex(0xDDE3DC), SkyBlue = Hex(0x9CC3D9), Basalt = Hex(0x2B2D33), SignalCyan = Hex(0x5FE3E0),
+            DangerRed = Hex(0xB5432F);
+
+        static Color Hex(int rgb) => new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
+
+        /// <summary>Places the scatter must keep clear of: (centre, radius).</summary>
+        static readonly List<(Vector2 c, float r)> exclusions = new List<(Vector2, float)>();
+
+        public static Vector3 VillageCenter => new Vector3(WorldLayout.VillageX, 0, WorldLayout.RiverZ(WorldLayout.VillageX) + 62f);
+        public static Vector3 MonolithSpot(int i) => WorldLayout.OnBank(WorldLayout.MonolithX[i], 30f);
+        public static Vector3 StartSpot => WorldLayout.OnBank(WorldLayout.StartX, 17f);
+
+        [MenuItem("Water Road/Build World")]
+        public static void Build()
+        {
+            Directory.CreateDirectory(Dir);
+            Directory.CreateDirectory(Dir + "/Textures");
+            Directory.CreateDirectory(Dir + "/Meshes");
+            Directory.CreateDirectory(Root + "/Scenes");
+            exclusions.Clear();
+
+            GameDataBuilder.Build();
+            NetworkObject playerPrefab = TestPlaneBuilder.BuildPlayer(
+                TestPlaneBuilder.Mat("Player", Color.white), TestPlaneBuilder.Mat("Nose", DeepPine));
+            TestPlaneBuilder.RegisterPrefab(playerPrefab);
+            BuildNetworkPrefabs();
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            Light sun = Lighting();
+
+            // Set pieces first: they claim their ground before the scatter runs.
+            exclusions.Add((new Vector2(VillageCenter.x, VillageCenter.z), 46f));
+            exclusions.Add((new Vector2(StartSpot.x, StartSpot.z), 22f));
+            for (int i = 0; i < WorldLayout.MonolithX.Length; i++)
+                exclusions.Add((new Vector2(MonolithSpot(i).x, MonolithSpot(i).z), 14f));
+            AddSetPieceExclusions();
+
+            Terrain terrain = BuildTerrain();
+            BuildWater();
+            BuildWalls();
+            var monoliths = BuildMonoliths(terrain);
+            BuildVillage(terrain);
+            BuildSetPieces(terrain);
+            Scatter(terrain);
+            Transform[] spawns = BuildSpawns(terrain);
+
+            var cam = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
+            cam.tag = "MainCamera";
+            Camera c = cam.GetComponent<Camera>();
+            c.farClipPlane = 1400f;
+            c.clearFlags = CameraClearFlags.Skybox;
+            Vector3 sp = spawns[0].position;
+            cam.transform.SetPositionAndRotation(sp + new Vector3(-12, 8, -10), Quaternion.LookRotation(new Vector3(12, -5, 10)));
+
+            GameObject nm = TestPlaneBuilder.CreateNetworkManager(playerPrefab, spawns);
+            var atmo = nm.AddComponent<Atmosphere>();
+            var atmoSo = new SerializedObject(atmo);
+            atmoSo.FindProperty("sun").objectReferenceValue = sun;
+            atmoSo.ApplyModifiedPropertiesWithoutUndo();
+            ConfigureServer(nm);
+
+            BakeNavMesh();
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[WaterRoad] world built: {ScenePath}, {monoliths.Count} monoliths");
+        }
+
+        // ---- Lighting ----
+
+        static Light Lighting()
+        {
+            var sunGo = new GameObject("Sun");
+            var sun = sunGo.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.intensity = 1.2f;
+            sun.shadows = LightShadows.Soft;
+            sun.color = new Color32(0xF4, 0xD9, 0xA6, 255);
+            sunGo.transform.rotation = Quaternion.Euler(24, -35, 0);
+
+            var sky = Asset(Dir + "/Sky.mat", () => new Material(Shader.Find("Skybox/Procedural")));
+            sky.SetColor("_SkyTint", SkyBlue);
+            sky.SetColor("_GroundColor", Slate);
+            sky.SetFloat("_AtmosphereThickness", 0.8f);
+            sky.SetFloat("_Exposure", 1.15f);
+            EditorUtility.SetDirty(sky);
+            RenderSettings.skybox = sky;
+            RenderSettings.sun = sun;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.58f, 0.6f, 0.55f);
+            RenderSettings.ambientEquatorColor = new Color(0.45f, 0.44f, 0.36f);
+            RenderSettings.ambientGroundColor = new Color(0.24f, 0.22f, 0.18f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogDensity = 0.005f;
+            RenderSettings.fogColor = new Color32(0xC9, 0xD2, 0xC2, 255);
+            return sun;
+        }
+
+        // ---- Terrain ----
+
+        /// <summary>Height in metres at a world point (before the terrain exists).</summary>
+        public static float Height(float x, float z)
+        {
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WorldLayout.ForestEnd - 100f, WorldLayout.ForestEnd + 100f, x));
+            float n = Mathf.PerlinNoise(x * 0.004f + 11.3f, z * 0.004f + 7.1f) * 7f + Mathf.PerlinNoise(x * 0.017f + 3.7f, z * 0.017f + 1.9f) * 2.2f;
+            n *= Mathf.Lerp(1f, 0.55f, t);
+            float baseH = WorldLayout.GroundBase + n - 2.5f;
+
+            float d = Mathf.Abs(z - WorldLayout.RiverZ(x));
+            float bank = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(11f, 34f, d));
+            float h = Mathf.Lerp(WorldLayout.RiverBed, Mathf.Max(baseH, WorldLayout.WaterLevel + 1.2f), bank);
+
+            // Flat ground for the set pieces.
+            h = Flatten(h, x, z, VillageCenter, 40f, 58f, 13.2f);
+            h = Flatten(h, x, z, StartSpot, 10f, 22f, -1f);
+            for (int i = 0; i < WorldLayout.MonolithX.Length; i++) h = Flatten(h, x, z, MonolithSpot(i), 7f, 16f, -1f);
+            h = FlattenSetPieces(h, x, z);
+
+            // Mountains on every side.
+            float e = WorldLayout.EdgeDistance(x, z);
+            if (e < WorldLayout.MountainBand)
+            {
+                float m = 1f - e / WorldLayout.MountainBand;
+                float ridge = Mathf.PerlinNoise(x * 0.012f + 40f, z * 0.012f + 40f);
+                h += Mathf.Pow(m, 1.6f) * (95f + ridge * 45f) + m * Mathf.PerlinNoise(x * 0.05f, z * 0.05f) * 6f;
+            }
+            return Mathf.Clamp(h, 0f, WorldLayout.MaxHeight - 1f);
+        }
+
+        /// <summary>Pull the height towards a flat pad: target height, or the local height at the centre when target is negative.</summary>
+        static float Flatten(float h, float x, float z, Vector3 c, float inner, float outer, float target)
+        {
+            float d = Vector2.Distance(new Vector2(x, z), new Vector2(c.x, c.z));
+            if (d >= outer) return h;
+            if (target < 0) target = Mathf.Max(WorldLayout.WaterLevel + 1.5f, RawGround(c.x, c.z));
+            float w = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(inner, outer, d));
+            return Mathf.Lerp(h, target, w);
+        }
+
+        static float RawGround(float x, float z)
+        {
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WorldLayout.ForestEnd - 100f, WorldLayout.ForestEnd + 100f, x));
+            float n = Mathf.PerlinNoise(x * 0.004f + 11.3f, z * 0.004f + 7.1f) * 7f + Mathf.PerlinNoise(x * 0.017f + 3.7f, z * 0.017f + 1.9f) * 2.2f;
+            return WorldLayout.GroundBase + n * Mathf.Lerp(1f, 0.55f, t) - 2.5f;
+        }
+
+        static Terrain BuildTerrain()
+        {
+            var td = Asset(Dir + "/Valley.asset", () => new TerrainData());
+            td.heightmapResolution = HeightRes;
+            td.size = new Vector3(WorldLayout.SizeX, WorldLayout.MaxHeight, WorldLayout.SizeZ);
+            var heights = new float[HeightRes, HeightRes];
+            for (int zi = 0; zi < HeightRes; zi++)
+            {
+                float z = zi / (float)(HeightRes - 1) * WorldLayout.SizeZ;
+                for (int xi = 0; xi < HeightRes; xi++)
+                {
+                    float x = xi / (float)(HeightRes - 1) * WorldLayout.SizeX;
+                    heights[zi, xi] = Height(x, z) / WorldLayout.MaxHeight;
+                }
+            }
+            td.SetHeights(0, 0, heights);
+
+            // Ground layers, all palette colours: moss, pine litter, dry grass, ochre earth, slate.
+            var layers = new[]
+            {
+                Layer("Moss", Moss, 0.10f), Layer("PineLitter", Color.Lerp(DeepPine, Bark, 0.35f), 0.12f),
+                Layer("DryGrass", DryGrass, 0.09f), Layer("Earth", Ochre, 0.12f), Layer("Slate", Slate, 0.10f),
+                Layer("Sage", Sage, 0.10f),
+            };
+            td.terrainLayers = layers;
+            td.alphamapResolution = AlphaRes;
+            var alpha = new float[AlphaRes, AlphaRes, layers.Length];
+            var w = new float[layers.Length];
+            for (int zi = 0; zi < AlphaRes; zi++)
+            {
+                float nz = zi / (float)(AlphaRes - 1);
+                float z = nz * WorldLayout.SizeZ;
+                for (int xi = 0; xi < AlphaRes; xi++)
+                {
+                    float nx = xi / (float)(AlphaRes - 1);
+                    float x = nx * WorldLayout.SizeX;
+                    float h = td.GetInterpolatedHeight(nx, nz);
+                    float slope = td.GetSteepness(nx, nz);
+                    float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WorldLayout.ForestEnd - 140f, WorldLayout.ForestEnd + 140f, x + (Mathf.PerlinNoise(x * 0.02f, z * 0.02f) - 0.5f) * 90f));
+                    float d = Mathf.Abs(z - WorldLayout.RiverZ(x));
+                    float patch = Mathf.PerlinNoise(x * 0.03f + 5f, z * 0.03f + 9f);
+
+                    for (int i = 0; i < w.Length; i++) w[i] = 0;
+                    w[0] = (1f - t) * (1f - patch * 0.8f);
+                    w[1] = (1f - t) * patch * 0.8f;
+                    w[2] = t * (0.6f + patch * 0.4f);
+                    w[5] = t * (1f - patch) * 0.55f;
+                    float bankMud = (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(12.5f, 16.5f, d))) * (h < WorldLayout.WaterLevel + 2.2f ? 1f : 0.3f);
+                    float path = PathWeight(x, z);
+                    w[3] = Mathf.Max(bankMud * 1.5f, path * 2.5f);
+                    float rock = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(26f, 38f, slope));
+                    if (WorldLayout.EdgeDistance(x, z) < WorldLayout.MountainBand * 0.55f) rock = Mathf.Max(rock, 0.85f);
+                    w[4] = rock * 6f;
+                    float sum = 0;
+                    for (int i = 0; i < w.Length; i++) sum += w[i];
+                    for (int i = 0; i < w.Length; i++) alpha[zi, xi, i] = w[i] / sum;
+                }
+            }
+            td.SetAlphamaps(0, 0, alpha);
+            EditorUtility.SetDirty(td);
+
+            GameObject go = Terrain.CreateTerrainGameObject(td);
+            go.name = "Valley";
+            var terrain = go.GetComponent<Terrain>();
+            terrain.materialTemplate = Asset(Dir + "/TerrainLit.mat", () => new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")));
+            terrain.basemapDistance = 400f;
+            terrain.heightmapPixelError = 4f;
+            terrain.drawInstanced = true;
+            go.isStatic = true;
+            return terrain;
+        }
+
+        /// <summary>The worn path along the north bank, through the village and out to the Plains.</summary>
+        static float PathWeight(float x, float z)
+        {
+            float pz = WorldLayout.RiverZ(x) + 24f + Mathf.Sin(x / 37f) * 3f;
+            float d = Mathf.Abs(z - pz);
+            float along = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.6f, 3.2f, d));
+            if (x < 70f || x > WorldLayout.SizeX - 120f) along = 0f;
+            // The village square
+            float vd = Vector2.Distance(new Vector2(x, z), new Vector2(VillageCenter.x, VillageCenter.z));
+            float sq = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(10f, 14f, vd));
+            // The lane from the bank path up to the village
+            float lane = 0f;
+            if (Mathf.Abs(x - VillageCenter.x) < 3.5f && z > WorldLayout.RiverZ(x) + 22f && z < VillageCenter.z)
+                lane = 1f - Mathf.InverseLerp(1.5f, 3.5f, Mathf.Abs(x - VillageCenter.x));
+            return Mathf.Max(along * 0.8f, Mathf.Max(sq, lane));
+        }
+
+        static TerrainLayer Layer(string name, Color color, float variation)
+        {
+            string texPath = $"{Dir}/Textures/{name}.png";
+            var tex = new Texture2D(64, 64, TextureFormat.RGBA32, true);
+            var rnd = new System.Random(name.GetHashCode());
+            for (int y = 0; y < 64; y++)
+                for (int x = 0; x < 64; x++)
+                {
+                    float n = Mathf.PerlinNoise(x * 0.18f + name.Length, y * 0.18f) - 0.5f;
+                    float k = 1f + n * variation * 2f + ((float)rnd.NextDouble() - 0.5f) * variation;
+                    tex.SetPixel(x, y, new Color(color.r * k, color.g * k, color.b * k, 1f));
+                }
+            File.WriteAllBytes(texPath, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(texPath);
+            var imp = (TextureImporter)AssetImporter.GetAtPath(texPath);
+            imp.wrapMode = TextureWrapMode.Repeat;
+            imp.filterMode = FilterMode.Bilinear;
+            imp.SaveAndReimport();
+
+            var layer = Asset($"{Dir}/{name}.terrainlayer", () => new TerrainLayer());
+            layer.diffuseTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            layer.tileSize = new Vector2(6f, 6f);
+            layer.smoothness = 0.05f;
+            layer.metallic = 0f;
+            EditorUtility.SetDirty(layer);
+            return layer;
+        }
+
+        // ---- Water and walls ----
+
+        static void BuildWater()
+        {
+            var water = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            water.name = "River";
+            Object.DestroyImmediate(water.GetComponent<Collider>());
+            water.transform.position = new Vector3(WorldLayout.SizeX / 2, WorldLayout.WaterLevel, WorldLayout.SizeZ / 2);
+            water.transform.localScale = new Vector3(WorldLayout.SizeX / 10f, 1, WorldLayout.SizeZ / 10f);
+            var m = Asset(Dir + "/Water.mat", () => new Material(Shader.Find("Universal Render Pipeline/Lit")));
+            m.SetFloat("_Surface", 1);         // transparent
+            m.SetFloat("_Blend", 0);
+            m.SetFloat("_ZWrite", 0);
+            m.SetFloat("_Smoothness", 0.88f);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.renderQueue = (int)RenderQueue.Transparent;
+            m.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+            m.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            Color c = RiverTeal; c.a = 0.72f;
+            m.SetColor("_BaseColor", c);
+            EditorUtility.SetDirty(m);
+            water.GetComponent<Renderer>().sharedMaterial = m;
+            water.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        static void BuildWalls()
+        {
+            var root = new GameObject("Mountain Walls").transform;
+            float i = WorldLayout.WallInset, sx = WorldLayout.SizeX, sz = WorldLayout.SizeZ;
+            Wall(root, new Vector3(i, 100, sz / 2), new Vector3(2, 400, sz));
+            Wall(root, new Vector3(sx - i, 100, sz / 2), new Vector3(2, 400, sz));
+            Wall(root, new Vector3(sx / 2, 100, i), new Vector3(sx, 400, 2));
+            Wall(root, new Vector3(sx / 2, 100, sz - i), new Vector3(sx, 400, 2));
+        }
+
+        static void Wall(Transform root, Vector3 pos, Vector3 size)
+        {
+            var go = new GameObject("Wall");
+            go.transform.SetParent(root);
+            go.transform.position = pos;
+            go.AddComponent<BoxCollider>().size = size;
+            go.isStatic = true;
+            // Walls stop players, not the NavMesh bake (they would make it build on their tops).
+            go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+        }
+
+        // ---- Monoliths ----
+
+        static List<Monolith> BuildMonoliths(Terrain terrain)
+        {
+            var list = new List<Monolith>();
+            var root = new GameObject("Monoliths").transform;
+            Material basalt = Mat("Basalt", Basalt, 0.55f);
+            Material glyph = Emissive("SignalCyan", SignalCyan, 2.2f);
+            for (int i = 0; i < WorldLayout.MonolithX.Length; i++)
+            {
+                Vector3 p = MonolithSpot(i);
+                p.y = terrain.SampleHeight(p);
+                var go = new GameObject($"Monolith {i + 1}");
+                go.transform.SetParent(root);
+                go.transform.position = p;
+                go.transform.rotation = Quaternion.Euler(0, 90f + i * 7f, 0);
+                var mono = go.AddComponent<Monolith>();
+                mono.id = i < 3 ? $"forest_{i + 1}" : $"plains_{i - 2}";
+                mono.displayName = WorldLayout.MonolithNames[i];
+                mono.biome = i < 3 ? "forest" : "plains";
+
+                // A perfectly geometric pillar: architect work is clean, nothing natural is.
+                var pillar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                pillar.name = "Pillar";
+                pillar.transform.SetParent(go.transform, false);
+                pillar.transform.localPosition = new Vector3(0, 3.8f, 0);
+                pillar.transform.localScale = new Vector3(1.5f, 8.6f, 1.1f);
+                pillar.GetComponent<Renderer>().sharedMaterial = basalt;
+                pillar.isStatic = true;
+
+                // The glyph: a cyan spiral of bars on both faces.
+                for (int side = -1; side <= 1; side += 2)
+                    for (int k = 0; k < 7; k++)
+                    {
+                        var bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                        Object.DestroyImmediate(bar.GetComponent<Collider>());
+                        bar.name = "Glyph";
+                        bar.transform.SetParent(go.transform, false);
+                        float a = k * 0.9f;
+                        bar.transform.localPosition = new Vector3(Mathf.Cos(a) * 0.12f * k * 0.5f, 4.6f + Mathf.Sin(a) * 0.12f * k * 0.5f + k * 0.18f, side * 0.56f);
+                        bar.transform.localRotation = Quaternion.Euler(0, 0, k * 52f);
+                        bar.transform.localScale = new Vector3(0.5f - k * 0.04f, 0.06f, 0.02f);
+                        bar.GetComponent<Renderer>().sharedMaterial = glyph;
+                    }
+
+                // The ration cylinder at its foot.
+                var cyl = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                cyl.name = "Ration Cylinder";
+                cyl.transform.SetParent(go.transform, false);
+                cyl.transform.localPosition = new Vector3(0, 0.45f, -1.1f);
+                cyl.transform.localScale = new Vector3(0.45f, 0.45f, 0.45f);
+                cyl.GetComponent<Renderer>().sharedMaterial = basalt;
+                var band = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                Object.DestroyImmediate(band.GetComponent<Collider>());
+                band.transform.SetParent(cyl.transform, false);
+                band.transform.localScale = new Vector3(1.04f, 0.08f, 1.04f);
+                band.GetComponent<Renderer>().sharedMaterial = glyph;
+
+                var lightGo = new GameObject("Glow");
+                lightGo.transform.SetParent(go.transform, false);
+                lightGo.transform.localPosition = new Vector3(0, 5f, 0);
+                var l = lightGo.AddComponent<Light>();
+                l.type = LightType.Point;
+                l.color = SignalCyan;
+                l.range = 9f;
+                l.intensity = 1.4f;
+                list.Add(mono);
+            }
+            return list;
+        }
+
+        // ---- The forest village ----
+
+        static void BuildVillage(Terrain terrain)
+        {
+            var root = new GameObject("Village").transform;
+            Vector3 c = VillageCenter;
+            c.y = terrain.SampleHeight(c);
+            root.position = c;
+            Material wood = Mat("Bark", Bark, 0.1f);
+            Material thatch = Mat("Thatch", Color.Lerp(DryGrass, Ochre, 0.35f), 0.05f);
+            Material stone = Mat("Stone", StoneGrey, 0.15f);
+
+            for (int i = 0; i < 7; i++)
+            {
+                float a = (i / 7f) * Mathf.PI * 2f + 0.35f;
+                if (Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, 270f)) < 25f) continue; // leave the lane to the river open
+                Vector3 p = c + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 24f;
+                p.y = terrain.SampleHeight(p);
+                float yaw = -a * Mathf.Rad2Deg - 90f;
+                var pm = new ProcMesh(Seed + i, 2);
+                float w = 5.5f + (i % 3), d = 4.5f + (i % 2);
+                pm.Box(0, new Vector3(0, 1.3f, 0), new Vector3(w, 2.8f, d));
+                pm.Pyramid(1, new Vector3(0, 2.7f, 0), w + 1.2f, d + 1.2f, 2.4f);
+                var hut = MeshObject($"Hut {i + 1}", pm, $"Hut{i}", new[] { wood, thatch }, root);
+                hut.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0));
+                var box = hut.AddComponent<BoxCollider>();
+                box.center = new Vector3(0, 1.6f, 0);
+                box.size = new Vector3(w, 3.2f, d);
+            }
+
+            // The hearth: a stone ring and a fire that never quite flickers right.
+            var hearth = new GameObject("Hearth");
+            hearth.transform.SetParent(root, false);
+            hearth.transform.position = c;
+            var hpm = new ProcMesh(Seed + 50, 2);
+            for (int k = 0; k < 9; k++)
+            {
+                float a = k * Mathf.PI * 2f / 9f;
+                hpm.Blob(0, new Vector3(Mathf.Cos(a) * 1.3f, 0.2f, Mathf.Sin(a) * 1.3f), new Vector3(0.6f, 0.45f, 0.6f), 0.25f);
+            }
+            hpm.Frustum(1, new Vector3(0, 0, 0), 0.6f, 0f, 1.3f, 5, 0.15f);
+            var hm = MeshObject("Hearth Mesh", hpm, "Hearth", new[] { stone, Emissive("Fire", SunlitGold, 2.5f) }, hearth.transform);
+            hm.transform.localPosition = Vector3.zero;
+            hearth.AddComponent<CapsuleCollider>().radius = 1.6f;
+            var fire = new GameObject("Firelight").AddComponent<Light>();
+            fire.transform.SetParent(hearth.transform, false);
+            fire.transform.localPosition = new Vector3(0, 1.5f, 0);
+            fire.type = LightType.Point;
+            fire.color = SunlitGold;
+            fire.range = 14f;
+            fire.intensity = 2.2f;
+            AddWorldMarker(hearth, "village_hearth", "the village hearth", 6f);
+        }
+
+        // ---- Scatter: trees, shrubs, rocks ----
+
+        static void Scatter(Terrain terrain)
+        {
+            Material bark = Mat("Bark", Bark, 0.1f);
+            Material leaves = Mat("Leaves", Moss, 0.1f);
+            Material needles = Mat("Needles", DeepPine, 0.08f);
+            Material sage = Mat("SageShrub", Sage, 0.08f);
+            Material dry = Mat("DryShrub", Color.Lerp(DryGrass, Sage, 0.4f), 0.06f);
+            Material rockMat = Mat("Rock", StoneGrey, 0.2f);
+            foreach (Material m in new[] { bark, leaves, needles, sage, dry, rockMat }) m.enableInstancing = true;
+
+            var conifers = new List<GameObject>();
+            var broadleaf = new List<GameObject>();
+            var shrubs = new List<GameObject>();
+            var rocks = new List<GameObject>();
+            for (int v = 0; v < 3; v++)
+            {
+                var pm = new ProcMesh(Seed + 100 + v, 2);
+                float h = 9f + v * 2.5f;
+                pm.Frustum(0, Vector3.zero, 0.32f, 0.2f, h * 0.35f, 6, 0.1f);
+                for (int k = 0; k < 4; k++)
+                    pm.Frustum(1, new Vector3(0, h * 0.22f + k * h * 0.19f, 0), 2.6f - k * 0.55f, 0f, h * 0.32f, 7, 0.12f);
+                conifers.Add(Prefab($"Conifer{v}", pm, new[] { bark, needles }, 0.35f, h));
+
+                var pb = new ProcMesh(Seed + 200 + v, 2);
+                float hb = 7f + v * 1.6f;
+                pb.Frustum(0, Vector3.zero, 0.38f, 0.26f, hb * 0.55f, 6, 0.12f);
+                pb.Blob(1, new Vector3(0, hb * 0.68f, 0), new Vector3(5f + v, 4.2f + v * 0.5f, 5f + v), 0.22f);
+                pb.Blob(1, new Vector3(1.2f, hb * 0.6f, 0.6f), new Vector3(3.2f, 2.8f, 3.2f), 0.25f);
+                broadleaf.Add(Prefab($"Broadleaf{v}", pb, new[] { bark, leaves }, 0.4f, hb));
+
+                var ps = new ProcMesh(Seed + 300 + v, 1);
+                ps.Blob(0, new Vector3(0, 0.45f, 0), new Vector3(1.6f + v * 0.3f, 1f, 1.5f), 0.3f);
+                ps.Blob(0, new Vector3(0.6f, 0.35f, 0.3f), new Vector3(1f, 0.8f, 1f), 0.3f);
+                shrubs.Add(Prefab($"Shrub{v}", ps, new[] { v == 2 ? dry : sage }, 0f, 0f));
+
+                var pr = new ProcMesh(Seed + 400 + v, 1);
+                pr.Blob(0, new Vector3(0, 0.3f, 0), new Vector3(1.6f + v, 1.1f + v * 0.5f, 1.3f + v * 0.6f), 0.35f);
+                rocks.Add(Prefab($"Rock{v}", pr, new[] { rockMat }, -1f, 0f));
+            }
+
+            var root = new GameObject("Scatter").transform;
+            var rng = new System.Random(Seed);
+            float R() => (float)rng.NextDouble();
+            int trees = 0, bushes = 0, stones = 0;
+            const float cell = 8f;
+            for (float x = WorldLayout.WallInset - 20f; x < WorldLayout.SizeX - WorldLayout.WallInset + 20f; x += cell)
+                for (float z = WorldLayout.WallInset - 20f; z < WorldLayout.SizeZ - WorldLayout.WallInset + 20f; z += cell)
+                {
+                    float px = x + R() * cell, pz = z + R() * cell;
+                    if (Excluded(px, pz)) continue;
+                    float river = Mathf.Abs(pz - WorldLayout.RiverZ(px));
+                    if (river < 17f) continue;
+                    if (PathWeight(px, pz) > 0.05f) continue;
+                    var p = new Vector3(px, 0, pz);
+                    p.y = terrain.SampleHeight(p);
+                    float steep = terrain.terrainData.GetSteepness(px / WorldLayout.SizeX, pz / WorldLayout.SizeZ);
+                    if (steep > 32f) continue;
+                    bool forest = px < WorldLayout.ForestEnd + (Mathf.PerlinNoise(px * 0.02f, pz * 0.02f) - 0.5f) * 120f;
+                    float clump = Mathf.PerlinNoise(px * 0.012f + 70f, pz * 0.012f + 30f);
+                    float roll = R();
+                    GameObject proto = null;
+                    float scale = 0.8f + R() * 0.45f;
+                    if (forest)
+                    {
+                        float treeChance = river < 30f ? 0.18f : 0.25f + clump * 0.55f;
+                        if (roll < treeChance) proto = (clump > 0.55f || px > 600f ? (R() < 0.7f ? conifers : broadleaf) : (R() < 0.35f ? conifers : broadleaf))[rng.Next(3)];
+                        else if (roll < treeChance + 0.06f) proto = shrubs[rng.Next(2)];
+                        else if (roll < treeChance + 0.08f) { proto = rocks[rng.Next(3)]; scale = 0.6f + R(); }
+                    }
+                    else
+                    {
+                        if (roll < 0.012f + clump * 0.02f) proto = broadleaf[rng.Next(3)];
+                        else if (roll < 0.07f + clump * 0.05f) proto = shrubs[rng.Next(3)];
+                        else if (roll < 0.1f) { proto = rocks[rng.Next(3)]; scale = 0.7f + R() * 1.6f; }
+                    }
+                    if (proto == null) continue;
+                    var go = (GameObject)PrefabUtility.InstantiatePrefab(proto, root);
+                    go.transform.SetPositionAndRotation(p - Vector3.up * 0.15f, Quaternion.Euler(0, R() * 360f, 0));
+                    go.transform.localScale = Vector3.one * scale;
+                    if (proto.name.StartsWith("Rock")) stones++; else if (proto.name.StartsWith("Shrub")) bushes++; else trees++;
+                }
+            Debug.Log($"[WaterRoad] scatter: {trees} trees, {bushes} shrubs, {stones} rocks");
+        }
+
+        static bool Excluded(float x, float z)
+        {
+            foreach (var (c, r) in exclusions)
+                if ((new Vector2(x, z) - c).sqrMagnitude < r * r) return true;
+            return false;
+        }
+
+        /// <summary>Save a mesh and a prefab for scatter. trunk &gt; 0 adds a capsule collider of that radius; -1 a mesh collider.</summary>
+        static GameObject Prefab(string name, ProcMesh pm, Material[] mats, float trunk, float height)
+        {
+            string meshPath = $"{Dir}/Meshes/{name}.asset";
+            Mesh mesh = pm.ToMesh(name);
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+            if (existing != null) { EditorUtility.CopySerialized(mesh, existing); mesh = existing; }
+            else AssetDatabase.CreateAsset(mesh, meshPath);
+
+            var go = new GameObject(name);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterials = mats;
+            if (trunk > 0)
+            {
+                var cap = go.AddComponent<CapsuleCollider>();
+                cap.radius = trunk;
+                cap.height = height;
+                cap.center = new Vector3(0, height / 2, 0);
+            }
+            else if (trunk < 0) go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            go.isStatic = true;
+            string path = $"{Dir}/{name}.prefab";
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, path);
+            Object.DestroyImmediate(go);
+            return prefab;
+        }
+
+        static GameObject MeshObject(string name, ProcMesh pm, string meshName, Material[] mats, Transform parent)
+        {
+            string meshPath = $"{Dir}/Meshes/{meshName}.asset";
+            Mesh mesh = pm.ToMesh(meshName);
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+            if (existing != null) { EditorUtility.CopySerialized(mesh, existing); mesh = existing; }
+            else AssetDatabase.CreateAsset(mesh, meshPath);
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterials = mats;
+            go.isStatic = true;
+            return go;
+        }
+
+        // ---- Spawns ----
+
+        static Transform[] BuildSpawns(Terrain terrain)
+        {
+            var root = new GameObject("Spawns").transform;
+            var spawns = new Transform[6];
+            Vector3 c = StartSpot;
+            for (int i = 0; i < spawns.Length; i++)
+            {
+                var t = new GameObject($"Spawn {i}").transform;
+                t.SetParent(root);
+                float a = i * Mathf.PI * 2f / spawns.Length;
+                Vector3 p = c + new Vector3(Mathf.Cos(a) * 4.5f, 0, Mathf.Sin(a) * 4.5f);
+                p.y = terrain.SampleHeight(p) + 1.1f;
+                t.position = p;
+                // Face the river: the first thing anyone sees is the water.
+                t.rotation = Quaternion.LookRotation(new Vector3(0, 0, WorldLayout.RiverZ(p.x) - p.z));
+                spawns[i] = t;
+            }
+            return spawns;
+        }
+
+        // ---- NavMesh ----
+
+        static void BakeNavMesh()
+        {
+            var go = new GameObject("NavMesh");
+            var surface = go.AddComponent<NavMeshSurface>();
+            surface.collectObjects = CollectObjects.All;
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            surface.layerMask = ~0;
+            surface.BuildNavMesh();
+            string path = Dir + "/NavMesh.asset";
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(surface.navMeshData, path);
+            Debug.Log("[WaterRoad] navmesh baked");
+        }
+
+        // ---- Helpers ----
+
+        static T Asset<T>(string path, System.Func<T> make) where T : Object
+        {
+            var a = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (a != null) return a;
+            a = make();
+            AssetDatabase.CreateAsset(a, path);
+            return a;
+        }
+
+        public static Material Mat(string name, Color color, float smooth)
+        {
+            var m = Asset($"{Root}/Materials/{name}.mat", () => new Material(Shader.Find("Universal Render Pipeline/Lit")));
+            m.SetColor("_BaseColor", color);
+            m.SetFloat("_Smoothness", smooth);
+            m.enableInstancing = true;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        public static Material Emissive(string name, Color color, float intensity)
+        {
+            var m = Mat(name, color, 0.4f);
+            m.EnableKeyword("_EMISSION");
+            m.SetColor("_EmissionColor", color * intensity);
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// <summary>A named place quests can send players to ("go to", "use an item at").</summary>
+        public static WorldMarker AddWorldMarker(GameObject go, string id, string displayName, float radius)
+        {
+            var m = go.AddComponent<WorldMarker>();
+            m.id = id;
+            m.displayName = displayName;
+            m.radius = radius;
+            return m;
+        }
+    }
+}

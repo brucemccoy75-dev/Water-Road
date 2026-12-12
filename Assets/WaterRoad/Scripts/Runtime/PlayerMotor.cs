@@ -3,6 +3,7 @@ using System.Text;
 using FishNet.Object;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using WaterRoad.Combat;
 
 namespace WaterRoad
 {
@@ -34,6 +35,17 @@ namespace WaterRoad
         private float yaw, pitch = 15f;
         private bool autoWalk;
         private float nextReport;
+        private float fallSpeed;
+        private float nextUnstuck;
+        private bool wasGrounded = true;
+        private PlayerCharacter character;
+        private PlayerActions actions;
+
+        /// <summary>Unattended tests (BotScript): walk to this point, then clear it.</summary>
+        public Vector3? BotGoal;
+        /// <summary>Set by the client while auto-attacking, so the character turns to its target.</summary>
+        public Transform FaceTarget;
+        public float Yaw => yaw;
 
         private static readonly Color[] Palette =
         {
@@ -47,6 +59,8 @@ namespace WaterRoad
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
+            character = GetComponent<PlayerCharacter>();
+            actions = GetComponent<PlayerActions>();
         }
 
         public override void OnStartClient()
@@ -87,7 +101,7 @@ namespace WaterRoad
         {
             if (Time.unscaledTime >= nextReport && (IsOwner || (IsServerInitialized && !IsClientInitialized && OwnerId == LowestOwner())))
             {
-                nextReport = Time.unscaledTime + 3f;
+                nextReport = Time.unscaledTime + 10f;
                 Report();
             }
             if (!IsOwner) return;
@@ -104,7 +118,7 @@ namespace WaterRoad
             Vector2 input = Vector2.zero;
             bool run = false, jump = false;
             Keyboard kb = Keyboard.current;
-            if (kb != null)
+            if (kb != null && !Hud.Typing)
             {
                 if (kb.wKey.isPressed) input.y += 1;
                 if (kb.sKey.isPressed) input.y -= 1;
@@ -114,11 +128,16 @@ namespace WaterRoad
                 jump = kb.spaceKey.wasPressedThisFrame;
             }
             Mouse mouse = Mouse.current;
-            if (mouse != null && mouse.rightButton.isPressed)
+            if (mouse != null && mouse.rightButton.isPressed && !Hud.PointerOverWindow)
             {
                 Vector2 d = mouse.delta.ReadValue() * lookSensitivity;
                 yaw += d.x;
                 pitch = Mathf.Clamp(pitch - d.y, -20f, 70f);
+            }
+            if (mouse != null && !Hud.PointerOverWindow)
+            {
+                float wheel = mouse.scroll.ReadValue().y;
+                if (Mathf.Abs(wheel) > 0.01f) cameraDistance = Mathf.Clamp(cameraDistance - Mathf.Sign(wheel) * 0.8f, 2.5f, 14f);
             }
 
             Vector3 move;
@@ -127,6 +146,12 @@ namespace WaterRoad
                 float t = Time.time * 0.5f;
                 move = new Vector3(Mathf.Cos(t), 0, Mathf.Sin(t));
             }
+            else if (BotGoal.HasValue)
+            {
+                Vector3 to = BotGoal.Value - transform.position; to.y = 0;
+                if (to.magnitude < 1.2f) { BotGoal = null; move = Vector3.zero; }
+                else { move = to.normalized; run = true; yaw = Quaternion.LookRotation(move).eulerAngles.y; }
+            }
             else
             {
                 Quaternion heading = Quaternion.Euler(0, yaw, 0);
@@ -134,29 +159,74 @@ namespace WaterRoad
                 if (move.sqrMagnitude > 1f) move.Normalize();
             }
 
+            // What the server says about us: dead, stunned, rooted, sitting, slowed, faster.
+            Vitals vitals = character != null ? character.Vitals : null;
+            StatusEffects fx = character != null ? character.Effects : null;
+            bool dead = vitals != null && vitals.Dead.Value;
+            if (dead || (fx != null && fx.Rooted)) { move = Vector3.zero; jump = false; }
+            if (vitals != null && vitals.Sitting.Value)
+            {
+                if (move.sqrMagnitude > 0.001f || jump) actions.CmdSit(false);
+                else move = Vector3.zero;
+            }
+
+            float speed = run ? runSpeed : walkSpeed;
+            if (fx != null)
+            {
+                speed *= 1f + fx.Magnitude(EffectIds.RationSpeed);
+                speed *= 1f - Mathf.Clamp01(fx.Magnitude(EffectIds.Slow));
+            }
+            if (character != null) speed *= 1f + 0.005f * (character.Effective().DEX - 10);
+
             if (move.sqrMagnitude > 0.001f)
             {
                 Quaternion face = Quaternion.LookRotation(move, Vector3.up);
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, face, turnSpeed * Time.deltaTime);
             }
-
-            if (controller.isGrounded)
+            else if (FaceTarget != null && !dead)
             {
+                Vector3 to = FaceTarget.position - transform.position; to.y = 0;
+                if (to.sqrMagnitude > 0.01f)
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), turnSpeed * Time.deltaTime);
+            }
+
+            bool grounded = controller.isGrounded;
+            if (grounded)
+            {
+                if (!wasGrounded && fallSpeed > 14f) actions.CmdLanded(fallSpeed);
+                fallSpeed = 0f;
                 verticalVelocity = -1f;
                 if (jump) verticalVelocity = jumpSpeed;
             }
-            else verticalVelocity += gravity * Time.deltaTime;
+            else
+            {
+                verticalVelocity += gravity * Time.deltaTime;
+                fallSpeed = Mathf.Max(fallSpeed, -verticalVelocity);
+            }
+            wasGrounded = grounded;
 
-            Vector3 velocity = move * (run ? runSpeed : walkSpeed) + Vector3.up * verticalVelocity;
+            Vector3 velocity = move * speed + Vector3.up * verticalVelocity;
             controller.Move(velocity * Time.deltaTime);
 
-            // Fell off the test plane: back to the middle.
-            if (transform.position.y < -20f)
+            // Fell out of the world: ask the server for a safe spot.
+            if (transform.position.y < -30f && Time.time > nextUnstuck)
             {
-                controller.enabled = false;
-                transform.position = new Vector3(0, 2, 0);
-                controller.enabled = true;
+                nextUnstuck = Time.time + 3f;
+                actions.CmdInteract("unstuck");
             }
+        }
+
+        /// <summary>Owner: move instantly (respawn, unstuck, test teleports).</summary>
+        public void Teleport(Vector3 pos, float newYaw)
+        {
+            controller.enabled = false;
+            transform.SetPositionAndRotation(pos, Quaternion.Euler(0, newYaw, 0));
+            controller.enabled = IsOwner;
+            yaw = newYaw;
+            verticalVelocity = 0f;
+            fallSpeed = 0f;
+            wasGrounded = true;
+            BotGoal = null;
         }
 
         private void FollowCamera()
@@ -164,7 +234,12 @@ namespace WaterRoad
             if (cam == null) return;
             Quaternion rot = Quaternion.Euler(pitch, yaw, 0);
             Vector3 pivot = transform.position + Vector3.up * cameraHeight;
-            cam.position = pivot - rot * Vector3.forward * cameraDistance;
+            float dist = cameraDistance;
+            // Keep the camera out of the ground and the trees.
+            if (Physics.SphereCast(pivot, 0.3f, -(rot * Vector3.forward), out RaycastHit hit, cameraDistance, ~0, QueryTriggerInteraction.Ignore)
+                && hit.transform != transform && !hit.transform.IsChildOf(transform))
+                dist = Mathf.Max(1f, hit.distance - 0.2f);
+            cam.position = pivot - rot * Vector3.forward * dist;
             cam.rotation = rot;
         }
 

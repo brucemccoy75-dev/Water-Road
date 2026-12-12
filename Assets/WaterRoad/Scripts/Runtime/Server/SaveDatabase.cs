@@ -21,6 +21,11 @@ namespace WaterRoad.Server
         public Vector3 Position;
         public float Yaw;
         public Dictionary<string, int> ExpertiseRanks = new Dictionary<string, int>();
+        public long LastDawn;            // the dawn whose ration was last collected
+        public bool IntroSeen;
+        public string Hotbar;            // six entries separated by '|': ability, item or echo ids
+        public string SavedEffects;      // id:magnitude:seconds;...
+        public Dictionary<string, string> Flags = new Dictionary<string, string>();
 
         public Stats TotalStats(GameData data)
         {
@@ -38,7 +43,7 @@ namespace WaterRoad.Server
     /// </summary>
     public sealed class SaveDatabase : IDisposable
     {
-        const int SchemaVersion = 1;
+        const int SchemaVersion = 2;
         readonly Sqlite db;
         public string Path { get; }
 
@@ -62,6 +67,29 @@ namespace WaterRoad.Server
         {
             long version = (long)db.Query("PRAGMA user_version;")[0]["user_version"];
             if (version >= SchemaVersion) return;
+            if (version < 1) CreateV1();
+            if (version < 2) db.Transaction(() =>
+            {
+                // Milestones 3 to 8: dawn rations, intro, hotbar, suspicion, saved effects,
+                // quest step progress, the Discovery Log, NPC grudges and Echoes.
+                db.Execute("ALTER TABLE characters ADD COLUMN last_dawn INTEGER NOT NULL DEFAULT 0;");
+                db.Execute("ALTER TABLE characters ADD COLUMN intro_seen INTEGER NOT NULL DEFAULT 0;");
+                db.Execute("ALTER TABLE characters ADD COLUMN hotbar TEXT;");
+                db.Execute("ALTER TABLE characters ADD COLUMN effects TEXT;");
+                db.Execute("ALTER TABLE characters ADD COLUMN flags TEXT;");
+                db.Execute("ALTER TABLE memory_threads ADD COLUMN progress INTEGER NOT NULL DEFAULT 0;");
+                db.Execute(@"CREATE TABLE IF NOT EXISTS discovery_log (id INTEGER PRIMARY KEY, character_id INTEGER NOT NULL REFERENCES characters(id),
+                    kind TEXT NOT NULL, ref TEXT, title TEXT NOT NULL, text TEXT, created TEXT NOT NULL);");
+                db.Execute(@"CREATE TABLE IF NOT EXISTS npc_memory (character_id INTEGER NOT NULL REFERENCES characters(id),
+                    npc_group TEXT NOT NULL, standing INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (character_id, npc_group));");
+                db.Execute(@"CREATE TABLE IF NOT EXISTS echoes (character_id INTEGER NOT NULL REFERENCES characters(id),
+                    echo_id TEXT NOT NULL, learned TEXT NOT NULL, PRIMARY KEY (character_id, echo_id));");
+                db.Execute("PRAGMA user_version = 2;");
+            });
+        }
+
+        void CreateV1()
+        {
             db.Transaction(() =>
             {
                 db.Execute(@"CREATE TABLE IF NOT EXISTS accounts (
@@ -90,7 +118,7 @@ namespace WaterRoad.Server
                 db.Execute(@"CREATE TABLE IF NOT EXISTS deaths (id INTEGER PRIMARY KEY, character_id INTEGER NOT NULL REFERENCES characters(id),
                     zone TEXT, time TEXT NOT NULL, flash_rolled INTEGER NOT NULL DEFAULT 0);");
                 db.Execute(@"CREATE TABLE IF NOT EXISTS world_state (key TEXT PRIMARY KEY, value TEXT);");
-                db.Execute($"PRAGMA user_version = {SchemaVersion};");
+                db.Execute("PRAGMA user_version = 1;");
             });
         }
 
@@ -175,7 +203,17 @@ namespace WaterRoad.Server
                     INT = (int)(long)r["int"], WIS = (int)(long)r["wis"], LUCK = (int)(long)r["luck"],
                 },
                 BoundMonolith = r["bound_monolith"] as string,
+                LastDawn = (long)r["last_dawn"],
+                IntroSeen = (long)r["intro_seen"] != 0,
+                Hotbar = r["hotbar"] as string,
+                SavedEffects = r["effects"] as string,
             };
+            if (r["flags"] is string flags)
+                foreach (string kv in flags.Split('\n'))
+                {
+                    int eq = kv.IndexOf('=');
+                    if (eq > 0) c.Flags[kv.Substring(0, eq)] = kv.Substring(eq + 1);
+                }
             if (r["pos_x"] != null)
             {
                 c.HasPosition = true;
@@ -193,16 +231,46 @@ namespace WaterRoad.Server
             db.Transaction(() =>
             {
                 db.Execute(@"UPDATE characters SET level = ?, xp = ?, str = ?, con = ?, dex = ?, int = ?, wis = ?, luck = ?,
-                    bound_monolith = ?, pos_x = ?, pos_y = ?, pos_z = ?, yaw = ? WHERE id = ?;",
+                    bound_monolith = ?, pos_x = ?, pos_y = ?, pos_z = ?, yaw = ?,
+                    last_dawn = ?, intro_seen = ?, hotbar = ?, effects = ?, flags = ? WHERE id = ?;",
                     c.Level, c.Xp, c.Allocated.STR, c.Allocated.CON, c.Allocated.DEX, c.Allocated.INT, c.Allocated.WIS, c.Allocated.LUCK,
                     c.BoundMonolith,
                     c.HasPosition ? (object)c.Position.x : null, c.HasPosition ? (object)c.Position.y : null,
-                    c.HasPosition ? (object)c.Position.z : null, c.HasPosition ? (object)c.Yaw : null, c.Id);
+                    c.HasPosition ? (object)c.Position.z : null, c.HasPosition ? (object)c.Yaw : null,
+                    c.LastDawn, c.IntroSeen ? 1 : 0, c.Hotbar, c.SavedEffects,
+                    string.Join("\n", System.Linq.Enumerable.Select(c.Flags, kv => kv.Key + "=" + kv.Value)), c.Id);
                 foreach (var kv in c.ExpertiseRanks)
                     db.Execute(@"INSERT INTO expertise_ranks (character_id, expertise, rank) VALUES (?,?,?)
                         ON CONFLICT(character_id, expertise) DO UPDATE SET rank = excluded.rank;", c.Id, kv.Key, kv.Value);
             });
         }
+
+        // ---- Deaths ----
+
+        public void RecordDeath(long characterId, string zone, bool flash) =>
+            db.Execute("INSERT INTO deaths (character_id, zone, time, flash_rolled) VALUES (?,?,?,?);", characterId, zone, Now(), flash ? 1 : 0);
+
+        public int DeathCount(long characterId) => (int)(long)db.Query("SELECT COUNT(*) AS n FROM deaths WHERE character_id = ?;", characterId)[0]["n"];
+
+        /// <summary>Deaths since the last one that played a flash (the pity timer).</summary>
+        public int DeathsSinceFlash(long characterId)
+        {
+            var rows = db.Query("SELECT COUNT(*) AS n FROM deaths WHERE character_id = ? AND id > COALESCE((SELECT MAX(id) FROM deaths WHERE character_id = ? AND flash_rolled = 1), 0);", characterId, characterId);
+            return (int)(long)rows[0]["n"];
+        }
+
+        public bool DiedIn(long characterId, string zone) =>
+            db.Query("SELECT 1 FROM deaths WHERE character_id = ? AND zone = ? LIMIT 1;", characterId, zone).Count > 0;
+
+        // ---- World state ----
+
+        public string WorldValue(string key) =>
+            db.Query("SELECT value FROM world_state WHERE key = ?;", key) is { Count: > 0 } rows ? rows[0]["value"] as string : null;
+
+        public void SetWorldValue(string key, string value) =>
+            db.Execute("INSERT INTO world_state (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value;", key, value);
+
+        public Sqlite Raw => db;
 
         public void Dispose() => db.Dispose();
     }

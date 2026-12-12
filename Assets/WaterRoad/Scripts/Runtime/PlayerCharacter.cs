@@ -1,6 +1,7 @@
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using UnityEngine;
+using WaterRoad.Combat;
 using WaterRoad.Data;
 using WaterRoad.Server;
 
@@ -17,11 +18,27 @@ namespace WaterRoad
         public readonly SyncVar<string> Expertise = new SyncVar<string>();
         public readonly SyncVar<int> Level = new SyncVar<int>(1);
         public readonly SyncVar<long> Xp = new SyncVar<long>();
+        /// <summary>Base + Era + allocated points.</summary>
         public readonly SyncVar<Stats> Stats = new SyncVar<Stats>();
+        /// <summary>What the worn gear adds.</summary>
+        public readonly SyncVar<Stats> GearStats = new SyncVar<Stats>();
+        public readonly SyncVar<string> BoundMonolith = new SyncVar<string>();
+        public readonly SyncVar<bool> RationReady = new SyncVar<bool>();
 
         public static PlayerCharacter Local { get; private set; }
 
+        public Vitals Vitals { get; private set; }
+        public StatusEffects Effects { get; private set; }
+
         TextMesh nameplate;
+        Transform body;
+
+        private void Awake()
+        {
+            Vitals = GetComponent<Vitals>();
+            Effects = GetComponent<StatusEffects>();
+            body = transform.Find("Body");
+        }
 
         /// <summary>Server, before Spawn: copy the saved character onto the synced fields.</summary>
         public void ServerSetup(CharacterRecord c, GameData data)
@@ -32,6 +49,30 @@ namespace WaterRoad
             Level.Value = c.Level;
             Xp.Value = c.Xp;
             Stats.Value = c.TotalStats(data);
+            BoundMonolith.Value = c.BoundMonolith;
+        }
+
+        /// <summary>Stats with gear and Rebirth Sickness applied: what every formula uses.</summary>
+        public Stats Effective()
+        {
+            Stats s = Stats.Value + GearStats.Value;
+            float sick = Effects != null ? Effects.Magnitude(EffectIds.Rebirth) : 0f;
+            return sick > 0 ? Rules.Scale(s, 1f - sick) : s;
+        }
+
+        /// <summary>Server: recompute max health and energy from level and effective stats.</summary>
+        [Server]
+        public void Recompute(bool fill)
+        {
+            Stats e = Effective();
+            Vitals.SetPools(Rules.MaxHealth(Level.Value, e.CON), Rules.MaxEnergy(Level.Value, e.WIS), fill);
+        }
+
+        public override void OnStartServer()
+        {
+            base.OnStartServer();
+            Effects.Changed += () => Recompute(false);
+            Recompute(true);
         }
 
         public override void OnStartClient()
@@ -60,7 +101,7 @@ namespace WaterRoad
             nameplate.alignment = TextAlignment.Center;
             nameplate.characterSize = 0.06f;
             nameplate.fontSize = 48;
-            nameplate.color = new Color(1f, 0.95f, 0.8f);
+            nameplate.color = new Color(0.95f, 0.92f, 0.8f);
             nameplate.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             go.GetComponent<MeshRenderer>().sharedMaterial = nameplate.font.material;
         }
@@ -73,6 +114,15 @@ namespace WaterRoad
 
         private void LateUpdate()
         {
+            // Sitting and dead read on every client: a squat when sitting, lying down when dead.
+            if (body != null && Vitals != null)
+            {
+                Vector3 targetScale = Vitals.Sitting.Value ? new Vector3(0.7f, 0.55f, 0.7f) : new Vector3(0.7f, 0.9f, 0.7f);
+                Quaternion targetRot = Vitals.Dead.Value ? Quaternion.Euler(90, 0, 0) : Quaternion.identity;
+                body.localScale = Vector3.Lerp(body.localScale, targetScale, Time.deltaTime * 8f);
+                body.localRotation = Quaternion.Slerp(body.localRotation, targetRot, Time.deltaTime * 8f);
+                body.localPosition = new Vector3(0, Vitals.Dead.Value ? 0.35f : body.localScale.y, 0);
+            }
             if (nameplate == null) return;
             Camera cam = Camera.main;
             if (cam != null) nameplate.transform.rotation = Quaternion.LookRotation(nameplate.transform.position - cam.transform.position);

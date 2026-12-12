@@ -31,9 +31,11 @@ namespace WaterRoad.EditorTools
         static bool Build(string exe, StandaloneBuildSubtarget subtarget)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(exe));
+            // The valley is generated, not committed: a fresh clone builds it first.
+            if (!File.Exists(WorldBuilder.ScenePath)) WorldBuilder.Build();
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { TestPlaneBuilder.ScenePath },
+                scenes = new[] { WorldBuilder.ScenePath },
                 locationPathName = exe,
                 target = BuildTarget.StandaloneWindows64,
                 subtarget = (int)subtarget,

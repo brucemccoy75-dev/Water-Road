@@ -1,0 +1,289 @@
+using System.Collections;
+using System.Globalization;
+using System.Linq;
+using FishNet.Object;
+using UnityEngine;
+using WaterRoad.Combat;
+using WaterRoad.Net;
+using WaterRoad.World;
+
+namespace WaterRoad.Server
+{
+    /// <summary>
+    /// Milestone 3: monoliths, death and respawn, Rebirth Sickness, sitting, fall damage,
+    /// chat and the slash commands (test commands only with -dev or in the editor).
+    /// </summary>
+    public sealed partial class GameServer
+    {
+        public const float RebirthSeconds = 180f;
+        public const float RespawnDelay = 1.6f;   // the white fade on the client covers this
+
+        // ---- Spawn / logout hooks ----
+
+        void OnSpawned(Session s)
+        {
+            s.Vitals.OnDied += (v, killer) => OnPlayerDied(s, killer);
+            RestoreEffects(s);
+            s.Pc.Recompute(true);
+            OnSpawnedSystems(s);
+            Log($"{s.Name} enters {WorldLayout.BiomeName(WorldLayout.BiomeAt(s.Player.transform.position))}" +
+                $" (bound: {s.Character.BoundMonolith ?? "nowhere"})");
+        }
+
+        void OnLogout(Session s) => OnLogoutSystems(s);
+
+        static void Log(string msg) => Debug.Log("[WaterRoad] " + msg);
+
+        // ---- Messages to players ----
+
+        public void Tell(Session s, string text, ChatKind kind = ChatKind.System)
+        {
+            if (s?.Conn == null) return;
+            networkManager.ServerManager.Broadcast(s.Conn, new ChatMessage { Kind = kind, Text = text });
+        }
+
+        public void Toast(Session s, string text)
+        {
+            if (s?.Actions == null) return;
+            s.Actions.TargetToast(s.Conn, text);
+            Tell(s, text);
+        }
+
+        public void TellAll(string text, ChatKind kind = ChatKind.System, string from = null) =>
+            networkManager.ServerManager.Broadcast(new ChatMessage { Kind = kind, From = from, Text = text });
+
+        // ---- Interact ----
+
+        public void Interact(PlayerActions a, string id)
+        {
+            Session s = SessionOf(a);
+            if (s == null || string.IsNullOrEmpty(id)) return;
+            if (id == "unstuck") { Teleport(s, RespawnPoint(s), s.Player.transform.eulerAngles.y); return; }
+            if (s.Vitals.Dead.Value) return;
+
+            IInteractable target = Interactables.Find(id);
+            if (target == null) return;
+            if (Flat(target.Position - s.Player.transform.position) > target.Range + 2.5f)
+            {
+                Tell(s, "That is too far away.");
+                return;
+            }
+
+            if (id.StartsWith("monolith:")) UseMonolith(s, (Monolith)target);
+            else InteractSystems(s, target);
+        }
+
+        void UseMonolith(Session s, Monolith m)
+        {
+            if (s.Character.BoundMonolith == m.id)
+            {
+                if (!TryCollectRation(s, m)) Tell(s, $"You are already bound to {m.displayName}. It hums under your hand.");
+                return;
+            }
+            bool first = s.Character.BoundMonolith == null;
+            s.Character.BoundMonolith = m.id;
+            s.Pc.BoundMonolith.Value = m.id;
+            Toast(s, $"You are bound to {m.displayName}. You will wake here.");
+            Log($"{s.Name} bound to {m.id}");
+            OnBound(s, m, first);
+            Save(s, "bind");
+        }
+
+        // ---- Sit, fall ----
+
+        public void Sit(PlayerActions a, bool sit)
+        {
+            Session s = SessionOf(a);
+            if (s == null) return;
+            s.Vitals.SetSitting(sit);
+        }
+
+        public void Landed(PlayerActions a, float fallSpeed)
+        {
+            Session s = SessionOf(a);
+            if (s == null || s.Vitals.Dead.Value || Monolith.InSafeZone(s.Player.transform.position)) return;
+            // Owner-reported, so clamp it: a hard landing (above 14 m/s, about a 5.5 m drop) costs
+            // 4% of max health per m/s over, at most 90% from one fall.
+            fallSpeed = Mathf.Clamp(fallSpeed, 0f, 60f);
+            if (fallSpeed <= 14f) return;
+            int dmg = Mathf.RoundToInt(s.Vitals.MaxHealth.Value * Mathf.Min(0.9f, (fallSpeed - 14f) * 0.04f));
+            s.Vitals.TakeDamage(dmg, null);
+            lastDeathCause[s] = "a fall";
+            Tell(s, $"You land hard and lose {dmg} health.", ChatKind.Combat);
+        }
+
+        readonly System.Collections.Generic.Dictionary<Session, string> lastDeathCause = new System.Collections.Generic.Dictionary<Session, string>();
+
+        // ---- Death ----
+
+        void OnPlayerDied(Session s, GameObject killer)
+        {
+            if (s.Player == null) return;
+            string zone = WorldLayout.BiomeAt(s.Player.transform.position);
+            string cause = killer != null ? DisplayName(killer) : lastDeathCause.TryGetValue(s, out string c) ? c : "the world";
+            lastDeathCause.Remove(s);
+
+            OnPlayerDiedSystems(s, killer);
+            (string flashTitle, string flashText) = RollFlash(s, zone);
+            db.RecordDeath(s.Character.Id, zone, flashText != null);
+
+            // Rebirth Sickness: -20% to all stats for 3 minutes, -40% if already sick.
+            float sick = s.Effects.Has(EffectIds.Rebirth) ? 0.4f : 0.2f;
+            Log($"{s.Name} died in {zone} to {cause}; flash: {(flashTitle ?? "none")}; sickness {sick:P0}");
+            s.Actions.TargetDied(s.Conn, flashTitle ?? "", flashText ?? "");
+            Tell(s, $"You were killed by {cause}.", ChatKind.Combat);
+            StartCoroutine(Respawn(s, sick));
+        }
+
+        IEnumerator Respawn(Session s, float sickness)
+        {
+            yield return new WaitForSeconds(RespawnDelay);
+            if (s.Player == null) yield break;
+            // Combat effects go; rations and the sickness stay.
+            s.Effects.ClearAll(e => e.Id == EffectIds.Rebirth || e.Id.StartsWith("ration_"));
+            s.Effects.Add(EffectIds.Rebirth, sickness, RebirthSeconds);
+            s.Pc.Recompute(true);
+            s.Vitals.Revive(1f);
+            Vector3 p = RespawnPoint(s);
+            Teleport(s, p, Random.Range(0f, 360f));
+            Log($"{s.Name} wakes at {s.Character.BoundMonolith ?? "the riverbank"} ({p.x:F0},{p.z:F0})");
+        }
+
+        Vector3 RespawnPoint(Session s)
+        {
+            Monolith m = Monolith.Find(s.Character.BoundMonolith);
+            if (m != null) return m.RespawnPoint();
+            NextSpawn(out Vector3 pos, out _);
+            return pos;
+        }
+
+        public void Teleport(Session s, Vector3 pos, float yaw)
+        {
+            s.Player.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
+            s.Actions.TargetTeleport(s.Conn, pos, yaw);
+        }
+
+        public static string DisplayName(GameObject go)
+        {
+            if (go == null) return "something";
+            var pc = go.GetComponent<PlayerCharacter>();
+            if (pc != null) return pc.CharacterName.Value;
+            return go.name;
+        }
+
+        static float Flat(Vector3 v) { v.y = 0; return v.magnitude; }
+
+        /// <summary>Ground height under a point (terrain or anything solid).</summary>
+        public static Vector3 Ground(Vector3 p)
+        {
+            if (Physics.Raycast(new Vector3(p.x, 400f, p.z), Vector3.down, out RaycastHit hit, 800f, ~0, QueryTriggerInteraction.Ignore))
+                return hit.point + Vector3.up * 0.1f;
+            return new Vector3(p.x, WorldLayout.GroundBase + 1f, p.z);
+        }
+
+        // ---- Saved effects (rations survive a logout; so does sickness) ----
+
+        void RestoreEffects(Session s)
+        {
+            string saved = s.Character.SavedEffects;
+            if (string.IsNullOrEmpty(saved)) return;
+            foreach (string part in saved.Split(';'))
+            {
+                string[] f = part.Split(':');
+                if (f.Length != 3) continue;
+                if (!float.TryParse(f[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float mag)) continue;
+                if (!float.TryParse(f[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float secs)) continue;
+                if (secs > 1f) s.Effects.Add(f[0], mag, secs);
+            }
+        }
+
+        void BeforeSave(Session s)
+        {
+            if (s.Effects == null) return;
+            s.Character.SavedEffects = string.Join(";", s.Effects.All()
+                .Where(e => e.Id == EffectIds.Rebirth || e.Id.StartsWith("ration_"))
+                .Select(e => $"{e.Id}:{e.Magnitude.ToString(CultureInfo.InvariantCulture)}:{s.Effects.Remaining(e).ToString(CultureInfo.InvariantCulture)}"));
+            BeforeSaveSystems(s);
+        }
+
+        // ---- Chat and commands ----
+
+        public void Chat(PlayerActions a, string text)
+        {
+            Session s = SessionOf(a);
+            if (s == null || string.IsNullOrWhiteSpace(text)) return;
+            text = text.Trim();
+            if (text.Length > 240) text = text.Substring(0, 240);
+            if (text.StartsWith("/")) { Command(s, text); return; }
+            Log($"chat {s.Name}: {text}");
+            TellAll(text, ChatKind.Say, s.Name);
+        }
+
+        void Command(Session s, string line)
+        {
+            string[] p = line.Substring(1).Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+            if (p.Length == 0) return;
+            string cmd = p[0].ToLowerInvariant();
+            Vector3 pos = s.Player.transform.position;
+            switch (cmd)
+            {
+                case "help":
+                    Tell(s, "Commands: /who, /where, /status, /sit, /invite name, /leave" + (devMode ? ". Test: /hurt n, /die, /heal, /tp x z, /tpm n, /level n, /xp n, /give item [n], /spawn enemy [level], /flash, /dawn, /quest id, /kill" : ""));
+                    return;
+                case "who":
+                    Tell(s, "Playing: " + string.Join(", ", Playing.Select(x => $"{x.Name} ({x.Pc.Level.Value})")));
+                    return;
+                case "where":
+                    Tell(s, $"({pos.x:F0}, {pos.z:F0}) in {WorldLayout.BiomeName(WorldLayout.BiomeAt(pos))}");
+                    return;
+                case "status":
+                    string fx = string.Join(", ", s.Effects.All().Select(e => $"{e.Id} {e.Magnitude:0.##} {s.Effects.Remaining(e):F0}s"));
+                    string st = $"{s.Name} L{s.Pc.Level.Value} xp {s.Pc.Xp.Value} hp {s.Vitals.Health.Value}/{s.Vitals.MaxHealth.Value} en {s.Vitals.Energy.Value}/{s.Vitals.MaxEnergy.Value} " +
+                                $"sit {s.Vitals.Sitting.Value} combat {s.Vitals.InCombat.Value} bound {s.Character.BoundMonolith ?? "-"} at ({pos.x:F1},{pos.y:F1},{pos.z:F1}) effects [{fx}]";
+                    Log("status " + st);
+                    Tell(s, st);
+                    return;
+                case "sit":
+                    s.Vitals.SetSitting(!s.Vitals.Sitting.Value);
+                    return;
+            }
+            if (CommandSystems(s, cmd, p)) return;
+            if (!devMode) { Tell(s, "Unknown command. Try /help."); return; }
+
+            switch (cmd)
+            {
+                case "hurt":
+                    int n = p.Length > 1 && int.TryParse(p[1], out int v) ? v : 10;
+                    lastDeathCause[s] = "a test command";
+                    s.Vitals.TakeDamage(n, null);
+                    return;
+                case "die":
+                    lastDeathCause[s] = "a test command";
+                    s.Vitals.Die(null);
+                    return;
+                case "heal":
+                    s.Vitals.Heal(99999);
+                    s.Vitals.RestoreEnergy(99999);
+                    return;
+                case "tp":
+                    if (p.Length >= 3 && float.TryParse(p[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float x)
+                        && float.TryParse(p[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float z))
+                        Teleport(s, Ground(new Vector3(x, 0, z)), s.Player.transform.eulerAngles.y);
+                    return;
+                case "tpm":
+                    int i = p.Length > 1 && int.TryParse(p[1], out int mi) ? mi : 1;
+                    var mono = Monolith.All.OrderBy(m => m.transform.position.x).ElementAtOrDefault(i - 1);
+                    if (mono != null) Teleport(s, mono.RespawnPoint(), 0);
+                    return;
+            }
+            Tell(s, "Unknown command. Try /help.");
+        }
+
+        // ---- Per-frame ----
+
+        void ServerTick()
+        {
+            ServerTickSystems();
+        }
+    }
+}

@@ -3,7 +3,9 @@
   "rootNamespace": "WaterRoad.EditorTools",
   "references": [
     "WaterRoad.Runtime",
-    "FishNet.Runtime"
+    "FishNet.Runtime",
+    "Unity.AI.Navigation",
+    "Unity.AI.Navigation.Editor"
   ],
   "includePlatforms": [
     "Editor"

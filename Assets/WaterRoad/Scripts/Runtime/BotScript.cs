@@ -1,0 +1,105 @@
+using System;
+using System.Collections;
+using System.Globalization;
+using UnityEngine;
+using WaterRoad.World;
+
+namespace WaterRoad
+{
+    /// <summary>
+    /// Unattended tests: -script "wait 3; say /status; walk 150 430; interact; shot a.png; quit"
+    /// runs once the character is in the world. Commands are separated by ';'. Results are read
+    /// from the server log; every line here is logged as "[WaterRoad] bot: ...".
+    /// </summary>
+    public sealed class BotScript : MonoBehaviour
+    {
+        string script;
+        bool started;
+
+        /// <summary>Extra commands later milestones add (target, attack, use...). Return a wait or null.</summary>
+        public static Func<string, string[], IEnumerator> Extra;
+
+        private void Awake()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, "-script");
+            if (i >= 0 && i + 1 < args.Length) script = args[i + 1];
+        }
+
+        private void Update()
+        {
+            if (started || script == null || PlayerCharacter.Local == null || PlayerActions.Local == null) return;
+            started = true;
+            StartCoroutine(Run());
+        }
+
+        static void Log(string m) => Debug.Log("[WaterRoad] bot: " + m);
+
+        IEnumerator Run()
+        {
+            yield return new WaitForSeconds(2f);
+            foreach (string raw in script.Split(';'))
+            {
+                string line = raw.Trim();
+                if (line.Length == 0) continue;
+                string[] p = line.Split(' ');
+                string cmd = p[0].ToLowerInvariant();
+                Log(line);
+                PlayerCharacter me = PlayerCharacter.Local;
+                PlayerActions act = PlayerActions.Local;
+                if (me == null || act == null) yield break;
+                switch (cmd)
+                {
+                    case "wait":
+                        yield return new WaitForSeconds(F(p, 1, 1f));
+                        break;
+                    case "say":
+                        act.CmdChat(line.Substring(4));
+                        yield return new WaitForSeconds(0.3f);
+                        break;
+                    case "walk":
+                    {
+                        var motor = me.GetComponent<PlayerMotor>();
+                        motor.BotGoal = new Vector3(F(p, 1, 0), 0, F(p, 2, 0));
+                        float until = Time.time + F(p, 3, 60f);
+                        while (motor.BotGoal.HasValue && Time.time < until) yield return null;
+                        Log($"walked to ({me.transform.position.x:F1},{me.transform.position.z:F1})");
+                        motor.BotGoal = null;
+                        break;
+                    }
+                    case "interact":
+                    {
+                        IInteractable i = Interactables.Nearest(me.transform.position);
+                        Log(i != null ? "interact " + i.InteractId : "nothing to interact with");
+                        if (i != null) act.CmdInteract(i.InteractId);
+                        yield return new WaitForSeconds(0.5f);
+                        break;
+                    }
+                    case "sit":
+                        act.CmdSit(!me.Vitals.Sitting.Value);
+                        yield return new WaitForSeconds(0.3f);
+                        break;
+                    case "shot":
+                        ScreenCapture.CaptureScreenshot(p[1]);
+                        yield return new WaitForSeconds(0.5f);
+                        break;
+                    case "client":
+                        Log($"hp {me.Vitals.Health.Value}/{me.Vitals.MaxHealth.Value} dead {me.Vitals.Dead.Value} pos ({me.transform.position.x:F1},{me.transform.position.y:F1},{me.transform.position.z:F1}) bound {me.BoundMonolith.Value}");
+                        break;
+                    case "quit":
+                        Application.Quit();
+                        yield break;
+                    default:
+                        IEnumerator extra = Extra?.Invoke(cmd, p);
+                        if (extra != null) yield return extra;
+                        else Log("unknown command " + cmd);
+                        break;
+                }
+            }
+            Log("script done");
+        }
+
+        static float F(string[] p, int i, float fallback) =>
+            i < p.Length && float.TryParse(p[i], NumberStyles.Float, CultureInfo.InvariantCulture, out float v) ? v : fallback;
+    }
+}

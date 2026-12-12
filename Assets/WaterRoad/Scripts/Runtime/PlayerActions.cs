@@ -1,0 +1,70 @@
+using System;
+using FishNet.Connection;
+using FishNet.Object;
+using UnityEngine;
+using WaterRoad.Server;
+
+namespace WaterRoad
+{
+    /// <summary>
+    /// The player's line to the server: intents go up as ServerRpcs (interact, sit, chat, attack,
+    /// use a hotbar slot...), and the server's answers come back as TargetRpcs. Every rule is
+    /// decided in GameServer; this class only carries messages.
+    /// </summary>
+    public sealed class PlayerActions : NetworkBehaviour
+    {
+        public static PlayerActions Local { get; private set; }
+
+        /// <summary>Client events the HUD listens to.</summary>
+        public static event Action<string> Toast;
+        public static event Action<string, string> Died;          // flash title, flash text (empty if no flash)
+        public static event Action<string, string> Dialog;        // speaker, text with options
+        public static event Action<byte[]> StateArrived;          // serialized PlayerView (inventory, quests...)
+
+        public override void OnStartClient()
+        {
+            base.OnStartClient();
+            if (IsOwner) Local = this;
+        }
+
+        public override void OnStopClient()
+        {
+            base.OnStopClient();
+            if (Local == this) Local = null;
+        }
+
+        static GameServer Server => GameServer.Instance;
+
+        // ---- Client -> server ----
+
+        [ServerRpc] public void CmdInteract(string id) => Server?.Interact(this, id);
+        [ServerRpc] public void CmdSit(bool sit) => Server?.Sit(this, sit);
+        [ServerRpc] public void CmdChat(string text) => Server?.Chat(this, text);
+        [ServerRpc] public void CmdLanded(float fallSpeed) => Server?.Landed(this, fallSpeed);
+        [ServerRpc] public void CmdTarget(NetworkObject target) => Server?.SetTarget(this, target);
+        [ServerRpc] public void CmdAutoAttack(bool on) => Server?.AutoAttack(this, on);
+        [ServerRpc] public void CmdUseSlot(int slot) => Server?.UseSlot(this, slot);
+        [ServerRpc] public void CmdUseAbility(string abilityId) => Server?.UseAbility(this, abilityId);
+        [ServerRpc] public void CmdSpendStat(int stat) => Server?.SpendStat(this, stat);
+        [ServerRpc] public void CmdTrain(string expertise) => Server?.Train(this, expertise);
+        [ServerRpc] public void CmdSetHotbar(int slot, string entry) => Server?.SetHotbar(this, slot, entry);
+        [ServerRpc] public void CmdItem(string verb, string slot, string arg) => Server?.ItemAction(this, verb, slot, arg);
+        [ServerRpc] public void CmdCraft(string recipeId) => Server?.Craft(this, recipeId);
+        [ServerRpc] public void CmdDialog(string talker, string option) => Server?.DialogChoice(this, talker, option);
+        [ServerRpc] public void CmdIntroDone() => Server?.IntroDone(this);
+        [ServerRpc] public void CmdRequestState() => Server?.SendState(this);
+
+        // ---- Server -> client ----
+
+        [TargetRpc]
+        public void TargetTeleport(NetworkConnection conn, Vector3 pos, float yaw)
+        {
+            GetComponent<PlayerMotor>().Teleport(pos, yaw);
+        }
+
+        [TargetRpc] public void TargetToast(NetworkConnection conn, string text) => Toast?.Invoke(text);
+        [TargetRpc] public void TargetDied(NetworkConnection conn, string flashTitle, string flashText) => Died?.Invoke(flashTitle, flashText);
+        [TargetRpc] public void TargetDialog(NetworkConnection conn, string speaker, string text) => Dialog?.Invoke(speaker, text);
+        [TargetRpc] public void TargetState(NetworkConnection conn, byte[] view) => StateArrived?.Invoke(view);
+    }
+}

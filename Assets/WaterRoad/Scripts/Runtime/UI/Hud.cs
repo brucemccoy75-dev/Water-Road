@@ -1,0 +1,323 @@
+using System.Collections.Generic;
+using FishNet.Managing;
+using FishNet.Transporting;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using WaterRoad.Combat;
+using WaterRoad.Data;
+using WaterRoad.Net;
+using WaterRoad.World;
+
+namespace WaterRoad
+{
+    /// <summary>
+    /// The in-game HUD (IMGUI until the art pass): health, energy and XP bars, effects with
+    /// timers, toasts, the interact prompt, chat, and the white fade on death with the clue flash.
+    /// Keys: E interact, X sit, Enter chat.
+    /// </summary>
+    public sealed partial class Hud : MonoBehaviour
+    {
+        [SerializeField] private NetworkManager networkManager;
+
+        /// <summary>True while the chat line (or any text field) has the keyboard.</summary>
+        public static bool Typing { get; private set; }
+        /// <summary>True while the mouse is over one of our windows (so right-drag does not turn the camera).</summary>
+        public static bool PointerOverWindow { get; private set; }
+
+        static readonly Color DangerRed = new Color32(0xB5, 0x43, 0x2F, 255);
+        static readonly Color FogWhite = new Color32(0xDD, 0xE3, 0xDC, 255);
+        static readonly Color Ink = new Color32(0x2B, 0x2D, 0x33, 255);
+        static readonly Color Gold = new Color32(0xE2, 0xB6, 0x5A, 255);
+
+        GameData data;
+        readonly List<(ChatKind kind, string text)> chat = new List<(ChatKind, string)>();
+        string chatLine = "";
+        bool chatOpen, focusChat;
+        string toast; float toastUntil;
+
+        // Death: fade to white, hold (with the flash text if one played), fade back.
+        float fade;              // 0..1 white
+        float fadeHoldUntil;
+        string flashTitle, flashText;
+        bool flashShowing;
+
+        readonly List<Rect> windowRects = new List<Rect>();
+        static Texture2D white;
+
+        private void Awake()
+        {
+            if (networkManager == null) networkManager = GetComponent<NetworkManager>();
+            data = GameData.Get();
+            networkManager.ClientManager.OnClientConnectionState += OnClientState;
+            PlayerActions.Toast += ShowToast;
+            PlayerActions.Died += OnDied;
+            AwakeWindows();
+        }
+
+        private void OnDestroy()
+        {
+            PlayerActions.Toast -= ShowToast;
+            PlayerActions.Died -= OnDied;
+            if (networkManager == null) return;
+            networkManager.ClientManager.OnClientConnectionState -= OnClientState;
+            networkManager.ClientManager.UnregisterBroadcast<ChatMessage>(OnChat);
+            DestroyWindows();
+        }
+
+        void OnClientState(ClientConnectionStateArgs s)
+        {
+            if (s.ConnectionState == LocalConnectionState.Started) networkManager.ClientManager.RegisterBroadcast<ChatMessage>(OnChat);
+            else if (s.ConnectionState == LocalConnectionState.Stopped)
+            {
+                networkManager.ClientManager.UnregisterBroadcast<ChatMessage>(OnChat);
+                chat.Clear();
+                fade = 0; flashShowing = false;
+            }
+        }
+
+        void OnChat(ChatMessage m, Channel channel)
+        {
+            string line = string.IsNullOrEmpty(m.From) ? m.Text : $"{m.From}: {m.Text}";
+            chat.Add((m.Kind, line));
+            if (chat.Count > 60) chat.RemoveAt(0);
+            OnChatLine(m);
+        }
+
+        public void ShowToast(string text)
+        {
+            toast = text;
+            toastUntil = Time.unscaledTime + 4.5f;
+        }
+
+        void OnDied(string title, string text)
+        {
+            fadeHoldUntil = Time.unscaledTime + 2.2f;
+            flashTitle = title;
+            flashText = text;
+            flashShowing = !string.IsNullOrEmpty(text);
+        }
+
+        private void Update()
+        {
+            PlayerCharacter me = PlayerCharacter.Local;
+            Keyboard kb = Keyboard.current;
+
+            // Fade: towards white while held, back when released.
+            bool hold = Time.unscaledTime < fadeHoldUntil || flashShowing;
+            fade = Mathf.MoveTowards(fade, hold ? 1f : 0f, Time.unscaledDeltaTime / (hold ? 0.7f : 1.2f));
+
+            if (me == null || kb == null) { Typing = false; return; }
+
+            if (flashShowing && fade >= 1f && (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
+                flashShowing = false;
+
+            if (!Typing)
+            {
+                if (kb.enterKey.wasPressedThisFrame && !flashShowing) { chatOpen = true; focusChat = true; }
+                else if (kb.eKey.wasPressedThisFrame) TryInteract();
+                else if (kb.xKey.wasPressedThisFrame && me.Vitals != null) PlayerActions.Local?.CmdSit(!me.Vitals.Sitting.Value);
+                UpdateKeys(kb);
+            }
+            UpdateWindows();
+        }
+
+        public static void TryInteract()
+        {
+            PlayerCharacter me = PlayerCharacter.Local;
+            if (me == null || PlayerActions.Local == null) return;
+            IInteractable i = Interactables.Nearest(me.transform.position);
+            if (i != null) PlayerActions.Local.CmdInteract(i.InteractId);
+        }
+
+        // ---- Drawing ----
+
+        private void OnGUI()
+        {
+            if (NetworkBootstrap.IsHeadless) return;
+            if (white == null) { white = new Texture2D(1, 1); white.SetPixel(0, 0, Color.white); white.Apply(); }
+            GUI.skin.label.wordWrap = true;
+            windowRects.Clear();
+
+            PlayerCharacter me = PlayerCharacter.Local;
+            if (me != null)
+            {
+                DrawVitals(me);
+                DrawEffects(me);
+                DrawPrompt(me);
+                DrawChat();
+                DrawGame(me);
+                DrawToast();
+            }
+            DrawFade();
+
+            Vector2 mouse = Event.current.mousePosition;
+            if (Event.current.type == EventType.Repaint)
+            {
+                bool over = false;
+                foreach (Rect r in windowRects) if (r.Contains(mouse)) over = true;
+                PointerOverWindow = over;
+            }
+        }
+
+        /// <summary>Remember a window's rectangle so mouse look ignores drags over it.</summary>
+        void Covers(Rect r) => windowRects.Add(r);
+
+        static void Fill(Rect r, Color c)
+        {
+            Color old = GUI.color;
+            GUI.color = c;
+            GUI.DrawTexture(r, white);
+            GUI.color = old;
+        }
+
+        static void Bar(Rect r, float frac, Color c, string label)
+        {
+            Fill(r, new Color(0.1f, 0.1f, 0.12f, 0.75f));
+            Fill(new Rect(r.x + 1, r.y + 1, (r.width - 2) * Mathf.Clamp01(frac), r.height - 2), c);
+            var style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 11, fontStyle = FontStyle.Bold };
+            style.normal.textColor = new Color(0.08f, 0.08f, 0.1f, 0.9f);
+            GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), label, style);
+            style.normal.textColor = FogWhite;
+            GUI.Label(r, label, style);
+        }
+
+        void DrawVitals(PlayerCharacter me)
+        {
+            Vitals v = me.Vitals;
+            ExpertiseDef ex = data != null ? data.Expertise(me.Expertise.Value) : null;
+            Rect box = new Rect(12, 12, 290, 96);
+            Covers(box);
+            GUI.Box(box, GUIContent.none);
+            GUI.Label(new Rect(20, 16, 280, 20), $"<b>{me.CharacterName.Value}</b>   level {me.Level.Value}  {EraName(me.Era.Value)} {(ex != null ? ex.displayName : "")}");
+            Bar(new Rect(20, 38, 274, 18), v.HealthFraction, DangerRed, $"Health {v.Health.Value} / {v.MaxHealth.Value}");
+            float ef = v.MaxEnergy.Value > 0 ? (float)v.Energy.Value / v.MaxEnergy.Value : 0;
+            Bar(new Rect(20, 58, 274, 18), ef, ex != null ? ex.energyColor : Gold, $"{(ex != null ? ex.energyName : "Energy")} {v.Energy.Value} / {v.MaxEnergy.Value}");
+            int need = Rules.XpToNext(me.Level.Value);
+            float xf = me.Level.Value >= Rules.MaxLevel ? 1f : (float)me.Xp.Value / need;
+            Bar(new Rect(20, 80, 274, 12), xf, new Color32(0x8F, 0xA0, 0x7A, 255),
+                me.Level.Value >= Rules.MaxLevel ? "max level" : $"XP {me.Xp.Value} / {need}");
+            string state = v.Dead.Value ? "dead" : v.Sitting.Value ? "sitting" : v.InCombat.Value ? "in combat" : "";
+            if (Monolith.InSafeZone(me.transform.position)) state = (state.Length > 0 ? state + ", " : "") + "safe zone";
+            if (state.Length > 0) GUI.Label(new Rect(20, 110, 280, 20), $"<i>{state}</i>");
+        }
+
+        void DrawEffects(PlayerCharacter me)
+        {
+            StatusEffects fx = me.Effects;
+            if (fx == null) return;
+            float x = 310;
+            foreach (EffectState e in fx.All())
+            {
+                if (e.Id == EffectIds.Readying) continue;
+                float left = fx.Remaining(e);
+                string time = left < 0 ? "" : left >= 60 ? $"{Mathf.CeilToInt(left / 60f)}m" : $"{Mathf.CeilToInt(left)}s";
+                string mag = e.Id == EffectIds.Rebirth ? $" -{e.Magnitude:P0}" : "";
+                Rect r = new Rect(x, 12, 120, 40);
+                Fill(r, EffectIds.IsHarmful(e.Id) ? new Color(0.45f, 0.18f, 0.14f, 0.8f) : new Color(0.18f, 0.3f, 0.22f, 0.8f));
+                GUI.Label(new Rect(r.x + 4, r.y + 2, r.width - 8, r.height), $"{EffectIds.Name(e.Id)}{mag}\n{time}");
+                x += 124;
+            }
+        }
+
+        void DrawPrompt(PlayerCharacter me)
+        {
+            if (me.Vitals.Dead.Value) return;
+            IInteractable i = Interactables.Nearest(me.transform.position);
+            if (i == null) return;
+            string prompt = i.Prompt;
+            if (string.IsNullOrEmpty(prompt)) return;
+            var style = new GUIStyle(GUI.skin.box) { fontSize = 14, alignment = TextAnchor.MiddleCenter };
+            GUI.Box(new Rect(Screen.width / 2f - 220, Screen.height * 0.62f, 440, 30), prompt, style);
+        }
+
+        void DrawToast()
+        {
+            if (toast == null || Time.unscaledTime > toastUntil) return;
+            var style = new GUIStyle(GUI.skin.label) { fontSize = 20, alignment = TextAnchor.MiddleCenter, wordWrap = true };
+            float a = Mathf.Clamp01(toastUntil - Time.unscaledTime);
+            style.normal.textColor = new Color(FogWhite.r, FogWhite.g, FogWhite.b, a);
+            Rect r = new Rect(Screen.width / 2f - 360, 90, 720, 60);
+            Fill(r, new Color(0.1f, 0.1f, 0.12f, 0.55f * a));
+            GUI.Label(r, toast, style);
+        }
+
+        static Color ChatColor(ChatKind k) => k switch
+        {
+            ChatKind.Say => FogWhite,
+            ChatKind.Combat => new Color(0.95f, 0.72f, 0.62f),
+            ChatKind.Loot => new Color(0.75f, 0.9f, 0.6f),
+            ChatKind.Xp => Gold,
+            ChatKind.Slip => new Color32(0x5F, 0xE3, 0xE0, 255),
+            ChatKind.Story => new Color(0.85f, 0.8f, 1f),
+            _ => new Color(0.8f, 0.85f, 0.9f),
+        };
+
+        void DrawChat()
+        {
+            float w = 460, h = 170;
+            Rect box = new Rect(12, Screen.height - h - 44, w, h);
+            Fill(box, new Color(0.08f, 0.08f, 0.1f, 0.45f));
+            var style = new GUIStyle(GUI.skin.label) { fontSize = 12, wordWrap = true, richText = false };
+            float y = box.yMax - 4;
+            for (int i = chat.Count - 1; i >= 0 && y > box.y + 4; i--)
+            {
+                var content = new GUIContent(chat[i].text);
+                float lh = style.CalcHeight(content, w - 12);
+                y -= lh;
+                if (y < box.y) break;
+                style.normal.textColor = ChatColor(chat[i].kind);
+                GUI.Label(new Rect(box.x + 6, y, w - 12, lh), content, style);
+            }
+
+            Rect line = new Rect(12, Screen.height - 40, w, 24);
+            if (chatOpen)
+            {
+                Covers(line);
+                GUI.SetNextControlName("chat");
+                chatLine = GUI.TextField(line, chatLine, 240);
+                if (focusChat) { GUI.FocusControl("chat"); focusChat = false; }
+                Event e = Event.current;
+                if (e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter))
+                {
+                    if (chatLine.Trim().Length > 0) PlayerActions.Local?.CmdChat(chatLine);
+                    chatLine = "";
+                    chatOpen = false;
+                    GUI.FocusControl(null);
+                    e.Use();
+                }
+                else if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape)
+                {
+                    chatOpen = false; chatLine = ""; GUI.FocusControl(null); e.Use();
+                }
+                Typing = GUI.GetNameOfFocusedControl() == "chat" || focusChat;
+            }
+            else
+            {
+                Typing = TypingInWindow;
+                var hint = new GUIStyle(GUI.skin.label) { fontSize = 11 };
+                hint.normal.textColor = new Color(0.8f, 0.82f, 0.78f, 0.8f);
+                GUI.Label(line, HelpLine, hint);
+            }
+        }
+
+        void DrawFade()
+        {
+            if (fade <= 0.001f) return;
+            Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(FogWhite.r, FogWhite.g, FogWhite.b, fade));
+            if (!flashShowing || fade < 0.95f) return;
+            var title = new GUIStyle(GUI.skin.label) { fontSize = 26, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Italic };
+            title.normal.textColor = Ink;
+            var body = new GUIStyle(GUI.skin.label) { fontSize = 19, alignment = TextAnchor.UpperCenter, wordWrap = true };
+            body.normal.textColor = Ink;
+            float w = Mathf.Min(760, Screen.width - 80);
+            GUI.Label(new Rect((Screen.width - w) / 2, Screen.height * 0.3f, w, 40), flashTitle, title);
+            GUI.Label(new Rect((Screen.width - w) / 2, Screen.height * 0.3f + 56, w, 260), flashText, body);
+            var hint = new GUIStyle(GUI.skin.label) { fontSize = 13, alignment = TextAnchor.MiddleCenter };
+            hint.normal.textColor = new Color(Ink.r, Ink.g, Ink.b, 0.6f);
+            GUI.Label(new Rect(0, Screen.height * 0.75f, Screen.width, 30), "Press Enter to wake", hint);
+            if (GUI.Button(new Rect(Screen.width / 2f - 60, Screen.height * 0.75f + 34, 120, 28), "Wake")) flashShowing = false;
+        }
+
+        string EraName(string id) => data != null && data.Era(id) != null ? data.Era(id).displayName : id;
+    }
+}

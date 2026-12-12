@@ -193,6 +193,9 @@ GameObject:
   - component: {fileID: 4289451767778136998}
   - component: {fileID: 8635102801020971387}
   - component: {fileID: 3413050222470228534}
+  - component: {fileID: 7922325488353147406}
+  - component: {fileID: 3778458787621129187}
+  - component: {fileID: 7603784879294515899}
   - component: {fileID: 6138175078549543777}
   m_Layer: 0
   m_Name: Player
@@ -370,6 +373,52 @@ MonoBehaviour:
   cameraDistance: 6
   cameraHeight: 1.6
   lookSensitivity: 0.15
+  FaceTarget: {fileID: 0}
+--- !u!114 &7922325488353147406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7882426529348115932}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05aae6b416ac47b4190f9eb36c23937c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Combat.Vitals
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 4289451767778136998}
+  _networkObjectCache: {fileID: 0}
+--- !u!114 &3778458787621129187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7882426529348115932}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac3819efe74d6574d9effc1831ff15e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Combat.StatusEffects
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 4289451767778136998}
+  _networkObjectCache: {fileID: 0}
+--- !u!114 &7603784879294515899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7882426529348115932}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ff30cc4b4659eb4082172897fee7c59, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.PlayerActions
+  _componentIndexCache: 255
+  _addedNetworkObject: {fileID: 4289451767778136998}
+  _networkObjectCache: {fileID: 0}
 --- !u!114 &6138175078549543777
 MonoBehaviour:
   m_ObjectHideFlags: 0

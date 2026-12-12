@@ -86,6 +86,16 @@ namespace WaterRoad.EditorTools
                 spawns[i] = t;
             }
 
+            CreateNetworkManager(playerPrefab, spawns);
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[WaterRoad] Test plane built: " + ScenePath);
+        }
+
+        /// <summary>The NetworkManager object every scene uses: transport, tick rate, server, client flow and HUD.</summary>
+        public static GameObject CreateNetworkManager(NetworkObject playerPrefab, Transform[] spawns)
+        {
             var nmGo = new GameObject("NetworkManager");
             var nm = nmGo.AddComponent<NetworkManager>();
             var tm = nmGo.AddComponent<TransportManager>();
@@ -120,13 +130,12 @@ namespace WaterRoad.EditorTools
             bootSo.FindProperty("networkManager").objectReferenceValue = nm;
             bootSo.ApplyModifiedPropertiesWithoutUndo();
 
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
-            AssetDatabase.SaveAssets();
-            Debug.Log("[WaterRoad] Test plane built: " + ScenePath);
+            nmGo.AddComponent<Hud>();
+            nmGo.AddComponent<BotScript>();
+            return nmGo;
         }
 
-        static NetworkObject BuildPlayer(Material body, Material noseMat)
+        public static NetworkObject BuildPlayer(Material body, Material noseMat)
         {
             var root = new GameObject("Player");
             var cc = root.AddComponent<CharacterController>();
@@ -136,7 +145,11 @@ namespace WaterRoad.EditorTools
             var nob = root.AddComponent<NetworkObject>();
             var nt = root.AddComponent<NetworkTransform>(); // client authoritative by default
             root.AddComponent<PlayerMotor>();
+            root.AddComponent<WaterRoad.Combat.Vitals>();
+            root.AddComponent<WaterRoad.Combat.StatusEffects>();
+            root.AddComponent<PlayerActions>();
             root.AddComponent<PlayerCharacter>();
+            ExtendPlayer?.Invoke(root);
 
             var capsule = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             capsule.name = "Body";
@@ -159,7 +172,10 @@ namespace WaterRoad.EditorTools
             return prefab.GetComponent<NetworkObject>();
         }
 
-        static void RegisterPrefab(NetworkObject prefab)
+        /// <summary>Later milestones add their player components here.</summary>
+        public static System.Action<GameObject> ExtendPlayer;
+
+        public static void RegisterPrefab(NetworkObject prefab)
         {
             var dpo = AssetDatabase.LoadAssetAtPath<DefaultPrefabObjects>("Assets/DefaultPrefabObjects.asset");
             if (dpo == null) return;
@@ -167,7 +183,7 @@ namespace WaterRoad.EditorTools
             EditorUtility.SetDirty(dpo);
         }
 
-        static Material Mat(string name, Color color)
+        public static Material Mat(string name, Color color)
         {
             string path = $"{MatDir}/{name}.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);

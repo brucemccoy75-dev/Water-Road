@@ -1,0 +1,158 @@
+using System;
+using FishNet.Object;
+using FishNet.Object.Synchronizing;
+using UnityEngine;
+
+namespace WaterRoad.Combat
+{
+    /// <summary>
+    /// Health and Energy for anything that can fight: players and NPCs alike (the design doc's
+    /// "NPCs use exactly the same rules"). The server owns every number; clients only read.
+    /// Regeneration: slow in combat, faster out of combat, faster again near a monolith;
+    /// sitting triples it (and, for players in combat, triples the hate they draw).
+    /// </summary>
+    public sealed class Vitals : NetworkBehaviour
+    {
+        public readonly SyncVar<int> Health = new SyncVar<int>(100);
+        public readonly SyncVar<int> MaxHealth = new SyncVar<int>(100);
+        public readonly SyncVar<int> Energy = new SyncVar<int>(100);
+        public readonly SyncVar<int> MaxEnergy = new SyncVar<int>(100);
+        public readonly SyncVar<bool> Dead = new SyncVar<bool>();
+        public readonly SyncVar<bool> Sitting = new SyncVar<bool>();
+        public readonly SyncVar<bool> InCombat = new SyncVar<bool>();
+
+        // Regeneration rates as a share of the max pool per second (design doc: a fair white
+        // fight ends near half health, then about 20 s of sitting).
+        public const float RegenOutOfCombat = 0.0085f;
+        public const float RegenInCombat = 0.0015f;
+        public const float RegenAtMonolith = 0.05f;
+        public const float EnergyOutOfCombat = 0.02f;
+        public const float EnergyInCombat = 0.006f;
+        public const float SitMultiplier = 3f;
+        public const float CombatTimeout = 6f;
+
+        /// <summary>Server: raised once when health reaches 0. Arg: who dealt the blow (may be null).</summary>
+        public event Action<Vitals, GameObject> OnDied;
+        /// <summary>Server: raised on every hit taken. Args: amount, source.</summary>
+        public event Action<int, GameObject> OnDamaged;
+
+        float healthCarry, energyCarry;
+        float lastCombatTime = -999f;
+
+        public bool IsAlive => !Dead.Value;
+        public float HealthFraction => MaxHealth.Value > 0 ? (float)Health.Value / MaxHealth.Value : 0f;
+
+        [Server]
+        public void SetPools(int maxHealth, int maxEnergy, bool fill)
+        {
+            MaxHealth.Value = Mathf.Max(1, maxHealth);
+            MaxEnergy.Value = Mathf.Max(0, maxEnergy);
+            if (fill)
+            {
+                Health.Value = MaxHealth.Value;
+                Energy.Value = MaxEnergy.Value;
+            }
+            else
+            {
+                Health.Value = Mathf.Min(Health.Value, MaxHealth.Value);
+                Energy.Value = Mathf.Min(Energy.Value, MaxEnergy.Value);
+            }
+        }
+
+        [Server]
+        public void MarkCombat()
+        {
+            lastCombatTime = Time.time;
+            if (!InCombat.Value) InCombat.Value = true;
+        }
+
+        /// <summary>Server: deal damage. Returns the damage actually taken.</summary>
+        [Server]
+        public int TakeDamage(int amount, GameObject source)
+        {
+            if (Dead.Value || amount <= 0) return 0;
+            int taken = Mathf.Min(amount, Health.Value);
+            Health.Value -= taken;
+            MarkCombat();
+            if (Sitting.Value) Sitting.Value = false;
+            OnDamaged?.Invoke(taken, source);
+            if (Health.Value <= 0) Die(source);
+            return taken;
+        }
+
+        [Server]
+        public int Heal(int amount)
+        {
+            if (Dead.Value || amount <= 0) return 0;
+            int healed = Mathf.Min(amount, MaxHealth.Value - Health.Value);
+            Health.Value += healed;
+            return healed;
+        }
+
+        [Server]
+        public bool SpendEnergy(int amount)
+        {
+            if (Energy.Value < amount) return false;
+            Energy.Value -= amount;
+            return true;
+        }
+
+        [Server]
+        public void RestoreEnergy(int amount) => Energy.Value = Mathf.Min(MaxEnergy.Value, Energy.Value + Mathf.Max(0, amount));
+
+        [Server]
+        public void Die(GameObject killer)
+        {
+            if (Dead.Value) return;
+            Health.Value = 0;
+            Dead.Value = true;
+            Sitting.Value = false;
+            OnDied?.Invoke(this, killer);
+        }
+
+        [Server]
+        public void Revive(float healthFraction = 1f)
+        {
+            Dead.Value = false;
+            Health.Value = Mathf.Max(1, Mathf.RoundToInt(MaxHealth.Value * healthFraction));
+            Energy.Value = MaxEnergy.Value;
+            InCombat.Value = false;
+            lastCombatTime = -999f;
+        }
+
+        [Server]
+        public void SetSitting(bool sit)
+        {
+            if (Dead.Value) sit = false;
+            Sitting.Value = sit;
+        }
+
+        private void Update()
+        {
+            if (!IsServerInitialized || Dead.Value) return;
+
+            if (InCombat.Value && Time.time - lastCombatTime > CombatTimeout) InCombat.Value = false;
+
+            bool atMonolith = World.Monolith.InSafeZone(transform.position);
+            float hRate = atMonolith ? RegenAtMonolith : InCombat.Value ? RegenInCombat : RegenOutOfCombat;
+            float eRate = atMonolith ? RegenAtMonolith : InCombat.Value ? EnergyInCombat : EnergyOutOfCombat;
+            if (Sitting.Value) { hRate *= SitMultiplier; eRate *= SitMultiplier; }
+
+            if (Health.Value < MaxHealth.Value)
+            {
+                healthCarry += MaxHealth.Value * hRate * Time.deltaTime;
+                int whole = (int)healthCarry;
+                if (whole > 0) { healthCarry -= whole; Health.Value = Mathf.Min(MaxHealth.Value, Health.Value + whole); }
+            }
+            else healthCarry = 0;
+
+            if (Energy.Value < MaxEnergy.Value)
+            {
+                energyCarry += MaxEnergy.Value * eRate * Time.deltaTime;
+                int whole = (int)energyCarry;
+                if (whole > 0) { energyCarry -= whole; Energy.Value = Mathf.Min(MaxEnergy.Value, Energy.Value + whole); }
+            }
+            else energyCarry = 0;
+        }
+    }
+}

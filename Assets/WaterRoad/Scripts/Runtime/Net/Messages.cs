@@ -40,4 +40,14 @@ namespace WaterRoad.Net
         public string Username;
         public CharacterSummary[] Characters;
     }
+
+    public enum ChatKind : byte { Say, System, Combat, Loot, Xp, Slip, Story }
+
+    /// <summary>A line for the chat box: player speech, system notes, combat and loot lines.</summary>
+    public struct ChatMessage : IBroadcast
+    {
+        public ChatKind Kind;
+        public string From;
+        public string Text;
+    }
 }

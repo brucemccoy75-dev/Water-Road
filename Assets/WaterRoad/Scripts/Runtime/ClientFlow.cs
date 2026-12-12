@@ -124,7 +124,7 @@ namespace WaterRoad
         {
             if (screen != Screen.Playing) return;
             Keyboard kb = Keyboard.current;
-            if (kb != null && kb.escapeKey.wasPressedThisFrame) menuOpen = !menuOpen;
+            if (kb != null && kb.escapeKey.wasPressedThisFrame && !Hud.Typing && !Hud.CloseTopWindow()) menuOpen = !menuOpen;
             if (PlayerCharacter.Local != null) waiting = false;
         }
 
@@ -215,15 +215,6 @@ namespace WaterRoad
                 GUI.Label(Centered(200, 30), "Waking up...");
                 return;
             }
-            ExpertiseDef ex = data != null ? data.Expertise(me.Expertise.Value) : null;
-            GUILayout.BeginArea(new Rect(12, 12, 300, 140), GUI.skin.box);
-            GUILayout.Label($"<b>{me.CharacterName.Value}</b>  level {me.Level.Value} {EraName(me.Era.Value)}");
-            GUILayout.Label($"{(ex != null ? ex.displayName : me.Expertise.Value)} - energy: {(ex != null ? ex.energyName : "")}");
-            GUILayout.Label($"XP {me.Xp.Value} / {Rules.XpToNext(me.Level.Value)}");
-            GUILayout.Label(StatLine(me.Stats.Value));
-            GUILayout.EndArea();
-            GUI.Label(new Rect(12, UnityEngine.Screen.height - 28, 600, 24), "WASD move, Shift run, Space jump, right mouse look, Esc menu");
-
             if (!menuOpen) return;
             GUILayout.BeginArea(Centered(220, 110), GUI.skin.box);
             if (GUILayout.Button("Resume")) menuOpen = false;

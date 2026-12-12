@@ -15,24 +15,36 @@ namespace WaterRoad.Server
     /// Server side of accounts and characters: login, character creation, spawning the chosen
     /// character, and saving it (on logout/disconnect and every 60 s). Owns the SQLite file.
     /// </summary>
-    public sealed class GameServer : MonoBehaviour
+    public sealed partial class GameServer : MonoBehaviour
     {
         [SerializeField] private NetworkManager networkManager;
         [SerializeField] private NetworkObject playerPrefab;
         [SerializeField] private Transform[] spawns;
         [SerializeField] private float autosaveSeconds = 60f;
 
-        sealed class Session
+        public sealed partial class Session
         {
             public long AccountId;
             public string Username;
+            public NetworkConnection Conn;
             public CharacterRecord Character;
             public NetworkObject Player;
+            public PlayerCharacter Pc;
+            public PlayerActions Actions;
+            public WaterRoad.Combat.Vitals Vitals;
+            public WaterRoad.Combat.StatusEffects Effects;
+            public string Name => Character != null ? Character.Name : Username;
         }
+
+        public static GameServer Instance { get; private set; }
 
         readonly Dictionary<NetworkConnection, Session> sessions = new Dictionary<NetworkConnection, Session>();
         SaveDatabase db;
         GameData data;
+        bool devMode;
+        public SaveDatabase Db => db;
+        public GameData Data => data;
+        public NetworkManager Net => networkManager;
         float nextAutosave;
         int nextSpawn;
 
@@ -42,13 +54,16 @@ namespace WaterRoad.Server
         private void Awake()
         {
             if (networkManager == null) networkManager = GetComponent<NetworkManager>();
+            Instance = this;
             data = GameData.Get();
+            devMode = System.Array.Exists(System.Environment.GetCommandLineArgs(), a => a == "-dev") || Application.isEditor;
             networkManager.ServerManager.OnServerConnectionState += OnServerState;
             networkManager.ServerManager.OnRemoteConnectionState += OnRemoteState;
         }
 
         private void OnDestroy()
         {
+            if (Instance == this) Instance = null;
             if (networkManager != null)
             {
                 networkManager.ServerManager.OnServerConnectionState -= OnServerState;
@@ -96,6 +111,7 @@ namespace WaterRoad.Server
         {
             if (s.ConnectionState != RemoteConnectionState.Stopped) return;
             if (!sessions.TryGetValue(conn, out Session session)) return;
+            OnLogout(session);
             Save(session, "logout");
             sessions.Remove(conn);
             Debug.Log($"[WaterRoad] {session.Username} logged out");
@@ -104,6 +120,7 @@ namespace WaterRoad.Server
         private void Update()
         {
             if (db == null) return;
+            ServerTick();
             if (Time.unscaledTime >= nextAutosave)
             {
                 nextAutosave = Time.unscaledTime + autosaveSeconds;
@@ -135,7 +152,7 @@ namespace WaterRoad.Server
             }
             if (sessions.Values.Any(x => x.AccountId == id)) { Reply(conn, false, "That account is already playing."); return; }
 
-            sessions[conn] = new Session { AccountId = id, Username = db.AccountName(id) };
+            sessions[conn] = new Session { AccountId = id, Username = db.AccountName(id), Conn = conn };
             Debug.Log($"[WaterRoad] {user} logged in (connection {conn.ClientId})");
             Reply(conn, true, "");
         }
@@ -167,10 +184,15 @@ namespace WaterRoad.Server
             else NextSpawn(out pos, out rot);
 
             NetworkObject nob = networkManager.GetPooledInstantiated(playerPrefab, pos, rot, true);
-            nob.GetComponent<PlayerCharacter>().ServerSetup(c, data);
+            s.Player = nob;
+            s.Pc = nob.GetComponent<PlayerCharacter>();
+            s.Actions = nob.GetComponent<PlayerActions>();
+            s.Vitals = nob.GetComponent<WaterRoad.Combat.Vitals>();
+            s.Effects = nob.GetComponent<WaterRoad.Combat.StatusEffects>();
+            s.Pc.ServerSetup(c, data);
             networkManager.ServerManager.Spawn(nob, conn);
             networkManager.SceneManager.AddOwnerToDefaultScene(nob);
-            s.Player = nob;
+            OnSpawned(s);
             Debug.Log($"[WaterRoad] {s.Username} plays {c.Name} at ({pos.x:F1},{pos.y:F1},{pos.z:F1})");
         }
 
@@ -187,6 +209,14 @@ namespace WaterRoad.Server
             networkManager.ServerManager.Broadcast(conn, state);
         }
 
+        public Session SessionOf(PlayerActions a)
+        {
+            if (a == null || a.Owner == null) return null;
+            return sessions.TryGetValue(a.Owner, out Session s) && s.Actions == a ? s : null;
+        }
+
+        public IEnumerable<Session> Playing => sessions.Values.Where(x => x.Player != null);
+
         void NextSpawn(out Vector3 pos, out Quaternion rot)
         {
             if (spawns == null || spawns.Length == 0) { pos = Vector3.up; rot = Quaternion.identity; return; }
@@ -194,7 +224,7 @@ namespace WaterRoad.Server
             pos = t.position; rot = t.rotation;
         }
 
-        void Save(Session s, string why)
+        public void Save(Session s, string why)
         {
             if (db == null || s.Character == null) return;
             if (s.Player != null)
@@ -203,6 +233,7 @@ namespace WaterRoad.Server
                 s.Character.Position = s.Player.transform.position;
                 s.Character.Yaw = s.Player.transform.eulerAngles.y;
             }
+            BeforeSave(s);
             db.SaveCharacter(s.Character);
             Debug.Log($"[WaterRoad] saved {s.Character.Name} ({why}) at ({s.Character.Position.x:F1},{s.Character.Position.z:F1})");
         }
