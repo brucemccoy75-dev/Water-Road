@@ -219,7 +219,10 @@ namespace WaterRoad
             if (!agent.enabled || !agent.isOnNavMesh) return;
             bool held = Fx.Stunned || Fx.Rooted;
             agent.isStopped = held;
-            agent.speed = (Mind == State.Idle ? Def.walkSpeed : Def.runSpeed) * (1f - Mathf.Clamp01(Def.immuneSlow ? 0f : Fx.Magnitude(EffectIds.Slow)));
+            // A hurt thing running away limps: 60 % of its run and never faster than 4.2 m/s, so a player
+            // (7 m/s at a run) can always catch it.
+            float pace = Mind == State.Idle ? Def.walkSpeed : Mind == State.Fleeing ? Mathf.Min(Def.runSpeed * FleePace, FleeTopSpeed) : Def.runSpeed;
+            agent.speed = pace * (1f - Mathf.Clamp01(Def.immuneSlow ? 0f : Fx.Magnitude(EffectIds.Slow)));
             if (Brain != null && Brain(this)) return;
 
             switch (Mind)
@@ -443,6 +446,9 @@ namespace WaterRoad
 
         /// <summary>Inside the river channel (eels never leave it); margin widens it for reaching onto the bank.</summary>
         static bool InRiver(Vector3 p, float margin) => Mathf.Abs(p.z - WorldLayout.RiverZ(p.x)) < 12.5f + margin || Wilds.InPond(p, margin);
+
+        /// <summary>Fleeing pace: a share of the run speed, capped (m/s).</summary>
+        public const float FleePace = 0.6f, FleeTopSpeed = 4.2f;
 
         void ThinkFleeing()
         {
