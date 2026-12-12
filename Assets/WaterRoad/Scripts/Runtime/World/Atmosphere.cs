@@ -3,24 +3,48 @@ using UnityEngine;
 namespace WaterRoad.World
 {
     /// <summary>
-    /// One lighting and fog profile per biome, blended by where the local player stands:
-    /// the Forest has a warm low sun and river fog, the Plains a high bright light, cool
-    /// shadows and haze on the mountains. Client only; areas never set their own.
+    /// One lighting, sky and fog profile per biome, blended by where the local player stands:
+    /// the Forest has a warm low sun and river fog, the Plains a higher bright light, cool
+    /// shadows and haze on the mountains. The fog is the sky's horizon colour, so distant
+    /// mountains sink into the sky instead of standing out against it. Client only.
     /// </summary>
     public sealed class Atmosphere : MonoBehaviour
     {
         [SerializeField] private Light sun;
 
-        static readonly Color ForestFog = new Color32(0xC9, 0xD2, 0xC2, 255);
-        static readonly Color PlainsFog = new Color32(0xB9, 0xD0, 0xDC, 255);
-        static readonly Color ForestSun = new Color32(0xF4, 0xD9, 0xA6, 255);
-        static readonly Color PlainsSun = new Color32(0xF6, 0xF1, 0xE6, 255);
+        struct Profile
+        {
+            public Color top, horizon, bottom, sun, glow, ambSky, ambEq, ambGround;
+            public float fog, sunI, pitch, yaw;
+        }
+
+        static readonly Profile Forest = new Profile
+        {
+            top = new Color32(0x5E, 0x8F, 0xBE, 255), horizon = new Color32(0xC6, 0xD0, 0xCC, 255), bottom = new Color32(0x9A, 0xA7, 0xA6, 255),
+            sun = new Color32(0xFF, 0xDC, 0xB0, 255), glow = new Color32(0xFF, 0xCF, 0x8E, 255),
+            ambSky = new Color(0.66f, 0.6f, 0.5f), ambEq = new Color(0.48f, 0.47f, 0.42f), ambGround = new Color(0.22f, 0.25f, 0.31f),
+            fog = 0.0105f, sunI = 1.35f, pitch = 34f, yaw = -35f,
+        };
+        static readonly Profile Plains = new Profile
+        {
+            top = new Color32(0x4F, 0x87, 0xC4, 255), horizon = new Color32(0xC4, 0xD6, 0xDF, 255), bottom = new Color32(0x9C, 0xAE, 0xB8, 255),
+            sun = new Color32(0xFF, 0xEC, 0xD2, 255), glow = new Color32(0xFF, 0xE2, 0xB0, 255),
+            ambSky = new Color(0.62f, 0.66f, 0.7f), ambEq = new Color(0.52f, 0.52f, 0.48f), ambGround = new Color(0.24f, 0.27f, 0.33f),
+            fog = 0.0075f, sunI = 1.5f, pitch = 48f, yaw = -10f,
+        };
+
+        Material sky;
 
         private void Start()
         {
             if (sun == null) sun = FindAnyObjectByType<Light>();
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
+            if (!NetworkBootstrap.IsHeadless && RenderSettings.skybox != null && RenderSettings.skybox.HasProperty("_Top"))
+            {
+                sky = new Material(RenderSettings.skybox);   // a copy, so play never edits the asset
+                RenderSettings.skybox = sky;
+            }
         }
 
         private void LateUpdate()
@@ -29,17 +53,27 @@ namespace WaterRoad.World
             Vector3 p = PlayerCharacter.Local != null ? PlayerCharacter.Local.transform.position
                       : Camera.main != null ? Camera.main.transform.position : Vector3.zero;
             float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WorldLayout.ForestEnd - 120f, WorldLayout.ForestEnd + 120f, p.x));
+            Profile a = Forest, b = Plains;
 
-            RenderSettings.fogColor = Color.Lerp(ForestFog, PlainsFog, t);
-            RenderSettings.fogDensity = Mathf.Lerp(0.005f, 0.0028f, t);
+            RenderSettings.fogColor = Color.Lerp(a.horizon, b.horizon, t);
+            RenderSettings.fogDensity = Mathf.Lerp(a.fog, b.fog, t);
             if (sun != null)
             {
-                sun.color = Color.Lerp(ForestSun, PlainsSun, t);
-                sun.intensity = Mathf.Lerp(1.15f, 1.45f, t);
-                sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(24f, 56f, t), Mathf.Lerp(-35f, -10f, t), 0f);
+                sun.color = Color.Lerp(a.sun, b.sun, t);
+                sun.intensity = Mathf.Lerp(a.sunI, b.sunI, t);
+                sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(a.pitch, b.pitch, t), Mathf.Lerp(a.yaw, b.yaw, t), 0f);
             }
-            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.58f, 0.6f, 0.55f), new Color(0.55f, 0.65f, 0.75f), t);
-            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.45f, 0.44f, 0.36f), new Color(0.5f, 0.5f, 0.46f), t);
+            RenderSettings.ambientSkyColor = Color.Lerp(a.ambSky, b.ambSky, t);
+            RenderSettings.ambientEquatorColor = Color.Lerp(a.ambEq, b.ambEq, t);
+            RenderSettings.ambientGroundColor = Color.Lerp(a.ambGround, b.ambGround, t);
+            if (sky != null)
+            {
+                sky.SetColor("_Top", Color.Lerp(a.top, b.top, t));
+                sky.SetColor("_Horizon", RenderSettings.fogColor);
+                sky.SetColor("_Bottom", Color.Lerp(a.bottom, b.bottom, t));
+                sky.SetColor("_SunColor", Color.Lerp(a.glow, b.glow, t));
+                if (sun != null) sky.SetVector("_SunDir", -sun.transform.forward);
+            }
             if (Camera.main != null) Camera.main.backgroundColor = RenderSettings.fogColor;
         }
     }

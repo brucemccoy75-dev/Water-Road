@@ -49,7 +49,7 @@ namespace WaterRoad
             glow = new Material(Shader.Find("Universal Render Pipeline/Lit"));
             glow.SetColor("_BaseColor", Cyan);
             glow.EnableKeyword("_EMISSION");
-            glow.SetColor("_EmissionColor", Cyan * 2.5f);
+            glow.SetColor("_EmissionColor", Cyan * 4.5f);
             return glow;
         }
 

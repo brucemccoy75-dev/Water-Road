@@ -231,6 +231,8 @@ namespace WaterRoad.Server
             groups.Remove(s);
             foreach (Session m in g) Tell(m, $"{s.Name} has left the group.");
             if (g.Count == 1) groups.Remove(g[0]);
+            SendState(s);
+            foreach (Session m in g) SendState(m);
         }
 
         // ---- Gear hook (milestone 6 fills it) ----
@@ -270,7 +272,7 @@ namespace WaterRoad.Server
                     if (g.Count >= 5) { Tell(s, "That group is full."); return true; }
                     g.Add(s);
                     groups[s] = g;
-                    foreach (Session m in g) Tell(m, $"{s.Name} joins the group ({string.Join(", ", g.Select(x => x.Name))}).");
+                    foreach (Session m in g) { Tell(m, $"{s.Name} joins the group ({string.Join(", ", g.Select(x => x.Name))})."); SendState(m); }
                     return true;
                 }
                 case "leave":

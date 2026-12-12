@@ -41,6 +41,9 @@ namespace WaterRoad.EditorTools
             Need("SignalCyan", SignalCyan, 0.4f, 2.2f);
             Need("Plastic", FogWhite, 0.45f);
             Need("Phone", Slate, 0.7f);
+            // Architect tech glows in HDR so the bloom catches it.
+            var cyan = AssetDatabase.LoadAssetAtPath<Material>($"{Root}/Materials/SignalCyan.mat");
+            if (cyan != null) { cyan.EnableKeyword("_EMISSION"); cyan.SetColor("_EmissionColor", SignalCyan * 4f); EditorUtility.SetDirty(cyan); }
             AssetDatabase.SaveAssets();
             ArtImport.ReimportAll();
         }

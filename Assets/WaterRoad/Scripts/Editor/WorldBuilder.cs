@@ -86,6 +86,7 @@ namespace WaterRoad.EditorTools
             c.clearFlags = CameraClearFlags.Skybox;
             Vector3 sp = spawns[0].position;
             cam.transform.SetPositionAndRotation(sp + new Vector3(-12, 8, -10), Quaternion.LookRotation(new Vector3(12, -5, 10)));
+            BuildLook(c);
 
             GameObject nm = TestPlaneBuilder.CreateNetworkManager(playerPrefab, spawns);
             var atmo = nm.AddComponent<Atmosphere>();
@@ -93,6 +94,14 @@ namespace WaterRoad.EditorTools
             atmoSo.FindProperty("sun").objectReferenceValue = sun;
             atmoSo.ApplyModifiedPropertiesWithoutUndo();
             ConfigureServer(nm);
+            HudAssets.Panel();
+            var hud = nm.GetComponent<Hud>();
+            if (hud != null)
+            {
+                var so = new SerializedObject(hud);
+                so.FindProperty("mapTexture").objectReferenceValue = HudAssets.RenderMap();
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
 
             BakeNavMesh();
 
@@ -109,27 +118,33 @@ namespace WaterRoad.EditorTools
             var sunGo = new GameObject("Sun");
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.intensity = 1.2f;
+            sun.intensity = 1.35f;
             sun.shadows = LightShadows.Soft;
-            sun.color = new Color32(0xF4, 0xD9, 0xA6, 255);
-            sunGo.transform.rotation = Quaternion.Euler(24, -35, 0);
+            sun.shadowStrength = 0.85f;
+            sun.color = new Color32(0xFF, 0xDC, 0xB0, 255);   // about 5200 K
+            sunGo.transform.rotation = Quaternion.Euler(34, -35, 0);
 
-            var sky = Asset(Dir + "/Sky.mat", () => new Material(Shader.Find("Skybox/Procedural")));
-            sky.SetColor("_SkyTint", SkyBlue);
-            sky.SetColor("_GroundColor", Slate);
-            sky.SetFloat("_AtmosphereThickness", 0.8f);
-            sky.SetFloat("_Exposure", 1.15f);
+            var skyShader = Shader.Find("WaterRoad/GradientSky");
+            var sky = AssetDatabase.LoadAssetAtPath<Material>(Dir + "/Sky.mat");
+            if (sky == null || sky.shader != skyShader)
+            {
+                if (sky != null) AssetDatabase.DeleteAsset(Dir + "/Sky.mat");
+                sky = new Material(skyShader);
+                AssetDatabase.CreateAsset(sky, Dir + "/Sky.mat");
+            }
+            sky.SetVector("_SunDir", -sunGo.transform.forward);
             EditorUtility.SetDirty(sky);
             RenderSettings.skybox = sky;
             RenderSettings.sun = sun;
+            // Gradient ambient: warm from the sky, cool from the ground.
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.58f, 0.6f, 0.55f);
-            RenderSettings.ambientEquatorColor = new Color(0.45f, 0.44f, 0.36f);
-            RenderSettings.ambientGroundColor = new Color(0.24f, 0.22f, 0.18f);
+            RenderSettings.ambientSkyColor = new Color(0.66f, 0.6f, 0.5f);
+            RenderSettings.ambientEquatorColor = new Color(0.48f, 0.47f, 0.42f);
+            RenderSettings.ambientGroundColor = new Color(0.22f, 0.25f, 0.31f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogDensity = 0.0105f;   // about 150 m of view: the Sea has no far shore
-            RenderSettings.fogColor = new Color32(0xC9, 0xD2, 0xC2, 255);
+            RenderSettings.fogColor = new Color32(0xBF, 0xCD, 0xCE, 255);
             return sun;
         }
 
@@ -319,18 +334,21 @@ namespace WaterRoad.EditorTools
             Object.DestroyImmediate(water.GetComponent<Collider>());
             water.transform.position = new Vector3(WorldLayout.SizeX / 2, WorldLayout.WaterLevel, WorldLayout.SizeZ / 2);
             water.transform.localScale = new Vector3(WorldLayout.SizeX / 10f, 1, WorldLayout.SizeZ / 10f);
-            var m = Asset(Dir + "/Water.mat", () => new Material(Shader.Find("Universal Render Pipeline/Lit")));
-            m.SetFloat("_Surface", 1);         // transparent
-            m.SetFloat("_Blend", 0);
-            m.SetFloat("_ZWrite", 0);
-            m.SetFloat("_Smoothness", 0.88f);
-            m.SetOverrideTag("RenderType", "Transparent");
-            m.renderQueue = (int)RenderQueue.Transparent;
-            m.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
-            m.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
-            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            Color c = RiverTeal; c.a = 0.72f;
-            m.SetColor("_BaseColor", c);
+            var shader = Shader.Find("WaterRoad/River");
+            var m = AssetDatabase.LoadAssetAtPath<Material>(Dir + "/Water.mat");
+            if (m == null || m.shader != shader)
+            {
+                if (m != null) AssetDatabase.DeleteAsset(Dir + "/Water.mat");
+                m = new Material(shader);
+                AssetDatabase.CreateAsset(m, Dir + "/Water.mat");
+            }
+            Color shallow = Color.Lerp(RiverTeal, SkyBlue, 0.25f); shallow.a = 0.55f;
+            Color deep = Color.Lerp(RiverTeal, Basalt, 0.55f); deep.a = 0.93f;
+            m.SetColor("_Shallow", shallow);
+            m.SetColor("_Deep", deep);
+            m.SetColor("_Foam", FogWhite);
+            m.SetColor("_SkyTint", Color.Lerp(SkyBlue, FogWhite, 0.4f));
+            m.SetVector("_Flow", new Vector4(0.7f, 0f, 0.05f, 0f));   // the river runs east, away from the wall
             EditorUtility.SetDirty(m);
             water.GetComponent<Renderer>().sharedMaterial = m;
             water.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;

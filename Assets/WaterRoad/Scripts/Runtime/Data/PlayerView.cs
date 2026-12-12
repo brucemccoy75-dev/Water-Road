@@ -30,6 +30,7 @@ namespace WaterRoad.Data
         public float nextDawn;                 // seconds until the next dawn
         public bool introSeen = true;
         public int suspicion;
+        public List<string> party = new List<string>();   // the other members of this player's group
         public float receivedAt;               // client time it arrived (for the timers above)
 
         public static PlayerView Current { get; private set; } = new PlayerView();

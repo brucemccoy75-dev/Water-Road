@@ -58,7 +58,7 @@ $tests = @{
   )
   'playtest' = @(
     ,@('tess', 'tess:river121', 'Tess:modern:building',
-      "waitintro; say /tpm 1; wait 3; cam 160 9 12; wait 2; shot $logs\playtest-monolith.png; cam 200 16 22; wait 1; shot $logs\playtest-monolith-wide.png; cam off; jump; say /npcs; gather wood 1; cam 120 4 12; say /tpm 1; wait 2; gather wood 1 $logs\playtest-gather.png; say /bag; say /tp 176 488; wait 2; cam 0 10 20; wait 1; shot $logs\playtest-boars.png; say /npcs; say /tp 120 470; wait 2; walk 104 468 6; cam 0 14 6; wait 2; shot $logs\playtest-wall.png; cam 270 12 4; wait 1; shot $logs\playtest-sea.png; cam 0 30 18; wait 1; shot $logs\playtest-wall-high.png; cam off; say /level 12; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; wait 1; jump; quit")
+      "waitintro; say /tpm 1; wait 3; cam 160 9 12; wait 2; shot $logs\playtest-monolith.png; cam 200 16 22; wait 1; shot $logs\playtest-monolith-wide.png; cam off; jump; say /npcs; gather wood 1; cam 120 4 12; say /tpm 1; wait 2; gather wood 1 $logs\playtest-gather.png; say /bag; say /tp 176 488; wait 2; cam 0 10 20; wait 1; shot $logs\playtest-boars.png; say /npcs; target feral_boar; cam off; wait 1; shot $logs\playtest-target.png; attack; wait 4; shot $logs\playtest-fight.png; say /heal; say /tp 120 470; wait 2; walk 104 468 6; cam 0 14 6; wait 2; shot $logs\playtest-wall.png; cam 270 12 4; wait 1; shot $logs\playtest-sea.png; cam 0 30 18; wait 1; shot $logs\playtest-wall-high.png; cam off; say /level 12; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; spend DEX; wait 1; jump; quit")
   )
   'm8' = @(
     @('bram', 'kate:river555', 'Bram:stone_age:building',

@@ -18,6 +18,7 @@ namespace WaterRoad
     public sealed partial class Hud : MonoBehaviour
     {
         [SerializeField] private NetworkManager networkManager;
+        [SerializeField] private Texture2D mapTexture;   // top-down picture of the valley, from the world builder
 
         /// <summary>True while the chat line (or any text field) has the keyboard.</summary>
         public static bool Typing { get; private set; }
@@ -53,6 +54,8 @@ namespace WaterRoad
             PlayerActions.Died += OnDied;
             PlayerActions.Flash += OnDied;
             AwakeWindows();
+            if (mapTexture != null) MapTexture = mapTexture;
+            BuildModern();
         }
 
         private void OnDestroy()
@@ -120,8 +123,9 @@ namespace WaterRoad
             bool hold = Time.unscaledTime < fadeHoldUntil || flashShowing;
             fade = Mathf.MoveTowards(fade, hold ? 1f : 0f, Time.unscaledDeltaTime / (hold ? 0.7f : 1.2f));
 
-            if (me == null || kb == null) { Typing = false; return; }
+            if (me == null || kb == null) { Typing = false; UpdateModern(); return; }
             IntroUpdate(me, kb);
+            UpdateModern();
             if (IntroPlaying) return;
 
             if (flashShowing && fade >= 1f && (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
@@ -129,7 +133,7 @@ namespace WaterRoad
 
             if (!Typing)
             {
-                if (kb.enterKey.wasPressedThisFrame && !flashShowing) { chatOpen = true; focusChat = true; }
+                if (kb.enterKey.wasPressedThisFrame && !flashShowing && !Modern) { chatOpen = true; focusChat = true; }
                 else if (kb.eKey.wasPressedThisFrame) TryInteract();
                 else if (kb.xKey.wasPressedThisFrame && me.Vitals != null) PlayerActions.Local?.CmdSit(!me.Vitals.Sitting.Value);
                 UpdateKeys(kb);
@@ -151,18 +155,22 @@ namespace WaterRoad
         {
             if (NetworkBootstrap.IsHeadless) return;
             if (white == null) { white = new Texture2D(1, 1); white.SetPixel(0, 0, Color.white); white.Apply(); }
+            if (Modern) GUI.skin = Skin();
             GUI.skin.label.wordWrap = true;
             windowRects.Clear();
 
             PlayerCharacter me = PlayerCharacter.Local;
             if (me != null)
             {
-                DrawVitals(me);
-                DrawEffects(me);
-                DrawPrompt(me);
-                DrawChat();
+                if (!Modern)
+                {
+                    DrawVitals(me);
+                    DrawEffects(me);
+                    DrawPrompt(me);
+                    DrawChat();
+                }
                 DrawGame(me);
-                DrawToast();
+                if (!Modern) DrawToast();
             }
             DrawFade();
             DrawIntro(me);
@@ -170,7 +178,7 @@ namespace WaterRoad
             Vector2 mouse = Event.current.mousePosition;
             if (Event.current.type == EventType.Repaint)
             {
-                bool over = DevPanelRect.Contains(mouse);
+                bool over = DevPanelRect.Contains(mouse) || PointerOverHud;
                 foreach (Rect r in windowRects) if (r.Contains(mouse)) over = true;
                 PointerOverWindow = over;
             }

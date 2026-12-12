@@ -44,12 +44,18 @@ namespace WaterRoad.World
         {
             // The stone's extent, from whatever art the monolith carries.
             bool any = false;
+            var glyphs = new System.Collections.Generic.List<Renderer>();
             foreach (Renderer r in GetComponentsInChildren<Renderer>())
             {
                 if (r is ParticleSystemRenderer || r is LineRenderer) continue;
+                foreach (Material m in r.sharedMaterials)
+                    if (m != null && m.name.StartsWith("SignalCyan")) { glyphs.Add(r); break; }
                 if (!any) { stone = r.bounds; any = true; } else stone.Encapsulate(r.bounds);
             }
             if (!any || stone.size.y < 1f) stone = new Bounds(transform.position + Vector3.up * 3f, new Vector3(2f, 6f, 2f));
+            cyanGlyphs = glyphs.ToArray();
+            pulse = new MaterialPropertyBlock();
+            phase = Random.Range(0f, 10f);
 
             lines = new LineRenderer[Bolts];
             born = new float[Bolts];
@@ -98,7 +104,7 @@ namespace WaterRoad.World
             main.loop = true;
             main.startLifetime = new ParticleSystem.MinMaxCurve(2.5f, 4.5f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(0.2f, 0.7f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.22f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.06f, 0.15f);
             main.startColor = new ParticleSystem.MinMaxGradient(Purple, Color.Lerp(Purple, Color.white, 0.45f));
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.maxParticles = 300;
@@ -175,9 +181,21 @@ namespace WaterRoad.World
             flash.intensity = Random.Range(3f, 6f);
         }
 
+        static readonly Color ArchitectCyan = new Color32(0x5F, 0xE3, 0xE0, 255);
+        Renderer[] cyanGlyphs;
+        MaterialPropertyBlock pulse;
+        float phase;
+
         private void Update()
         {
             if (lines == null) return;
+            // The glyphs breathe: HDR cyan between 2.6 and 5, so bloom catches them.
+            if (cyanGlyphs != null && cyanGlyphs.Length > 0)
+            {
+                float s = 3.8f + 1.2f * Mathf.Sin((Time.time + phase) * 1.3f) + (flash != null ? flash.intensity * 0.25f : 0f);
+                pulse.SetColor("_EmissionColor", ArchitectCyan * s);
+                foreach (Renderer r in cyanGlyphs) if (r != null) r.SetPropertyBlock(pulse);
+            }
             if (Time.time >= next)
             {
                 next = Time.time + Random.Range(0.25f, 1.3f);

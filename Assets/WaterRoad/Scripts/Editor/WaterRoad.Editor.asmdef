@@ -5,7 +5,9 @@
     "WaterRoad.Runtime",
     "FishNet.Runtime",
     "Unity.AI.Navigation",
-    "Unity.AI.Navigation.Editor"
+    "Unity.AI.Navigation.Editor",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime"
   ],
   "includePlatforms": [
     "Editor"

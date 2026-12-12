@@ -131,7 +131,7 @@ namespace WaterRoad
 
         void DrawGame(PlayerCharacter me)
         {
-            DrawTarget(me);
+            if (!Modern) DrawTarget(me);
             if (IsOpen(Window.Character)) DrawCharacter(me);
             DrawMore(me);
         }
