@@ -67,7 +67,7 @@ namespace WaterRoad
             GameData gd = GameData.Get();
             Rect r = Win(Window.Craft, new Rect(20, 180, 420, Mathf.Min(SH - 280, 480)));
             GUILayout.BeginArea(r, GUI.skin.box);
-            GUILayout.Label("<b>Make</b>   <size=11>recipes from your expertise ranks</size>");
+            GUILayout.Label("<b>Make</b>   <size=13>recipes from your expertise ranks</size>");
             craftScroll = GUILayout.BeginScrollView(craftScroll);
             foreach (string id in v.recipes)
             {
@@ -80,7 +80,7 @@ namespace WaterRoad
                 if (GUILayout.Button(rec.count > 1 ? $"{outItem.displayName} x{rec.count}" : outItem.displayName, GUILayout.Width(150))) PlayerActions.Local?.CmdCraft(id);
                 GUI.enabled = true;
                 string inputs = string.Join(", ", rec.inputs.Select(i => $"{(v.Count(i.item) >= i.count ? "" : "<color=#B5432F>")}{i.count} {gd.Item(i.item)?.displayName.ToLower()}{(v.Count(i.item) >= i.count ? "" : "</color>")}"));
-                GUILayout.Label($"<size=11>{inputs}\n{outItem.StatLine()}</size>");
+                GUILayout.Label($"<size=13>{inputs}\n{outItem.StatLine()}</size>");
                 GUILayout.EndHorizontal();
             }
             GUILayout.EndScrollView();

@@ -82,7 +82,7 @@ namespace WaterRoad
                 style.normal.textColor = new Color(0.87f, 0.89f, 0.86f, Mathf.Min(fadeIn, fadeOut));
                 GUI.Label(new Rect(Screen.width * 0.15f, Screen.height * 0.3f, Screen.width * 0.7f, Screen.height * 0.4f), c.text, style);
             }
-            var hint = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerRight, fontSize = 12 };
+            var hint = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerRight, fontSize = 13 };
             hint.normal.textColor = new Color(1f, 1f, 1f, 0.35f);
             GUI.Label(new Rect(0, 0, Screen.width - 20, Screen.height - 16), "Space to skip", hint);
         }
@@ -112,21 +112,21 @@ namespace WaterRoad
 
             var quests = v.log.Where(e => e.kind == "quest").ToList();
             GUILayout.Label("<b>Threads</b>");
-            if (quests.Count == 0) GUILayout.Label("<size=11><i>Nothing yet.</i></size>");
+            if (quests.Count == 0) GUILayout.Label("<size=13><i>Nothing yet.</i></size>");
             foreach (var e in quests)
             {
                 string src = e.source == "Line" ? "<color=#E2B65A>Where Are We?</color>" : e.source;
                 if (!e.done)
                 {
-                    GUILayout.Label($"<b>{e.title}</b>  <size=10>{src}{(string.IsNullOrEmpty(e.text) ? "" : "  -  " + e.text)}</size>");
+                    GUILayout.Label($"<b>{e.title}</b>  <size=13>{src}{(string.IsNullOrEmpty(e.text) ? "" : "  -  " + e.text)}</size>");
                     GUILayout.Label($"   {e.step}");
-                    if (!string.IsNullOrEmpty(e.hint)) GUILayout.Label($"   <size=11><i><color=#9CC3D9>{e.hint}</color></i></size>");
+                    if (!string.IsNullOrEmpty(e.hint)) GUILayout.Label($"   <size=13><i><color=#9CC3D9>{e.hint}</color></i></size>");
                 }
                 else
                 {
                     bool openIt = logOpenId == e.id;
                     if (GUILayout.Button($"<color=#B5D08F>Done:</color> {e.title}", Left(null))) logOpenId = openIt ? null : e.id;
-                    if (openIt && !string.IsNullOrEmpty(e.text)) GUILayout.Label($"   <size=11><i>{e.text}</i></size>");
+                    if (openIt && !string.IsNullOrEmpty(e.text)) GUILayout.Label($"   <size=13><i>{e.text}</i></size>");
                 }
                 GUILayout.Space(3);
             }
@@ -140,7 +140,7 @@ namespace WaterRoad
                 {
                     bool openIt = logOpenId == e.id;
                     if (GUILayout.Button(e.title, Left(null))) logOpenId = openIt ? null : e.id;
-                    if (openIt) GUILayout.Label($"<size=11><i>{e.text}</i></size>");
+                    if (openIt) GUILayout.Label($"<size=13><i>{e.text}</i></size>");
                 }
             }
 
@@ -153,16 +153,16 @@ namespace WaterRoad
                 {
                     bool openIt = logOpenId == e.id;
                     if (GUILayout.Button(e.title, Left(null))) logOpenId = openIt ? null : e.id;
-                    if (openIt) GUILayout.Label($"<size=11><i>{e.text}</i></size>");
+                    if (openIt) GUILayout.Label($"<size=13><i>{e.text}</i></size>");
                 }
             }
 
             var slips = v.log.Where(e => e.kind == "slip").ToList();
             GUILayout.Space(6);
-            GUILayout.Label($"<b>Things that were wrong</b>  <size=11>({v.suspicion} noticed)</size>");
-            if (slips.Count == 0) GUILayout.Label("<size=11><i>Nothing, so far. People here seem ordinary. Mostly.</i></size>");
+            GUILayout.Label($"<b>Things that were wrong</b>  <size=13>({v.suspicion} noticed)</size>");
+            if (slips.Count == 0) GUILayout.Label("<size=13><i>Nothing, so far. People here seem ordinary. Mostly.</i></size>");
             foreach (var e in slips)
-                GUILayout.Label($"<size=11><b>{e.title}</b>, {e.source}: <i>{e.text}</i></size>");
+                GUILayout.Label($"<size=13><b>{e.title}</b>, {e.source}: <i>{e.text}</i></size>");
 
             GUILayout.EndScrollView();
             if (GUILayout.Button("Close (L)")) Close(Window.Log);

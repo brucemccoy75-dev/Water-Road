@@ -25,13 +25,13 @@ namespace WaterRoad
             var sb = new StringBuilder();
             bool quote = false;
             plain = 0;
-            sb.Append("<color=#F4EAD8A8><i>");
+            sb.Append("<color=#D8CCB4><i>");
             foreach (char ch in text)
             {
                 if (ch == '"')
                 {
                     if (!quote) sb.Append("</i></color><color=#F4EAD8>“");
-                    else sb.Append("”</color><color=#F4EAD8A8><i>");
+                    else sb.Append("”</color><color=#D8CCB4><i>");
                     quote = !quote;
                 }
                 else sb.Append(ch);
@@ -128,7 +128,7 @@ namespace WaterRoad
             name.normal.textColor = HudGold;
             GUI.Label(new Rect(frame.x - 10, frame.yMax + 8, frame.width + 20, 26), dialogSpeaker, name);
             string role = t != null && !string.IsNullOrEmpty(t.role) ? (t.role == "Waking" ? "Newly woken" : !string.IsNullOrEmpty(t.trainsExpertise) ? t.role + "  ·  teaches " + t.trainsExpertise : t.role) : "";
-            var sub = new GUIStyle(GUI.skin.label) { fontSize = 12, alignment = TextAnchor.UpperCenter };
+            var sub = new GUIStyle(GUI.skin.label) { fontSize = 13, alignment = TextAnchor.UpperCenter };
             sub.normal.textColor = Muted;
             GUI.Label(new Rect(frame.x - 10, frame.yMax + 32, frame.width + 20, 20), role, sub);
 

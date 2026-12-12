@@ -16,7 +16,7 @@ namespace WaterRoad
     public sealed partial class Hud
     {
         const string Pref = "WaterRoad.UI.";
-        static float hudScale = 1f, winScale = 1f, hudAlpha = 0.66f, winAlpha = 0.94f, chatW = 470f, chatH = 230f;
+        static float hudScale = 1f, winScale = 1f, hudAlpha = 0.88f, winAlpha = 0.97f, chatW = 470f, chatH = 230f;
         static bool layoutLoaded;
         readonly Dictionary<Window, Rect> winRects = new Dictionary<Window, Rect>();
         Window? moving, sizing;
@@ -34,8 +34,8 @@ namespace WaterRoad
             layoutLoaded = true;
             hudScale = PlayerPrefs.GetFloat(Pref + "HudScale", 1f);
             winScale = PlayerPrefs.GetFloat(Pref + "WinScale", 1f);
-            hudAlpha = PlayerPrefs.GetFloat(Pref + "HudAlpha", 0.66f);
-            winAlpha = PlayerPrefs.GetFloat(Pref + "WinAlpha", 0.94f);
+            hudAlpha = PlayerPrefs.GetFloat(Pref + "HudAlpha2", 0.88f);
+            winAlpha = PlayerPrefs.GetFloat(Pref + "WinAlpha2", 0.97f);
             chatW = PlayerPrefs.GetFloat(Pref + "ChatW", 470f);
             chatH = PlayerPrefs.GetFloat(Pref + "ChatH", 230f);
         }
@@ -44,8 +44,8 @@ namespace WaterRoad
         {
             PlayerPrefs.SetFloat(Pref + "HudScale", hudScale);
             PlayerPrefs.SetFloat(Pref + "WinScale", winScale);
-            PlayerPrefs.SetFloat(Pref + "HudAlpha", hudAlpha);
-            PlayerPrefs.SetFloat(Pref + "WinAlpha", winAlpha);
+            PlayerPrefs.SetFloat(Pref + "HudAlpha2", hudAlpha);
+            PlayerPrefs.SetFloat(Pref + "WinAlpha2", winAlpha);
             PlayerPrefs.SetFloat(Pref + "ChatW", chatW);
             PlayerPrefs.SetFloat(Pref + "ChatH", chatH);
             PlayerPrefs.Save();
@@ -106,7 +106,7 @@ namespace WaterRoad
         {
             foreach (Window w in System.Enum.GetValues(typeof(Window))) PlayerPrefs.DeleteKey(Pref + "Win." + w);
             winRects.Clear();
-            hudScale = winScale = 1f; hudAlpha = 0.66f; winAlpha = 0.94f; chatW = 470f; chatH = 230f;
+            hudScale = winScale = 1f; hudAlpha = 0.88f; winAlpha = 0.97f; chatW = 470f; chatH = 230f;
             SaveLayout();
             nextLayoutApply = 0f;
         }
@@ -125,7 +125,7 @@ namespace WaterRoad
         {
             Rect r = Win(Window.Options, new Rect(SW / 2f - 200, 120, 400, 330));
             GUILayout.BeginArea(r, GUI.skin.box);
-            GUILayout.Label("<b><color=#FFD27A>Interface</color></b>   <size=11>drag a window by its top edge, resize from its corner</size>");
+            GUILayout.Label("<b><color=#FFD27A>Interface</color></b>   <size=13>drag a window by its top edge, resize from its corner</size>");
             GUILayout.Space(4);
             float a = hudScale, b = hudAlpha, c = winScale, d = winAlpha, f = chatW, g = chatH;
             hudScale = Slider("HUD size", hudScale, 0.7f, 1.6f, $"{hudScale * 100:F0}%");

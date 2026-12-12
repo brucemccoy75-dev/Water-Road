@@ -142,6 +142,7 @@ namespace WaterRoad
             root = doc.rootVisualElement;
             root.styleSheets.Add(sheet);
             root.AddToClassList("root");
+            if (BodyFont() != null) root.style.unityFontDefinition = FontDefinition.FromFont(BodyFont());
             root.pickingMode = PickingMode.Ignore;
 
             // Unit frame
@@ -403,7 +404,7 @@ namespace WaterRoad
                 partyChars.TryGetValue(party[i], out PlayerCharacter pc);
                 if (pc != null && pc.Vitals != null)
                 {
-                    row.name.text = $"{party[i]}  <size=12>L{pc.Level.Value}</size>";
+                    row.name.text = $"{party[i]}  <size=14>L{pc.Level.Value}</size>";
                     row.hp.Set(pc.Vitals.HealthFraction, pc.Vitals.Dead.Value ? "dead" : $"{pc.Vitals.Health.Value} / {pc.Vitals.MaxHealth.Value}");
                     row.box.EnableInClassList("far", (pc.transform.position - me.transform.position).sqrMagnitude > 80f * 80f);
                 }
@@ -774,11 +775,23 @@ namespace WaterRoad
         static GUISkin skin;
 
         /// <summary>The kit's warm glass for the IMGUI windows: dark panels, sand text, gold buttons, Nunito.</summary>
+        static Font bodyFont;
+        /// <summary>The body face: Unity's built-in regular-weight sans, which reads far better
+        /// at small sizes than the variable Nunito file, which Unity draws at its thinnest weight.</summary>
+        static Font BodyFont()
+        {
+            if (bodyFont != null) return bodyFont;
+            // Unity's built-in face (a regular-weight sans). An OS font made at runtime drew no text at all in the player.
+            bodyFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (bodyFont == null) bodyFont = Resources.Load<Font>("Fonts/NunitoSans");
+            return bodyFont;
+        }
+
         static GUISkin Skin()
         {
             if (skin != null) return skin;
             skin = Object.Instantiate(GUI.skin);
-            Font body = Resources.Load<Font>("Fonts/NunitoSans");
+            Font body = BodyFont();
             if (body != null) skin.font = body;
             Texture2D Tex(Color c, Color border)
             {
@@ -799,14 +812,14 @@ namespace WaterRoad
             skin.box.normal.textColor = sand;
             skin.box.padding = new RectOffset(12, 12, 10, 10);
             skin.label.normal.textColor = sand;
-            skin.label.fontSize = 14;
+            skin.label.fontSize = 15;
             skin.button.normal.background = Tex(new Color(0.22f, 0.18f, 0.13f, 0.95f), new Color(1f, 0.82f, 0.48f, 0.45f));
             skin.button.hover.background = Tex(new Color(0.32f, 0.25f, 0.16f, 0.95f), new Color(1f, 0.82f, 0.48f, 0.9f));
             skin.button.active.background = Tex(new Color(0.42f, 0.32f, 0.18f, 1f), new Color(1f, 0.82f, 0.48f, 1f));
             skin.button.border = new RectOffset(4, 4, 4, 4);
             foreach (GUIStyleState st in new[] { skin.button.normal, skin.button.hover, skin.button.active }) st.textColor = sand;
             skin.button.hover.textColor = KitGold;
-            skin.button.fontSize = 14;
+            skin.button.fontSize = 15;
             skin.textField.normal.background = Tex(new Color(0.04f, 0.03f, 0.03f, 0.9f), new Color(1f, 0.82f, 0.48f, 0.5f));
             skin.textField.normal.textColor = sand;
             skin.textField.focused.background = skin.textField.normal.background;

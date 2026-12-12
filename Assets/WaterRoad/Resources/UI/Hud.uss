@@ -1,10 +1,10 @@
 /* Water Road HUD. Two voices: warm riverbank glass for everything human, and the cold cyan
    "system" voice (.sys) for anything the architect AI touches. Colours from the UI kit. */
 
-.root { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.root { position: absolute; left: 0; top: 0; right: 0; bottom: 0; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
 
 .glass {
-    background-color: rgba(22, 18, 16, 0.66);
+    background-color: rgba(22, 18, 16, 0.88);
     border-radius: 10px;
     border-width: 1px;
     border-color: rgba(244, 234, 216, 0.14);
@@ -12,8 +12,8 @@
 }
 .glass.creep { border-color: rgba(95, 242, 255, 0.35); }
 
-.label { color: rgb(244, 234, 216); font-size: 15px; -unity-text-align: middle-left; white-space: normal; margin: 0; padding: 0; }
-.dim { color: rgb(185, 171, 144); }
+.label { color: rgb(244, 234, 216); font-size: 16px; -unity-text-align: middle-left; white-space: normal; margin: 0; padding: 0; }
+.dim { color: rgb(222, 211, 188); }
 .gold { color: rgb(255, 210, 122); }
 .num { -unity-font-style: bold; }
 .sys { color: rgb(95, 242, 255); }
@@ -21,7 +21,7 @@
 /* ---- Bars ---- */
 .bar { height: 16px; background-color: rgba(10, 8, 7, 0.72); border-radius: 4px; overflow: hidden; margin-top: 4px; }
 .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
-.bar-text { position: absolute; left: 0; right: 0; top: 0; bottom: 0; font-size: 13px; color: rgb(244, 234, 216); -unity-text-align: middle-center; text-shadow: 0 1px 1px rgba(0,0,0,0.9); }
+.bar-text { position: absolute; left: 0; right: 0; top: 0; bottom: 0; font-size: 15px; color: rgb(244, 234, 216); -unity-text-align: middle-center; text-shadow: 0 1px 1px rgba(0,0,0,0.9); }
 .bar.thin { height: 6px; }
 .fill-health { background-color: rgb(224, 71, 60); }
 .fill-grit { background-color: rgb(240, 168, 58); }
@@ -34,23 +34,23 @@
 .portrait { width: 58px; height: 58px; border-radius: 29px; background-color: rgb(58, 46, 38); border-width: 2px; border-color: rgb(255, 210, 122); margin-right: 10px; -unity-text-align: middle-center; font-size: 28px; color: rgb(255, 210, 122); }
 .unit-body { flex-grow: 1; }
 .name { font-size: 20px; color: rgb(244, 234, 216); }
-.sub { font-size: 13px; color: rgb(185, 171, 144); }
-.state { font-size: 13px; color: rgb(185, 171, 144); -unity-font-style: italic; margin-top: 3px; }
+.sub { font-size: 15px; color: rgb(222, 211, 188); }
+.state { font-size: 15px; color: rgb(222, 211, 188); -unity-font-style: italic; margin-top: 3px; }
 
 .effects { position: absolute; left: 16px; top: 128px; flex-direction: row; }
-.chip { background-color: rgba(30, 52, 38, 0.8); border-radius: 6px; padding: 2px 7px; margin-right: 5px; font-size: 13px; color: rgb(244, 234, 216); }
+.chip { background-color: rgba(30, 52, 38, 0.8); border-radius: 6px; padding: 2px 7px; margin-right: 5px; font-size: 15px; color: rgb(244, 234, 216); }
 .chip.harm { background-color: rgba(96, 34, 26, 0.85); }
 
 /* ---- Party ---- */
 .party { position: absolute; left: 16px; top: 168px; width: 220px; }
 .member { margin-bottom: 6px; padding: 5px 8px; }
 .member.far { opacity: 0.5; }
-.member-name { font-size: 15px; color: rgb(169, 224, 122); }
+.member-name { font-size: 16px; color: rgb(169, 224, 122); }
 
 /* ---- Target ---- */
 .target { position: absolute; top: 16px; left: 50%; width: 380px; translate: -190px 0; }
 .target-name { font-size: 20px; -unity-text-align: middle-center; }
-.target-sub { font-size: 13px; color: rgb(185, 171, 144); -unity-text-align: middle-center; margin-top: 3px; }
+.target-sub { font-size: 15px; color: rgb(222, 211, 188); -unity-text-align: middle-center; margin-top: 3px; }
 .cast { margin-top: 6px; }
 
 /* ---- Minimap and tracker ---- */
@@ -64,15 +64,15 @@
 .pip.foe { background-color: rgb(224, 71, 60); width: 6px; height: 6px; translate: -3px -3px; }
 .pip.ally { background-color: rgb(169, 224, 122); }
 .pip.tgt { background-color: rgb(255, 210, 122); width: 10px; height: 10px; border-radius: 5px; translate: -5px -5px; }
-.compass { position: absolute; font-size: 13px; color: rgb(244, 234, 216); -unity-font-style: bold; }
-.clock { font-size: 13px; color: rgb(185, 171, 144); margin-top: 4px; }
+.compass { position: absolute; font-size: 15px; color: rgb(244, 234, 216); -unity-font-style: bold; }
+.clock { font-size: 15px; color: rgb(222, 211, 188); margin-top: 4px; }
 
 .tracker { position: absolute; right: 16px; top: 270px; width: 300px; }
-.tracker-head { font-size: 15px; color: rgb(214, 180, 255); margin-bottom: 4px; }
+.tracker-head { font-size: 16px; color: rgb(214, 180, 255); margin-bottom: 4px; }
 .quest-title, .quest-step, .quest-hint, .msg, .toast, .target-sub, .state { white-space: normal; }
 .quest-title { font-size: 16px; color: rgb(255, 210, 122); margin-top: 4px; }
-.quest-step { font-size: 14px; color: rgb(244, 234, 216); }
-.quest-hint { font-size: 13px; color: rgb(156, 195, 217); -unity-font-style: italic; }
+.quest-step { font-size: 16px; color: rgb(244, 234, 216); }
+.quest-hint { font-size: 15px; color: rgb(178, 216, 238); -unity-font-style: italic; }
 .suspicion { margin-top: 8px; }
 
 /* ---- Hotbar ---- */
@@ -80,8 +80,8 @@
 .slot { width: 60px; height: 60px; margin: 0 3px; background-color: rgba(10, 8, 7, 0.7); border-radius: 8px; border-width: 1px; border-color: rgba(244, 234, 216, 0.18); overflow: hidden; }
 .slot:hover { border-color: rgb(255, 210, 122); }
 .slot-face { position: absolute; left: 0; right: 0; top: 4px; bottom: 14px; font-size: 24px; -unity-text-align: middle-center; -unity-font-style: bold; }
-.slot-name { position: absolute; left: 3px; right: 3px; bottom: 2px; font-size: 11px; color: rgb(244, 234, 216); -unity-text-align: lower-center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.slot-key { position: absolute; left: 4px; top: 2px; font-size: 12px; color: rgb(185, 171, 144); }
+.slot-name { position: absolute; left: 3px; right: 3px; bottom: 2px; font-size: 14px; color: rgb(244, 234, 216); -unity-text-align: lower-center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot-key { position: absolute; left: 4px; top: 2px; font-size: 14px; color: rgb(222, 211, 188); }
 .slot-cd { position: absolute; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.6); }
 .slot-cdtext { position: absolute; left: 0; right: 0; top: 0; bottom: 0; font-size: 22px; color: rgb(244, 234, 216); -unity-text-align: middle-center; }
 .slot.poor .slot-face { opacity: 0.35; }
@@ -90,11 +90,11 @@
 /* ---- Chat ---- */
 .chat { position: absolute; left: 16px; bottom: 34px; width: 470px; height: 230px; padding: 0; }
 .tabs { flex-direction: row; padding: 4px 6px 0 6px; }
-.tab { font-size: 14px; color: rgb(185, 171, 144); padding: 2px 10px; margin-right: 2px; border-radius: 6px 6px 0 0; background-color: rgba(0,0,0,0); border-width: 0; }
+.tab { font-size: 16px; color: rgb(222, 211, 188); padding: 2px 10px; margin-right: 2px; border-radius: 6px 6px 0 0; background-color: rgba(0,0,0,0); border-width: 0; }
 .tab.on { color: rgb(255, 210, 122); background-color: rgba(255, 210, 122, 0.12); }
 .chat-scroll { flex-grow: 1; padding: 4px 8px; }
-.msg { font-size: 14px; color: rgb(244, 234, 216); white-space: normal; margin-bottom: 1px; }
-.chat-input { margin: 2px 6px 6px 6px; height: 26px; font-size: 14px; }
+.msg { font-size: 16px; color: rgb(244, 234, 216); white-space: normal; margin-bottom: 1px; }
+.chat-input { margin: 2px 6px 6px 6px; height: 26px; font-size: 16px; }
 .chat-input > .unity-text-field__input { background-color: rgba(10, 8, 7, 0.8); border-color: rgba(255, 210, 122, 0.5); color: rgb(244, 234, 216); border-radius: 5px; }
 
 /* ---- Centre ---- */
@@ -108,12 +108,12 @@
 .zone-title { position: absolute; left: 0; right: 0; top: 24%; font-size: 46px; -unity-text-align: middle-center; color: rgb(255, 210, 122); text-shadow: 0 2px 6px rgba(0,0,0,0.85); letter-spacing: 4px; }
 .zone-sub { position: absolute; left: 0; right: 0; top: 33%; font-size: 18px; -unity-text-align: middle-center; color: rgb(244, 234, 216); text-shadow: 0 2px 4px rgba(0,0,0,0.85); }
 
-.help { position: absolute; left: 0; right: 0; bottom: 8px; font-size: 13px; color: rgba(244, 234, 216, 0.6); -unity-text-align: middle-center; }
+.help { position: absolute; left: 0; right: 0; bottom: 8px; font-size: 15px; color: rgba(244, 234, 216, 0.9); -unity-text-align: middle-center; }
 
 /* ---- Nameplates ---- */
 .plate { position: absolute; width: 220px; translate: -110px -100%; align-items: center; }
-.plate-name { font-size: 15px; -unity-text-align: middle-center; text-shadow: 0 1px 2px rgba(0,0,0,0.95); }
-.plate-sub { font-size: 12px; color: rgb(185, 171, 144); -unity-text-align: middle-center; text-shadow: 0 1px 2px rgba(0,0,0,0.95); }
+.plate-name { font-size: 16px; -unity-text-align: middle-center; text-shadow: 0 1px 2px rgba(0,0,0,0.95); }
+.plate-sub { font-size: 14px; color: rgb(222, 211, 188); -unity-text-align: middle-center; text-shadow: 0 1px 2px rgba(0,0,0,0.95); }
 .plate-bar { width: 90px; height: 5px; margin-top: 2px; }
 .plate.tgt .plate-name { color: rgb(255, 210, 122); }
 
@@ -124,12 +124,11 @@
 .glitch { translate: 3px -1px; }
 
 /* ---- Fonts (SIL OFL, Resources/Fonts) ---- */
-.root, .label, .msg, .quest-step, .quest-hint, .toast, .prompt-text, .chat-input { -unity-font: resource("Fonts/NunitoSans"); }
+/* Body text inherits the font Hud.Modern sets on the root (a semibold system face; the variable Nunito file renders too thin). */
 .name, .sub, .num, .bar-text, .slot-face, .slot-name, .slot-key, .slot-cdtext, .target-name, .target-sub, .tab, .key, .compass,
 .clock, .tracker-head, .quest-title, .member-name, .plate-name, .plate-sub, .chip, .float, .help, .state, .portrait, .zone { -unity-font: resource("Fonts/BarlowCondensed-SemiBold"); }
 .zone-title, .zone { -unity-font: resource("Fonts/Cinzel"); }
 .sys, .sys .prompt-text, .msg.sys { -unity-font: resource("Fonts/ChakraPetch-Medium"); color: rgb(95, 242, 255); }
 
 .stale { position: absolute; left: 50%; top: 110px; width: 900px; translate: -450px 0; padding: 10px 16px; font-size: 18px; white-space: normal;
-    -unity-text-align: middle-center; color: rgb(255, 232, 200); background-color: rgba(120, 30, 22, 0.9); border-radius: 8px;
-    -unity-font: resource("Fonts/NunitoSans"); }
+    -unity-text-align: middle-center; color: rgb(255, 232, 200); background-color: rgba(120, 30, 22, 0.9); border-radius: 8px; }

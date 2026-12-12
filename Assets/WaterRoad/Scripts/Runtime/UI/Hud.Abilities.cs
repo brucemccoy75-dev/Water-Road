@@ -140,8 +140,8 @@ namespace WaterRoad
             float x0 = Screen.width / 2f - w / 2f, y = Screen.height - size - 34;
             Covers(new Rect(x0, y, w, size));
             var face = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 18, fontStyle = FontStyle.Bold };
-            var small = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerCenter, fontSize = 9, wordWrap = false, clipping = TextClipping.Clip };
-            var key = new GUIStyle(GUI.skin.label) { fontSize = 10 };
+            var small = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerCenter, fontSize = 13, wordWrap = false, clipping = TextClipping.Clip };
+            var key = new GUIStyle(GUI.skin.label) { fontSize = 13 };
             int energy = me.Vitals != null ? me.Vitals.Energy.Value : 0, maxE = me.Vitals != null ? me.Vitals.MaxEnergy.Value : 1;
             for (int i = 0; i < 6; i++)
             {
@@ -216,7 +216,7 @@ namespace WaterRoad
                     PlayerActions.Local?.CmdSetHotbar(slot, d.id);
                     pickingSlot = -1;
                 }
-                GUILayout.Label($"<size=11>{Mathf.RoundToInt(d.cost * 100)}%, {(d.readying > 0 ? d.readying + " s" : "instant")}, {d.cooldown} s cd. {d.description}</size>");
+                GUILayout.Label($"<size=13>{Mathf.RoundToInt(d.cost * 100)}%, {(d.readying > 0 ? d.readying + " s" : "instant")}, {d.cooldown} s cd. {d.description}</size>");
                 GUILayout.EndHorizontal();
             }
             GUILayout.BeginHorizontal();
@@ -224,7 +224,7 @@ namespace WaterRoad
                 if (GUILayout.Button(pickingSlot == i ? $"[{i + 1}]" : $"Slot {i + 1}")) pickingSlot = pickingSlot == i ? -1 : i;
             GUILayout.EndHorizontal();
             if (pickingSlot >= 0 && GUILayout.Button($"Clear slot {pickingSlot + 1}")) { PlayerActions.Local?.CmdSetHotbar(pickingSlot, ""); pickingSlot = -1; }
-            GUILayout.Label("<size=11>Ranks are trained in the village: the Builder for Building, the Tinkerer for Electronics. Each level gives one point.</size>");
+            GUILayout.Label("<size=13>Ranks are trained in the village: the Builder for Building, the Tinkerer for Electronics. Each level gives one point.</size>");
             if (GUILayout.Button("Close (K)")) Close(Window.Expertise);
             GUILayout.EndArea();
         }
@@ -258,6 +258,10 @@ namespace WaterRoad
                 case "fightwith":   // fightwith <enemy id> <seconds> <ability,ability...>: auto-attack plus abilities off cooldown
                     botAbilities = p.Length > 3 ? p[3].Split(',') : new string[0];
                     e = BotFight(p.Length > 1 ? p[1] : null, p.Length > 2 && float.TryParse(p[2], out float s) ? s : 60f);
+                    return;
+                case "hover":
+                    BotHover = p.Length > 1 ? p[1] : null;
+                    e = Pause(0.3f);
                     return;
                 case "window":
                     if (p.Length > 1 && System.Enum.TryParse(p[1], true, out Window w)) Show(w);

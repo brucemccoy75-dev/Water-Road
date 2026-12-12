@@ -155,7 +155,7 @@ namespace WaterRoad
             GUI.Label(new Rect(box.x, box.y + 4, box.width, 20), $"{name}  (level {lvl})", title);
             string state = c.Vitals.Dead.Value ? "dead" : $"{Mathf.CeilToInt(c.Vitals.HealthFraction * 100)}%";
             Bar(new Rect(box.x + 10, box.y + 28, box.width - 20, 16), c.Vitals.HealthFraction, DangerRed, state);
-            var small = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 11 };
+            var small = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 13 };
             small.normal.textColor = new Color(0.85f, 0.87f, 0.82f);
             Combatant mine = LocalCombatant;
             string fx = c.Fx != null ? string.Join(", ", c.Fx.All().Where(e => e.Id != EffectIds.Readying).Select(e => EffectIds.Name(e.Id))) : "";

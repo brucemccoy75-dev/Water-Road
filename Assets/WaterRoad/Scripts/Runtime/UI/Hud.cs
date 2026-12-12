@@ -209,7 +209,7 @@ namespace WaterRoad
         {
             Fill(r, new Color(0.1f, 0.1f, 0.12f, 0.75f));
             Fill(new Rect(r.x + 1, r.y + 1, (r.width - 2) * Mathf.Clamp01(frac), r.height - 2), c);
-            var style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 11, fontStyle = FontStyle.Bold };
+            var style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 13, fontStyle = FontStyle.Bold };
             style.normal.textColor = new Color(0.08f, 0.08f, 0.1f, 0.9f);
             GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), label, style);
             style.normal.textColor = FogWhite;
@@ -292,7 +292,7 @@ namespace WaterRoad
             float w = 460, h = 170;
             Rect box = new Rect(12, Screen.height - h - 44, w, h);
             Fill(box, new Color(0.08f, 0.08f, 0.1f, 0.45f));
-            var style = new GUIStyle(GUI.skin.label) { fontSize = 12, wordWrap = true, richText = false };
+            var style = new GUIStyle(GUI.skin.label) { fontSize = 13, wordWrap = true, richText = false };
             float y = box.yMax - 4;
             for (int i = chat.Count - 1; i >= 0 && y > box.y + 4; i--)
             {
@@ -329,7 +329,7 @@ namespace WaterRoad
             else
             {
                 Typing = TypingInWindow;
-                var hint = new GUIStyle(GUI.skin.label) { fontSize = 11 };
+                var hint = new GUIStyle(GUI.skin.label) { fontSize = 13 };
                 hint.normal.textColor = new Color(0.8f, 0.82f, 0.78f, 0.8f);
                 GUI.Label(line, HelpLine, hint);
             }

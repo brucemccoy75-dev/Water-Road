@@ -17,11 +17,13 @@ namespace WaterRoad
         struct Cell { public Rect rect; public string slot; public ItemDef def; public int count; }
         readonly List<Cell> cells = new List<Cell>();
         string pressSlot, lastClickSlot;
+        /// <summary>Test scripts ("hover bag1"): show this slot's tooltip without a mouse.</summary>
+        public static string BotHover;
         Vector2 pressAt;
         bool dragging;
         float lastClickTime;
 
-        static readonly Color BagSand = new Color(0.96f, 0.92f, 0.85f), Muted = new Color(0.96f, 0.92f, 0.85f, 0.45f), Cyan = new Color(0.37f, 0.95f, 1f);
+        static readonly Color BagSand = new Color(0.96f, 0.92f, 0.85f), Muted = new Color(0.87f, 0.83f, 0.74f, 1f), Cyan = new Color(0.37f, 0.95f, 1f);
         static readonly Color HudGold = new Color(1f, 0.82f, 0.48f);
 
         static bool FitsSocket(ItemDef d, string eqSlot) =>
@@ -36,7 +38,7 @@ namespace WaterRoad
             cells.Clear();
             GUI.Box(r, GUIContent.none);
             var title = new GUIStyle(GUI.skin.label) { richText = true };
-            GUI.Label(new Rect(r.x + 12, r.y + 4, r.width - 120, 22), $"<b><color=#FFD27A>Gear and bag</color></b>   <size=11>{me.CharacterName.Value}, level {me.Level.Value}   bag {v.bag.Count}/24</size>", title);
+            GUI.Label(new Rect(r.x + 12, r.y + 4, r.width - 120, 22), $"<b><color=#FFD27A>Gear and bag</color></b>   <size=13>{me.CharacterName.Value}, level {me.Level.Value}   bag {v.bag.Count}/24</size>", title);
             if (GUI.Button(new Rect(r.xMax - 86, r.y + 4, 78, 22), "Close (I)")) Close(Window.Bag);
 
             const float foot = 62f;
@@ -63,7 +65,7 @@ namespace WaterRoad
 
             // Totals under the figure's feet
             Combatant mine = LocalCombatant;
-            var small = new GUIStyle(GUI.skin.label) { fontSize = 11, alignment = TextAnchor.LowerCenter, richText = true, wordWrap = true };
+            var small = new GUIStyle(GUI.skin.label) { fontSize = 13, alignment = TextAnchor.LowerCenter, richText = true, wordWrap = true };
             small.normal.textColor = Muted;
             ItemDef wpn = gd.Item(v.equipped.FirstOrDefault(x => x.slot == "eq:MainHand").item);
             int armour = v.equipped.Sum(x => gd.Item(x.item) != null ? gd.Item(x.item).armour : 0);
@@ -111,7 +113,7 @@ namespace WaterRoad
             GUILayout.BeginArea(footR);
             if (sel.def != null)
             {
-                GUILayout.Label($"<b>{sel.def.displayName}</b>{(sel.count > 1 ? $" x{sel.count}" : "")}   <size=11>{KindLine(sel.def)}</size>");
+                GUILayout.Label($"<b>{sel.def.displayName}</b>{(sel.count > 1 ? $" x{sel.count}" : "")}   <size=13>{KindLine(sel.def)}</size>");
                 GUILayout.BeginHorizontal();
                 if (sel.slot.StartsWith("eq:"))
                 {
@@ -132,7 +134,7 @@ namespace WaterRoad
                 }
                 GUILayout.EndHorizontal();
             }
-            else GUILayout.Label("<size=12>Drag an item onto a socket to wear it, or onto a bag slot to move it or take it off.\nRight-click or double-click to wear, use or take off. Click to select.</size>");
+            else GUILayout.Label("<size=14>Drag an item onto a socket to wear it, or onto a bag slot to move it or take it off.\nRight-click or double-click to wear, use or take off. Click to select.</size>");
             GUILayout.EndArea();
 
             // ---- On top: the dragged item, or the tooltip ----
@@ -142,6 +144,11 @@ namespace WaterRoad
                 Tile(new Rect(e.mousePosition.x - d / 2, e.mousePosition.y - d / 2, d, d), held, 0, 0.9f);
             }
             else if (over.def != null && pressSlot == null) Tooltip(v, gd, over, e.mousePosition);
+            else if (BotHover != null)
+            {
+                Cell h = cells.FirstOrDefault(x => x.slot == BotHover);   // test scripts: show a slot's tooltip
+                if (h.def != null) Tooltip(v, gd, h, h.rect.center);
+            }
         }
 
         Cell Find(PlayerView v, GameData gd, string slot)
@@ -191,7 +198,7 @@ namespace WaterRoad
             if (d != null && !(dragging && pressSlot == slot)) Tile(at, d, count, 1f);
             else if (emptyLabel != null)
             {
-                var st = new GUIStyle(GUI.skin.label) { fontSize = at.width < 44 ? 9 : 10, alignment = TextAnchor.MiddleCenter, wordWrap = true };
+                var st = new GUIStyle(GUI.skin.label) { fontSize = at.width < 44 ? 11 : 12, alignment = TextAnchor.MiddleCenter, wordWrap = true };
                 st.normal.textColor = Muted;
                 GUI.Label(at, emptyLabel, st);
             }
@@ -210,13 +217,13 @@ namespace WaterRoad
             GUI.Label(new Rect(at.x, at.y + (roomy ? 4 : 0), at.width, at.height), Short(d.displayName), big);
             if (roomy)
             {
-                var nm = new GUIStyle(GUI.skin.label) { fontSize = 10, alignment = TextAnchor.LowerCenter, wordWrap = true, clipping = TextClipping.Clip };
+                var nm = new GUIStyle(GUI.skin.label) { fontSize = 13, alignment = TextAnchor.LowerCenter, wordWrap = true, clipping = TextClipping.Clip };
                 nm.normal.textColor = new Color(0.96f, 0.92f, 0.85f, 0.92f * alpha);
                 GUI.Label(new Rect(at.x + 3, at.y + at.height * 0.42f, at.width - 6, at.height * 0.58f - 4), d.displayName, nm);
             }
             if (count > 1)
             {
-                var n = new GUIStyle(GUI.skin.label) { fontSize = 11, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperRight };
+                var n = new GUIStyle(GUI.skin.label) { fontSize = 13, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperRight };
                 n.normal.textColor = HudGold;
                 GUI.Label(new Rect(at.x, at.y + 3, at.width - 5, 16), count.ToString(), n);
             }
@@ -255,15 +262,15 @@ namespace WaterRoad
             return kind;
         }
 
-        static string Signed(float n, string unit) => $"<color={(n > 0 ? "#A9E07A" : "#E0473C")}>{(n > 0 ? "+" : "")}{n:0.#} {unit}</color>";
+        static string Signed(float n, string unit) => $"<color={(n > 0 ? "#A9E07A" : "#FF8370")}>{(n > 0 ? "+" : "")}{n:0.#} {unit}</color>";
 
         /// <summary>Everything about an item, for the tooltip: what it is, its numbers, how it compares with what is worn, how to use it.</summary>
         string TooltipText(PlayerView v, GameData gd, Cell c)
         {
             ItemDef d = c.def;
             var sb = new StringBuilder();
-            sb.Append($"<size=15><b><color={(d.rare ? "#5FF2FF" : "#FFD27A")}>{d.displayName}</color></b></size>{(c.count > 1 ? $"  x{c.count}" : "")}\n");
-            sb.Append($"<size=11><color=#F4EAD8AA>{KindLine(d)}{(d.rare ? "  ·  <color=#5FF2FF>rare</color>" : "")}</color></size>\n");
+            sb.Append($"<size=18><b><color={(d.rare ? "#5FF2FF" : "#FFD27A")}>{d.displayName}</color></b></size>{(c.count > 1 ? $"  x{c.count}" : "")}\n");
+            sb.Append($"<size=13><color=#D8CCB4>{KindLine(d)}{(d.rare ? "  ·  <color=#5FF2FF>rare</color>" : "")}</color></size>\n");
             if (d.damageMax > 0)
             {
                 string type = d.damageType == DamageType.Physical ? "" : d.damageType.ToString().ToLower() + " ";
@@ -276,7 +283,7 @@ namespace WaterRoad
             if (d.resistFire > 0) sb.Append($"\n+{d.resistFire} fire resistance");
             if (d.resistPoison > 0) sb.Append($"\n+{d.resistPoison} poison resistance");
             if (d.resistNanite > 0) sb.Append($"\n+{d.resistNanite} nanite resistance");
-            for (int i = 0; i < 6; i++) if (d.stats[i] != 0) sb.Append($"\n<color={(d.stats[i] > 0 ? "#A9E07A" : "#E0473C")}>{(d.stats[i] > 0 ? "+" : "")}{d.stats[i]} {Stats.Names[i]}</color>");
+            for (int i = 0; i < 6; i++) if (d.stats[i] != 0) sb.Append($"\n<color={(d.stats[i] > 0 ? "#A9E07A" : "#FF8370")}>{(d.stats[i] > 0 ? "+" : "")}{d.stats[i]} {Stats.Names[i]}</color>");
             if (!string.IsNullOrEmpty(d.useEffect) && d.kind != ItemKind.Placeable)
             {
                 string name = EffectIds.Name(d.useEffect);
@@ -289,7 +296,7 @@ namespace WaterRoad
             {
                 string eq = d.slot == EquipSlot.Ring ? "eq:Ring1" : "eq:" + d.slot;
                 ItemDef worn = gd.Item(v.equipped.FirstOrDefault(x => x.slot == eq).item);
-                if (worn == null) sb.Append($"\n\n<size=11><color=#F4EAD8AA>Nothing worn on your {SlotName(d.slot.ToString()).ToLower()}.</color></size>");
+                if (worn == null) sb.Append($"\n\n<size=13><color=#D8CCB4>Nothing worn on your {SlotName(d.slot.ToString()).ToLower()}.</color></size>");
                 else if (worn != d)
                 {
                     var diff = new List<string>();
@@ -297,34 +304,34 @@ namespace WaterRoad
                     if (d.armour != worn.armour) diff.Add(Signed(d.armour - worn.armour, "armour"));
                     if (d.block != worn.block) diff.Add(Signed((d.block - worn.block) * 100f, "% block"));
                     for (int i = 0; i < 6; i++) if (d.stats[i] != worn.stats[i]) diff.Add(Signed(d.stats[i] - worn.stats[i], Stats.Names[i]));
-                    sb.Append($"\n\n<size=11><color=#F4EAD8AA>Instead of your {worn.displayName.ToLower()}:</color> {(diff.Count > 0 ? string.Join(", ", diff) : "no difference in numbers")}</size>");
+                    sb.Append($"\n\n<size=13><color=#D8CCB4>Instead of your {worn.displayName.ToLower()}:</color> {(diff.Count > 0 ? string.Join(", ", diff) : "no difference in numbers")}</size>");
                 }
             }
-            if (!string.IsNullOrEmpty(d.description)) sb.Append($"\n\n<i><color=#F4EAD8CC>{d.description}</color></i>");
+            if (!string.IsNullOrEmpty(d.description)) sb.Append($"\n\n<i><color=#EADFC8>{d.description}</color></i>");
             int total = v.Count(d.id);
             string how = c.slot.StartsWith("eq:") ? "Right-click or drag to the bag to take off."
                 : d.Equippable ? "Right-click to wear, or drag onto its socket."
                 : d.kind == ItemKind.Material ? "A material for crafting (B)."
                 : d.kind == ItemKind.Quest ? "Part of something in your Discovery Log."
                 : d.kind == ItemKind.Curious ? "Right-click to examine." : "Right-click to use.";
-            sb.Append($"\n\n<size=11><color=#F4EAD8AA>{how}{(total > c.count && d.Stackable ? $"  You carry {total}." : "")}</color></size>");
+            sb.Append($"\n\n<size=13><color=#D8CCB4>{how}{(total > c.count && d.Stackable ? $"  You carry {total}." : "")}</color></size>");
             return sb.ToString();
         }
 
         void Tooltip(PlayerView v, GameData gd, Cell c, Vector2 mouse)
         {
             if (Event.current.type != EventType.Repaint) return;
-            var st = new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true, fontSize = 13, padding = new RectOffset(0, 0, 0, 0) };
+            var st = new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true, fontSize = 15, padding = new RectOffset(0, 0, 0, 0) };
             st.normal.textColor = BagSand;
             string text = TooltipText(v, gd, c);
-            const float w = 300f;
+            const float w = 360f;
             float h = st.CalcHeight(new GUIContent(text), w - 24f) + 20f;
             float x = mouse.x + 18f, y = mouse.y + 14f;
             if (x + w > SW - 6f) x = mouse.x - w - 12f;
             if (y + h > SH - 6f) y = Mathf.Max(6f, SH - 6f - h);
             Rect box = new Rect(x, y, w, h);
             Fill(box, c.def.rare ? new Color(0.37f, 0.95f, 1f, 0.7f) : new Color(1f, 0.82f, 0.48f, 0.55f));
-            Fill(new Rect(box.x + 1, box.y + 1, box.width - 2, box.height - 2), new Color(0.07f, 0.055f, 0.05f, 0.97f));
+            Fill(new Rect(box.x + 1, box.y + 1, box.width - 2, box.height - 2), new Color(0.07f, 0.055f, 0.05f, 1f));
             GUI.Label(new Rect(box.x + 12, box.y + 10, w - 24f, h - 20f), text, st);
         }
     }
