@@ -186,9 +186,7 @@ namespace WaterRoad
         {
             PlayerView v = PlayerView.Current;
             GameData gd = GameData.Get();
-            Rect r = new Rect(20, 180, 380, Mathf.Min(Screen.height - 260, 470));
-            Covers(r);
-            Fill(r, new Color(0.07f, 0.08f, 0.09f, 0.88f));
+            Rect r = Win(Window.Expertise, new Rect(20, 180, 380, Mathf.Min(SH - 260, 470)));
             GUILayout.BeginArea(r, GUI.skin.box);
             GUILayout.Label($"<b>Expertise</b>   {v.expertisePoints} point{(v.expertisePoints == 1 ? "" : "s")} to spend at a trainer");
             foreach (PlayerView.Rank rk in v.ranks)
@@ -226,9 +224,7 @@ namespace WaterRoad
 
         void DrawDialog()
         {
-            Rect r = new Rect(Screen.width / 2f - 260, Screen.height * 0.18f, 520, Mathf.Min(420, Screen.height * 0.6f));
-            Covers(r);
-            Fill(r, new Color(0.07f, 0.08f, 0.09f, 0.92f));
+            Rect r = Win(Window.Dialog, new Rect(SW / 2f - 260, SH * 0.18f, 520, Mathf.Min(420, SH * 0.6f)));
             GUILayout.BeginArea(r, GUI.skin.box);
             GUILayout.Label($"<b><color=#E2B65A>{dialogSpeaker}</color></b>");
             dialogScroll = GUILayout.BeginScrollView(dialogScroll);

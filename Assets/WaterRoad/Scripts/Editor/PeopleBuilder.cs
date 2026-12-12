@@ -83,7 +83,7 @@ namespace WaterRoad.EditorTools
             string path = Res + "/Person.controller";
             AssetDatabase.DeleteAsset(path);
             var ctrl = AnimatorController.CreateAnimatorControllerAtPath(path);
-            foreach (string f in new[] { "Speed", "MoveRate" }) ctrl.AddParameter(f, AnimatorControllerParameterType.Float);
+            foreach (string f in new[] { "Speed", "MoveRate", "VSpeed" }) ctrl.AddParameter(f, AnimatorControllerParameterType.Float);
             foreach (string b in new[] { "Grounded", "Sit", "Dead", "Gathering" }) ctrl.AddParameter(b, AnimatorControllerParameterType.Bool);
             ctrl.AddParameter("Variant", AnimatorControllerParameterType.Int);
             foreach (string t in new[] { "Swing", "Punch", "Shoot", "Cast", "CastAll", "Hit" }) ctrl.AddParameter(t, AnimatorControllerParameterType.Trigger);
@@ -113,8 +113,17 @@ namespace WaterRoad.EditorTools
 
             AnimatorState jump = State(sm, "Jump", Male + "Movement/Jump/HumanM@Jump01.fbx", 300, 120);
             AnimatorState fall = State(sm, "Fall", Male + "Movement/Jump/HumanM@Fall01.fbx", 550, 120);
-            To(move, jump, 0.1f).AddCondition(AnimatorConditionMode.IfNot, 0, "Grounded");
-            To(jump, fall, 0.15f, 0.8f);
+            // Rising off the ground is a jump (entered a little way into the clip, past its wind-up, since
+            // the body is already in the air); stepping off a ledge is a fall. The jump hands over to the
+            // fall at the top of the arc, by vertical speed, so there is no hitch waiting for the clip to end.
+            var up = To(move, jump, 0.08f);
+            up.AddCondition(AnimatorConditionMode.IfNot, 0, "Grounded");
+            up.AddCondition(AnimatorConditionMode.Greater, 1f, "VSpeed");
+            up.offset = 0.2f;
+            var off = To(move, fall, 0.2f);
+            off.AddCondition(AnimatorConditionMode.IfNot, 0, "Grounded");
+            off.AddCondition(AnimatorConditionMode.Less, 1.01f, "VSpeed");
+            To(jump, fall, 0.25f).AddCondition(AnimatorConditionMode.Less, 0.5f, "VSpeed");
             To(jump, move, 0.12f).AddCondition(AnimatorConditionMode.If, 0, "Grounded");
             To(fall, move, 0.12f).AddCondition(AnimatorConditionMode.If, 0, "Grounded");
 

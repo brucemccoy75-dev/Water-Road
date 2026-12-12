@@ -16,9 +16,9 @@ namespace WaterRoad
     /// </summary>
     public sealed partial class Hud
     {
-        const string HelpLine = "Tab target  Q attack  1-6 hotbar  E use  X sit  C character  I bag  K expertise  L log  Enter chat  F11 full screen";
+        const string HelpLine = "Tab target  Q attack  1-6 hotbar  E use  X sit  C character  I bag  K expertise  L log  O interface  Enter chat  F11 full screen";
 
-        public enum Window { Character, Bag, Expertise, Log, Craft, Dialog }
+        public enum Window { Character, Bag, Expertise, Log, Craft, Dialog, Options }
         static readonly List<Window> open = new List<Window>();
         static Hud instance;
 
@@ -72,6 +72,7 @@ namespace WaterRoad
                 if (me != null) act.CmdAutoAttack(!me.Attacking.Value);
             }
             if (kb.cKey.wasPressedThisFrame) Toggle(Window.Character);
+            if (kb.oKey.wasPressedThisFrame) Toggle(Window.Options);
             KeysMore(kb);
 
             Mouse mouse = Mouse.current;
@@ -133,6 +134,7 @@ namespace WaterRoad
         {
             if (!Modern) DrawTarget(me);
             if (IsOpen(Window.Character)) DrawCharacter(me);
+            if (IsOpen(Window.Options)) DrawOptions();
             DrawMore(me);
         }
 
@@ -165,9 +167,7 @@ namespace WaterRoad
 
         void DrawCharacter(PlayerCharacter me)
         {
-            Rect r = new Rect(Screen.width - 330, 90, 310, 300);
-            Covers(r);
-            Fill(r, new Color(0.07f, 0.08f, 0.09f, 0.88f));
+            Rect r = Win(Window.Character, new Rect(SW - 330, 90, 310, 300));
             GUILayout.BeginArea(r, GUI.skin.box);
             GUILayout.Label($"<b>{me.CharacterName.Value}</b>, level {me.Level.Value} {EraName(me.Era.Value)}");
             GUILayout.Label($"XP {me.Xp.Value} / {Rules.XpToNext(me.Level.Value)}");

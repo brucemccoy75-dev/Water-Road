@@ -105,9 +105,7 @@ namespace WaterRoad
         void DrawLog()
         {
             PlayerView v = PlayerView.Current;
-            Rect r = new Rect(Screen.width / 2f - 300, 70, 600, Mathf.Min(Screen.height - 160, 560));
-            Covers(r);
-            Fill(r, new Color(0.07f, 0.08f, 0.09f, 0.93f));
+            Rect r = Win(Window.Log, new Rect(SW / 2f - 300, 70, 600, Mathf.Min(SH - 160, 560)));
             GUILayout.BeginArea(r, GUI.skin.box);
             GUILayout.Label("<b><color=#E2B65A>Discovery Log</color></b>");
             logScroll = GUILayout.BeginScrollView(logScroll);

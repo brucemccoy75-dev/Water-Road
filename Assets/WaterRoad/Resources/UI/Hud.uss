@@ -129,3 +129,7 @@
 .clock, .tracker-head, .quest-title, .member-name, .plate-name, .plate-sub, .chip, .float, .help, .state, .portrait, .zone { -unity-font: resource("Fonts/BarlowCondensed-SemiBold"); }
 .zone-title, .zone { -unity-font: resource("Fonts/Cinzel"); }
 .sys, .sys .prompt-text, .msg.sys { -unity-font: resource("Fonts/ChakraPetch-Medium"); color: rgb(95, 242, 255); }
+
+.stale { position: absolute; left: 50%; top: 110px; width: 900px; translate: -450px 0; padding: 10px 16px; font-size: 18px; white-space: normal;
+    -unity-text-align: middle-center; color: rgb(255, 232, 200); background-color: rgba(120, 30, 22, 0.9); border-radius: 8px;
+    -unity-font: resource("Fonts/NunitoSans"); }

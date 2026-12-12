@@ -209,7 +209,7 @@ namespace WaterRoad
             readyBar = new HBar(readyBox, "fill-cast");
 
             // Chat
-            var chatBox = E(root, "chat glass", PickingMode.Position);
+            chatBox = E(root, "chat glass", PickingMode.Position);
             var tabRow = E(chatBox, "tabs", PickingMode.Position);
             string[] names = { "All", "Talk", "Combat", "Story" };
             for (int i = 0; i < names.Length; i++)
@@ -321,6 +321,8 @@ namespace WaterRoad
                 PointerOverHud = hit != null && hit != root;
             }
 
+            ApplyLayout();
+            CheckBuild();
             creep = Mathf.Clamp01(PlayerView.Current.suspicion / 12f);
             UpdateUnit(me);
             UpdateParty(me);
@@ -791,7 +793,7 @@ namespace WaterRoad
                 return t;
             }
             Color sand = Sand, dim = new Color32(0xB9, 0xAB, 0x90, 255);
-            skin.box.normal.background = Tex(new Color(0.086f, 0.07f, 0.063f, 0.86f), new Color(0.96f, 0.92f, 0.85f, 0.16f));
+            skin.box.normal.background = Tex(new Color(0f, 0f, 0f, 0f), new Color(0.96f, 0.92f, 0.85f, 0.22f));   // Win() paints the panel
             skin.box.border = new RectOffset(4, 4, 4, 4);
             skin.box.normal.textColor = sand;
             skin.box.padding = new RectOffset(12, 12, 10, 10);

@@ -30,6 +30,10 @@ namespace WaterRoad.Data
         public float nextDawn;                 // seconds until the next dawn
         public bool introSeen = true;
         public int suspicion;
+        /// <summary>Bump when the server and the client must come from the same build (the world layout,
+        /// the gather flow...). A client that hears another number from its server says so on screen.</summary>
+        public const int Build = 2;
+        public int build;
         public List<string> party = new List<string>();   // the other members of this player's group
         public float receivedAt;               // client time it arrived (for the timers above)
 

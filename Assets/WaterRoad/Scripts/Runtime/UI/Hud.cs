@@ -55,6 +55,7 @@ namespace WaterRoad
             PlayerActions.Flash += OnDied;
             AwakeWindows();
             if (mapTexture != null) MapTexture = mapTexture;
+            LoadLayout();
             BuildModern();
         }
 
@@ -169,7 +170,12 @@ namespace WaterRoad
                     DrawPrompt(me);
                     DrawChat();
                 }
+                // The windows are drawn at the player's size (and follow the screen's height).
+                Matrix4x4 old = GUI.matrix;
+                float gs = Modern ? GuiScale : 1f;
+                if (Modern) GUI.matrix = Matrix4x4.Scale(new Vector3(gs, gs, 1f));
                 DrawGame(me);
+                GUI.matrix = old;
                 if (!Modern) DrawToast();
             }
             DrawFade();
@@ -178,8 +184,9 @@ namespace WaterRoad
             Vector2 mouse = Event.current.mousePosition;
             if (Event.current.type == EventType.Repaint)
             {
-                bool over = DevPanelRect.Contains(mouse) || PointerOverHud;
-                foreach (Rect r in windowRects) if (r.Contains(mouse)) over = true;
+                bool over = DevPanelRect.Contains(mouse) || PointerOverHud || moving != null || sizing != null;
+                Vector2 scaled = mouse / (Modern ? GuiScale : 1f);
+                foreach (Rect r in windowRects) if (r.Contains(scaled)) over = true;
                 PointerOverWindow = over;
             }
         }

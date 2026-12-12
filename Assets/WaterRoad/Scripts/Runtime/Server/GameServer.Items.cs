@@ -106,13 +106,18 @@ namespace WaterRoad.Server
             return Eq(d.slot.ToString());
         }
 
-        void Equip(Session s, string bagSlot)
+        /// <summary>Whether this item may go in that socket ("eq:Ring2"...).</summary>
+        static bool Fits(ItemDef d, string eqSlot) =>
+            d.slot == EquipSlot.Ring ? eqSlot == Eq("Ring1") || eqSlot == Eq("Ring2") : eqSlot == Eq(d.slot.ToString());
+
+        void Equip(Session s, string bagSlot, string want = null)
         {
             ItemDef d = ItemAt(s, bagSlot);
-            if (d == null || !d.Equippable) return;
+            if (d == null || !d.Equippable || bagSlot == null || !bagSlot.StartsWith("bag")) return;
+            if (!string.IsNullOrEmpty(want) && !Fits(d, want)) { Tell(s, $"The {d.displayName.ToLower()} does not go there."); return; }
             if (d.slot == EquipSlot.Implant && !s.Character.Flags.ContainsKey("implant_unlocked"))
             { Tell(s, "There is nowhere on you that this could go. Not yet."); return; }
-            string target = EquipTarget(s, d);
+            string target = string.IsNullOrEmpty(want) ? EquipTarget(s, d) : want;
             var items = ItemsOf(s);
             ItemCount worn = items.TryGetValue(target, out ItemCount w) ? w : default;
             items[target] = new ItemCount(d.id, 1);
@@ -123,12 +128,28 @@ namespace WaterRoad.Server
             SendState(s);
         }
 
-        void Unequip(Session s, string eqSlot)
+        void Unequip(Session s, string eqSlot, string toBag = null)
         {
             ItemDef d = ItemAt(s, eqSlot);
-            if (d == null) return;
+            if (d == null || eqSlot == null || !eqSlot.StartsWith("eq:")) return;
+            var items = ItemsOf(s);
+            // Dragged onto a bag slot: empty takes it; one holding gear for the same socket swaps.
+            if (!string.IsNullOrEmpty(toBag) && toBag.StartsWith("bag") && int.TryParse(toBag.Substring(3), out int bi) && bi >= 0 && bi < 24)
+            {
+                ItemDef there = ItemAt(s, toBag);
+                if (there != null && there.Equippable && Fits(there, eqSlot)) { Equip(s, toBag, eqSlot); return; }
+                if (there == null)
+                {
+                    items.Remove(eqSlot);
+                    items[toBag] = new ItemCount(d.id, 1);
+                    ApplyGear(s);
+                    Tell(s, $"You take off the {d.displayName.ToLower()}.", ChatKind.Loot);
+                    SendState(s);
+                    return;
+                }
+            }
             if (FreeBagSlots(s) == 0) { Tell(s, "Your bag is full."); return; }
-            ItemsOf(s).Remove(eqSlot);
+            items.Remove(eqSlot);
             AddItem(s, d.id, 1, false);
             ApplyGear(s);
             Tell(s, $"You take off the {d.displayName.ToLower()}.", ChatKind.Loot);
@@ -174,8 +195,8 @@ namespace WaterRoad.Server
             switch (verb)
             {
                 case "use": UseItem(s, slot); break;
-                case "equip": Equip(s, slot); break;
-                case "unequip": Unequip(s, slot); break;
+                case "equip": Equip(s, slot, arg); break;
+                case "unequip": Unequip(s, slot, arg); break;
                 case "destroy":
                 {
                     ItemDef d = ItemAt(s, slot);

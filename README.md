@@ -92,7 +92,7 @@ Test: `Tools\test-play.ps1 -Test m6` - a Builder gathers wood, reeds and flint, 
 ## Milestone 7: the story layer
 
 - **The Earth-death intro**: a new character sees how they died, by Era (a phone glance on the highway home; the ice on the big river), then white, then the hum, then wakes on the riverbank among panicking strangers from both Eras who shout at anyone near. Space skips it.
-- **Clue flashes**: 5 per Era (3 Forest, 2 Plains), played in tier order. Each death rolls 10% + 1% per LUCK over 10; the first death in each biome always flashes; after 6 deaths without one the next is a flash. A flash is a short text dream with a nod to the machine (the quilt's spiral pulses, the cake hums, the fire never flickers) and opens a Memory Thread.
+- **Clue flashes**: 5 per Era (3 Forest, 2 Plains), played in tier order. Each death rolls 10% + 1% per LUCK over 10; after 6 deaths without one the next is a flash. A flash is a short text dream with a nod to the machine (the quilt's spiral pulses, the cake hums, the fire never flickers) and opens a Memory Thread.
 - **"Where Are We?"**: find water, follow the crowd, touch the stone; then three Forest threads in any order (the Spiral from the first dream, the Hum in the Stones from Elder Oru and Dana Whitfield, the Scorched Shard from the wolf den); then the carvings on the Plains, read with Sight of the Makers. The last two steps (the broken site and the Warden) land in milestone 8.
 - **Memory Threads**: 12 quests of 1 to 4 steps (go somewhere, touch a stone, collect, bring to a place, defeat, talk, see hidden markings). Hints only, no markers. Groupmates on the same step get it too.
 - **Echoes**: Recall (to your bound stone), Mend (heal over time) and Sight of the Makers (see hidden architect glyphs), learned from threads; WIS makes them stronger. A Lamp of Clarity also shows glyphs.
@@ -222,3 +222,17 @@ arms-only layer sword swings, punches, a bow shot, two casts and a flinch when h
   the system voice.
 - **Feel** (`World/Feel.cs`): hit flash, camera shake on big hits, running dust, fireflies in the
   Starting Forest.
+
+## Playtest round 2
+
+- **Server and client must match.** `PlayerView.Build` is sent by the server; a client that hears a
+  different number shows a red banner. The desktop Start launcher restarts a server older than the
+  build on disk.
+- **Interface (O)**: HUD size and opacity, window size and opacity, chat size, saved in PlayerPrefs.
+  Every window drags by its top edge and resizes from its bottom-right corner (`Hud.Layout.cs`).
+- **Gear and bag (I)** (`Hud.Bag.cs`): a paper doll with a socket per slot beside the 4 by 6 bag.
+  Drag to equip, move or take off; right-click or double-click to wear, use or take off; a detailed
+  tooltip on every item with a comparison against what is worn.
+- **Jump**: the animator goes to Jump only when rising and hands over to Fall by vertical speed.
+- **Flashes**: one death in ten; the first-death-in-a-biome guarantee is gone, the pity rule stays.
+- **Monoliths**: a low steady glow, and a stir of lightning every 6 to 16 seconds.

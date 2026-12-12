@@ -587,6 +587,7 @@ namespace WaterRoad.Server
             v.expertisePoints = ExpertisePoints(s);
             v.hotbar = Hotbar(s);
             v.abilities = KnownAbilities(s).Select(d => d.id).ToList();
+            v.build = PlayerView.Build;
             v.party = GroupOf(s).Where(m => m != s).Select(m => m.Name).ToList();
             FillViewMore(s, v);
             s.Actions.TargetState(s.Conn, v.ToBytes());

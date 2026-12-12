@@ -184,7 +184,9 @@ namespace WaterRoad
             vy = Mathf.Lerp(vy, d.y / dt, 1f - Mathf.Exp(-dt * 12f));
 
             bool onGround = Physics.Raycast(owner.position + Vector3.up * 0.3f, Vector3.down, 0.55f, ~0, QueryTriggerInteraction.Ignore);
-            airTime = onGround && vy < 2f ? 0f : airTime + dt;
+            // A real jump (rising fast) counts as airborne at once; a bump in the ground has to last.
+            airTime = onGround && vy < 2f ? 0f : vy > 3f ? Mathf.Max(airTime + dt, 0.2f) : airTime + dt;
+            Anim.SetFloat("VSpeed", vy);
             bool dead = vitals != null && vitals.Dead.Value;
 
             Anim.SetFloat("Speed", Mathf.Min(speed, 6f));

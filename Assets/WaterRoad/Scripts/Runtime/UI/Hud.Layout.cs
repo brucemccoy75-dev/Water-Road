@@ -1,0 +1,179 @@
+using System.Collections.Generic;
+using System.Globalization;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+using WaterRoad.Data;
+
+namespace WaterRoad
+{
+    /// <summary>
+    /// The player's own interface layout, kept between sessions: every window (bag, character,
+    /// expertise, log, crafting, talk, these options) can be dragged by its top edge and resized
+    /// from its bottom-right corner, and the Interface window (O) has sliders for the size and
+    /// opacity of the HUD and of the windows, and the size of the chat box.
+    /// </summary>
+    public sealed partial class Hud
+    {
+        const string Pref = "WaterRoad.UI.";
+        static float hudScale = 1f, winScale = 1f, hudAlpha = 0.66f, winAlpha = 0.94f, chatW = 470f, chatH = 230f;
+        static bool layoutLoaded;
+        readonly Dictionary<Window, Rect> winRects = new Dictionary<Window, Rect>();
+        Window? moving, sizing;
+        float nextLayoutApply;
+
+        /// <summary>IMGUI scale for the windows: follows the screen height (1080 = 1) times the player's setting.</summary>
+        static float GuiScale => Mathf.Max(0.6f, Screen.height / 1080f * winScale);
+        static float SW => Screen.width / GuiScale;
+        static float SH => Screen.height / GuiScale;
+        static Color PanelColor => new Color(0.086f, 0.07f, 0.063f, winAlpha);
+
+        static void LoadLayout()
+        {
+            if (layoutLoaded) return;
+            layoutLoaded = true;
+            hudScale = PlayerPrefs.GetFloat(Pref + "HudScale", 1f);
+            winScale = PlayerPrefs.GetFloat(Pref + "WinScale", 1f);
+            hudAlpha = PlayerPrefs.GetFloat(Pref + "HudAlpha", 0.66f);
+            winAlpha = PlayerPrefs.GetFloat(Pref + "WinAlpha", 0.94f);
+            chatW = PlayerPrefs.GetFloat(Pref + "ChatW", 470f);
+            chatH = PlayerPrefs.GetFloat(Pref + "ChatH", 230f);
+        }
+
+        static void SaveLayout()
+        {
+            PlayerPrefs.SetFloat(Pref + "HudScale", hudScale);
+            PlayerPrefs.SetFloat(Pref + "WinScale", winScale);
+            PlayerPrefs.SetFloat(Pref + "HudAlpha", hudAlpha);
+            PlayerPrefs.SetFloat(Pref + "WinAlpha", winAlpha);
+            PlayerPrefs.SetFloat(Pref + "ChatW", chatW);
+            PlayerPrefs.SetFloat(Pref + "ChatH", chatH);
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>
+        /// A window's rectangle: the player's saved one, or the default. Handles dragging by the top
+        /// edge and resizing from the bottom-right corner, then paints the panel and the corner grip.
+        /// </summary>
+        Rect Win(Window w, Rect def)
+        {
+            if (!winRects.TryGetValue(w, out Rect r))
+            {
+                r = def;
+                string[] p = PlayerPrefs.GetString(Pref + "Win." + w, "").Split(',');
+                if (p.Length == 4 && float.TryParse(p[0], NumberStyles.Float, CultureInfo.InvariantCulture, out float x) && float.TryParse(p[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float y)
+                    && float.TryParse(p[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float ww) && float.TryParse(p[3], NumberStyles.Float, CultureInfo.InvariantCulture, out float hh))
+                    r = new Rect(x, y, ww, hh);
+            }
+            Event e = Event.current;
+            Rect grip = new Rect(r.xMax - 20, r.yMax - 20, 20, 20);
+            Rect top = new Rect(r.x, r.y, r.width, 24);
+            if (e.type == EventType.MouseDown && e.button == 0)
+            {
+                if (grip.Contains(e.mousePosition)) { sizing = w; e.Use(); }
+                else if (top.Contains(e.mousePosition)) moving = w;   // not used up: buttons on the top row still work
+            }
+            else if (e.type == EventType.MouseDrag && e.button == 0)
+            {
+                if (sizing == w) { r.width += e.delta.x; r.height += e.delta.y; e.Use(); }
+                else if (moving == w) { r.x += e.delta.x; r.y += e.delta.y; e.Use(); }
+            }
+            else if (e.rawType == EventType.MouseUp && (sizing == w || moving == w))
+            {
+                sizing = moving = null;
+                PlayerPrefs.SetString(Pref + "Win." + w, string.Format(CultureInfo.InvariantCulture, "{0:F0},{1:F0},{2:F0},{3:F0}", r.x, r.y, r.width, r.height));
+                PlayerPrefs.Save();
+            }
+            r.width = Mathf.Clamp(r.width, 260f, Mathf.Max(260f, SW - 8f));
+            r.height = Mathf.Clamp(r.height, 150f, Mathf.Max(150f, SH - 8f));
+            r.x = Mathf.Clamp(r.x, 4f - r.width + 60f, SW - 60f);
+            r.y = Mathf.Clamp(r.y, 0f, SH - 30f);
+            winRects[w] = r;
+
+            Covers(r);
+            Fill(r, PanelColor);
+            if (e.type == EventType.Repaint)
+            {
+                Color g = new Color(1f, 0.82f, 0.48f, grip.Contains(e.mousePosition) || sizing == w ? 0.95f : 0.45f);
+                for (int i = 0; i < 3; i++) Fill(new Rect(r.xMax - 6 - i * 5, r.yMax - 6, 3, 3), g);
+                for (int i = 0; i < 2; i++) Fill(new Rect(r.xMax - 6 - i * 5, r.yMax - 11, 3, 3), g);
+                Fill(new Rect(r.xMax - 6, r.yMax - 16, 3, 3), g);
+            }
+            return r;
+        }
+
+        void ResetLayout()
+        {
+            foreach (Window w in System.Enum.GetValues(typeof(Window))) PlayerPrefs.DeleteKey(Pref + "Win." + w);
+            winRects.Clear();
+            hudScale = winScale = 1f; hudAlpha = 0.66f; winAlpha = 0.94f; chatW = 470f; chatH = 230f;
+            SaveLayout();
+            nextLayoutApply = 0f;
+        }
+
+        static float Slider(string label, float v, float min, float max, string shown)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(label, GUILayout.Width(130));
+            float n = GUILayout.HorizontalSlider(v, min, max, GUILayout.MinWidth(120));
+            GUILayout.Label(shown, GUILayout.Width(52));
+            GUILayout.EndHorizontal();
+            return n;
+        }
+
+        void DrawOptions()
+        {
+            Rect r = Win(Window.Options, new Rect(SW / 2f - 200, 120, 400, 330));
+            GUILayout.BeginArea(r, GUI.skin.box);
+            GUILayout.Label("<b><color=#FFD27A>Interface</color></b>   <size=11>drag a window by its top edge, resize from its corner</size>");
+            GUILayout.Space(4);
+            float a = hudScale, b = hudAlpha, c = winScale, d = winAlpha, f = chatW, g = chatH;
+            hudScale = Slider("HUD size", hudScale, 0.7f, 1.6f, $"{hudScale * 100:F0}%");
+            hudAlpha = Slider("HUD opacity", hudAlpha, 0.1f, 1f, $"{hudAlpha * 100:F0}%");
+            winScale = Slider("Window size", winScale, 0.7f, 1.8f, $"{winScale * 100:F0}%");
+            winAlpha = Slider("Window opacity", winAlpha, 0.2f, 1f, $"{winAlpha * 100:F0}%");
+            chatW = Slider("Chat width", chatW, 320f, 900f, $"{chatW:F0}");
+            chatH = Slider("Chat height", chatH, 140f, 600f, $"{chatH:F0}");
+            if (a != hudScale || b != hudAlpha || c != winScale || d != winAlpha || f != chatW || g != chatH) { nextLayoutApply = 0f; layoutDirty = true; }
+            if (layoutDirty && Event.current.rawType == EventType.MouseUp) { layoutDirty = false; SaveLayout(); }
+            GUILayout.FlexibleSpace();
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Reset everything")) ResetLayout();
+            if (GUILayout.Button("Close (O)")) Close(Window.Options);
+            GUILayout.EndHorizontal();
+            GUILayout.EndArea();
+        }
+        bool layoutDirty;
+
+        /// <summary>Push the settings into the UI Toolkit HUD: panel scale, glass opacity, chat size.</summary>
+        void ApplyLayout()
+        {
+            if (!Modern || doc == null || Time.unscaledTime < nextLayoutApply) return;
+            nextLayoutApply = Time.unscaledTime + 1f;
+            PanelSettings ps = doc.panelSettings;
+            var want = new Vector2Int(Mathf.RoundToInt(1920f / hudScale), Mathf.RoundToInt(1080f / hudScale));
+            if (ps.referenceResolution != want) ps.referenceResolution = want;
+            var glass = new Color(0.086f, 0.07f, 0.063f, hudAlpha);
+            root.Query(className: "glass").ForEach(v => v.style.backgroundColor = glass);
+            if (chatBox != null) { chatBox.style.width = chatW; chatBox.style.height = chatH; }
+        }
+
+        // ---- Server and client from different builds ----
+
+        void CheckBuild()
+        {
+            PlayerView v = PlayerView.Current;
+            bool stale = v.receivedAt > 0f && v.build != PlayerView.Build;
+            if (staleLabel == null)
+            {
+                staleLabel = new Label("The server is running an older build than this client, so things will not work properly.\nClose the game, run \"Water Road - Stop\", then \"Water Road - Start\".");
+                staleLabel.AddToClassList("stale");
+                staleLabel.pickingMode = PickingMode.Ignore;
+                root.Add(staleLabel);
+            }
+            staleLabel.style.display = stale ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+        Label staleLabel;
+        VisualElement chatBox;
+    }
+}

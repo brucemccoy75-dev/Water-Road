@@ -281,7 +281,9 @@ namespace WaterRoad.Server
             bool firstInBiome = !db.DiedIn(s.Character.Id, zone);
             bool pity = db.DeathsSinceFlash(s.Character.Id) >= 6;
             float chance = 0.10f + 0.01f * Mathf.Max(0, s.Pc.Effective().LUCK - 10);
-            bool hit = forced || firstInBiome || pity || Random.value < chance;
+            // One death in ten (a little more with LUCK); the pity rule guarantees one after six without.
+            // A first death in a biome no longer guarantees one (playtest: three deaths, three flashes).
+            bool hit = forced || pity || Random.value < chance;
             Log($"{s.Name} flash roll in {zone}: chance {chance:P0} first {firstInBiome} pity {pity} forced {forced} -> {(hit ? flash.id : "none")}");
             if (!hit) return (null, null);
             SetFlag(s, "force_flash", null);

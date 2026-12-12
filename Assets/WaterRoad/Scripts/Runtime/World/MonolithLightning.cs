@@ -56,6 +56,7 @@ namespace WaterRoad.World
             cyanGlyphs = glyphs.ToArray();
             pulse = new MaterialPropertyBlock();
             phase = Random.Range(0f, 10f);
+            nextStir = Time.time + Random.Range(2f, 12f);
 
             lines = new LineRenderer[Bolts];
             born = new float[Bolts];
@@ -109,7 +110,7 @@ namespace WaterRoad.World
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.maxParticles = 300;
             var em = ps.emission;
-            em.rateOverTime = 30f;
+            em.rateOverTime = 7f;
             var sh = ps.shape;
             sh.shapeType = ParticleSystemShapeType.Circle;
             sh.radius = Mathf.Max(stone.extents.x, stone.extents.z) + 1.2f;
@@ -184,7 +185,7 @@ namespace WaterRoad.World
         static readonly Color ArchitectCyan = new Color32(0x5F, 0xE3, 0xE0, 255);
         Renderer[] cyanGlyphs;
         MaterialPropertyBlock pulse;
-        float phase;
+        float phase, surge, stirUntil, nextStir;
 
         private void Update()
         {
@@ -192,13 +193,23 @@ namespace WaterRoad.World
             // The glyphs breathe: HDR cyan between 2.6 and 5, so bloom catches them.
             if (cyanGlyphs != null && cyanGlyphs.Length > 0)
             {
-                float s = 3.8f + 1.2f * Mathf.Sin((Time.time + phase) * 1.3f) + (flash != null ? flash.intensity * 0.25f : 0f);
+                // Mostly at rest, a low steady glow; during a stir they surge, then settle again.
+                surge = Mathf.MoveTowards(surge, Time.time < stirUntil ? 1f : 0f, Time.deltaTime * (Time.time < stirUntil ? 4f : 0.9f));
+                float s = 1.1f + 0.15f * Mathf.Sin((Time.time + phase) * 0.8f) + surge * 3.6f + (flash != null ? flash.intensity * 0.2f : 0f);
                 pulse.SetColor("_EmissionColor", ArchitectCyan * s);
                 foreach (Renderer r in cyanGlyphs) if (r != null) r.SetPropertyBlock(pulse);
             }
-            if (Time.time >= next)
+            // The stone stirs now and then (every 6 to 16 s, each stone on its own clock): a second or
+            // two of lightning and a surge in the glyphs, then quiet.
+            if (Time.time >= nextStir)
             {
-                next = Time.time + Random.Range(0.25f, 1.3f);
+                stirUntil = Time.time + Random.Range(0.8f, 2.2f);
+                nextStir = Time.time + Random.Range(6f, 16f);
+                next = Time.time;
+            }
+            if (Time.time < stirUntil && Time.time >= next)
+            {
+                next = Time.time + Random.Range(0.12f, 0.5f);
                 for (int i = 0; i < Bolts; i++)
                     if (!lines[i].enabled) { Strike(i); break; }
             }

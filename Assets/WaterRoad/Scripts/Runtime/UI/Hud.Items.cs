@@ -49,94 +49,6 @@ namespace WaterRoad
 
         static string Slot(PlayerView.Slot s) => s.slot;
 
-        void DrawBag(PlayerCharacter me)
-        {
-            PlayerView v = PlayerView.Current;
-            GameData gd = GameData.Get();
-            Rect r = new Rect(Screen.width - 560, 80, 540, Mathf.Min(Screen.height - 180, 520));
-            Covers(r);
-            Fill(r, new Color(0.07f, 0.08f, 0.09f, 0.9f));
-            GUILayout.BeginArea(r, GUI.skin.box);
-            GUILayout.BeginHorizontal();
-
-            // Equipment column
-            GUILayout.BeginVertical(GUILayout.Width(190));
-            GUILayout.Label("<b>Worn</b>");
-            foreach (string slot in EquipOrder)
-            {
-                var worn = v.equipped.FirstOrDefault(x => x.slot == "eq:" + slot);
-                ItemDef d = gd.Item(worn.item);
-                string label = d != null ? d.displayName : "-";
-                if (GUILayout.Button($"<size=10>{SlotName(slot)}</size>  {label}", Left(d)))
-                    selectedSlot = d != null ? "eq:" + slot : null;
-            }
-            GUILayout.EndVertical();
-
-            // Bag grid
-            GUILayout.BeginVertical();
-            GUILayout.Label($"<b>Bag</b>   ({v.bag.Count}/24)");
-            for (int row = 0; row < 8; row++)
-            {
-                GUILayout.BeginHorizontal();
-                for (int col = 0; col < 3; col++)
-                {
-                    string slot = "bag" + (row * 3 + col);
-                    var it = v.bag.FirstOrDefault(x => x.slot == slot);
-                    ItemDef d = gd.Item(it.item);
-                    string label = d == null ? "" : (it.count > 1 ? $"{d.displayName} x{it.count}" : d.displayName);
-                    var style = Left(d);
-                    if (selectedSlot == slot) style.normal.textColor = Gold;
-                    if (GUILayout.Button($"<size=11>{label}</size>", style, GUILayout.Width(106), GUILayout.Height(26)))
-                    {
-                        if (d == null) { if (selectedSlot != null && selectedSlot.StartsWith("bag")) { PlayerActions.Local?.CmdItem("move", selectedSlot, slot); selectedSlot = null; } }
-                        else selectedSlot = selectedSlot == slot ? null : slot;
-                    }
-                }
-                GUILayout.EndHorizontal();
-            }
-            GUILayout.EndVertical();
-            GUILayout.EndHorizontal();
-
-            // Selected item
-            ItemDef sel = null;
-            int count = 0;
-            if (selectedSlot != null)
-            {
-                var it = selectedSlot.StartsWith("bag") ? v.bag.FirstOrDefault(x => x.slot == selectedSlot) : v.equipped.FirstOrDefault(x => x.slot == selectedSlot);
-                sel = gd.Item(it.item);
-                count = it.count;
-            }
-            if (sel != null)
-            {
-                GUILayout.Label($"<b>{sel.displayName}</b>{(sel.rare ? "  <color=#5FE3E0>rare</color>" : "")}{(sel.Equippable ? $"  <size=11>({SlotName(sel.slot.ToString())})</size>" : "")}");
-                string stats = sel.StatLine();
-                if (stats.Length > 0) GUILayout.Label($"<size=11>{stats}</size>");
-                GUILayout.Label($"<size=11><i>{sel.description}</i></size>");
-                GUILayout.BeginHorizontal();
-                if (selectedSlot.StartsWith("eq:"))
-                {
-                    if (GUILayout.Button("Take off")) { PlayerActions.Local?.CmdItem("unequip", selectedSlot, null); selectedSlot = null; }
-                }
-                else
-                {
-                    string use = sel.Equippable ? "Equip" : sel.kind == ItemKind.Material ? null : sel.kind == ItemKind.Curious ? "Examine" : "Use";
-                    if (use != null && GUILayout.Button(use)) { PlayerActions.Local?.CmdItem("use", selectedSlot, null); if (sel.Equippable) selectedSlot = null; }
-                    if (sel.kind == ItemKind.Ration || sel.kind == ItemKind.Battery || sel.kind == ItemKind.Placeable)
-                        if (GUILayout.Button("To hotbar"))
-                        {
-                            int free = System.Array.IndexOf(v.hotbar, "");
-                            PlayerActions.Local?.CmdSetHotbar(free >= 0 ? free : 5, "item:" + sel.id);
-                        }
-                    if (GUILayout.Button("Give to target")) PlayerActions.Local?.CmdItem("give", selectedSlot, null);
-                    if (GUILayout.Button("Throw away")) { PlayerActions.Local?.CmdItem("destroy", selectedSlot, null); selectedSlot = null; }
-                }
-                GUILayout.EndHorizontal();
-            }
-            else GUILayout.Label("<size=11>Click an item. Click an empty slot to move the selected one there. Trade by targeting a player and giving.</size>");
-            if (GUILayout.Button("Close (I)")) Close(Window.Bag);
-            GUILayout.EndArea();
-        }
-
         static GUIStyle Left(ItemDef d)
         {
             var st = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Clip };
@@ -153,9 +65,7 @@ namespace WaterRoad
         {
             PlayerView v = PlayerView.Current;
             GameData gd = GameData.Get();
-            Rect r = new Rect(20, 180, 420, Mathf.Min(Screen.height - 280, 480));
-            Covers(r);
-            Fill(r, new Color(0.07f, 0.08f, 0.09f, 0.9f));
+            Rect r = Win(Window.Craft, new Rect(20, 180, 420, Mathf.Min(SH - 280, 480)));
             GUILayout.BeginArea(r, GUI.skin.box);
             GUILayout.Label("<b>Make</b>   <size=11>recipes from your expertise ranks</size>");
             craftScroll = GUILayout.BeginScrollView(craftScroll);
