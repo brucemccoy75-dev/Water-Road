@@ -19,6 +19,9 @@ MonoBehaviour:
   stack: 1
   color: {r: 0.8666667, g: 0.8235294, b: 0.6901961, a: 1}
   rare: 0
+  itemLevel: 0
+  boss: 0
+  crafted: 0
   description: 'A wolf''s thigh bone scratched all over with marks: lines, five dots,
     a wavy line through them. Someone did this with care.'
   damageMin: 0

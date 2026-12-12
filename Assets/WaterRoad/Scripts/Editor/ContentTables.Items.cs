@@ -6,8 +6,9 @@ using WaterRoad.Data;
 namespace WaterRoad.EditorTools
 {
     /// <summary>
-    /// Items, recipes and loot. Weapons are spaced so each better one cuts time to kill by about
-    /// 15% at its level, and a rare one by about 30% (the design doc's gear rule).
+    /// Items, recipes and loot. Every equippable item has an item level (where a player can first get
+    /// it) and is held to the budget in Balance (docs/BALANCE.md): Water Road > Check Balance.
+    /// Commons have plain names (cloth pants, leather boots); only rares get names of their own.
     /// </summary>
     public static partial class ContentTables
     {
@@ -20,7 +21,7 @@ namespace WaterRoad.EditorTools
             var i = GameDataBuilder.Asset<ItemDef>($"{itemDir}/Items/{id}.asset");
             i.id = id; i.displayName = name; i.kind = kind; i.slot = slot; i.color = Hex(color); i.description = desc; i.stack = stack;
             i.damageMin = i.damageMax = 0; i.armour = 0; i.block = 0; i.stats = default; i.rare = false; i.ranged = false;
-            i.resistShock = i.resistFire = i.resistPoison = i.resistNanite = 0; i.useEffect = null; i.special = null; i.startsQuest = null;
+            i.resistShock = i.resistFire = i.resistPoison = i.resistNanite = 0; i.itemLevel = 0; i.boss = false; i.crafted = false; i.useEffect = null; i.special = null; i.startsQuest = null;
             i.damageType = DamageType.Physical; i.range = 2.8f; i.delay = 2.6f;
             items.Add(i);
             return i;
@@ -80,27 +81,27 @@ namespace WaterRoad.EditorTools
 
             // Weapons (main hand). Bare hands are 3-7 every 2.4 s.
             W("sharpened_stick", "Sharpened stick", 4, 8, 2.4f, 0x6B4A32, "A driftwood branch scraped to a point.");
-            W("rusty_bar", "Rusty bar", 5, 10, 2.6f, 0x8A5A3A, "A length of iron, pitted with rust. Iron? Here?");
-            W("flint_hatchet", "Flint hatchet", 6, 11, 2.6f, 0x8C8A82, "Flint lashed to driftwood with reed cord.");
+            W("rusty_bar", "Iron bar", 5, 10, 2.6f, 0x8A5A3A, "A length of iron, pitted with rust. Iron? Here?");
+            W("flint_hatchet", "Flint hatchet", 5, 9, 2.6f, 0x8C8A82, "Flint lashed to driftwood with reed cord.");
             var spear = W("stone_spear", "Stone spear", 7, 13, 2.8f, 0x8C8A82, "A long reach and a flint head.");
             spear.range = 3.4f;
-            W("rusty_sword", "Rusty sword", 8, 15, 2.6f, 0x8A5A3A, "Someone, somewhere, made this on purpose.");
+            W("rusty_sword", "Old sword", 8, 15, 2.6f, 0x8A5A3A, "Someone, somewhere, made this on purpose.");
             var axe = W("copper_axe", "Copper axe", 10, 17, 2.6f, 0xB87333, "Soft metal, but sharp, and it rings when it hits.");
-            var baton = W("copper_baton", "Copper-wire baton", 7, 12, 2.4f, 0xB87333, "Wire wound round a battery. Hits with a shock; Husks hate it.");
+            var baton = W("copper_baton", "Wire baton", 7, 12, 2.4f, 0xB87333, "Wire wound round a battery. Hits with a shock; Husks hate it.");
             baton.damageType = DamageType.Shock;
-            var club = W("wolf_tooth_club", "Wolf-tooth club", 11, 19, 2.8f, 0xDDE3DC, "The Den Mother's teeth set in heavy wood. It feels hungry.");
+            var club = W("wolf_tooth_club", "Wolf-tooth club", 12, 21, 2.8f, 0xDDE3DC, "The Den Mother's teeth set in heavy wood. It feels hungry.");
             club.rare = true; club.stats = S(str: 2);
-            W("raider_machete", "Raider's machete", 11, 19, 2.6f, 0x8C8A82, "A broad blade with a taped grip.");
-            W("bone_glaive", "Bone glaive", 13, 23, 3.0f, 0xDDE3DC, "A long blade of bone on a pole. Nobody you know made it.").range = 3.4f;
+            W("raider_machete", "Machete", 10, 17, 2.6f, 0x8C8A82, "A broad blade with a taped grip.");
+            W("bone_glaive", "Bone glaive", 12, 21, 3.0f, 0xDDE3DC, "A long blade of bone on a pole. Nobody you know made it.").range = 3.4f;
             var fang = W("stalker_fang", "Stalker-fang knife", 12, 20, 2.2f, 0xB59A5A, "Quick and quiet. It always seems to find the gap.");
             fang.rare = true; fang.stats = S(dex: 2, luck: 1);
-            var bow = W("hunting_bow", "Hunting bow", 9, 16, 3.0f, 0x6B4A32, "A raider's bow. Shoots from 25 m.");
+            var bow = W("hunting_bow", "Short bow", 9, 16, 3.0f, 0x6B4A32, "A raider's bow. Shoots from 25 m.");
             bow.ranged = true; bow.range = 25f;
 
             // Off hand
             var bark = Ar("bark_shield", "Bark shield", EquipSlot.OffHand, 4, 0x6B4A32, "Layers of bark and hide on a driftwood frame.");
             bark.block = 0.12f;
-            var buckler = Ar("raider_buckler", "Raider buckler", EquipSlot.OffHand, 6, 0x8C8A82, "A hubcap, or something that wants to be one.");
+            var buckler = Ar("raider_buckler", "Metal buckler", EquipSlot.OffHand, 6, 0x8C8A82, "A hubcap, or something that wants to be one.");
             buckler.block = 0.15f;
 
             // Armour
@@ -108,33 +109,61 @@ namespace WaterRoad.EditorTools
             var mask = Ar("welding_mask", "Welding mask", EquipSlot.Head, 4, 0x3A3F46, "Salvage and smoked glass. Sparks don't scare you.");
             mask.resistShock = 12;
             Ar("fur_wrap", "Fur wrap", EquipSlot.Chest, 6, 0x7A7E80, "Wolf pelts over the shoulders.");
-            Ar("work_jacket", "Work jacket", EquipSlot.Chest, 8, 0x5D6673, "Canvas, with a name tag torn off.").stats = S(con: 1);
-            Ar("stalker_vest", "Stalker-hide vest", EquipSlot.Chest, 10, 0xB59A5A, "Supple, quiet, tough.").stats = S(dex: 1);
+            Ar("work_jacket", "Canvas jacket", EquipSlot.Chest, 9, 0x5D6673, "Canvas, with a name tag torn off.").stats = S(con: 1);
+            Ar("stalker_vest", "Hide vest", EquipSlot.Chest, 10, 0xB59A5A, "Supple, quiet, tough.").stats = S(dex: 1);
             Ar("bone_bracers", "Bone bracers", EquipSlot.Arms, 2, 0xDDE3DC, "Rib bones bound in rows.").stats = S(con: 1);
             Ar("hide_wraps", "Hide wraps", EquipSlot.Hands, 2, 0x7A5A40, "Strips of hide round the knuckles.");
-            Ar("work_gloves", "Work gloves", EquipSlot.Hands, 3, 0x8A5A3A, "Leather gloves, worn soft.").stats = S(dex: 1);
-            var gaunt = Ar("galvanic_gauntlets", "Galvanic gauntlets", EquipSlot.Hands, 3, 0xB87333, "Copper coils over the wrist. Your fingers hum.");
+            Ar("work_gloves", "Leather gloves", EquipSlot.Hands, 3, 0x8A5A3A, "Leather gloves, worn soft.").stats = S(dex: 1);
+            var gaunt = Ar("galvanic_gauntlets", "Coil gloves", EquipSlot.Hands, 3, 0xB87333, "Copper coils over the wrist. Your fingers hum.");
             gaunt.stats = S(intel: 2); gaunt.resistShock = 15;
             Ar("hide_leggings", "Hide leggings", EquipSlot.Legs, 4, 0x7A5A40, "Boar hide, a bit stiff.");
-            Ar("cargo_pants", "Cargo pants", EquipSlot.Legs, 6, 0x5D6673, "So many pockets. All empty.");
+            Ar("cargo_pants", "Cloth pants", EquipSlot.Legs, 6, 0x5D6673, "So many pockets. All empty.");
             Ar("reed_sandals", "Reed sandals", EquipSlot.Feet, 2, 0x8FA07A, "Woven reed soles.");
-            Ar("boots", "Boots", EquipSlot.Feet, 4, 0x3A3F46, "Real boots, laced, your size. Whose?").stats = S(dex: 1);
+            Ar("boots", "Leather boots", EquipSlot.Feet, 4, 0x3A3F46, "Real boots, laced, your size. Whose?").stats = S(dex: 1);
             Ar("reed_cloak", "Reed cloak", EquipSlot.Back, 2, 0x8FA07A, "Sheds rain. Not that it ever rains.").stats = S(wis: 1);
 
             // Hidden slots
-            var tal = I("bone_talisman", "Bone talisman", ItemKind.Armour, EquipSlot.Neck, 0xDDE3DC, "A carved knuckle bone on sinew.");
+            var tal = I("bone_talisman", "Bone necklace", ItemKind.Armour, EquipSlot.Neck, 0xDDE3DC, "A carved knuckle bone on sinew.");
             tal.stats = S(luck: 1);
             var tags = I("dog_tags", "Dog tags", ItemKind.Armour, EquipSlot.Neck, 0x8C8A82, "Stamped with a name that is almost yours.");
             tags.rare = true; tags.stats = S(con: 1, wis: 1, luck: 1);
-            I("wire_ring", "Wire ring", ItemKind.Armour, EquipSlot.Ring, 0xB87333, "Copper wire twisted tight.").stats = S(intel: 1);
+            I("wire_ring", "Copper ring", ItemKind.Armour, EquipSlot.Ring, 0xB87333, "Copper wire twisted tight.").stats = S(intel: 1);
             I("bone_ring", "Bone ring", ItemKind.Armour, EquipSlot.Ring, 0xDDE3DC, "Cut from a single knuckle.").stats = S(str: 1);
-            I("rope_belt", "Reed-rope belt", ItemKind.Armour, EquipSlot.Waist, 0x8FA07A, "Plaited reed. Holds things.").stats = S(con: 1);
+            I("rope_belt", "Rope belt", ItemKind.Armour, EquipSlot.Waist, 0x8FA07A, "Plaited reed. Holds things.").stats = S(con: 1);
 
             ItemsMore();
+            SetItemLevels();
             return items.ToArray();
         }
 
         static partial void ItemsMore();
+
+        /// <summary>
+        /// Where a player can first get each equippable item: the level of the enemy that drops it, or
+        /// the level its crafting rank becomes affordable (rank r costs r points, a point a level, so
+        /// rank 1 at level 1, rank 2 at 3, rank 3 at 6, rank 4 at 10). The budget follows this number.
+        /// </summary>
+        static readonly Dictionary<string, int> ItemLevels = new Dictionary<string, int>
+        {
+            // Main hand
+            ["sharpened_stick"] = 1, ["flint_hatchet"] = 1, ["rusty_bar"] = 2, ["stone_spear"] = 3, ["copper_baton"] = 3,
+            ["rusty_sword"] = 4, ["copper_axe"] = 6, ["wolf_tooth_club"] = 6, ["raider_machete"] = 6, ["hunting_bow"] = 6,
+            ["bone_glaive"] = 7, ["stalker_fang"] = 8, ["sampling_arm"] = 12,
+            // Off hand and armour
+            ["bark_shield"] = 3, ["raider_buckler"] = 6, ["hide_cap"] = 1, ["welding_mask"] = 6, ["fur_wrap"] = 3,
+            ["work_jacket"] = 6, ["stalker_vest"] = 6, ["architect_plate"] = 12, ["bone_bracers"] = 3, ["hide_wraps"] = 1,
+            ["work_gloves"] = 6, ["galvanic_gauntlets"] = 6, ["hide_leggings"] = 3, ["cargo_pants"] = 6, ["lattice_greaves"] = 12,
+            ["reed_sandals"] = 1, ["boots"] = 6, ["reed_cloak"] = 1,
+            // Rings, neck, waist, charm
+            ["bone_talisman"] = 3, ["dog_tags"] = 6, ["wire_ring"] = 1, ["bone_ring"] = 3, ["rope_belt"] = 6,
+            ["warden_lens"] = 12, ["null_band"] = 12,
+        };
+
+        static void SetItemLevels()
+        {
+            foreach (ItemDef i in items)
+                if (i.Equippable && ItemLevels.TryGetValue(i.id, out int lv)) i.itemLevel = lv;
+        }
 
         static readonly List<RecipeDef> recipes = new List<RecipeDef>();
 
@@ -145,6 +174,8 @@ namespace WaterRoad.EditorTools
             r.id = output; r.expertise = expertise; r.rank = rank; r.output = output; r.count = count;
             r.inputs = System.Array.ConvertAll(inputs, x => new ItemCount(x.item, x.n));
             recipes.Add(r);
+            ItemDef made = items.Find(x => x.id == output);
+            if (made != null) { made.crafted = true; UnityEditor.EditorUtility.SetDirty(made); }
         }
 
         public static RecipeDef[] Recipes(string dir)

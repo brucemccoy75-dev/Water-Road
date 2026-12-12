@@ -19,6 +19,9 @@ MonoBehaviour:
   stack: 20
   color: {r: 0.47843137, g: 0.3529412, b: 0.2509804, a: 1}
   rare: 0
+  itemLevel: 0
+  boss: 0
+  crafted: 0
   description: Bristly and thick.
   damageMin: 0
   damageMax: 0

@@ -19,6 +19,9 @@ MonoBehaviour:
   stack: 1
   color: {r: 0.37254903, g: 0.8901961, b: 0.8784314, a: 1}
   rare: 1
+  itemLevel: 12
+  boss: 1
+  crafted: 0
   description: The Warden's eye, dark now. Sometimes it lights for a moment when
     you're not looking at it.
   damageMin: 0

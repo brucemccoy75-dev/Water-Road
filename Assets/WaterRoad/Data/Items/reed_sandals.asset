@@ -19,6 +19,9 @@ MonoBehaviour:
   stack: 1
   color: {r: 0.56078434, g: 0.627451, b: 0.47843137, a: 1}
   rare: 0
+  itemLevel: 1
+  boss: 0
+  crafted: 1
   description: Woven reed soles.
   damageMin: 0
   damageMax: 0

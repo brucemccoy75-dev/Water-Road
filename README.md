@@ -42,7 +42,7 @@ outcomes (damage, XP, loot, death rolls) will be server-side, per the design doc
 - `Tools/test-play.ps1 -Test m3`: a dev server and two scripted bots (`-script "wait 1; say /status; walk x z; interact; ..."`)
   bind, sit, die twice, and respawn; the server log shows each step.
 
-Design calls made where the doc is silent: health 60 + 15/level + 5 per CON over 10; energy 100 + 8/level + 2 per WIS
+Design calls made where the doc is silent: health 60 + 15/level + 5 per CON over 10 (since replaced by the power curve, docs/BALANCE.md); energy 100 + 8/level + 2 per WIS
 over 10; regen 0.85%/s out of combat, 0.15%/s in combat, 5%/s inside a safe zone; fall damage 4% of max health per m/s
 over 14 m/s; a respawn restores full health and energy; rations and Rebirth Sickness survive a logout.
 
@@ -56,7 +56,7 @@ over 14 m/s; a respawn restores full health and energy; rations and Rebirth Sick
 - **HUD**: target frame with con colour, Tab cycles the nearest enemies in front, click to target, Q toggles auto-attack, Esc drops the target, C character window.
 - Dev commands: `/xp n`, `/level n`, `/spawn id level`, `/kill`, `/npcs`.
 
-Design calls where the doc was silent: bare hands hit 3-7 every 2.4 s (everyone starts with a real weapon from milestone 6, so this only matters unarmed); NPC health 28 x (1 + 0.85 per level), NPC damage x (1 + 0.25 per level); a dead player drops off every hate list at once.
+Design calls where the doc was silent: bare hands hit 3-7 every 2.4 s (everyone starts with a real weapon from milestone 6, so this only matters unarmed); NPC health 28 x (1 + 0.85 per level), NPC damage x (1 + 0.25 per level) (since replaced by the power curve, docs/BALANCE.md); a dead player drops off every hate list at once.
 
 Test: `Tools\test-play.ps1 -Test m4` - two bots group up, fight boars (XP split 6/6 for a shared kill), level up, spend stats, one fights a wolf and wins at 25/90, the other gets surrounded by a wolf pack and dies.
 
@@ -285,3 +285,11 @@ All code, seed 1977, rebuilt by **Water Road > Build World**. The shared data is
   `_Cull` switch for the leaf cards. One LOD that culls in the fog plus the importer's generated mesh
   LODs. Without the pack the procedural kit is used. `Builds/Logs/terrain-packs-compare.png` shows
   the two side by side.
+
+## Balance: the power curve to level 50
+
+- `Runtime/Data/Balance.cs` holds the curve (enemy health and damage, player health, effective stats, kill XP) and
+  the item budget (weapon DPS, set armour, stat points by item level). Rules are in `docs/BALANCE.md`.
+- Every equippable item has an item level (`ItemLevels` in `ContentTables.Items.cs`). Commons have plain names.
+- **Water Road > Check Balance** reports every item against its budget; the EditMode tests in
+  `Assets/WaterRoad/Tests/Editor` fail if the curve or an item drifts. `Tools\test-balance.ps1` runs them in batch mode.

@@ -19,6 +19,9 @@ MonoBehaviour:
   stack: 10
   color: {r: 0.22745098, g: 0.24705882, b: 0.27450982, a: 1}
   rare: 0
+  itemLevel: 0
+  boss: 0
+  crafted: 1
   description: Copper and salvage. Restores 35% energy.
   damageMin: 0
   damageMax: 0

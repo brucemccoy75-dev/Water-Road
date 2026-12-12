@@ -19,6 +19,9 @@ MonoBehaviour:
   stack: 1
   color: {r: 0.41960785, g: 0.2901961, b: 0.19607843, a: 1}
   rare: 0
+  itemLevel: 3
+  boss: 0
+  crafted: 1
   description: Layers of bark and hide on a driftwood frame.
   damageMin: 0
   damageMax: 0

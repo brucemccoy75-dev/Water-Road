@@ -13,12 +13,15 @@ MonoBehaviour:
   m_Name: cargo_pants
   m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.ItemDef
   id: cargo_pants
-  displayName: Cargo pants
+  displayName: Cloth pants
   kind: 1
   slot: 5
   stack: 1
   color: {r: 0.3647059, g: 0.4, b: 0.4509804, a: 1}
   rare: 0
+  itemLevel: 6
+  boss: 0
+  crafted: 0
   description: So many pockets. All empty.
   damageMin: 0
   damageMax: 0

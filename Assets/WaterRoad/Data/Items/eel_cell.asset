@@ -19,6 +19,9 @@ MonoBehaviour:
   stack: 10
   color: {r: 0.24313726, g: 0.4862745, b: 0.47843137, a: 1}
   rare: 0
+  itemLevel: 0
+  boss: 0
+  crafted: 1
   description: An eel organ wired to copper. Restores 20% energy.
   damageMin: 0
   damageMax: 0

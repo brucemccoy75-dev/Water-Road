@@ -19,6 +19,9 @@ MonoBehaviour:
   stack: 3
   color: {r: 0.41960785, g: 0.2901961, b: 0.19607843, a: 1}
   rare: 0
+  itemLevel: 0
+  boss: 0
+  crafted: 1
   description: Put up a lean-to for 10 minutes. Sitting under it heals and restores
     like a monolith (but nothing stops enemies coming in).
   damageMin: 0

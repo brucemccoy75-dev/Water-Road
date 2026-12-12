@@ -19,6 +19,9 @@ MonoBehaviour:
   stack: 1
   color: {r: 0.70980394, g: 0.6039216, b: 0.3529412, a: 1}
   rare: 1
+  itemLevel: 8
+  boss: 0
+  crafted: 0
   description: Quick and quiet. It always seems to find the gap.
   damageMin: 12
   damageMax: 20

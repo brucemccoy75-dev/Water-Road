@@ -19,9 +19,12 @@ MonoBehaviour:
   stack: 1
   color: {r: 0.54901963, g: 0.5411765, b: 0.50980395, a: 1}
   rare: 0
+  itemLevel: 1
+  boss: 0
+  crafted: 1
   description: Flint lashed to driftwood with reed cord.
-  damageMin: 6
-  damageMax: 11
+  damageMin: 5
+  damageMax: 9
   delay: 2.6
   range: 2.8
   ranged: 0

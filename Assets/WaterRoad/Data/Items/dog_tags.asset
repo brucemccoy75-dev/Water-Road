@@ -19,6 +19,9 @@ MonoBehaviour:
   stack: 1
   color: {r: 0.54901963, g: 0.5411765, b: 0.50980395, a: 1}
   rare: 1
+  itemLevel: 6
+  boss: 0
+  crafted: 0
   description: Stamped with a name that is almost yours.
   damageMin: 0
   damageMax: 0

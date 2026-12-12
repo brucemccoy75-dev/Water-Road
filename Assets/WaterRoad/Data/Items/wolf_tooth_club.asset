@@ -19,9 +19,12 @@ MonoBehaviour:
   stack: 1
   color: {r: 0.8666667, g: 0.8901961, b: 0.8627451, a: 1}
   rare: 1
+  itemLevel: 6
+  boss: 0
+  crafted: 0
   description: The Den Mother's teeth set in heavy wood. It feels hungry.
-  damageMin: 11
-  damageMax: 19
+  damageMin: 12
+  damageMax: 21
   delay: 2.8
   range: 2.8
   ranged: 0

@@ -21,6 +21,9 @@ namespace WaterRoad.Data
         public int stack = 1;
         public Color color = Color.gray;
         public bool rare;
+        public int itemLevel;             // where a player can first get it; the budget (Balance) is set by this
+        public bool boss;                 // a boss's drop: rare budget x1.3 instead of x1.25
+        public bool crafted;              // made by a recipe (set by Build Game Data)
         [TextArea] public string description;
 
         [Header("Weapon")]

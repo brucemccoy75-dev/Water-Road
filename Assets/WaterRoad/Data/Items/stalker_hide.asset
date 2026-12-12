@@ -19,6 +19,9 @@ MonoBehaviour:
   stack: 20
   color: {r: 0.70980394, g: 0.6039216, b: 0.3529412, a: 1}
   rare: 0
+  itemLevel: 0
+  boss: 0
+  crafted: 0
   description: Tawny and supple, the colour of the grass.
   damageMin: 0
   damageMax: 0

@@ -484,7 +484,7 @@ namespace WaterRoad.Server
         /// <summary>Damage from an ability: base roll scaled by level and INT, through resists, can crit.</summary>
         int SpellDamage(Session s, Combatant me, Combatant target, AbilityDef d, string what, bool echo = false)
         {
-            float dmg = Random.Range(d.damageMin, d.damageMax + 1) * (1f + 0.08f * (me.Level - 1)) * (1f + 0.03f * ((echo ? me.Stats.WIS : me.Stats.INT) - 10));
+            float dmg = Random.Range(d.damageMin, d.damageMax + 1) * CombatRules.PlayerDamageScale(me.Level, echo ? me.Stats.WIS : me.Stats.INT);
             if (me.Fx.Has(EffectIds.Warcry)) dmg *= 1.3f;
             bool crit = Random.value < CombatRules.CritChance(me);
             if (crit) dmg *= 2f;

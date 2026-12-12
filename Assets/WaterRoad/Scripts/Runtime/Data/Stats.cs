@@ -42,8 +42,8 @@ namespace WaterRoad.Data
         /// <summary>Stat points a character of this level has earned (+1 stat per level after 1).</summary>
         public static int StatPoints(int level) => Mathf.Max(0, level - 1);
 
-        /// <summary>Health: 60 at level 1 with CON 10, +15 a level, +5 per CON point (design call).</summary>
-        public static int MaxHealth(int level, int con) => Mathf.Max(20, 60 + 15 * (level - 1) + 5 * (con - 10));
+        /// <summary>Health: 60 at level 1 with CON 10, growing a little faster than a line; CON counts as an effective stat (Balance).</summary>
+        public static int MaxHealth(int level, int con) => Balance.PlayerHealth(level, con);
         /// <summary>Energy pool (Grit or Charge): 100, +8 a level, +2 per WIS point (design call).</summary>
         public static int MaxEnergy(int level, int wis) => Mathf.Max(40, 100 + 8 * (level - 1) + 2 * (wis - 10));
 

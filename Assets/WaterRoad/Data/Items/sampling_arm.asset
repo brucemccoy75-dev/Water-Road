@@ -19,10 +19,13 @@ MonoBehaviour:
   stack: 1
   color: {r: 0.16862746, g: 0.1764706, b: 0.2, a: 1}
   rare: 1
+  itemLevel: 12
+  boss: 1
+  crafted: 0
   description: One of the Warden's manipulators, prised loose. It still twitches
     toward living things.
-  damageMin: 16
-  damageMax: 27
+  damageMin: 19
+  damageMax: 31
   delay: 3
   range: 2.8
   ranged: 0
@@ -37,7 +40,7 @@ MonoBehaviour:
     STR: 2
     CON: 0
     DEX: 0
-    INT: 0
+    INT: 2
     WIS: 0
     LUCK: 0
   useEffect: 

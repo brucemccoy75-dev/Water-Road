@@ -19,6 +19,9 @@ MonoBehaviour:
   stack: 1
   color: {r: 0.22745098, g: 0.24705882, b: 0.27450982, a: 1}
   rare: 0
+  itemLevel: 6
+  boss: 0
+  crafted: 1
   description: Salvage and smoked glass. Sparks don't scare you.
   damageMin: 0
   damageMax: 0

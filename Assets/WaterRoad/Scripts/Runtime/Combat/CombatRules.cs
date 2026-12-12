@@ -18,18 +18,23 @@ namespace WaterRoad.Combat
 
         // ---- Numbers that scale with level ----
 
-        public static int NpcHealth(EnemyDef def, int level) => Mathf.Max(5, Mathf.RoundToInt(NpcBaseHealth * def.healthScale * (1f + 0.85f * (level - 1))));
-        public static float NpcDamageScale(int level) => 1f + 0.25f * (level - 1);
-        public static float PlayerDamageScale(int level, int str) => (1f + 0.08f * (level - 1)) * (1f + 0.03f * (str - 10));
+        // The curve itself lives in Balance (docs/BALANCE.md); these are the combat-side names for it.
+        public static int NpcHealth(EnemyDef def, int level) => Mathf.Max(5, Mathf.RoundToInt(NpcBaseHealth * def.healthScale * Balance.NpcHealthFactor(level)));
+        public static float NpcDamageScale(int level) => Balance.NpcDamageScale(level);
+        /// <summary>Player swing multiplier: level, then 3% per effective point of the weapon's stat (STR, or INT for shock and other typed weapons).</summary>
+        public static float PlayerDamageScale(int level, int stat) => Balance.PlayerLevelScale(level) * (1f + 0.03f * Balance.EffectiveStat(stat, level));
+
+        /// <summary>Effective stat bonus over 10 for any combatant (NPC stats are scaled the same way, by their level).</summary>
+        public static float Eff(Combatant c, int stat) => Balance.EffectiveStat(stat, c.Level);
 
         public static float HitChance(Combatant a, Combatant d)
         {
-            float h = BaseHit + 0.03f * (a.Level - d.Level) + 0.005f * (a.Stats.DEX - d.Stats.DEX);
+            float h = BaseHit + 0.03f * (a.Level - d.Level) + 0.005f * (Eff(a, a.Stats.DEX) - Eff(d, d.Stats.DEX));
             return Mathf.Clamp(h, 0.05f, 0.95f);
         }
 
-        public static float DodgeChance(Combatant d) => Mathf.Clamp(0.02f + 0.004f * (d.Stats.DEX - 10), 0f, 0.15f);
-        public static float CritChance(Combatant a) => Mathf.Clamp(0.05f + 0.005f * (a.Stats.LUCK - 10), 0.01f, 0.4f);
+        public static float DodgeChance(Combatant d) => Mathf.Clamp(0.02f + 0.004f * Eff(d, d.Stats.DEX), 0f, 0.15f);
+        public static float CritChance(Combatant a) => Mathf.Clamp(0.05f + 0.005f * Eff(a, a.Stats.LUCK), 0.01f, 0.4f);
 
         public static float Mitigation(int armour, int attackerLevel)
         {
@@ -64,11 +69,11 @@ namespace WaterRoad.Combat
         {
             if (Random.value > HitChance(a, d)) { Report(a, d, "miss", 0); return; }
             if (Random.value < DodgeChance(d)) { Report(a, d, "dodge", 0); return; }
-            if (!a.Gear.Ranged && d.Gear.Parry && Random.value < 0.04f + 0.002f * (d.Stats.DEX - 10)) { Report(a, d, "parry", 0); return; }
+            if (!a.Gear.Ranged && d.Gear.Parry && Random.value < 0.04f + 0.002f * Eff(d, d.Stats.DEX)) { Report(a, d, "parry", 0); return; }
             if (Random.value < BlockChance(d)) { Report(a, d, "block", 0); return; }
 
             float roll = Random.Range(a.Gear.Min, a.Gear.Max + 1);
-            float scale = a.IsPlayer ? PlayerDamageScale(a.Level, a.Stats.STR) : NpcDamageScale(a.Level);
+            float scale = a.IsPlayer ? PlayerDamageScale(a.Level, a.Gear.Type == DamageType.Physical ? a.Stats.STR : a.Stats.INT) : NpcDamageScale(a.Level);
             if (a.Fx != null && a.Fx.Has(EffectIds.Warcry)) scale *= 1.3f;
             float dmg = roll * scale;
             bool crit = Random.value < CritChance(a);
@@ -109,7 +114,7 @@ namespace WaterRoad.Combat
         {
             if (t == DamageType.Physical) return ResistResult.Landed;
             int mind = echo ? a.Stats.WIS : a.Stats.INT;
-            float score = ResistValue(d, t) - 3f * a.Level - (mind - 10) + 3f * d.Level;
+            float score = ResistValue(d, t) - 3f * a.Level - Balance.EffectiveStat(mind, a.Level) + 3f * d.Level;
             float full = Mathf.Clamp(score * 0.006f, 0f, 0.3f);
             float part = Mathf.Clamp(score * 0.012f, 0f, 0.5f);
             float r = Random.value;
@@ -174,6 +179,6 @@ namespace WaterRoad.Combat
         };
 
         public static int KillXp(int playerLevel, int enemyLevel, float xpScale) =>
-            Mathf.RoundToInt(10f * enemyLevel * XpMultiplier(Consider(playerLevel, enemyLevel)) * xpScale);
+            Mathf.RoundToInt(Balance.KillXpBase(enemyLevel) * XpMultiplier(Consider(playerLevel, enemyLevel)) * xpScale);
     }
 }

@@ -19,6 +19,9 @@ MonoBehaviour:
   stack: 20
   color: {r: 0.56078434, g: 0.627451, b: 0.47843137, a: 1}
   rare: 0
+  itemLevel: 0
+  boss: 0
+  crafted: 0
   description: Long reeds from the river's edge. Good for cord, mats and thatch.
   damageMin: 0
   damageMax: 0

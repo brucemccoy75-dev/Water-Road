@@ -19,6 +19,9 @@ MonoBehaviour:
   stack: 1
   color: {r: 0.72156864, g: 0.4509804, b: 0.2, a: 1}
   rare: 0
+  itemLevel: 6
+  boss: 0
+  crafted: 1
   description: Soft metal, but sharp, and it rings when it hits.
   damageMin: 10
   damageMax: 17

@@ -19,6 +19,9 @@ MonoBehaviour:
   stack: 20
   color: {r: 0.16862746, g: 0.1764706, b: 0.2, a: 1}
   rare: 0
+  itemLevel: 0
+  boss: 0
+  crafted: 0
   description: Black and light, from an old fire in the Charcoal Clearing. Nobody
     remembers lighting it.
   damageMin: 0

@@ -19,6 +19,9 @@ MonoBehaviour:
   stack: 1
   color: {r: 0.41960785, g: 0.2901961, b: 0.19607843, a: 1}
   rare: 0
+  itemLevel: 1
+  boss: 0
+  crafted: 1
   description: A driftwood branch scraped to a point.
   damageMin: 4
   damageMax: 8

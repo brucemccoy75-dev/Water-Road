@@ -34,7 +34,7 @@ namespace WaterRoad.Data
         public Color color = Color.gray;
         public float size = 1f;
 
-        [Header("Numbers (at level 1; health x(1 + 0.85 per level), damage x(1 + 0.4 per level))")]
+        [Header("Numbers at level 1; Balance scales health and damage by level (docs/BALANCE.md)")]
         public float healthScale = 1f;       // 1 = a standard white-con enemy (28 health at level 1)
         public int damageMin = 2, damageMax = 6;
         public float attackDelay = 2.4f;

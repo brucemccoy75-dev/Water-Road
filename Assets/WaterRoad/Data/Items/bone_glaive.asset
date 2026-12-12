@@ -19,9 +19,12 @@ MonoBehaviour:
   stack: 1
   color: {r: 0.8666667, g: 0.8901961, b: 0.8627451, a: 1}
   rare: 0
+  itemLevel: 7
+  boss: 0
+  crafted: 0
   description: A long blade of bone on a pole. Nobody you know made it.
-  damageMin: 13
-  damageMax: 23
+  damageMin: 12
+  damageMax: 21
   delay: 3
   range: 3.4
   ranged: 0

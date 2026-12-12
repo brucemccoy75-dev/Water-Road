@@ -19,6 +19,9 @@ MonoBehaviour:
   stack: 1
   color: {r: 0.3647059, g: 0.4, b: 0.4509804, a: 1}
   rare: 1
+  itemLevel: 12
+  boss: 1
+  crafted: 0
   description: A ring of no metal you know. Your pulse is quieter with it on.
   damageMin: 0
   damageMax: 0

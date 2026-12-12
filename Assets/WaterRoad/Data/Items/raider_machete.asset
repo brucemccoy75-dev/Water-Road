@@ -13,15 +13,18 @@ MonoBehaviour:
   m_Name: raider_machete
   m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.ItemDef
   id: raider_machete
-  displayName: Raider's machete
+  displayName: Machete
   kind: 0
   slot: 8
   stack: 1
   color: {r: 0.54901963, g: 0.5411765, b: 0.50980395, a: 1}
   rare: 0
+  itemLevel: 6
+  boss: 0
+  crafted: 0
   description: A broad blade with a taped grip.
-  damageMin: 11
-  damageMax: 19
+  damageMin: 10
+  damageMax: 17
   delay: 2.6
   range: 2.8
   ranged: 0
