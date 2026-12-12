@@ -25,6 +25,7 @@ namespace WaterRoad.EditorTools
         static readonly Color BarkTint = new Color(0.66f, 0.64f, 0.62f);
         static readonly Color PlantTint = new Color(0.74f, 0.84f, 0.72f);
         static readonly Color RockTint = new Color(0.86f, 0.86f, 0.84f);
+        static readonly Color DryBarkTint = new Color(0.8f, 0.72f, 0.6f);
 
         static readonly Dictionary<string, Material> natureMatCache = new Dictionary<string, Material>();
 
@@ -44,8 +45,9 @@ namespace WaterRoad.EditorTools
             Texture tex = src != null ? src.mainTexture : null;
             Color baseC = src != null && src.HasProperty("_Color") ? src.GetColor("_Color") : src != null && src.HasProperty("_BaseColor") ? src.GetColor("_BaseColor") : Color.white;
             if (tex != null) baseC = Color.white;
-            Color tint = bark ? BarkTint : rock ? RockTint : leafTint;
-            if (n.Contains("Grass")) tint = Color.Lerp(Sage, Moss, 0.45f) * 1.15f;
+            bool dry = suffix.StartsWith("_Dry");   // the forest edge: sun-bleached bark, straw grass
+            Color tint = bark ? (dry ? DryBarkTint : BarkTint) : rock ? RockTint : leafTint;
+            if (n.Contains("Grass")) tint = dry ? Color.Lerp(DryGrass, Sage, 0.3f) * 1.05f : Color.Lerp(Sage, Moss, 0.45f) * 1.15f;
             // Leaf atlases come in a coloured cut (_C) and a white one: take the white one and colour it
             // from the palette, so the woods are the valley's greens and not the pack's autumn reds.
             if (tex != null && tex.name.EndsWith("_C"))
@@ -189,7 +191,26 @@ namespace WaterRoad.EditorTools
             {
                 NaturePrefab("Bush_Common", "Bush", 1.1f, 0f, Look.Kind.Shrub, Color.Lerp(Moss, DeepPine, 0.2f), "", 0.04f, true),
             };
+            // The forest edge: everything drier, smaller and more ochre toward the Plains.
+            Color dryLeaf = Color.Lerp(Color.Lerp(Sage, Ochre, 0.35f), Moss, 0.2f);
+            var dryDead = NatureSet("DeadTree_", 1, 5, "DryDead", 0.72f, 0.32f, Look.Kind.Foliage, LeafTint, "_Dry");
+            var scrubPine = NatureSet("Pine_", 4, 5, "ScrubPine", 1.05f, 0.3f, Look.Kind.Foliage, Color.Lerp(pine, Ochre, 0.2f), "_DryPine");
+            var scrub = NatureSet("TwistedTree_", 1, 5, "Scrub", 0.6f, 0.4f, Look.Kind.Foliage, dryLeaf, "_Dry");
+            var dryBroad = NatureSet("CommonTree_", 4, 5, "DryBroadleaf", 1.1f, 0.34f, Look.Kind.Foliage, Color.Lerp(leafWarm, Ochre, 0.25f), "_DryBroad");
+            var dryBush = new List<GameObject>
+            {
+                NaturePrefab("Bush_Common", "DryBush", 0.85f, 0f, Look.Kind.Shrub, Color.Lerp(dryLeaf, Ochre, 0.15f), "_Dry", 0.04f, true),
+                NaturePrefab("Bush_Common", "SageBush", 0.7f, 0f, Look.Kind.Shrub, Color.Lerp(Sage, dryLeaf, 0.3f), "_DrySage", 0.04f, true),
+            };
+            var dryGrass = new List<GameObject>
+            {
+                NaturePrefab("Grass_Wispy_Tall", "DryGrassWispy", 0.95f, 0f, Look.Kind.Shrub, PlantTint, "_Dry", 0.05f, false),
+                NaturePrefab("Grass_Wispy_Short", "DryGrassShort", 1f, 0f, Look.Kind.Shrub, PlantTint, "_Dry", 0.05f, false),
+                NaturePrefab("Grass_Common_Tall", "DryGrassTall", 0.9f, 0f, Look.Kind.Shrub, PlantTint, "_Dry", 0.05f, false),
+            };
             if (conifer.Count == 0 || broad.Count == 0) return;
+            kit.dryDead = dryDead; kit.scrubPine = scrubPine; kit.scrub = scrub; kit.dryBroad = dryBroad;
+            kit.dryBush = dryBush.FindAll(g => g != null); kit.dryGrass = dryGrass.FindAll(g => g != null);
             kit.conifer = conifer; kit.deep = deep; kit.broad = broad; kit.canopy = canopy;
             kit.old = old; kit.dead = dead; kit.fern = fern.FindAll(g => g != null);
             kit.floor = floor.FindAll(g => g != null); kit.grass = grass.FindAll(g => g != null);

@@ -251,18 +251,30 @@ namespace WaterRoad.EditorTools
                     float x = nx * WorldLayout.SizeX;
                     float h = td.GetInterpolatedHeight(nx, nz);
                     float slope = td.GetSteepness(nx, nz);
-                    float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WorldLayout.ForestEnd - 140f, WorldLayout.ForestEnd + 140f, x + (Mathf.PerlinNoise(x * 0.02f, z * 0.02f) - 0.5f) * 90f));
+                    // Forest floor to plains grass across the transition band, in patches rather than a soft
+                    // gradient: the openness is pushed about by blotchy noise, hardest mid-band.
+                    float open = Wilds.Openness(x, z), band = 4f * open * (1f - open);
+                    float blot = Mathf.PerlinNoise(x * 0.045f + 21f, z * 0.045f + 4f) * 0.65f + Mathf.PerlinNoise(x * 0.11f + 3f, z * 0.11f + 61f) * 0.35f;
+                    float t = Mathf.Clamp01(open + (blot - 0.5f) * 1.3f * band);
+                    t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 0.8f, t));
+                    float foot = Wilds.MountainFoot(x, z);
                     float d = WorldLayout.ShoreDistance(x, z);
                     float patch = Mathf.PerlinNoise(x * 0.03f + 5f, z * 0.03f + 9f);
 
                     for (int i = 0; i < w.Length; i++) w[i] = 0;
-                    w[0] = (1f - t) * (1f - patch * 0.8f);
-                    w[1] = (1f - t) * patch * 0.8f;
+                    // The woods' floor dries out toward the edges: less moss, more needle litter.
+                    float litter = Mathf.Clamp01(patch * 0.8f + band * 0.35f + foot * 0.3f);
+                    w[0] = (1f - t) * (1f - litter);
+                    w[1] = (1f - t) * litter;
+                    // Dry grass and sage take over, sage in its own patches, with bare ochre earth showing mid-band.
+                    float sagePatch = Mathf.PerlinNoise(x * 0.06f + 90f, z * 0.06f + 12f);
                     w[2] = t * (0.6f + patch * 0.4f);
-                    w[5] = t * (1f - patch) * 0.55f;
+                    w[5] = t * (1f - patch) * 0.55f + band * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.5f, 0.7f, sagePatch)) * 0.9f;
+                    float bare = band * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.62f, 0.78f, Mathf.PerlinNoise(x * 0.08f + 7f, z * 0.08f + 33f)));
+                    bare = Mathf.Max(bare, foot * 0.35f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 0.7f, patch)));
                     float bankMud = (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(12.5f, 16.5f, d))) * (h < WorldLayout.WaterLevel + 2.2f ? 1f : 0.3f);
                     float path = PathWeight(x, z);
-                    w[3] = Mathf.Max(bankMud * 1.5f, path * 2.5f);
+                    w[3] = Mathf.Max(Mathf.Max(bankMud * 1.5f, path * 2.5f), bare * 0.8f);
                     float rock = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(26f, 38f, slope));
                     if (WorldLayout.EdgeDistance(x, z) < WorldLayout.MountainBand * 0.55f) rock = Mathf.Max(rock, 0.85f);
                     w[4] = rock * 6f;
@@ -742,7 +754,8 @@ namespace WaterRoad.EditorTools
                     if (p.y < WorldLayout.WaterLevel + 0.4f) continue;
                     float steep = terrain.terrainData.GetSteepness(px / WorldLayout.SizeX, pz / WorldLayout.SizeZ);
                     if (steep > 32f) continue;
-                    bool forest = px < WorldLayout.ForestEnd + (Mathf.PerlinNoise(px * 0.02f, pz * 0.02f) - 0.5f) * 120f;
+                    float openness = Wilds.Openness(px, pz);
+                    bool forest = openness < 0.5f;
                     float clump = Mathf.PerlinNoise(px * 0.012f + 70f, pz * 0.012f + 30f);
                     float roll = R();
                     GameObject proto = null;
@@ -755,7 +768,8 @@ namespace WaterRoad.EditorTools
                     }
                     else
                     {
-                        if (roll < (clump > 0.66f ? 0.05f : 0.005f)) proto = broadleaf[rng.Next(3)];   // lone trees, in clumps
+                        // Lone trees, in clumps (the transition band grows its own, and the views of Watch Hill stay open).
+                        if (roll < (clump > 0.66f ? 0.05f : 0.005f)) proto = openness < 0.97f || Wilds.InHillView(px, pz) ? shrubs[rng.Next(3)] : broadleaf[rng.Next(3)];
                         else if (roll < 0.07f + clump * 0.05f) proto = shrubs[rng.Next(3)];
                         else if (roll < 0.1f) { proto = rocks[rng.Next(3)]; scale = 0.7f + R() * 1.6f; }
                     }

@@ -62,6 +62,31 @@ namespace WaterRoad.EditorTools
             }
         }
 
+        /// <summary>A capped cylinder from a to b at any angle (fallen logs, branch stubs).</summary>
+        public void Limb(int sub, Vector3 a, Vector3 b, float ra, float rb, int sides, float jitter = 0f)
+        {
+            Vector3 axis = (b - a).normalized;
+            Vector3 u = Vector3.Cross(axis, Mathf.Abs(axis.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
+            Vector3 v = Vector3.Cross(u, axis);   // same turn as Frustum, so the faces point out
+            var lo = new Vector3[sides];
+            var hi = new Vector3[sides];
+            float phase = J(Mathf.PI);
+            for (int i = 0; i < sides; i++)
+            {
+                float ang = phase + i * Mathf.PI * 2f / sides;
+                Vector3 dir = u * Mathf.Cos(ang) + v * Mathf.Sin(ang);
+                lo[i] = a + dir * ra * (1f + J(jitter));
+                hi[i] = b + dir * rb * (1f + J(jitter));
+            }
+            for (int i = 0; i < sides; i++)
+            {
+                int n = (i + 1) % sides;
+                Quad(sub, lo[i], hi[i], hi[n], lo[n]);
+                Tri(sub, a, lo[i], lo[n]);
+                Tri(sub, b, hi[n], hi[i]);
+            }
+        }
+
         /// <summary>A lumpy icosahedron: bushes, canopies, rocks.</summary>
         public void Blob(int sub, Vector3 center, Vector3 size, float jitter)
         {

@@ -34,6 +34,7 @@ namespace WaterRoad.World
         };
 
         Material sky;
+        float open = -1f;
 
         private void Start()
         {
@@ -52,7 +53,11 @@ namespace WaterRoad.World
             if (NetworkBootstrap.IsHeadless) return;
             Vector3 p = PlayerCharacter.Local != null ? PlayerCharacter.Local.transform.position
                       : Camera.main != null ? Camera.main.transform.position : Vector3.zero;
-            float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WorldLayout.ForestEnd - 120f, WorldLayout.ForestEnd + 120f, p.x));
+            // Across the transition band: how open it is where you stand (the ragged tree line, not a
+            // straight x), eased over a couple of seconds so the light never jumps.
+            float target = Wilds.Openness(p.x, p.z);
+            open = open < 0f ? target : Mathf.Lerp(open, target, 1f - Mathf.Exp(-Time.deltaTime * 0.8f));
+            float t = Mathf.SmoothStep(0f, 1f, open);
             Profile a = Forest, b = Plains;
 
             RenderSettings.fogColor = Color.Lerp(a.horizon, b.horizon, t);

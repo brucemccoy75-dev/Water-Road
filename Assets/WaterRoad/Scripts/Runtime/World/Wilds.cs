@@ -251,7 +251,57 @@ namespace WaterRoad.World
 
         // ---- Zones, density, canopy ----
 
-        public static bool InForest(float x, float z) => x < WorldLayout.ForestEnd + (Mathf.PerlinNoise(x * 0.02f, z * 0.02f) - 0.5f) * 120f;
+        // ---- Where the woods give way: the transition band and the mountain foot ----
+
+        /// <summary>Half the width of the band where the forest thins out into the Plains.</summary>
+        public const float BandHalf = 110f;
+
+        /// <summary>0 in the woods, 1 out on the Plains. The band is about 220 m wide and its line is
+        /// ragged at two scales (a wander and long tongues), so the forest edge is never straight.</summary>
+        public static float Openness(float x, float z)
+        {
+            if (x < WorldLayout.ForestEnd - BandHalf - 160f) return 0f;
+            if (x > WorldLayout.ForestEnd + BandHalf + 160f) return 1f;
+            float e = x - WorldLayout.ForestEnd
+                    - (Mathf.PerlinNoise(x * 0.02f, z * 0.02f) - 0.5f) * 90f
+                    - (Mathf.PerlinNoise(z * 0.013f + 3.1f, x * 0.002f + 8.7f) - 0.5f) * 130f;
+            return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-BandHalf, BandHalf, e));
+        }
+
+        /// <summary>1 in the middle of the transition band, 0 deep in the woods or out on the Plains.</summary>
+        public static float Band(float x, float z)
+        {
+            float o = Openness(x, z);
+            return 4f * o * (1f - o);
+        }
+
+        /// <summary>0 in the valley, rising to 1 at the wall where the woods meet the mountains (ragged).</summary>
+        public static float MountainFoot(float x, float z)
+        {
+            float e = Mathf.Min(z, WorldLayout.SizeZ - z) + (Mathf.PerlinNoise(x * 0.025f + 41f, z * 0.025f + 17f) - 0.5f) * 40f;
+            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WorldLayout.WallInset + 5f, WorldLayout.MountainBand + 45f, e));
+        }
+
+        /// <summary>The kept views of Watch Hill from where the trees thin out: off the bank path and
+        /// off the Charcoal loop's far bend, a wedge that widens towards the hill.</summary>
+        public static bool InHillView(float x, float z)
+        {
+            var q = new Vector2(x, z);
+            foreach (Vector2 from in HillViewFrom)
+            {
+                Vector2 d = HillTop - from;
+                float len = d.magnitude;
+                float t = Vector2.Dot(q - from, d / len);
+                if (t < 0f || t > len - 60f) continue;
+                float off = Vector2.Distance(q, from + d / len * t);
+                if (off < 9f + t * 0.07f) return true;
+            }
+            return false;
+        }
+
+        static readonly Vector2[] HillViewFrom = { B(1040f), B(1110f), V(1090f, 560f) };
+
+        public static bool InForest(float x, float z) => Openness(x, z) < 0.5f;
 
         /// <summary>0 outside clearings, 1 well inside one; the edge is ragged.</summary>
         public static float GladeAmount(float x, float z, out Glade glade)
@@ -297,11 +347,15 @@ namespace WaterRoad.World
         /// <summary>How closed-in it feels here, 0 (open sky) to 1 (deepwood): drives the darkness and fog.</summary>
         public static float Canopy(float x, float z)
         {
-            if (!InForest(x - 40f, z)) return 0f;
+            float open = Openness(x, z);
+            if (open > 0.97f) return 0f;
             float r = WorldLayout.ShoreDistance(x, z);
             float c = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(22f, 60f, r)) * 0.55f + Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(90f, 190f, r)) * 0.45f;
             c *= 1f - GladeAmount(x, z, out _);
-            float edge = Mathf.InverseLerp(WorldLayout.ForestEnd + 40f, WorldLayout.ForestEnd - 80f, x);
+            // The dark lifts across the band as the trees thin, so leaving the woods is stepping into light;
+            // it lifts a little at the mountain foot too.
+            float edge = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.8f, open));
+            edge *= 1f - 0.45f * MountainFoot(x, z);
             return Mathf.Clamp01(c * edge);
         }
 

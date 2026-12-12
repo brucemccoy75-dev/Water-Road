@@ -94,6 +94,11 @@ namespace WaterRoad.EditorTools
             // From the nature pack only (null with the procedural kit).
             public List<GameObject> old, dead, floor, grass, rocks, bush;
             public GameObject cairn, glowMoss;
+            // The forest edge: stumps, fallen logs and snags (procedural, always there), and the pack's
+            // dry kinds (null with the procedural kit): dead trees, scrub pines and twisted scrub, a
+            // drier broadleaf, dry bushes and dry grass.
+            public List<GameObject> stumps, logs, snags;
+            public List<GameObject> dryDead, scrubPine, scrub, dryBroad, dryBush, dryGrass;
         }
 
         static GameObject SaveMeshObject(string name, ProcMesh pm, Material[] mats, Transform parent, out Mesh mesh)
@@ -219,11 +224,75 @@ namespace WaterRoad.EditorTools
                 pm.Blob(0, new Vector3(Mathf.Cos(a) * 0.7f, 0.05f, Mathf.Sin(a) * 0.7f), new Vector3(1.1f, 0.16f, 0.9f), 0.3f);
             }
             kit.glowMoss = Prefab("GlowMoss", pm, new[] { Emissive("Glow Moss", Color.Lerp(SignalCyan, Moss, 0.6f), 0.5f) }, 0f, 0f);
+            MakeDeadwood(ref kit);
             DressWithNature(ref kit);
             return kit;
         }
 
+        /// <summary>Weathered wood for the forest edge: grey bark gone a little ochre in the sun.</summary>
+        static void MakeDeadwood(ref WoodKit kit)
+        {
+            Material wood = Mat("Deadwood", Color.Lerp(Color.Lerp(Bark, StoneGrey, 0.45f), Ochre, 0.15f), 0.08f);
+            Material heart = Mat("Deadwood Heart", Color.Lerp(Ochre, Bark, 0.35f), 0.05f);
+            kit.stumps = new List<GameObject>(); kit.logs = new List<GameObject>(); kit.snags = new List<GameObject>();
+            for (int v = 0; v < 3; v++)
+            {
+                // A stump: a short broken trunk, a flare of roots, the pale cut on top.
+                var ps = new ProcMesh(Seed + 1400 + v, 2);
+                float r = 0.42f + v * 0.1f, h = 0.45f + v * 0.22f;
+                ps.Frustum(0, Vector3.zero, r * 1.15f, r * 0.9f, h, 7, 0.14f, false);
+                ps.Frustum(1, new Vector3(0, h - 0.02f, 0), r * 0.9f, r * 0.5f, 0.12f + v * 0.05f, 7, 0.3f);
+                for (int k = 0; k < 4; k++)
+                {
+                    float a = k * 1.57f + v * 0.7f;
+                    var dir = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
+                    ps.Limb(0, dir * r * 0.55f + Vector3.up * 0.25f, dir * (r + 0.38f) + Vector3.down * 0.1f, 0.2f, 0.07f, 5, 0.15f);
+                }
+                kit.stumps.Add(Prefab($"Stump{v}", ps, new[] { wood, heart }, r * 0.9f, 1f));
+
+                // A fallen log: a long trunk on its side with a few snapped branches and the root plate up.
+                var pl = new ProcMesh(Seed + 1420 + v, 2);
+                float len = 4.5f + v * 1.6f, lr = 0.3f + v * 0.07f;
+                var a0 = new Vector3(-len / 2f, lr * 0.85f, 0);
+                var a1 = new Vector3(len / 2f, lr * 0.7f, 0);
+                pl.Limb(0, a0, a1, lr, lr * 0.7f, 7, 0.08f);
+                pl.Blob(0, a0 + new Vector3(-0.15f, 0.25f, 0), new Vector3(0.45f, lr * 4.2f, lr * 4f), 0.3f);   // the torn-up root plate
+                pl.Limb(1, a1 - new Vector3(0.01f, 0, 0), a1 + new Vector3(0.05f, 0, 0), lr * 0.66f, lr * 0.5f, 7, 0.15f);   // the pale snapped end
+                for (int k = 0; k < 2 + v; k++)
+                {
+                    float t = 0.25f + 0.22f * k;
+                    var at = Vector3.Lerp(a0, a1, t);
+                    float side = (k % 2 == 0) ? 1f : -1f;
+                    pl.Limb(0, at, at + new Vector3(0.5f, 0.45f + 0.2f * k, side * 0.6f), 0.09f, 0.03f, 5, 0.1f);
+                }
+                kit.logs.Add(Prefab($"Log{v}", pl, new[] { wood, heart }, -1f, 0f));
+
+                // A snag: a dead trunk standing, the top snapped off, a couple of bare stubs.
+                var pn = new ProcMesh(Seed + 1440 + v, 1);
+                float sh = 5f + v * 1.6f;
+                pn.Frustum(0, Vector3.zero, 0.42f, 0.2f, sh, 7, 0.12f);
+                pn.Frustum(0, new Vector3(0.05f, sh - 0.05f, 0), 0.2f, 0f, 0.8f + v * 0.3f, 5, 0.35f, false);
+                for (int k = 0; k < 2 + (v % 2); k++)
+                {
+                    float y = sh * (0.45f + 0.17f * k), a = k * 2.3f + v;
+                    var dir = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
+                    pn.Limb(0, new Vector3(0, y, 0) + dir * 0.15f, new Vector3(0, y + 0.6f + 0.3f * k, 0) + dir * (1.1f - 0.2f * k), 0.1f, 0.03f, 5, 0.1f);
+                }
+                kit.snags.Add(Prefab($"Snag{v}", pn, new[] { wood }, 0.34f, sh));
+            }
+        }
+
         static GameObject Pick(List<GameObject> l, System.Random rng) => l[rng.Next(l.Count)];
+        static GameObject Pick(List<GameObject> l, float u) => l[Mathf.Min(l.Count - 1, (int)(u * l.Count))];
+        static List<GameObject> Or(List<GameObject> a, List<GameObject> b) => a != null && a.Count > 0 ? a : b;
+
+        /// <summary>A repeatable random number for a spot (new edge decisions do not disturb the woods' own stream).</summary>
+        static float Hash(float x, float z, int k)
+        {
+            uint h = (uint)(Mathf.FloorToInt(x * 37f) * 374761393 + Mathf.FloorToInt(z * 37f) * 668265263 + k * 1442695041);
+            h = (h ^ (h >> 13)) * 1274126177u;
+            return ((h ^ (h >> 16)) & 0xFFFFFF) / 16777216f;
+        }
 
         /// <summary>A primitive part you cannot walk through (Part leaves colliders off).</summary>
         static GameObject Solid(GameObject g)
@@ -289,25 +358,45 @@ namespace WaterRoad.EditorTools
                 }
 
             const float step = 2.6f;
-            for (float x = WorldLayout.WallInset - 10f; x < WorldLayout.ForestEnd + 90f; x += step)
+            int edgeTrees = 0, deadwood = 0, scrubs = 0, tufts = 0;
+            Vector3 camp = CampSpot(0), grassStone = MonolithSpot(3);
+            for (float x = WorldLayout.WallInset - 10f; x < WorldLayout.ForestEnd + Wilds.BandHalf + 220f; x += step)
                 for (float z = WorldLayout.WallInset - 10f; z < WorldLayout.SizeZ - WorldLayout.WallInset + 10f; z += step)
                 {
                     float px = x + R() * step, pz = z + R() * step;
                     float roll = R(), pick = R(), sc = R(), yaw = R() * 360f;
-                    if (!Wilds.InForest(px, pz) || Excluded(px, pz)) continue;
+                    float open = Wilds.Openness(px, pz), foot = Wilds.MountainFoot(px, pz);
+                    bool grove = open > 0.5f && Grove(px, pz);
+                    if ((open > 0.985f && !grove) || Excluded(px, pz)) continue;
                     if (Vector2.Distance(new Vector2(px, pz), perfect.c) < perfect.r + 32f) continue;
                     if (PathWeight(px, pz) > 0.05f) continue;
                     float dens = Wilds.ZoneDensity(px, pz);
                     if (dens <= 0f) continue;
                     float dt = Wilds.TrailDistance(px, pz);
                     if (dt < 2.5f) continue;
-                    if (dt < 4.6f) dens = Mathf.Max(dens, 0.95f);           // the walls either side of a trail
+                    bool openSide = open > 0.3f;
+                    if (dt < 4.6f && !openSide) dens = Mathf.Max(dens, 0.95f);   // the walls either side of a trail (not once the trees thin)
                     float glade = Wilds.GladeAmount(px, pz, out _);
                     if (glade > 0.5f) { if (roll > 0.008f) continue; dens = 1f; }   // the odd lone tree in a clearing
                     else if (glade > 0.02f) dens = Mathf.Max(dens, 0.9f);   // a thick rim round it
                     if (Wilds.InSightline(px, pz)) dens *= 0.12f;
                     if (Wilds.HillLift(px, pz) > 2f) dens *= 0.05f;
                     dens *= 0.6f + Mathf.PerlinNoise(px * 0.02f + 70f, pz * 0.02f + 30f) * 0.7f;
+                    // The edge of the woods: clumps and tongues of trees reaching into the grass, thinning to
+                    // nothing, with the odd grove standing out on its own.
+                    if (open > 0.001f) dens *= EdgeKeep(px, pz, open);
+                    if (grove) dens = Mathf.Max(dens, 0.7f);
+                    if (foot > 0.02f) dens *= FootKeep(px, pz, foot);
+                    // Kept clear once the trees thin: the views of Watch Hill, the bank path's verge, the trail
+                    // sides, Raider Camp 1 and the Grass Stone.
+                    if (open > 0.12f)
+                    {
+                        if (Wilds.InHillView(px, pz)) dens = 0f;
+                        if (Mathf.Abs(pz - (WorldLayout.RiverZ(px) + 24f)) < 8f) dens = 0f;
+                        if (openSide && dt < 5f) dens = 0f;
+                        if (Vector2.Distance(new Vector2(px, pz), new Vector2(camp.x, camp.z)) < 38f) dens = 0f;
+                        if (Vector2.Distance(new Vector2(px, pz), new Vector2(grassStone.x, grassStone.z)) < 28f) dens = 0f;
+                    }
                     var p = new Vector3(px, 0, pz);
                     bool tree = roll < dens * TreeAccept && !Crowded(new Vector2(px, pz));
                     if (!tree)
@@ -315,6 +404,38 @@ namespace WaterRoad.EditorTools
                         float under = R();
                         p.y = terrain.SampleHeight(p);
                         if (p.y < WorldLayout.WaterLevel + 0.4f) continue;
+                        float dry = Mathf.Max(open, foot * 0.6f);
+                        if (dry > 0.06f && glade < 0.3f && dt > 3.2f && WorldLayout.ShoreDistance(px, pz) > 19f)
+                        {
+                            // Where the woods give out: deadwood, dry bushes and scrub, straw grass, stones.
+                            float band = 4f * open * (1f - open);
+                            float pDead = 0.014f * Mathf.Max(band, foot * 0.8f);
+                            float pBush = 0.045f * dry * (1f - 0.5f * open);
+                            float pGrass = 0.09f * open;
+                            float pRock = 0.0035f * dry;
+                            float u = Hash(px, pz, 1), v = Hash(px, pz, 2);
+                            bool nearCamp = Vector2.Distance(new Vector2(px, pz), new Vector2(camp.x, camp.z)) < 20f;
+                            if (u < pDead && !nearCamp && dt > 4.5f)
+                            {
+                                if (v < 0.42f) Place(Pick(kit.logs, Hash(px, pz, 3)), root, p - Vector3.up * 0.12f, yaw, 0.85f + sc * 0.35f);
+                                else if (v < 0.78f || dt < 6f) Place(Pick(kit.stumps, Hash(px, pz, 3)), root, p - Vector3.up * 0.08f, yaw, 0.8f + sc * 0.5f);
+                                else Place(Pick(kit.snags, Hash(px, pz, 3)), root, p - Vector3.up * 0.15f, yaw, 0.8f + sc * 0.35f);
+                                deadwood++;
+                                continue;
+                            }
+                            u -= pDead;
+                            var bushes = Or(kit.dryBush, kit.bush);
+                            if (u < pBush && bushes != null)
+                            { Place(Pick(bushes, v), root, p - Vector3.up * 0.1f, yaw, 0.55f + sc * 0.55f); scrubs++; continue; }
+                            u -= pBush;
+                            var grasses = Or(kit.dryGrass, kit.grass);
+                            if (u < pGrass && grasses != null)
+                            { Place(Pick(grasses, v), root, p - Vector3.up * 0.04f, yaw, 0.8f + sc * 0.6f); tufts++; continue; }
+                            u -= pGrass;
+                            if (u < pRock && kit.rocks != null)
+                            { Place(Pick(kit.rocks, v), root, p - Vector3.up * (0.3f + sc * 0.3f), yaw, 0.5f + sc * 0.8f); rocks++; continue; }
+                            if (open > 0.45f) continue;   // no ferns and mushrooms out in the dry
+                        }
                         // The forest floor: a fern now and then, more the deeper you go.
                         if (roll > 0.985f - 0.02f * Wilds.Canopy(px, pz) && dt > 5f && glade < 0.3f)
                         { Place(Pick(kit.fern, rng), root, p - Vector3.up * 0.05f, yaw, 0.8f + sc * 0.7f); ferns++; }
@@ -329,23 +450,32 @@ namespace WaterRoad.EditorTools
                     p.y = terrain.SampleHeight(p);
                     if (p.y < WorldLayout.WaterLevel + 0.4f) continue;
                     if (terrain.terrainData.GetSteepness(px / WorldLayout.SizeX, pz / WorldLayout.SizeZ) > 34f) continue;
-                    Wilds.Zone zone = Wilds.ZoneAt(px, pz);
                     GameObject proto;
                     float scale = 0.85f + sc * 0.4f;
-                    if (dt < 7.5f && pick < 0.75f) proto = Pick(kit.canopy, rng);
-                    else if (zone == Wilds.Zone.Deep)
+                    float edgeness = Mathf.Max(open * 1.4f, foot * 0.7f);
+                    if (Hash(px, pz, 4) < edgeness)
                     {
-                        scale = 0.95f + sc * 0.4f;
-                        if (kit.old != null && pick > 0.95f && dt > 9f) { proto = Pick(kit.old, rng); scale = 0.9f + sc * 0.3f; }
-                        else if (kit.dead != null && pick > 0.91f) proto = Pick(kit.dead, rng);
-                        else proto = pick < 0.7f ? Pick(kit.deep, rng) : Pick(kit.canopy, rng);
+                        proto = EdgeTree(kit, px, pz, Mathf.Max(open, foot * 0.7f), foot > open, sc, out scale);
+                        edgeTrees++;
                     }
-                    else if (zone == Wilds.Zone.Wood)
+                    else
                     {
-                        if (kit.dead != null && pick > 0.97f) proto = Pick(kit.dead, rng);
-                        else proto = pick < 0.45f ? Pick(kit.conifer, rng) : Pick(kit.broad, rng);
+                        Wilds.Zone zone = Wilds.ZoneAt(px, pz);
+                        if (dt < 7.5f && pick < 0.75f) proto = Pick(kit.canopy, rng);
+                        else if (zone == Wilds.Zone.Deep)
+                        {
+                            scale = 0.95f + sc * 0.4f;
+                            if (kit.old != null && pick > 0.95f && dt > 9f) { proto = Pick(kit.old, rng); scale = 0.9f + sc * 0.3f; }
+                            else if (kit.dead != null && pick > 0.91f) proto = Pick(kit.dead, rng);
+                            else proto = pick < 0.7f ? Pick(kit.deep, rng) : Pick(kit.canopy, rng);
+                        }
+                        else if (zone == Wilds.Zone.Wood)
+                        {
+                            if (kit.dead != null && pick > 0.97f) proto = Pick(kit.dead, rng);
+                            else proto = pick < 0.45f ? Pick(kit.conifer, rng) : Pick(kit.broad, rng);
+                        }
+                        else proto = pick < 0.25f ? Pick(kit.conifer, rng) : Pick(kit.broad, rng);
                     }
-                    else proto = pick < 0.25f ? Pick(kit.conifer, rng) : Pick(kit.broad, rng);
                     Place(proto, root, p - Vector3.up * 0.15f, yaw, scale);
                     Add(new Vector2(px, pz));
                     trees++;
@@ -371,6 +501,59 @@ namespace WaterRoad.EditorTools
                 }
             }
             Debug.Log($"[WaterRoad] woods: {trees} trees by density, {gridTrees} in the too-perfect grid, {ferns} ferns, {plants} floor plants and grasses, {rocks} rocks");
+            Debug.Log($"[WaterRoad] forest edge: {edgeTrees} edge trees, {deadwood} stumps/logs/snags, {scrubs} dry bushes, {tufts} dry grass tufts");
+        }
+
+        /// <summary>How much of the woods' density survives at this openness: clumps and long tongues
+        /// (stretched east-west, so they reach out into the grass) hold on while the rest thins away.</summary>
+        static float EdgeKeep(float x, float z, float open)
+        {
+            float clump = Mathf.PerlinNoise(x * 0.035f + 311f, z * 0.035f + 97f);
+            float tongue = Mathf.PerlinNoise(x * 0.010f + 5.3f, z * 0.045f + 41.7f) * 1.05f;
+            float keep = Mathf.Max(clump, tongue);
+            return Mathf.SmoothStep(0f, 1f, (keep - open * 1.05f + 0.3f) / 0.25f) * (1f - 0.3f * open);
+        }
+
+        /// <summary>A lone grove out past the tree line.</summary>
+        static bool Grove(float x, float z)
+        {
+            if (x > WorldLayout.ForestEnd + Wilds.BandHalf + 210f) return false;
+            if (WorldLayout.ShoreDistance(x, z) < 30f || Wilds.MountainFoot(x, z) > 0.5f) return false;
+            return Mathf.PerlinNoise(x * 0.05f + 77f, z * 0.05f + 19f) > 0.78f;
+        }
+
+        /// <summary>The lighter version at the mountain foot: the woods break up into stands among the scree.</summary>
+        static float FootKeep(float x, float z, float foot)
+        {
+            float clump = Mathf.PerlinNoise(x * 0.04f + 5f, z * 0.04f + 123f);
+            return Mathf.SmoothStep(0f, 1f, (clump - foot * 0.8f + 0.35f) / 0.3f) * (1f - 0.25f * foot);
+        }
+
+        /// <summary>A tree for the thinning edge: dead and scrubby, a few lone pines, fewer broadleaves.</summary>
+        static GameObject EdgeTree(WoodKit kit, float x, float z, float dry, bool mountain, float sc, out float scale)
+        {
+            float q = Hash(x, z, 5), u = Hash(x, z, 6);
+            float pDead = 0.1f + 0.22f * dry;
+            float pPine = mountain ? 0.45f : 0.28f;
+            float pScrub = 0.3f;
+            if (q < pDead)
+            {
+                if (u < 0.3f) { scale = 0.85f + sc * 0.35f; return Pick(kit.snags, u / 0.3f); }
+                scale = 0.65f + sc * 0.35f;
+                return Pick(Or(kit.dryDead, Or(kit.dead, kit.snags)), u);
+            }
+            q -= pDead;
+            if (q < pPine)
+            {
+                // Lone pines: a scrubby one, now and then a proper tall one standing alone.
+                if (u < 0.2f || mountain) { scale = 0.75f + sc * 0.35f; return Pick(kit.conifer, u); }
+                scale = 0.6f + sc * 0.4f;
+                return Pick(Or(kit.scrubPine, kit.conifer), u);
+            }
+            q -= pPine;
+            if (q < pScrub && kit.scrub != null) { scale = 0.75f + sc * 0.4f; return Pick(kit.scrub, u); }
+            scale = 0.6f + sc * 0.3f;
+            return Pick(Or(kit.dryBroad, kit.broad), u);
         }
 
         // ---- Set pieces in the woods and on the hill ----
