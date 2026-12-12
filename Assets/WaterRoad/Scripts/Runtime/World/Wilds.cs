@@ -1,0 +1,326 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace WaterRoad.World
+{
+    /// <summary>
+    /// The shape of the woods and the hill, shared by the world builder (carving, paint, tree
+    /// density, set pieces) and the game (canopy darkness, the minimap's walked trails, the pond
+    /// eels). Everything here is a pure function of fixed numbers, so server and client agree.
+    ///
+    /// Trails are loops that leave the bank path and come back to it, each ending near a monolith:
+    /// you can always turn round, or keep going and come out at the river. Clearings sit on the
+    /// trails; landmarks stand above the canopy so you can steer by them.
+    /// </summary>
+    public static class Wilds
+    {
+        public const float TrailWidth = 4.5f;          // two abreast
+        public const float FordX = 590f;               // the Sea is gone by here, so the far bank is close
+        public const float BridgeX = 1010f;
+
+        public sealed class Trail
+        {
+            public string id, name;
+            public Vector2[] pts;     // centreline, about a metre apart
+            public float[] along;     // metres from the start at each point
+            public bool bench;        // cut into the hill at a steady grade
+            public float Length => along[along.Length - 1];
+        }
+
+        public sealed class Glade
+        {
+            public string id, name;
+            public Vector2 c;
+            public float r;
+            public Glade(string id, string name, float x, float z, float r) { this.id = id; this.name = name; c = new Vector2(x, z); this.r = r; }
+        }
+
+        public enum Zone { River, Edge, Wood, Deep, Glade, Plains, Hill }
+
+        /// <summary>The bank path's centreline at x.</summary>
+        public static Vector2 B(float x) => new Vector2(x, WorldLayout.RiverZ(x) + 24f);
+        static Vector2 South(float x, float off) => new Vector2(x, WorldLayout.RiverZ(x) - off);
+        static Vector2 V(float x, float z) => new Vector2(x, z);
+
+        public static Vector2 Village => new Vector2(WorldLayout.VillageX, WorldLayout.RiverZ(WorldLayout.VillageX) + 62f);
+        public static Vector2 Halo => new Vector2(392f, WorldLayout.RiverZ(392f) + 112f);
+
+        // ---- Landmarks you steer by ----
+        public static readonly Vector2 BoneTree = new Vector2(835f, 628f);
+        public static readonly Vector2 Mast = new Vector2(760f, 175f);
+        public static readonly Vector2 HillTop = new Vector2(1478f, 540f);
+        public const float HillHeight = 60f;
+        /// <summary>The plunge pool at the foot of the hill's east cliff.</summary>
+        public static readonly Vector2 Pool = new Vector2(1524f, 540f);
+        public const float PoolRadius = 14f;
+
+        public static readonly Glade[] Glades =
+        {
+            new Glade("glade_stones", "the Stone Ring", 318f, 610f, 36f),
+            new Glade("glade_halo", "the Halo Glade", 412f, 545f, 30f),
+            new Glade("glade_perfect", "the Too-Perfect Glade", 700f, 590f, 42f),
+            new Glade("glade_charcoal", "the Charcoal Clearing", 985f, 555f, 38f),
+            new Glade("glade_hollow", "the Drowned Hollow", 640f, 250f, 46f),
+            new Glade("glade_moss", "the Moss Lantern Glade", 885f, 235f, 34f),
+        };
+
+        public static Glade FindGlade(string id)
+        {
+            foreach (var g in Glades) if (g.id == id) return g;
+            return null;
+        }
+
+        /// <summary>The Drowned Hollow's pond (the eels' second home).</summary>
+        public static Vector2 HollowPond => Glades[4].c + new Vector2(6f, 4f);
+        public const float HollowPondRadius = 17f;
+
+        /// <summary>Gaps kept in the tree line so a landmark shows from a clearing: (glade, landmark).</summary>
+        public static readonly (int glade, Vector2 at)[] Sightlines =
+        {
+            (0, new Vector2(240f, 520f)), (1, new Vector2(500f, 468f)), (2, BoneTree), (3, BoneTree),
+            (4, Mast), (5, Mast), (5, BoneTree), (3, HillTop),
+        };
+
+        // ---- Trails ----
+
+        static Trail[] trails;
+        public static IReadOnlyList<Trail> Trails { get { Build(); return trails; } }
+
+        static void Build()
+        {
+            if (trails != null) return;
+            var list = new List<Trail>
+            {
+                Make("trail_a", "the Halo Walk", false,
+                    B(175f), V(205f, 503f), V(211f, 546f), V(255f, 563f), V(300f, 578f), V(318f, 610f), V(352f, 596f),
+                    V(412f, 545f), V(470f, 600f), V(530f, 560f), B(505f)),
+                Make("trail_b", "the Bone Tree loop", false,
+                    B(520f), V(590f, 530f), V(655f, 575f), V(700f, 590f), V(750f, 586f), V(800f, 604f), V(835f, 611f),
+                    V(860f, 580f), V(850f, 520f), B(860f)),
+                Make("trail_c", "the Charcoal loop", false,
+                    B(880f), V(930f, 500f), V(985f, 555f), V(1050f, 600f), V(1090f, 560f), V(1110f, 500f), B(1120f)),
+                Make("trail_d", "the South Woods", false,
+                    B(FordX), South(FordX, 0f), South(FordX, 26f), V(578f, 350f), V(560f, 292f), V(640f, 250f), V(720f, 205f),
+                    V(800f, 192f), V(885f, 235f), V(950f, 285f), South(BridgeX, 30f), South(BridgeX, 0f), B(BridgeX)),
+                HillTrail(),
+            };
+            trails = list.ToArray();
+        }
+
+        static Trail Make(string id, string name, bool bench, params Vector2[] ctrl)
+        {
+            var pts = new List<Vector2>();
+            for (int i = 0; i < ctrl.Length - 1; i++)
+            {
+                Vector2 p0 = ctrl[Mathf.Max(0, i - 1)], p1 = ctrl[i], p2 = ctrl[i + 1], p3 = ctrl[Mathf.Min(ctrl.Length - 1, i + 2)];
+                int n = Mathf.Max(2, Mathf.CeilToInt(Vector2.Distance(p1, p2)));
+                for (int k = 0; k < n; k++) pts.Add(CatmullRom(p0, p1, p2, p3, k / (float)n));
+            }
+            pts.Add(ctrl[ctrl.Length - 1]);
+            var along = new float[pts.Count];
+            for (int i = 1; i < pts.Count; i++) along[i] = along[i - 1] + Vector2.Distance(pts[i - 1], pts[i]);
+            return new Trail { id = id, name = name, pts = pts.ToArray(), along = along, bench = bench };
+        }
+
+        static Vector2 CatmullRom(Vector2 p0, Vector2 p1, Vector2 p2, Vector2 p3, float t)
+        {
+            float t2 = t * t, t3 = t2 * t;
+            return 0.5f * (2f * p1 + (-p0 + p2) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (-p0 + 3f * p1 - 3f * p2 + p3) * t3);
+        }
+
+        /// <summary>The old trail up Watch Hill: from the bank path to a pair of leaning posts, then five
+        /// switchbacks across the south face, each leg a little higher and shorter, to the summit.</summary>
+        static Trail HillTrail()
+        {
+            var c = new List<Vector2> { B(1415f), V(1428f, 430f) };
+            Vector2 A(float r, float deg) => HillTop + new Vector2(Mathf.Cos(deg * Mathf.Deg2Rad), Mathf.Sin(deg * Mathf.Deg2Rad)) * r;
+            // (radius, from angle, to angle): south is -90.
+            (float r, float a0, float a1)[] legs = { (88f, -112f, -64f), (72f, -66f, -148f), (56f, -144f, -64f), (40f, -66f, -146f), (25f, -140f, -72f) };
+            foreach (var (r, a0, a1) in legs)
+            {
+                int n = Mathf.Max(3, Mathf.CeilToInt(Mathf.Abs(a1 - a0) / 14f));
+                for (int k = 0; k <= n; k++) c.Add(A(r, Mathf.Lerp(a0, a1, k / (float)n)));
+            }
+            c.Add(A(9f, -88f));
+            return Make("trail_h", "the Watch Hill trail", true, c.ToArray());
+        }
+
+        /// <summary>Where the climb starts (the leaning posts) and the turns of the switchbacks.</summary>
+        public static Vector2 HillTrailhead => V(1428f, 430f);
+        public static Vector2 Waystation => HillTop + new Vector2(Mathf.Cos(-158f * Mathf.Deg2Rad), Mathf.Sin(-158f * Mathf.Deg2Rad)) * 66f;
+
+        // ---- Distance to the nearest trail (a hash grid of segments) ----
+
+        const float Cell = 16f;
+        static Dictionary<long, List<(int t, int i)>> grid;
+
+        static long Key(int cx, int cz) => ((long)cx << 32) ^ (uint)cz;
+
+        static void BuildGrid()
+        {
+            if (grid != null) return;
+            Build();
+            grid = new Dictionary<long, List<(int, int)>>();
+            for (int t = 0; t < trails.Length; t++)
+            {
+                Vector2[] p = trails[t].pts;
+                for (int i = 0; i < p.Length - 1; i++)
+                {
+                    Vector2 a = p[i], b = p[i + 1];
+                    int x0 = Mathf.FloorToInt(Mathf.Min(a.x, b.x) / Cell), x1 = Mathf.FloorToInt(Mathf.Max(a.x, b.x) / Cell);
+                    int z0 = Mathf.FloorToInt(Mathf.Min(a.y, b.y) / Cell), z1 = Mathf.FloorToInt(Mathf.Max(a.y, b.y) / Cell);
+                    for (int cx = x0; cx <= x1; cx++)
+                        for (int cz = z0; cz <= z1; cz++)
+                        {
+                            long k = Key(cx, cz);
+                            if (!grid.TryGetValue(k, out var l)) grid[k] = l = new List<(int, int)>();
+                            l.Add((t, i));
+                        }
+                }
+            }
+        }
+
+        /// <summary>Metres to the nearest trail centreline (capped at 16), which trail and how far along it.</summary>
+        public static float TrailDistance(float x, float z, out int trail, out float along)
+        {
+            BuildGrid();
+            trail = -1; along = 0f;
+            float best = Cell * Cell;
+            int cx = Mathf.FloorToInt(x / Cell), cz = Mathf.FloorToInt(z / Cell);
+            var q = new Vector2(x, z);
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dz = -1; dz <= 1; dz++)
+                {
+                    if (!grid.TryGetValue(Key(cx + dx, cz + dz), out var l)) continue;
+                    foreach (var (t, i) in l)
+                    {
+                        Vector2 a = trails[t].pts[i], b = trails[t].pts[i + 1], ab = b - a;
+                        float u = Mathf.Clamp01(Vector2.Dot(q - a, ab) / Mathf.Max(1e-4f, ab.sqrMagnitude));
+                        float d = (a + ab * u - q).sqrMagnitude;
+                        if (d < best) { best = d; trail = t; along = Mathf.Lerp(trails[t].along[i], trails[t].along[i + 1], u); }
+                    }
+                }
+            return Mathf.Sqrt(best);
+        }
+
+        public static float TrailDistance(float x, float z) => TrailDistance(x, z, out _, out _);
+
+        // ---- Watch Hill ----
+
+        /// <summary>How far the hill reaches from its summit in this direction: a long gentle south face for
+        /// the trail, a short west side down to the raiders, the north run into the mountains, the east a cliff.</summary>
+        static float HillReach(float ang)
+        {
+            float s = Mathf.Sin(ang), c = Mathf.Cos(ang);
+            float south = Mathf.Max(0f, -s), north = Mathf.Max(0f, s), east = Mathf.Max(0f, c), west = Mathf.Max(0f, -c);
+            return (south * south * 118f + north * north * 96f + east * east * 30f + west * west * 104f);
+        }
+
+        /// <summary>Metres the hill adds to the ground at a point (before the trail's bench and the pool).</summary>
+        public static float HillLift(float x, float z)
+        {
+            Vector2 d = new Vector2(x, z) - HillTop;
+            float dist = d.magnitude;
+            if (dist > 130f) return 0f;
+            float ang = Mathf.Atan2(d.y, d.x);
+            float reach = HillReach(ang);
+            float u = dist / Mathf.Max(1f, reach);
+            if (u >= 1f) return 0f;
+            // A broad dome with a flattish crown, and crags: rougher high up.
+            float dome = Mathf.Pow(1f - u * u, 1.7f);
+            // The east side keeps its height out to a sheer drop: the cliff over the plunge pool.
+            float eastW = Mathf.InverseLerp(0.55f, 0.85f, Mathf.Cos(ang));
+            if (eastW > 0f)
+            {
+                float cliff = u < 0.8f ? 1f - 0.35f * u * u : Mathf.Lerp(1f - 0.35f * 0.64f, 0f, Mathf.InverseLerp(0.8f, 0.9f, u));
+                dome = Mathf.Lerp(dome, cliff, eastW);
+            }
+            float crag = (Mathf.PerlinNoise(x * 0.045f + 300f, z * 0.045f + 90f) - 0.5f) * 7f * (1f - u) + (Mathf.PerlinNoise(x * 0.11f, z * 0.11f) - 0.5f) * 2.5f * (1f - u);
+            float top = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(14f, 6f, dist));   // a level summit for the stones
+            float h = HillHeight * dome + crag * (1f - top);
+            return Mathf.Max(0f, h);
+        }
+
+        /// <summary>The pool basin under the cliff: metres to dig below the water line (0 outside).</summary>
+        public static float PoolDepth(float x, float z)
+        {
+            float d = Vector2.Distance(new Vector2(x, z), Pool);
+            if (d > PoolRadius + 6f) return 0f;
+            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(PoolRadius - 4f, PoolRadius + 6f, d));
+        }
+
+        // ---- Zones, density, canopy ----
+
+        public static bool InForest(float x, float z) => x < WorldLayout.ForestEnd + (Mathf.PerlinNoise(x * 0.02f, z * 0.02f) - 0.5f) * 120f;
+
+        /// <summary>0 outside clearings, 1 well inside one; the edge is ragged.</summary>
+        public static float GladeAmount(float x, float z, out Glade glade)
+        {
+            glade = null;
+            float best = 0f;
+            foreach (var g in Glades)
+            {
+                Vector2 d = new Vector2(x, z) - g.c;
+                float m = d.magnitude;
+                if (m > g.r * 1.4f) continue;
+                float ang = Mathf.Atan2(d.y, d.x);
+                float ragged = 1f + (Mathf.PerlinNoise(Mathf.Cos(ang) * 1.6f + g.c.x * 0.01f, Mathf.Sin(ang) * 1.6f + g.c.y * 0.01f) - 0.5f) * 0.45f;
+                float v = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.82f, 1.02f, m / (g.r * ragged)));
+                if (v > best) { best = v; glade = g; }
+            }
+            return best;
+        }
+
+        public static Zone ZoneAt(float x, float z)
+        {
+            if (GladeAmount(x, z, out _) > 0.5f) return Zone.Glade;
+            if (Vector2.Distance(new Vector2(x, z), HillTop) < 110f && HillLift(x, z) > 4f) return Zone.Hill;
+            if (!InForest(x, z)) return Zone.Plains;
+            float r = WorldLayout.ShoreDistance(x, z);
+            if (r < 20f) return Zone.River;
+            if (r < 70f) return Zone.Edge;
+            return r < 170f ? Zone.Wood : Zone.Deep;
+        }
+
+        /// <summary>How dense the woods are by distance from the water (before trails and clearings):
+        /// a light edge wood with gaps, the wood, and the deepwood at its thickest.</summary>
+        public static float ZoneDensity(float x, float z)
+        {
+            float r = WorldLayout.ShoreDistance(x, z);
+            if (r < 17f) return 0f;
+            float d = Mathf.Lerp(0.55f, 0.82f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(55f, 90f, r)));
+            d = Mathf.Lerp(d, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(150f, 190f, r)));
+            if (r < 75f && Mathf.PerlinNoise(x * 0.028f + 13f, z * 0.028f + 51f) < 0.36f) d *= 0.2f;   // gaps in the edge wood
+            return d;
+        }
+
+        /// <summary>How closed-in it feels here, 0 (open sky) to 1 (deepwood): drives the darkness and fog.</summary>
+        public static float Canopy(float x, float z)
+        {
+            if (!InForest(x - 40f, z)) return 0f;
+            float r = WorldLayout.ShoreDistance(x, z);
+            float c = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(22f, 60f, r)) * 0.55f + Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(90f, 190f, r)) * 0.45f;
+            c *= 1f - GladeAmount(x, z, out _);
+            float edge = Mathf.InverseLerp(WorldLayout.ForestEnd + 40f, WorldLayout.ForestEnd - 80f, x);
+            return Mathf.Clamp01(c * edge);
+        }
+
+        /// <summary>Inside a kept view toward a landmark, just past a clearing's edge.</summary>
+        public static bool InSightline(float x, float z)
+        {
+            var q = new Vector2(x, z);
+            foreach (var (gi, at) in Sightlines)
+            {
+                Glade g = Glades[gi];
+                Vector2 d = q - g.c, toward = at - g.c;
+                float m = d.magnitude;
+                if (m < g.r * 0.8f || m > g.r + 55f) continue;
+                if (Vector2.Angle(d, toward) < 7f) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Is this point in the Drowned Hollow's pond (for the eels that live there)?</summary>
+        public static bool InPond(Vector3 p, float margin) => Vector2.Distance(new Vector2(p.x, p.z), HollowPond) < HollowPondRadius - 3f + margin;
+    }
+}

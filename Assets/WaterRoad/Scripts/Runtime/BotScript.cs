@@ -109,6 +109,19 @@ namespace WaterRoad
                         Log($"jump height {peak - y0:F2} m");
                         break;
                     }
+                    case "fps":   // fps 5: average frame time over that many seconds
+                    {
+                        float secs = F(p, 1, 5f), t0 = Time.realtimeSinceStartup, worst = 0f;
+                        int frames = 0;
+                        while (Time.realtimeSinceStartup - t0 < secs) { yield return null; frames++; worst = Mathf.Max(worst, Time.unscaledDeltaTime); }
+                        float ms = (Time.realtimeSinceStartup - t0) * 1000f / Mathf.Max(1, frames);
+                        Log($"fps {1000f / ms:F0} ({ms:F1} ms, worst {worst * 1000f:F0} ms) at ({me.transform.position.x:F0},{me.transform.position.z:F0})");
+                        break;
+                    }
+                    case "face":   // face 90: turn the character to a compass yaw
+                        me.transform.rotation = Quaternion.Euler(0, F(p, 1, 0f), 0);
+                        yield return new WaitForSeconds(0.2f);
+                        break;
                     case "client":
                         Log($"hp {me.Vitals.Health.Value}/{me.Vitals.MaxHealth.Value} dead {me.Vitals.Dead.Value} pos ({me.transform.position.x:F1},{me.transform.position.y:F1},{me.transform.position.z:F1}) bound {me.BoundMonolith.Value}");
                         break;

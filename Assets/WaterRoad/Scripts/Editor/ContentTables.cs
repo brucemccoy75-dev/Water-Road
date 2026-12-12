@@ -76,7 +76,15 @@ namespace WaterRoad.EditorTools
             warden.weakTo = DamageType.Shock; warden.resistNanite = 80; warden.resistFire = 30;
             warden.considerText = "It is not looking at you. It is measuring you.";
 
-            return new[] { boar, wolf, eel, raider, archer, stalker, husk, warden };
+            // The Drowned Hollow's eel: a group fight in the south woods' pond (5 players).
+            var mother = E(dir, "hollow_mother", "the Hollow Mother", "eels", EnemyShape.Eel, 0x1F3F3B, 2.4f);
+            mother.healthScale = 7f; mother.damageMin = 4; mother.damageMax = 10; mother.attackDelay = 2.8f; mother.armour = 16;
+            mother.walkSpeed = 1.8f; mother.runSpeed = 4.4f; mother.behaviour = Tactic.Melee; mother.disposition = Disposition.Hostile;
+            mother.aggression = 5; mother.courage = 10; mother.social = 6; mother.cunning = 5; mother.waterOnly = true; mother.resistShock = -10;
+            mother.xpScale = 5f; mother.immuneStun = true; mother.immuneRoot = true;
+            mother.considerText = "The pond is not as deep as it is long. Neither is she.";
+
+            return new[] { boar, wolf, eel, raider, archer, stalker, husk, warden, mother };
         }
     }
 }

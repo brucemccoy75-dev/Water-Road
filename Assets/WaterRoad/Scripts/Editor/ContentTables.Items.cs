@@ -58,6 +58,8 @@ namespace WaterRoad.EditorTools
             I("wolf_pelt", "Wolf pelt", ItemKind.Material, EquipSlot.None, 0x7A7E80, "Warm, grey, and still smells of the den.", 20);
             I("bone", "Bone", ItemKind.Material, EquipSlot.None, 0xDDE3DC, "Clean bone. Everything out here is clean, somehow.", 20);
             I("eel_organ", "Eel organ", ItemKind.Material, EquipSlot.None, 0x3E7C7A, "It still tingles when you hold it.", 20);
+            I("charcoal", "Charcoal", ItemKind.Material, EquipSlot.None, 0x2B2D33, "Black and light, from an old fire in the Charcoal Clearing. Nobody remembers lighting it.", 20);
+            I("lantern_moss", "Lantern moss", ItemKind.Material, EquipSlot.None, 0x7FD0B0, "A rare moss that glows faintly after dark. It only grows in one glade in the south woods.", 20);
             I("stalker_hide", "Stalker hide", ItemKind.Material, EquipSlot.None, 0xB59A5A, "Tawny and supple, the colour of the grass.", 20);
 
             // Consumables
@@ -188,6 +190,7 @@ namespace WaterRoad.EditorTools
                     "grey_wolf" => new[] { new LootEntry("wolf_pelt", 0.6f), new LootEntry("bone", 0.4f), new LootEntry("bone_talisman", 0.04f), new LootEntry("carved_bone", 0.04f),
                         new LootEntry("rusty_bar", 0.05f), new LootEntry("rusty_sword", 0.04f, 1, 1, 4), new LootEntry("fur_wrap", 0.03f, 1, 1, 4) },
                     "river_eel" => new[] { new LootEntry("eel_organ", 0.7f), new LootEntry("copper_ore", 0.1f) },
+                    "hollow_mother" => new[] { new LootEntry("eel_organ", 1f, 3, 5), new LootEntry("lantern_moss", 0.6f, 1, 2), new LootEntry("bone_talisman", 0.3f), new LootEntry("bone_glaive", 0.12f) },
                     "raider" => new[] { new LootEntry("salvage", 0.3f), new LootEntry("copper_ore", 0.25f), new LootEntry("raider_machete", 0.07f),
                         new LootEntry("rusty_sword", 0.08f), new LootEntry("work_jacket", 0.07f), new LootEntry("work_gloves", 0.07f),
                         new LootEntry("cargo_pants", 0.07f), new LootEntry("boots", 0.07f), new LootEntry("raider_buckler", 0.06f),

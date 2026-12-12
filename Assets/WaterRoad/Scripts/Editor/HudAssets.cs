@@ -90,6 +90,7 @@ namespace WaterRoad.EditorTools
             imp.mipmapEnabled = true;
             imp.wrapMode = TextureWrapMode.Clamp;
             imp.maxTextureSize = 2048;
+            imp.isReadable = true;   // the minimap paints walked trails onto a copy (World/TrailMap.cs)
             imp.SaveAndReimport();
             return AssetDatabase.LoadAssetAtPath<Texture2D>(MapPath);
         }

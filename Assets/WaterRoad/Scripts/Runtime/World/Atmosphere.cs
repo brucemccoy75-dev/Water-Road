@@ -66,6 +66,18 @@ namespace WaterRoad.World
             RenderSettings.ambientSkyColor = Color.Lerp(a.ambSky, b.ambSky, t);
             RenderSettings.ambientEquatorColor = Color.Lerp(a.ambEq, b.ambEq, t);
             RenderSettings.ambientGroundColor = Color.Lerp(a.ambGround, b.ambGround, t);
+
+            // Under the canopy: greener, closer fog and less light from the sky (ForestMood smooths it).
+            float c = ForestMood.Canopy;
+            if (c > 0.001f)
+            {
+                RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, new Color(0.36f, 0.43f, 0.37f), c * 0.55f);
+                RenderSettings.fogDensity *= 1f + c * 0.6f;
+                float dim = 1f - c * 0.4f;
+                RenderSettings.ambientSkyColor *= dim;
+                RenderSettings.ambientEquatorColor *= dim;
+                if (sun != null) sun.intensity *= 1f - c * 0.25f;
+            }
             if (sky != null)
             {
                 sky.SetColor("_Top", Color.Lerp(a.top, b.top, t));

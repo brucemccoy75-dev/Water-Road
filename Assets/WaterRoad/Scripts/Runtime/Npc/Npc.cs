@@ -442,7 +442,7 @@ namespace WaterRoad
         }
 
         /// <summary>Inside the river channel (eels never leave it); margin widens it for reaching onto the bank.</summary>
-        static bool InRiver(Vector3 p, float margin) => Mathf.Abs(p.z - WorldLayout.RiverZ(p.x)) < 12.5f + margin;
+        static bool InRiver(Vector3 p, float margin) => Mathf.Abs(p.z - WorldLayout.RiverZ(p.x)) < 12.5f + margin || Wilds.InPond(p, margin);
 
         void ThinkFleeing()
         {

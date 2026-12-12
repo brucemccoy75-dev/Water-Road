@@ -68,6 +68,8 @@ namespace WaterRoad.EditorTools
             for (int i = 0; i < WorldLayout.MonolithX.Length; i++)
                 exclusions.Add((new Vector2(MonolithSpot(i).x, MonolithSpot(i).z), 14f));
             AddSetPieceExclusions();
+            WildsExclusions();
+            benchReady = false;
 
             Terrain terrain = BuildTerrain();
             BuildWater();
@@ -76,7 +78,10 @@ namespace WaterRoad.EditorTools
             BuildVillage(terrain);
             BuildArtPieces(terrain);
             BuildSetPieces(terrain);
+            WoodKit kit = MakeWoodKit();
+            BuildWilds(terrain, kit);
             Scatter(terrain);
+            ScatterWoods(terrain, kit);
             Transform[] spawns = BuildSpawns(terrain);
 
             var cam = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
@@ -164,6 +169,7 @@ namespace WaterRoad.EditorTools
             float sea = z < WorldLayout.RiverZ(x) ? WorldLayout.Sea(x) : 0f;
             float bed = WorldLayout.RiverBed - 7f * sea * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(10f, 60f, WorldLayout.RiverZ(x) - z));
             float h = Mathf.Lerp(bed, Mathf.Max(baseH, WorldLayout.WaterLevel + 1.2f), bank);
+            h = WildsHeight(h, x, z);   // Watch Hill, the pools, the ford, the trails
 
             // Flat ground for the set pieces.
             h = Flatten(h, x, z, VillageCenter, 40f, 58f, 13.2f);
@@ -293,7 +299,7 @@ namespace WaterRoad.EditorTools
             float lane = 0f;
             if (Mathf.Abs(x - VillageCenter.x) < 3.5f && z > WorldLayout.RiverZ(x) + 22f && z < VillageCenter.z)
                 lane = 1f - Mathf.InverseLerp(1.5f, 3.5f, Mathf.Abs(x - VillageCenter.x));
-            return Mathf.Max(along * 0.8f, Mathf.Max(sq, lane));
+            return Mathf.Max(Mathf.Max(along * 0.8f, Mathf.Max(sq, lane)), WildsPath(x, z));
         }
 
         /// <summary>Tileable value noise: the lattice wraps every <paramref name="period"/> cells.</summary>
@@ -743,21 +749,22 @@ namespace WaterRoad.EditorTools
                     float scale = 0.8f + R() * 0.45f;
                     if (forest)
                     {
-                        float treeChance = river < 30f ? 0.18f : 0.25f + clump * 0.55f;
-                        if (roll < treeChance) proto = (clump > 0.55f || px > 600f ? (R() < 0.7f ? conifers : broadleaf) : (R() < 0.35f ? conifers : broadleaf))[rng.Next(3)];
-                        else if (roll < treeChance + 0.06f) proto = shrubs[rng.Next(2)];
-                        else if (roll < treeChance + 0.08f) { proto = rocks[rng.Next(3)]; scale = 0.6f + R(); }
+                        // The trees themselves come from ScatterWoods (density by trail, clearing and zone).
+                        if (roll < 0.025f) proto = shrubs[rng.Next(2)];
+                        else if (roll < 0.04f) { proto = rocks[rng.Next(3)]; scale = 0.6f + R(); }
                     }
                     else
                     {
-                        if (roll < 0.012f + clump * 0.02f) proto = broadleaf[rng.Next(3)];
+                        if (roll < (clump > 0.66f ? 0.05f : 0.005f)) proto = broadleaf[rng.Next(3)];   // lone trees, in clumps
                         else if (roll < 0.07f + clump * 0.05f) proto = shrubs[rng.Next(3)];
                         else if (roll < 0.1f) { proto = rocks[rng.Next(3)]; scale = 0.7f + R() * 1.6f; }
                     }
+                    if (proto != null && !proto.name.StartsWith("Rock") && Wilds.HillLift(px, pz) > 2f) proto = null;   // the hill has its own pines
                     if (proto == null)
                     {
                         // Open ground: sometimes a patch of flowers (more in the Plains and clearings), sometimes pebbles.
                         float fl = river > 24f ? (forest ? 0.05f + (1f - clump) * 0.1f : 0.16f) : 0f;
+                        if (Wilds.GladeAmount(px, pz, out _) > 0.4f) fl = 0.35f;   // sunlit clearings flower
                         float roll2 = R();
                         GameObject small = roll2 < fl ? flowers[rng.Next(3)] : roll2 < fl + 0.05f ? pebbles : null;
                         if (small == null) continue;
@@ -890,7 +897,8 @@ namespace WaterRoad.EditorTools
         static WaterRoad.World.Look.Kind LookKind(string name) => name switch
         {
             "Basalt" or "SignalCyan" or "Phone" => WaterRoad.World.Look.Kind.Architect,
-            "TreeBark" or "TreeLeaves" or "TreeNeedles" => WaterRoad.World.Look.Kind.Foliage,
+            "TreeBark" or "TreeLeaves" or "TreeNeedles" or "TreeNeedlesDeep" or "TreeLeavesHigh" => WaterRoad.World.Look.Kind.Foliage,
+            "Fern" => WaterRoad.World.Look.Kind.Shrub,
             "SageShrub" or "DryShrub" or "FlowerStem" or "Petal0" or "Petal1" or "Petal2" => WaterRoad.World.Look.Kind.Shrub,
             _ => WaterRoad.World.Look.Kind.Prop,
         };

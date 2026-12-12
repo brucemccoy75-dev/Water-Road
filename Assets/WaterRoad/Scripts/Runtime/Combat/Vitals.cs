@@ -138,7 +138,7 @@ namespace WaterRoad.Combat
 
             if (InCombat.Value && Time.time - lastCombatTime > CombatTimeout) InCombat.Value = false;
 
-            bool atMonolith = World.Monolith.InSafeZone(transform.position) || (Sitting.Value && World.Placed.InShelter(transform.position));
+            bool atMonolith = World.Monolith.InSafeZone(transform.position) || (Sitting.Value && (World.Placed.InShelter(transform.position) || World.RestFire.Near(transform.position)));
             float hRate = atMonolith ? RegenAtMonolith : InCombat.Value ? RegenInCombat : RegenOutOfCombat;
             float eRate = atMonolith ? RegenAtMonolith : InCombat.Value ? EnergyInCombat : EnergyOutOfCombat;
             if (Sitting.Value) { hRate *= SitMultiplier; eRate *= SitMultiplier; }

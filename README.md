@@ -245,3 +245,35 @@ arms-only layer sword swings, punches, a bow shot, two casts and a flinch when h
   texture), name and role, speech in bright type and narration in soft italics, written out
   quickly, and numbered replies (keys 1-6 or click). Every person answers three standing questions
   (`GameServer.Answer`): who are you, what is this place, what should I be doing.
+
+## The woods and Watch Hill (from the forest and plains layout proposal)
+
+All code, seed 1977, rebuilt by **Water Road > Build World**. The shared data is
+`Runtime/World/Wilds.cs` (trails, clearings, landmarks, zones, Watch Hill's shape); the building is
+`Editor/WorldBuilder.Wilds.cs`.
+
+- **Trails as data**: loops A (the Halo Walk), B (the Bone Tree loop), C (the Charcoal loop), D (the
+  South Woods, over a ford at x 590 and a log bridge at x 1010) and H up Watch Hill. Each is a
+  Catmull-Rom line; the ground is worn 28 cm into a tread and painted, cairns stand every 40-60 m.
+- **Trees by density, not by chance**: dart throwing (3 m apart at the closest) with a density from
+  the zone (bank edge, wood, deep wood), walls along the trails, ragged clearing rims, sightline
+  wedges from clearings to landmarks and Perlin clumps. About 11,300 trees with LODs; colliders on
+  trunks only. Ferns line the trails.
+- **Six clearings**: the Stone Ring (wolves come if you linger, `GameServer.Wilds.cs`), the Halo, the
+  Too-Perfect Glade (a grid of identical trees), Charcoal (a burnt camp and a wolf pack), the Hollow
+  (a pond with the Hollow Mother, a level 7 eel) and the Moss glade (glowing moss, lantern moss).
+  Rest fires in some: sitting by one regenerates like a shelter.
+- **Landmarks**: the Bone Tree, the architect mast, the summit beacon, cairns and leaning posts.
+- **Watch Hill** on the plains (around 1478, 540, 60 m high): a 507 m bench trail at a steady grade
+  with five switchbacks, a waystation, seven summit stones and a blinking beacon (a Discovery Log
+  entry that points east), a cliff on the east side over a deep pool (landing in deep water does not
+  hurt), tors and stalkers. Plains rock outcrops.
+- **Mood**: `ForestMood` weights two volumes, Canopy (darker, green, vignette) and Clearing (warm,
+  bright), by where you stand; fog greens under the canopy; deepwood mist; light shafts in the
+  clearings. Shadow distance 60 m.
+- **River as a compass**: `RiverSound` keeps a water sound at the nearest bank.
+- **Minimap trails**: `TrailMap` paints a trail onto the minimap once you have walked it, saved per
+  character.
+- **Ten new curios** (Discovery Log entries) at the clearings and landmarks.
+- `Tools/test-terrain.ps1`: a bot walks the stops, takes `terrain-*.png` into `Builds/Logs`, reads
+  the frame rate, binds, gathers and wakes the Stone Ring.

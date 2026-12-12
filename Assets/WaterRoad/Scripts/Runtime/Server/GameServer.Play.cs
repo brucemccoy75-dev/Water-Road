@@ -106,6 +106,13 @@ namespace WaterRoad.Server
             // 4% of max health per m/s over, at most 90% from one fall.
             fallSpeed = Mathf.Clamp(fallSpeed, 0f, 60f);
             if (fallSpeed <= 14f) return;
+            // Into deep enough water (the plunge pool under Watch Hill's cliff): no harm done.
+            Terrain land = Terrain.activeTerrain;
+            if (land != null && WorldLayout.WaterLevel - land.SampleHeight(s.Player.transform.position) > 1.0f)
+            {
+                Tell(s, "You hit the water hard and come up gasping, but whole.", ChatKind.Story);
+                return;
+            }
             int dmg = Mathf.RoundToInt(s.Vitals.MaxHealth.Value * Mathf.Min(0.9f, (fallSpeed - 14f) * 0.04f));
             s.Vitals.TakeDamage(dmg, null);
             lastDeathCause[s] = "a fall";

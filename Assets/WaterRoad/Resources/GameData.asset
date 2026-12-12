@@ -27,6 +27,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 883b3aed44a5fa44b9b7534f0fd95e02, type: 2}
   - {fileID: 11400000, guid: abdd784b608663f47b7fa795fd9d0a3d, type: 2}
   - {fileID: 11400000, guid: 3e3d204285da4f74f9c05302604f4415, type: 2}
+  - {fileID: 11400000, guid: b6c435da5d545a34d8abda3d23095b49, type: 2}
   abilities:
   - {fileID: 11400000, guid: 355880ddf8befeb408927f25ed13ad02, type: 2}
   - {fileID: 11400000, guid: eec46fc14a512164486cbbafe99e1ba3, type: 2}
@@ -50,6 +51,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 740028f650956da40bc29e10cd09dbe7, type: 2}
   - {fileID: 11400000, guid: 77080858ddb6fea46b59d805c77403fb, type: 2}
   - {fileID: 11400000, guid: 912efb876b58b01498e2ae2d1035dce5, type: 2}
+  - {fileID: 11400000, guid: c8392ff7924d2d144a65d0aca34e93ca, type: 2}
+  - {fileID: 11400000, guid: 78e1a325f3825ed4e928a20e35742240, type: 2}
   - {fileID: 11400000, guid: 5eaa81f186cdfe840a856f572da6d27d, type: 2}
   - {fileID: 11400000, guid: 4dfff77d7d44fa243ba0829cf31ffbb0, type: 2}
   - {fileID: 11400000, guid: 1c60604070420ab4992993494c8f3fb9, type: 2}

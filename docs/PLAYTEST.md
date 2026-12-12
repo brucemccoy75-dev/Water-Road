@@ -42,6 +42,9 @@ C character, I bag, B make (crafting), K expertise, L Discovery Log, Enter chat,
 - The Warden: tuned only by bots. Three bots with no add control reach about 55% before wiping;
   a coordinated group of 4-5 level 10s should win. Say if it is too easy or too hard.
 - Anything that looks broken: falling through the ground, stuck enemies, windows that don't close.
+- **The woods**: did the trails feel like exploring or like rails? Too dark under the canopy? Did
+  anyone get lost, and did the river sound or the minimap trails help them back? Walk up Watch Hill
+  and say if the climb is worth it. Try the cliff jump into the pool.
 
 ## Known gaps (on purpose, for the MVP)
 
