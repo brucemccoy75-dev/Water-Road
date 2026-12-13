@@ -20,6 +20,7 @@ namespace WaterRoad
         public bool linkedCamp;
         public string campId;            // spawners with the same camp id share hate (defaults to this spawner's name)
         public string nameOverride;      // a named one (the Den Mother)
+        public bool calm;                // newcomers' ground: what spawns here fights alone and never flees
         [Header("Summon Corpse (the Reborn)")]
         public string petEnemyId;        // a bound skeleton that follows each one of ours ...
         [Range(0, 1)] public float petChance;
