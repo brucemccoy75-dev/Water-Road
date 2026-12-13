@@ -75,6 +75,12 @@ $tests = @{
     ,@('lin', 'lin:river717', 'Lin:modern:electronics',
       "waitintro; say /level 10; say /god; say /dng 0; wait 4; say /despawn 40; wait 1; say /spawnhidden bone_archer 8; wait 2; untarget; wait 1; plates; shot $logs\plates-hidden.png; target bone_archer; wait 1; say /sees; plates; shot $logs\plates-hidden-targeted.png; use spark; wait 1.5; chat 4; say /god; wait 10; client; chat 8; say /god; untarget; say /dng 1; wait 4; say /despawn 40; wait 1; say /spawnhidden bone_mage 8; wait 2; plates; shot $logs\plates-hidden2.png; target bone_mage; wait 1; say /sees; use spark; wait 1.5; chat 3; untarget; say /tp 330 470; wait 4; say /despawn 30; wait 1; say /spawn feral_boar 3; wait 2; target feral_boar; wait 1; say /sees; use spark; wait 2; chat 3; attack; wait 4; plates; cam 120 5 30; wait 1; shot $logs\plates-ring.png; cam off; quit")
   )
+  'floats' = @(
+    ,@('sol', 'sol:river818', 'Sol:modern:electronics',
+      "waitintro; say /level 10; say /tp 330 470; wait 4; say /despawn 30; wait 1; floatsample; wait 0.3; shot $logs\floats-sample.png; wait 3; say /spawn feral_boar 3; wait 2; target feral_boar; wait 1; attack; wait 2.5; shot $logs\floats-fight.png; wait 1.2; shot $logs\floats-fight2.png; wait 8; floats; chat 6; quit")
+    ,@('tam', 'tam:river819', 'Tam:stone_age:building',
+      "waitintro; say /level 10; say /god; say /tp 331 471; wait 9; target feral_boar; wait 1; attack; wait 10; floats; quit")
+  )
   'opening' = @(
     ,@('rue', 'rue:river131', 'Rue:modern:building',
       "waitintro; wait 2; shot $logs\opening-wake.png; cam 0 9 18; wait 1; shot $logs\opening-camp.png; cam off; log; talk greeter_1; wait 2; shot $logs\opening-ruth.png; choose ruth:who; wait 1; choose back; choose ruth:where; wait 1; choose back; choose ruth:cross; wait 1; shot $logs\opening-cult.png; choose back; choose ruth:new; wait 1; choose back; choose ruth:death; wait 1; choose back; choose q:where; wait 2; shot $logs\opening-wayon.png; choose bye; log; say /tpm 1; wait 1; interact; wait 2; say /bag; log; useitem sealed_note; wait 1; shot $logs\opening-note.png; useitem sealed_note; useitem discovery_book; useitem stone_compass; equip cloth_shirt; equip cloth_pants; equip cloth_wraps; equip sharpened_stick; say /gear; say /tp 322 486; wait 3; fight feral_boar 70; say /give boar_hide 3; wait 2; log; shot $logs\opening-compass.png; say /tp 486 484; wait 4; log; quit")

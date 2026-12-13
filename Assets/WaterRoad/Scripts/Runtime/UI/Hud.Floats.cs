@@ -41,6 +41,7 @@ namespace WaterRoad
         // Enemies this player is fighting: hit by them, or hitting them, in the last 15 seconds.
         readonly Dictionary<Vitals, float> fightingUntil = new Dictionary<Vitals, float>();
         int floatSide = 1;
+        readonly int[] floatCounts = new int[4];
         bool floatsHooked;
 
         static void LoadFloatPrefs()
@@ -121,7 +122,7 @@ namespace WaterRoad
                 foreach (var kv in fightingUntil) if (kv.Key == null || kv.Value < now) stale.Add(kv.Key);
                 foreach (Vitals s in stale) fightingUntil.Remove(s);
             }
-            if (!floatShow[(int)kind]) return;
+            if (!floatShow[(int)kind]) return;   // (the sample button shows every kind, so the colours can be seen)
 
             // Where: above the nameplate, and not through walls (the plate's own line of sight).
             Vector3 at = v.transform.position + Vector3.up * 2.2f;
@@ -146,6 +147,7 @@ namespace WaterRoad
         {
             if (floats.Count > 48) { floats[0].label.RemoveFromHierarchy(); floats.RemoveAt(0); }
             int n = Mathf.Abs(change);
+            floatCounts[(int)kind]++;
             Label l = L(root, "float", change > 0 ? "+" + n : n.ToString());
             l.style.color = FloatColors[(int)kind];
             l.style.fontSize = Mathf.Round(FloatBaseFont * (kind == FloatKind.Mine ? 1.12f : 1f) * floatSize);
@@ -184,6 +186,21 @@ namespace WaterRoad
             }
         }
 
+        /// <summary>Bot: how many numbers of each kind have shown, and the settings.</summary>
+        partial void BotFloats()
+        {
+            Debug.Log($"[WaterRoad] bot: floats mine {floatCounts[0]} taken {floatCounts[1]} heal {floatCounts[2]} others {floatCounts[3]} on screen {floats.Count} size {floatSize:F2} speed {floatSpeed:F2}");
+        }
+
+        /// <summary>Bot: one number of each kind over the player, as the options' sample button does.</summary>
+        partial void BotFloatSample()
+        {
+            if (PlayerCharacter.Local == null || root == null || root.panel == null) return;
+            Vector3 at = PlayerCharacter.Local.transform.position + Vector3.up * 2.2f;
+            int[] amounts = { -24, -11, 9, -7 };
+            for (int i = 0; i < amounts.Length; i++) SpawnFloat(at, amounts[i], (FloatKind)i);
+        }
+
         /// <summary>The Interface window's section for floating combat text. Returns true when something changed.</summary>
         bool DrawFloatOptions()
         {
@@ -203,10 +220,7 @@ namespace WaterRoad
             }
             if (UL.Button("Show sample numbers") && PlayerCharacter.Local != null && root != null && root.panel != null)
             {
-                Vector3 at = PlayerCharacter.Local.transform.position + Vector3.up * 2.2f;
-                int[] amounts = { -24, -11, 9, -7 };
-                for (int i = 0; i < amounts.Length; i++)
-                    if (floatShow[i]) SpawnFloat(at, amounts[i], (FloatKind)i);
+                BotFloatSample();
             }
             if (toggled) SaveLayout();
             return changed;
