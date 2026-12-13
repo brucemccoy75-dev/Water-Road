@@ -31,8 +31,8 @@ half3 WR_MacroTint(float2 xz)
     float big = WR_Fbm(xz / 250.0 + 3.7);
     float mid = WR_Fbm(xz / 40.0 + 11.3);
     half3 green = half3(0.86, 1.04, 0.80);
-    half3 gold  = half3(1.10, 1.00, 0.78);
-    half3 ochre = half3(1.08, 0.86, 0.66);
+    half3 gold  = half3(1.06, 1.00, 0.82);
+    half3 ochre = half3(1.04, 0.90, 0.74);
     half3 c = lerp(green, gold, smoothstep(0.35, 0.65, big));
     c = lerp(c, ochre, smoothstep(0.62, 0.8, mid) * 0.55);
     c *= 0.92 + mid * 0.16;

@@ -38,11 +38,11 @@ namespace WaterRoad.EditorTools
             float tile = 9f;
             switch (name)
             {
-                case "DryGrass": c = Color.Lerp(color, Hex(0x5E6233), 0.55f); tile = 11f; break;
+                case "DryGrass": c = Color.Lerp(color, Hex(0x666A34), 0.62f); tile = 11f; break;
                 case "Sage": c = Color.Lerp(color, Hex(0x5E6A3C), 0.35f); tile = 11f; break;
                 case "Moss": c = Color.Lerp(color, DeepPine, 0.15f); tile = 9f; break;
                 case "PineLitter": tile = 8f; break;
-                case "Earth": tile = 7f; break;
+                case "Earth": c = Color.Lerp(color, Hex(0x67645C), 0.8f); tile = 7f; break;   // greyish: the warm sun and grade turn it a worn brown (the ochre came out orange)
                 case "Slate": tile = 12f; break;
             }
             string texPath = $"{GroundDir}/{name}.png";
@@ -81,12 +81,12 @@ namespace WaterRoad.EditorTools
             if (grass)
             {
                 // Low-contrast tufts: soft clusters, a little lighter, high in the height map
-                // (so grass wins the blend at its tufts and dirt shows between).
+                // (so grass wins the blend at its tufts and dirt shows between; kept below Earth's stones).
                 for (int i = 0; i < 520; i++)
                 {
                     float cx = R() * N, cy = R() * N, s = 3f + R() * 6f;
                     float shade = 1.04f + R() * 0.1f;
-                    Dab(cx, cy, s, new Color(c.r * shade, c.g * shade, c.b * shade), 0.45f, 0.75f + R() * 0.25f);
+                    Dab(cx, cy, s, new Color(c.r * shade, c.g * shade, c.b * shade), 0.45f, 0.5f + R() * 0.2f);
                 }
                 for (int i = 0; i < 260; i++)
                 {
@@ -107,6 +107,7 @@ namespace WaterRoad.EditorTools
             }
             else if (name == "Earth")
             {
+                for (int i = 0; i < ht.Length; i++) ht[i] += 0.15f;   // grass tufts no longer polka-dot bare ground
                 // A few soft stones, low contrast: high in the height map so they poke through grass edges.
                 for (int i = 0; i < 70; i++)
                 {
@@ -214,7 +215,7 @@ namespace WaterRoad.EditorTools
             m.SetVector("_TileB", tileB);
             // Which layers are alive (take the green-gold drift): Moss, PineLitter (a little), DryGrass,
             // Earth (a little), Slate (no), Sage.
-            m.SetVector("_LiveA", new Vector4(1f, 0.35f, 1f, 0.25f));
+            m.SetVector("_LiveA", new Vector4(1f, 0.35f, 1f, 0f));
             m.SetVector("_LiveB", new Vector4(0f, 1f, 0f, 0f));
             EditorUtility.SetDirty(m);
             terrain.materialTemplate = m;
@@ -254,9 +255,9 @@ namespace WaterRoad.EditorTools
             TerrainData td = terrain.terrainData;
             var protos = new List<DetailPrototype>
             {
-                Proto("GrassShort", ClumpMesh(9, 0.42f, 0.05f, 0.2f, 11, Color.white), GrassMat("GrassShort", 0x55652C, 0xC9C470, 0xC9A458, 0.35f, 0.28f), 0.8f, 1.25f),
-                Proto("GrassLush", ClumpMesh(12, 0.55f, 0.055f, 0.22f, 23, Color.white), GrassMat("GrassLush", 0x3F5A2C, 0x9DBA5E, 0xB9B060, 0.15f, 0.3f), 0.8f, 1.3f),
-                Proto("GrassTall", ClumpMesh(10, 0.95f, 0.045f, 0.24f, 37, Color.white), GrassMat("GrassTall", 0x6B6A35, 0xD8C67E, 0xC9A458, 0.45f, 0.38f), 0.8f, 1.2f),
+                Proto("GrassShort", ClumpMesh(9, 0.42f, 0.05f, 0.2f, 11, Color.white), GrassMat("GrassShort", 0x55652C, 0xC2BC72, 0xC2A260, 0.3f, 0.28f), 0.8f, 1.25f),
+                Proto("GrassLush", ClumpMesh(12, 0.55f, 0.055f, 0.22f, 23, Color.white), GrassMat("GrassLush", 0x3F5A2C, 0x90A955, 0xB9B060, 0.15f, 0.3f), 0.8f, 1.3f),
+                Proto("GrassTall", ClumpMesh(10, 0.75f, 0.045f, 0.24f, 37, Color.white), GrassMat("GrassTall", 0x6B6A35, 0xD8C67E, 0xC9A458, 0.45f, 0.38f), 0.8f, 1.2f),
                 Proto("FlowerYellow", FlowerMesh(5, Hex(0xE8C547), 41), FlowerMat("Flower"), 0.8f, 1.2f),
                 Proto("FlowerWhite", FlowerMesh(6, Hex(0xEDE8DA), 43), FlowerMat("Flower"), 0.8f, 1.2f),
                 Proto("FlowerPurple", FlowerMesh(4, Hex(0x8E6BB5), 47), FlowerMat("Flower"), 0.8f, 1.2f),
@@ -293,8 +294,9 @@ namespace WaterRoad.EditorTools
                     float wMoss = alpha[az, ax, 0], wLitter = alpha[az, ax, 1], wDry = alpha[az, ax, 2];
                     float wEarth = alpha[az, ax, 3], wRock = alpha[az, ax, 4], wSage = nl > 5 ? alpha[az, ax, 5] : 0f;
 
-                    // Reeds first: the wet band at the water's edge, in clumps.
-                    if (shore > 8.5f && shore < 15f && h < WorldLayout.WaterLevel + 2.6f && wRock < 0.3f)
+                    // Reeds first: the wet band at the water's edge, in clumps, feet at the waterline (not standing
+                    // out in the river, where the water's shore foam lit every submerged stem white).
+                    if (shore > 8.5f && shore < 15f && h > WorldLayout.WaterLevel - 0.1f && h < WorldLayout.WaterLevel + 2.6f && wRock < 0.3f)
                     {
                         float clump = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.48f, 0.7f, Mathf.PerlinNoise(x * 0.05f + 3f, z * 0.05f + 77f)));
                         float band = 1f - Mathf.Abs(shore - 11.5f) / 3.5f;
@@ -303,7 +305,7 @@ namespace WaterRoad.EditorTools
                     if (h < WorldLayout.WaterLevel + 0.4f) continue;
                     float slope = td.GetSteepness(nx, nz);
                     if (slope > 34f) continue;
-                    if (Excluded(x, z)) continue;
+                    if (GroundExcluded(x, z)) continue;
 
                     // Bare ground (earth, paths, trails, mud) and rock keep grass off, with a frayed edge.
                     float bare = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.22f, 0.55f, wEarth + wRock * 1.5f));
@@ -315,11 +317,13 @@ namespace WaterRoad.EditorTools
                     float grassy = Mathf.Clamp01(wDry + wSage);
                     bool hillView = Wilds.InHillView(x, z);
 
-                    // Short grass: wherever the ground is grass and the sky is open (Plains, edge wood, bank).
-                    float shortG = grassy * 4.2f + wMoss * sun * 2.4f;
+                    // Short grass: wherever the ground is dry grass or sage and the sky is open (Plains, edge).
+                    // Sunny moss (the bank, open wood) takes the green lush grass instead: the gold short
+                    // grass on green moss read as straw scattered on a lawn.
+                    float shortG = grassy * 4.2f;
                     shortG *= allow * Mathf.Lerp(0.15f, 1f, sun) * (1f - glade);
                     // Lush grass in the glades, thinning at their edges.
-                    float lush = glade * allow * 6.5f + wMoss * sun * (1f - glade) * 0.6f * allow;
+                    float lush = glade * allow * 6.5f + wMoss * sun * (1f - glade) * 2.2f * allow;
                     // Tall drifts on the Plains and in the band, kept out of the kept views of Watch Hill.
                     float drift = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.6f, 0.78f, Mathf.PerlinNoise(x * 0.012f + 50f, z * 0.012f + 20f)));
                     float tall = hillView ? 0f : drift * grassy * allow * sun * 2.2f;
@@ -351,7 +355,7 @@ namespace WaterRoad.EditorTools
             Debug.Log($"[WaterRoad] ground cover: {planted:N0} grass clumps, flowers, reeds and moss tufts in {count} layers");
         }
 
-        static bool Excluded(float x, float z)
+        static bool GroundExcluded(float x, float z)
         {
             var p = new Vector2(x, z);
             foreach (var (c, r) in exclusions)
