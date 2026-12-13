@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Building
   m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.ExpertiseDef
   id: building
-  displayName: Building
+  displayName: Warrior
   energyName: Grit
   energyColor: {r: 0.8862745, g: 0.627451, b: 0.22745098, a: 1}
   crafts: lean-tos, walls, rafts, bridges
-  fightsWith: tanking and barricades
+  fightsWith: 'Stands in front: takes the hits, holds the enemy''s attention and
+    keeps the others alive.'

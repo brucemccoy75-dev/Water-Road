@@ -30,7 +30,8 @@ namespace WaterRoad.Server
                 ExpertiseDef c = data.Expertise(id);
                 if (c == null) continue;
                 var first = data.abilities.Where(d => d.expertise == id && Classes.SkillLevel(d) <= 2).OrderBy(d => Classes.SkillLevel(d)).Select(d => d.displayName);
-                text += $"\n\n<b>{c.displayName}</b>{(suits == id ? $"  ({era.displayName} suits this)" : "")}\n{c.fightsWith} Energy: {c.energyName}. First skills: {string.Join(", ", first)}.";
+                string col = id == Classes.Warrior ? "#ff9a4a" : "#5fd8ff";
+                text += $"\n\n<color={col}><b>{c.displayName}</b></color>{(suits == id ? $"  ({era.displayName} suits this)" : "")}\n{c.fightsWith} Energy: {c.energyName}. First skills: {string.Join(", ", first)}.";
                 options.Add(("class:" + id, $"Take the {c.displayName}{(suits == id ? " (your era suits it)" : "")}."));
             }
             options.Add(("bye", "Not yet."));

@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Recall
   expertise: echo
   rank: 0
+  level: 0
   cost: 0.2
   readying: 4
   cooldown: 600

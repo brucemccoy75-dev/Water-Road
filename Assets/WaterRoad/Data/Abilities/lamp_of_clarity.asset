@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Lamp of Clarity
   expertise: electronics
   rank: 2
+  level: 4
   cost: 0.25
   readying: 2
   cooldown: 45

@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Fortify
   expertise: building
   rank: 3
+  level: 7
   cost: 0.4
   readying: 2
   cooldown: 60

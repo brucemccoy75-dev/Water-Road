@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Arc Chain
   expertise: electronics
   rank: 3
+  level: 6
   cost: 0.4
   readying: 2.5
   cooldown: 30

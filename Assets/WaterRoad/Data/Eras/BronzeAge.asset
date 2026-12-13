@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cac005b180e247d40818c46cabf71dc0, type: 3}
+  m_Name: BronzeAge
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EraDef
+  id: bronze_age
+  displayName: Bronze Age
+  year: 1500 BC
+  playable: 0
+  statAdjust:
+    STR: 3
+    CON: 2
+    DEX: 1
+    INT: -2
+    WIS: -1
+    LUCK: 0
+  traitName: Hard Labour
+  traitText: Health comes back 10% faster out of a fight.
+  blurb: Strong backs and hard hands.

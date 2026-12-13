@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Mend
   expertise: echo
   rank: 0
+  level: 0
   cost: 0.2
   readying: 1
   cooldown: 30

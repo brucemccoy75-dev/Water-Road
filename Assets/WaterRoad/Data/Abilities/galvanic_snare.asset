@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Galvanic Snare
   expertise: electronics
   rank: 1
+  level: 2
   cost: 0.2
   readying: 1.5
   cooldown: 20

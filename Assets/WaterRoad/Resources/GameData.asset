@@ -14,6 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.GameData
   eras:
   - {fileID: 11400000, guid: c0e55293f081a834ebed7f50c4bbd649, type: 2}
+  - {fileID: 11400000, guid: 865c18f984a3ab34795a660999bbb1f4, type: 2}
+  - {fileID: 11400000, guid: 555470117fb4d084494c5af906fe708e, type: 2}
+  - {fileID: 11400000, guid: 0f5443fd713b9c744be0dd1c1805cf94, type: 2}
+  - {fileID: 11400000, guid: 0893a5fd19caf2d4aa0ea4582dd1feec, type: 2}
   - {fileID: 11400000, guid: 18a74a635e0eb264d9aba05c0de95c73, type: 2}
   expertises:
   - {fileID: 11400000, guid: 4f88026656c2e864faa4432867bdab78, type: 2}

@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Spark
   expertise: electronics
   rank: 1
+  level: 1
   cost: 0.1
   readying: 1
   cooldown: 6

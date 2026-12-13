@@ -287,6 +287,7 @@ namespace WaterRoad
 
         void CharacterScreen()
         {
+            Panel(new Rect(56, 36, W - 112, H - 64));   // a backdrop, so the small text reads over a bright sky
             GUI.Label(new Rect(80, 50, 600, 40), "Your people", big);
             GUI.Label(new Rect(80, 86, 600, 22), $"Signed in as {username}", small);
             if (GUI.Button(new Rect(W - 200, 54, 120, 34), "Log out", button)) LogOut();

@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Taunt
   expertise: building
   rank: 1
+  level: 1
   cost: 0.1
   readying: 0
   cooldown: 8

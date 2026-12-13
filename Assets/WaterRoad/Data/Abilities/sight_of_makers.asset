@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Sight of the Makers
   expertise: echo
   rank: 0
+  level: 0
   cost: 0.1
   readying: 0
   cooldown: 60

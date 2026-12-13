@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EraDef
   id: stone_age
   displayName: Stone Age
+  year: 40,000 BC
+  playable: 1
   statAdjust:
     STR: 4
     CON: 3

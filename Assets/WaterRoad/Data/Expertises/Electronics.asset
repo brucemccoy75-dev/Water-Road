@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Electronics
   m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.ExpertiseDef
   id: electronics
-  displayName: Electronics
+  displayName: Inventor
   energyName: Charge
   energyColor: {r: 0.22745098, g: 0.61960787, b: 0.9411765, a: 1}
   crafts: batteries, lamps, salvage parts
-  fightsWith: stuns and chain shocks
+  fightsWith: 'Fights with stored lightning: shocks from range, pins enemies in place,
+    chains through groups.'
