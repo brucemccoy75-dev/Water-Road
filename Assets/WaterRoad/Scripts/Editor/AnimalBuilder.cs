@@ -28,6 +28,7 @@ namespace WaterRoad.EditorTools
         {
             public string name, prefab, idle, walk, run, attack, die, howl, eat;
             public float length;
+            public string find;   // a critter: the first pack prefab whose name holds this, every clip file that starts with it
         }
 
         static readonly Spec[] Specs =
@@ -38,7 +39,40 @@ namespace WaterRoad.EditorTools
             new Spec { name = "Deer", prefab = "Deer_prefab", idle = "Deer_Idle", walk = "Deer_Walk", run = "Deer_Run", die = "Deer_Die", eat = "Deer_Eat", length = 1.75f },
             new Spec { name = "DeerStag", prefab = "Deer_male_prefab", idle = "Deer_Idle", walk = "Deer_Walk", run = "Deer_Run", die = "Deer_Die", eat = "Deer_Eat", length = 1.9f },
             new Spec { name = "Rabbit", prefab = "Wild_rabbit_prefab", idle = "WildRabbit_Idle", walk = "WildRabbit_Walk", run = "WildRabbit_Run", die = "WildRabbit_Die", eat = "WildRabbit_Eat", length = 0.45f },
+            // Ambient critters (World/Critters.cs): never fought, only there to make the world feel alive.
+            new Spec { name = "Pike", find = "pike", length = 0.85f },
+            new Spec { name = "Perch", find = "perch", length = 0.32f },
+            new Spec { name = "Salmon", find = "salmon", length = 0.7f },
+            new Spec { name = "Crab", find = "crab", length = 0.28f },
+            new Spec { name = "Butterfly", find = "butterfly", length = 0.14f },
+            new Spec { name = "Scorpion", find = "scorpion", length = 0.3f },
+            new Spec { name = "Snail", find = "snail", length = 0.16f },
         };
+
+        /// <summary>A critter's pack prefab: the first in Prefabs whose name holds the word.</summary>
+        static string FindPrefab(string word)
+        {
+            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { Pack + "/Prefabs" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (Path.GetFileNameWithoutExtension(path).ToLowerInvariant().Contains(word)) return path;
+            }
+            return null;
+        }
+
+        /// <summary>A critter's clips by state name: "Pike_Swim.fbx" plays as "Swim".</summary>
+        static IEnumerable<(string state, string clip)> FindClips(string word)
+        {
+            foreach (string f in Directory.GetFiles(Pack + "/Animations", "*.fbx"))
+            {
+                string n = Path.GetFileNameWithoutExtension(f);
+                if (!n.ToLowerInvariant().StartsWith(word)) continue;
+                string tail = n.Contains("_") ? n.Substring(n.LastIndexOf('_') + 1) : "Idle";
+                tail = new string(tail.Where(char.IsLetter).ToArray());
+                if (tail.Length == 0) continue;
+                yield return (char.ToUpperInvariant(tail[0]) + tail.Substring(1).ToLowerInvariant(), n);
+            }
+        }
 
         [MenuItem("Water Road/Build Animals")]
         public static void Build()
@@ -87,14 +121,18 @@ namespace WaterRoad.EditorTools
                 ("Idle", s.idle, true), ("Walk", s.walk, true), ("Run", s.run, true), ("Eat", s.eat, true),
                 ("Attack", s.attack, false), ("Die", s.die, false), ("Howl", s.howl, false),
             };
+            if (s.find != null)
+                states = FindClips(s.find).Select(sc => (sc.state, sc.clip, sc.state != "Die" && sc.state != "Attack")).ToArray();
+            var seen = new HashSet<string>();
             int i = 0;
             foreach (var (state, clip, loop) in states)
             {
+                if (!seen.Add(state)) continue;
                 AnimationClip c = Clip(clip, loop);
                 if (c == null) continue;
                 AnimatorState st = sm.AddState(state, new Vector3(300, i++ * 70));
                 st.motion = c;
-                if (state == "Idle") sm.defaultState = st;
+                if (state == "Idle" || (s.find != null && sm.defaultState == null)) sm.defaultState = st;
             }
             return ctrl;
         }
@@ -120,7 +158,8 @@ namespace WaterRoad.EditorTools
 
         static string BuildOne(Spec s)
         {
-            string src = $"{Pack}/Prefabs/{s.prefab}.prefab";
+            string src = s.find != null ? FindPrefab(s.find) : $"{Pack}/Prefabs/{s.prefab}.prefab";
+            if (src == null) return $"{s.name}: no prefab with '{s.find}' in its name";
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(src);
             if (prefab == null) return $"{s.name}: missing {src}";
 
@@ -164,6 +203,7 @@ namespace WaterRoad.EditorTools
             anim.applyRootMotion = false;
             anim.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
 
+            if (s.find != null) foreach (Renderer r in root.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             string path = $"{Res}/{s.name}.prefab";
             PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);

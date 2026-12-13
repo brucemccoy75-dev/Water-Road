@@ -19,6 +19,7 @@ namespace WaterRoad.World
         private void Start()
         {
             if (NetworkBootstrap.IsHeadless) { enabled = false; return; }
+            if (GetComponent<Critters>() == null) gameObject.AddComponent<Critters>();   // fish, crabs, butterflies, scorpions, snails
             Material dot = SoftDot.Material();
             Material sprite = spriteMaterial != null ? spriteMaterial : dot;
             pollen = Make("Pollen", dot, 40, 9f, new Vector3(34, 6, 34), 0.03f, 0.07f, 0.05f);
