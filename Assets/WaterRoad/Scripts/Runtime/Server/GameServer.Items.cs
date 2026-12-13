@@ -453,7 +453,8 @@ namespace WaterRoad.Server
 
         // ---- Crafting ----
 
-        IEnumerable<RecipeDef> KnownRecipes(Session s) => data.recipes.Where(r => r != null && RankOf(s, r.expertise) >= r.rank);
+        /// <summary>Recipes are open to both classes and unlock by level (old rank 1, 2, 3 = level 1, 3, 6).</summary>
+        IEnumerable<RecipeDef> KnownRecipes(Session s) => data.recipes.Where(r => r != null && s.Character.Level >= Classes.RankLevel(r.rank));
 
         public void Craft(PlayerActions a, string recipeId)
         {
@@ -461,7 +462,7 @@ namespace WaterRoad.Server
             RecipeDef r = data.Recipe(recipeId);
             if (s == null || r == null || s.Vitals.Dead.Value) return;
             ItemDef output = data.Item(r.output);
-            if (RankOf(s, r.expertise) < r.rank) { Tell(s, $"You need {data.Expertise(r.expertise).displayName} rank {r.rank} to make that."); return; }
+            if (s.Character.Level < Classes.RankLevel(r.rank)) { Tell(s, $"You need to be level {Classes.RankLevel(r.rank)} to make that."); return; }
             foreach (ItemCount input in r.inputs)
                 if (CountItem(s, input.item) < input.count)
                 { Tell(s, $"You need {input.count} {data.Item(input.item).displayName.ToLower()} (you have {CountItem(s, input.item)})."); return; }
@@ -477,30 +478,6 @@ namespace WaterRoad.Server
         }
 
         partial void OnCrafted(Session s, RecipeDef r);
-
-        // ---- Learning the other expertise: materials ----
-
-        static readonly Dictionary<string, (string item, int n)[]> LearnMaterials = new Dictionary<string, (string, int)[]>
-        {
-            ["building"] = new[] { ("wood", 4), ("stone", 2) },
-            ["electronics"] = new[] { ("copper_ore", 2), ("eel_organ", 2) },
-        };
-
-        string LearnMaterialsText(string expertise) =>
-            " And bring me " + string.Join(" and ", LearnMaterials[expertise].Select(m => $"{m.n} {data.Item(m.item).displayName.ToLower()}")) + ".";
-
-        bool TakeLearnMaterials(Session s, string expertise, out string missing)
-        {
-            var need = LearnMaterials[expertise].Where(m => CountItem(s, m.item) < m.n).ToList();
-            if (need.Count > 0)
-            {
-                missing = string.Join(" and ", need.Select(m => $"{m.n} {data.Item(m.item).displayName.ToLower()} (you have {CountItem(s, m.item)})"));
-                return false;
-            }
-            foreach (var m in LearnMaterials[expertise]) RemoveItem(s, m.item, m.n);
-            missing = null;
-            return true;
-        }
 
         // ---- View ----
 

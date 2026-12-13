@@ -121,7 +121,7 @@ namespace WaterRoad.EditorTools
                 post.transform.position = p + Vector3.up * 0.7f;
             }
             Vector3 maud = Polar(fc, 98f, 17.5f);
-            Person(terrain, root, "builder", "Maud Ashby", "Builder", "building,electronics:1", maud, 200f, Hex(0x8A5A3A), Hex(0x4A3A2A));
+            Person(terrain, root, "builder", "Maud Ashby", "Builder", null, maud, 200f, Hex(0x8A5A3A), Hex(0x4A3A2A));
             // Her timber, stacked.
             for (int k = 0; k < 6; k++)
             {
@@ -170,7 +170,7 @@ namespace WaterRoad.EditorTools
 
             // ================= The Edge: who lives there, and the watch post =================
             Vector3 c = VillageCenter;
-            Person(terrain, root, "tinkerer", "Tomas Reyes", "Tinkerer", "electronics", c + new Vector3(9f, 0, 5f), 240f, Hex(0x3A5A7A), Hex(0x2B2D33));
+            Person(terrain, root, "tinkerer", "Tomas Reyes", "Tinkerer", null, c + new Vector3(9f, 0, 5f), 240f, Hex(0x3A5A7A), Hex(0x2B2D33));
             Person(terrain, root, "trader", "Nkem", "Trader", null, c + new Vector3(-8.5f, 0, -6.5f), 50f, Hex(0xB8623A), Hex(0x3A3A3A));
             Vector3 bl = c + new Vector3(-7.2f, 0, -5.2f); bl.y = terrain.SampleHeight(bl);
             var blanket = new GameObject("Trader's Blanket").transform; blanket.SetParent(root); blanket.position = bl;

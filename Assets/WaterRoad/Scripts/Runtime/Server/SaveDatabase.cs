@@ -176,7 +176,8 @@ namespace WaterRoad.Server
                 db.Execute("INSERT INTO characters (account_id, name, era, expertise, created) VALUES (?,?,?,?,?);",
                     accountId, name, era, expertise, Now());
                 id = db.LastInsertId;
-                db.Execute("INSERT INTO expertise_ranks (character_id, expertise, rank, points_spent) VALUES (?,?,0,0);", id, expertise);
+                if (!string.IsNullOrEmpty(expertise))
+                    db.Execute("INSERT INTO expertise_ranks (character_id, expertise, rank, points_spent) VALUES (?,?,0,0);", id, expertise);
             });
             return id;
         }
@@ -229,6 +230,10 @@ namespace WaterRoad.Server
             db.Execute("UPDATE characters SET last_played = ? WHERE id = ?;", Now(), characterId);
             return c;
         }
+
+        /// <summary>The class chosen at the first stone ("" = none yet).</summary>
+        public void SetClass(long characterId, string classId) =>
+            db.Execute("UPDATE characters SET expertise = ? WHERE id = ?;", classId ?? "", characterId);
 
         public void SaveCharacter(CharacterRecord c)
         {

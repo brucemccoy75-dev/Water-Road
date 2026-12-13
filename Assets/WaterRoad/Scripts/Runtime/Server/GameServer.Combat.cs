@@ -177,6 +177,7 @@ namespace WaterRoad.Server
             s.Character.Xp += amount;
             Tell(s, $"You gain {amount} experience.", ChatKind.Xp);
             bool levelled = false;
+            int before = s.Character.Level;
             while (s.Character.Level < Rules.MaxLevel && s.Character.Xp >= Rules.XpToNext(s.Character.Level))
             {
                 s.Character.Xp -= Rules.XpToNext(s.Character.Level);
@@ -191,7 +192,8 @@ namespace WaterRoad.Server
                 s.Pc.UnspentStats.Value = Rules.StatPoints(s.Character.Level) - Spent(s.Character.Allocated);
                 s.Pc.Recompute(true);
                 OnLevelSystems(s);
-                Toast(s, $"You are now level {s.Character.Level}! You have a stat point and an Expertise point to spend (C).");
+                Toast(s, $"You are now level {s.Character.Level}! You have a stat point to spend (C).");
+                LearnSkillsAtLevel(s, before, s.Character.Level);
                 TellAll($"{s.Name} has reached level {s.Character.Level}.");
                 Log($"{s.Name} reached level {s.Character.Level} ({source})");
                 Save(s, "level up");
@@ -293,12 +295,15 @@ namespace WaterRoad.Server
                 case "level":
                 {
                     int lv = Mathf.Clamp(p.Length > 1 && int.TryParse(p[1], out int l) ? l : s.Character.Level + 1, 1, Rules.MaxLevel);
+                    int was = s.Character.Level;
                     s.Character.Level = lv; s.Character.Xp = 0;
                     s.Pc.Level.Value = lv; s.Pc.Xp.Value = 0;
                     s.Pc.UnspentStats.Value = Rules.StatPoints(lv) - Spent(s.Character.Allocated);
                     s.Pc.Recompute(true);
+                    EnsureHotbar(s);
                     OnLevelSystems(s);
                     Tell(s, $"You are level {lv}.");
+                    if (lv > was) LearnSkillsAtLevel(s, was, lv);
                     return true;
                 }
                 case "spawn":

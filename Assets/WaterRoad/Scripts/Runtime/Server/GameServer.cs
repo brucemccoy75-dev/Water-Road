@@ -142,23 +142,22 @@ namespace WaterRoad.Server
             if (!AccountName.IsMatch(user)) { Reply(conn, false, "Username: 3 to 20 letters, numbers or _."); return; }
             if (pass.Length < 4) { Reply(conn, false, "Password: at least 4 characters."); return; }
 
-            long id;
-            if (msg.CreateAccount)
+            // CreateAccount: log in, or make the account when the name is new (the login screen's one Enter button).
+            long id = db.CheckLogin(user, pass);
+            bool made = false;
+            if (id == 0 && msg.CreateAccount)
             {
                 id = db.CreateAccount(user, pass);
-                if (id == 0) { Reply(conn, false, "That username is taken."); return; }
+                if (id == 0) { Reply(conn, false, "Wrong password for that name."); return; }
+                made = true;
                 Debug.Log($"[WaterRoad] account created: {user}");
             }
-            else
-            {
-                id = db.CheckLogin(user, pass);
-                if (id == 0) { Reply(conn, false, "Wrong username or password."); return; }
-            }
+            if (id == 0) { Reply(conn, false, "Wrong name or password."); return; }
             if (sessions.Values.Any(x => x.AccountId == id)) { Reply(conn, false, "That account is already playing."); return; }
 
             sessions[conn] = new Session { AccountId = id, Username = db.AccountName(id), Conn = conn };
             Debug.Log($"[WaterRoad] {user} logged in (connection {conn.ClientId})");
-            Reply(conn, true, "");
+            Reply(conn, true, made ? $"New account made for {user}." : "");
         }
 
         void OnCreateCharacter(NetworkConnection conn, CreateCharacterRequest msg, Channel channel)
@@ -167,12 +166,16 @@ namespace WaterRoad.Server
             string name = (msg.Name ?? "").Trim();
             if (name.Length > 0) name = char.ToUpperInvariant(name[0]) + name.Substring(1).ToLowerInvariant();
             if (!CharacterName.IsMatch(name)) { Reply(conn, false, "Name: 3 to 16 letters, no spaces."); return; }
-            if (data.Era(msg.Era) == null || data.Expertise(msg.Expertise) == null) { Reply(conn, false, "Pick an Era and an Expertise."); return; }
+            EraDef era = data.Era(msg.Era);
+            if (era == null || !era.playable) { Reply(conn, false, "Pick a time you lived in."); return; }
+            // No class at creation: it is chosen at the first stone. Test clients may still name one.
+            string cls = msg.Expertise ?? "";
+            if (cls.Length > 0 && !Classes.IsClass(cls)) { Reply(conn, false, "No such class."); return; }
             if (db.ListCharacters(s.AccountId).Count >= 6) { Reply(conn, false, "Six characters is the limit."); return; }
             if (db.NameTaken(name)) { Reply(conn, false, $"{name} is already taken."); return; }
 
-            db.CreateCharacter(s.AccountId, name, msg.Era, msg.Expertise);
-            Debug.Log($"[WaterRoad] {s.Username} created {name} ({msg.Era}, {msg.Expertise})");
+            db.CreateCharacter(s.AccountId, name, msg.Era, cls);
+            Debug.Log($"[WaterRoad] {s.Username} created {name} ({msg.Era}, {(cls.Length > 0 ? cls : "no class yet")})");
             Reply(conn, true, $"{name} is ready.");
         }
 

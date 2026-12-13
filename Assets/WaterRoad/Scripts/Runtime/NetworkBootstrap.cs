@@ -21,6 +21,14 @@ namespace WaterRoad
         [SerializeField] private NetworkManager networkManager;
 
         private string address = "127.0.0.1";
+
+        /// <summary>The login screen (ClientFlow) draws the connect controls itself; this hides the old panel.</summary>
+        public static bool PanelHidden;
+        public static NetworkBootstrap Instance { get; private set; }
+        public string Address { get => address; set => address = string.IsNullOrWhiteSpace(value) ? "127.0.0.1" : value.Trim(); }
+        public string Status => status;
+        public void JoinAddress() => Join();
+        public void HostHere() => Host();
         private string status = "";
         private bool panelOpen = true;
 
@@ -44,6 +52,7 @@ namespace WaterRoad
         private void Awake()
         {
             if (networkManager == null) networkManager = GetComponent<NetworkManager>();
+            Instance = this;
             Tugboat tugboat = networkManager.TransportManager.Transport as Tugboat;
 
             string[] args = Environment.GetCommandLineArgs();
@@ -119,7 +128,7 @@ namespace WaterRoad
 
         private void OnGUI()
         {
-            if (IsHeadless || !panelOpen) return;
+            if (IsHeadless || !panelOpen || PanelHidden) return;
             bool running = networkManager.ClientManager.Started || networkManager.ServerManager.Started;
             if (running) return;
 

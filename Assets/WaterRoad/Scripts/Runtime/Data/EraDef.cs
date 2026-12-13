@@ -8,6 +8,8 @@ namespace WaterRoad.Data
     {
         public string id;              // saved in the database: never rename
         public string displayName;
+        public string year;            // the label under its stop on the creation timeline
+        public bool playable = true;   // false: shown faded on the timeline ("not yet woken")
         public Stats statAdjust;
         public string traitName;
         [TextArea] public string traitText;

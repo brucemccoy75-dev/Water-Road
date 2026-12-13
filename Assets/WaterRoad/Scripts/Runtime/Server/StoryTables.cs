@@ -138,6 +138,25 @@ namespace WaterRoad.Server
                     new QuestStep { kind = StepKind.Bind, target = "forest_2", text = "Touch the Ford Stone.", hint = "The tree faces the second stone, as if it's pointing.",
                         say = "Under your palm the stone's crown shows the same spiral, faint as frost, then gone. Your eyes ache, and things look slightly too sharp." },
                 } },
+            // The Ford and the Edge: odd jobs (these were the trainers' "learn the other craft" tasks until 12-13).
+            new QuestDef { id = "maud_hides", title = "Hides for the Wall", source = "NPC", xp = 120,
+                steps = new[]
+                {
+                    new QuestStep { kind = StepKind.Kill, target = "feral_boar", count = 4, text = "Bring down four feral boars.", hint = "They root along the bank between the Waking Stone and the Ford." },
+                    new QuestStep { kind = StepKind.Collect, item = "wood", count = 4, text = "Gather four wood.", hint = "Driftwood lies along the bank." },
+                    new QuestStep { kind = StepKind.Collect, item = "stone", count = 2, text = "Gather two stone.", hint = "Loose stone sits by the water's edge." },
+                    new QuestStep { kind = StepKind.Talk, target = "builder", text = "Take it all to Maud.", hint = "The builder at the Ford wall.", ask = "I've got your hides, wood and stone.",
+                        say = "\"Hide for lashings, sinew for binding, wood and stone for the rest.\" She weighs it all in her hands. \"Nothing stands up here without that lot. Good. You can lift. You'll do.\"" },
+                } },
+            new QuestDef { id = "tomas_eels", title = "Current in the Eels", source = "NPC", xp = 120,
+                steps = new[]
+                {
+                    new QuestStep { kind = StepKind.Kill, target = "river_eel", count = 3, text = "Kill three river eels.", hint = "They lie in the shallows; watch the water." },
+                    new QuestStep { kind = StepKind.Collect, item = "copper_ore", count = 2, text = "Find two copper ore.", hint = "Green-streaked rock, here and there along the bank." },
+                    new QuestStep { kind = StepKind.Collect, item = "eel_organ", count = 2, text = "Keep two eel organs.", hint = "The eels carry them." },
+                    new QuestStep { kind = StepKind.Talk, target = "tinkerer", text = "Bring them to Tomas.", hint = "His bench is at the Edge, where the trees stop.", ask = "Copper and eel organs, as asked.",
+                        say = "\"Their bellies hold a charge. Don't ask me how I know.\" He wires the organ to the copper and a spark jumps. \"There. That's the first lesson, and the only one I give: it wants to go somewhere. Give it a path.\"" },
+                } },
             new QuestDef { id = "hum", title = "The Hum in the Stones", source = "NPC", xp = 120,
                 lore = "Oru says the stones hum because they were made, not born. Dana says the hum is a carrier tone and this is a simulation. They don't like each other. They agree on the hum.",
                 steps = new[]

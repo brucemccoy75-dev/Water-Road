@@ -16,7 +16,7 @@ namespace WaterRoad
     /// </summary>
     public sealed partial class Hud
     {
-        const string HelpLine = "Tab target  Q attack  1-6 hotbar  E use  X sit  C character  I bag  K expertise  L log  O interface  Enter chat  F11 full screen";
+        const string HelpLine = "Tab target  Q attack  1-6 hotbar  E use  X sit  C character  I bag  K skills  L log  O interface  Enter chat  F11 full screen";
 
         public enum Window { Character, Bag, Expertise, Log, Craft, Dialog, Options }
         static readonly List<Window> open = new List<Window>();

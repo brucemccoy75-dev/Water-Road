@@ -14,7 +14,8 @@ namespace WaterRoad.Data
         public string id;
         public string displayName;
         public string expertise;          // building / electronics / echo
-        public int rank = 1;              // expertise rank that unlocks it
+        public int rank = 1;              // old expertise rank (kept for old assets; see level)
+        public int level;                 // character level that teaches it to its class (0 = from rank)
         [Range(0, 1)] public float cost = 0.1f;   // share of the full energy pool
         public float readying;            // seconds before it fires (0 = instant)
         public float cooldown = 6f;

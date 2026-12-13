@@ -133,7 +133,7 @@ namespace WaterRoad
             var name = new GUIStyle(UI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperCenter, wordWrap = true };
             name.normal.textColor = HudGold;
             UI.Label(new Rect(frame.x - 10, frame.yMax + 8, frame.width + 20, 26), dialogSpeaker, name);
-            string role = t != null && !string.IsNullOrEmpty(t.role) ? (t.role == "Waking" ? "Newly woken" : !string.IsNullOrEmpty(t.trainsExpertise) ? t.role + "  ·  teaches " + string.Join(" and ", System.Linq.Enumerable.Select(t.Trains(), e => char.ToUpper(e[0]) + e.Substring(1))) : t.role) : "";
+            string role = t != null && !string.IsNullOrEmpty(t.role) ? (t.role == "Waking" ? "Newly woken" : t.role) : (dialogTalker != null && dialogTalker.StartsWith("stone:") ? "Stone" : "");
             var sub = new GUIStyle(UI.skin.label) { fontSize = 13, alignment = TextAnchor.UpperCenter };
             sub.normal.textColor = Muted;
             UI.Label(new Rect(frame.x - 10, frame.yMax + 32, frame.width + 20, 20), role, sub);

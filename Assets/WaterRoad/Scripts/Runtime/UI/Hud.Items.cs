@@ -67,7 +67,7 @@ namespace WaterRoad
             GameData gd = GameData.Get();
             Rect r = Win(Window.Craft, new Rect(20, 180, 420, Mathf.Min(SH - 280, 480)));
             UL.BeginArea(r, UI.skin.box);
-            UL.Label("<b>Make</b>   <size=13>recipes from your expertise ranks</size>");
+            UL.Label("<b>Make</b>   <size=13>what you know how to make (more at levels 3 and 6)</size>");
             craftScroll = UL.BeginScrollView(craftScroll);
             foreach (string id in v.recipes)
             {

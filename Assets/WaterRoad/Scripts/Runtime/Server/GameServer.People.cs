@@ -65,7 +65,7 @@ namespace WaterRoad.Server
             // The greeters. Asked how long, they all say the same thing.
             ["greeter_2:who"] = "He taps his chest. \"Tak.\" He holds up both hands, all fingers, closes them, opens them again, many times, and shrugs.",
             ["greeter_2:place"] = "He crouches and draws in the dirt: a long wavy line, and stones standing along it at even spaces. He looks at the spaces for a while. Then he rubs it out.",
-            ["greeter_2:advice"] = "He points at the woman laying the wall. \"Maud. Learn.\" Then at the wolves' side of the woods, and shows you his teeth.",
+            ["greeter_2:advice"] = "He points at the woman laying the wall. \"Maud. Work.\" Then at the wolves' side of the woods, and shows you his teeth.",
             ["greeter_3:who"] = "\"Halloran. I was going somewhere when I woke here. I stopped at this stone to rest.\" He looks at his hands. \"I'm still resting.\"",
             ["greeter_3:place"] = "\"The old ones at the Edge will tell you. Oru says somebody made it. Dana says it's a machine dreaming. Me, I think it's a waiting room, and nobody is coming out to call a name.\"",
             ["greeter_3:advice"] = "\"Go and see the Edge. It's a short walk east, where the trees give up. They've been here longest. Then decide if you want to see the grass.\"",
@@ -73,7 +73,7 @@ namespace WaterRoad.Server
             // The Ford: a second chance.
             ["builder:who"] = "\"Maud Ashby. I laid brick for thirty years, then I woke up here with no bricks. So I'm learning mud and timber. It's the same job. Things fall down unless somebody minds.\"",
             ["builder:place"] = "\"A ford with a wall round half of it, because we put one there. Three hundred dawns, give or take. Before us there was nobody at this stone, and now there's a dozen. That's all the answer I need.\"",
-            ["builder:advice"] = "\"Gather driftwood on the bank and reeds by the water. Learn to build from me; I know enough about wire to start you on that too. And when you've outgrown the boars, the old ones live at the edge of the trees. Tomas is with them. He knows the rest of the wire.\"",
+            ["builder:advice"] = "\"Gather driftwood on the bank and reeds by the water. Lend me a hand and I'll see you right. Nobody here teaches anybody anything, mind; you get better by doing, same as anywhere. And when you've outgrown the boars, the old ones live at the edge of the trees. Tomas is with them. He knows wire, if wire's your thing.\"",
             ["preacher:who"] = "\"Amos. Brother Amos, they call me, which is a joke that stuck. I sold insurance. I know what a second policy looks like.\"",
             ["preacher:place"] = "\"We were given another go. Every one of us died, and every one of us woke up fed, whole and young enough to work. You don't have to know who signed it to know what it is. Don't waste it.\"",
             ["preacher:advice"] = "\"Build something. That's the whole of it. And don't listen to the old ones at the Edge. A woman there will tell you none of this is real. Ask her why she eats.\"",
@@ -84,10 +84,10 @@ namespace WaterRoad.Server
             // The Edge: the oldest arrivals, tired and split.
             ["tinkerer:who"] = "\"Tomas Reyes. I fixed radios, then phones, then things that didn't have names yet. Here I fix eels.\" He grins. \"It's a living.\"",
             ["tinkerer:place"] = "\"Honestly? Something built. Look at the stones: no tool marks, no weathering, and they hum at a steady pitch. Nature isn't that tidy. But don't quote me by the stones.\"",
-            ["tinkerer:advice"] = "\"Catch an eel or two, bring me copper if you find it, and I'll show you how to make a spark do what you want. And bind at the Pine Stone before you go out on the grass. You wake where you're bound.\"",
+            ["tinkerer:advice"] = "\"Catch an eel or two, bring me copper if you find it, and I'll show you a trick or two. Can't teach you more than that; it comes to you or it doesn't. And bind at the Pine Stone before you go out on the grass. You wake where you're bound.\"",
             ["elder:who"] = "\"Oru. I was old before your people had a word for old. I have died here more times than I have fingers, and I wake by the same stone each time, and the fire is always this warm.\"",
             ["elder:place"] = "\"The river runs one way and does not end. I walked it for a season. The stones are always the same distance apart. A hunter knows a made thing from a grown thing.\"",
-            ["elder:advice"] = "\"Eat what the stone gives at dawn. Learn a craft: the wall-woman at the ford, the wire-man here. And when you die, listen to what you dream. Then come and tell me.\"",
+            ["elder:advice"] = "\"Eat what the stone gives at dawn. Do work for people: the wall-woman at the ford, the wire-man here. Hands that work get clever. And when you die, listen to what you dream. Then come and tell me.\"",
             ["dana:who"] = "\"Dana Whitfield. Structural engineer. I know what load paths look like and I know what rendering shortcuts look like, and I am telling you this place is full of the second kind.\"",
             ["dana:place"] = "\"Count the tree shapes. There are about nine. Watch the river: the ripples repeat. Somebody built this cheaply and well, which is the worst combination.\"",
             ["dana:advice"] = "\"Keep a log. Write down everything that's wrong. One odd thing is a mistake. Ten odd things are a design.\"",

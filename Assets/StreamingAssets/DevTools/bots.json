@@ -31,7 +31,7 @@
       "expertise": "building",
       "range": 2.2,
       "targeting": "peel",
-      "setup": "say /level {level}; wait 1; say /rank building {rank}; say /echo mend; wait 0.5; gear rusty_sword,raider_buckler,hide_cap; spendall CON,STR; say /heal",
+      "setup": "say /level {level}; wait 1; say /echo mend; wait 0.5; gear rusty_sword,raider_buckler,hide_cap; spendall CON,STR; say /heal",
       "rules": [
         "taunt if fighting and not targetOnMe",
         "fortify if enemiesOnGroup 3",
@@ -46,7 +46,7 @@
       "expertise": "electronics",
       "range": 2.2,
       "targeting": "assist",
-      "setup": "say /level {level}; wait 1; say /rank electronics {rank}; say /echo mend; wait 0.5; gear copper_baton,welding_mask; spendall INT,STR,INT; say /heal",
+      "setup": "say /level {level}; wait 1; say /echo mend; wait 0.5; gear copper_baton,welding_mask; spendall INT,STR,INT; say /heal",
       "rules": [
         "galvanic_snare if targetWindup",
         "arc_chain if targetWindup",
@@ -61,7 +61,7 @@
       "expertise": "electronics",
       "range": 14,
       "targeting": "weakest",
-      "setup": "say /level {level}; wait 1; say /rank electronics {rank}; say /echo mend; wait 0.5; gear hunting_bow,hide_cap; spendall DEX,INT; say /heal",
+      "setup": "say /level {level}; wait 1; say /echo mend; wait 0.5; gear hunting_bow,hide_cap; spendall DEX,INT; say /heal",
       "rules": [
         "galvanic_snare if targetWindup",
         "galvanic_snare if enemyOnMe",
@@ -75,7 +75,7 @@
       "expertise": "electronics",
       "range": 2.2,
       "targeting": "assist",
-      "setup": "say /level {level}; wait 1; say /rank electronics {rank}; say /echo mend; wait 0.5; gear stone_spear,hide_cap; spendall WIS,CON; say /heal",
+      "setup": "say /level {level}; wait 1; say /echo mend; wait 0.5; gear stone_spear,hide_cap; spendall WIS,CON; say /heal",
       "rules": [
         "lamp_of_clarity if fighting and groupHealthBelow 0.8",
         "galvanic_snare if enemyOnLeader and targetHealthAbove 0.3",

@@ -197,13 +197,8 @@ namespace WaterRoad
             GameData gd = GameData.Get();
             Rect r = Win(Window.Expertise, new Rect(20, 180, 380, Mathf.Min(SH - 260, 470)));
             UL.BeginArea(r, UI.skin.box);
-            UL.Label($"<b>Expertise</b>   {v.expertisePoints} point{(v.expertisePoints == 1 ? "" : "s")} to spend at a trainer");
-            foreach (PlayerView.Rank rk in v.ranks)
-            {
-                ExpertiseDef ex = gd.Expertise(rk.expertise);
-                string state = rk.learning ? "learning (the trainer's task)" : $"rank {rk.rank} of 3";
-                UL.Label($"<b>{ex.displayName}</b>: {state}");
-            }
+            ExpertiseDef cls = gd.Expertise(me.Expertise.Value);
+            UL.Label(cls != null ? $"<b>Skills</b>   {cls.displayName}, level {me.Level.Value}" : "<b>Skills</b>   no class yet: put your hand on a stone");
             UL.Space(4);
             UL.Label(pickingSlot >= 0 ? $"Pick an ability for slot {pickingSlot + 1}:" : "Click an ability to put it on the hotbar.");
             foreach (string id in v.abilities)
@@ -226,7 +221,13 @@ namespace WaterRoad
                 if (UL.Button(pickingSlot == i ? $"[{i + 1}]" : $"Slot {i + 1}")) pickingSlot = pickingSlot == i ? -1 : i;
             UL.EndHorizontal();
             if (pickingSlot >= 0 && UL.Button($"Clear slot {pickingSlot + 1}")) { PlayerActions.Local?.CmdSetHotbar(pickingSlot, ""); pickingSlot = -1; }
-            UL.Label("<size=13>Ranks are trained by people: Maud at the Ford for Building (and the first of Electronics), Tomas at the Edge for Electronics. Each level gives one point.</size>");
+            if (cls != null)
+            {
+                var coming = System.Linq.Enumerable.Where(gd.abilities, d => d.expertise == cls.id && Classes.SkillLevel(d) > me.Level.Value);
+                foreach (AbilityDef d in System.Linq.Enumerable.OrderBy(coming, d => Classes.SkillLevel(d)))
+                    UL.Label($"<size=13><color=#a8987f>Level {Classes.SkillLevel(d)}</color>  <b>{d.displayName}</b>: {d.description}</size>");
+            }
+            UL.Label("<size=13>Skills come to you as you level. Nobody trains them.</size>");
             if (UL.Button("Close (K)")) Close(Window.Expertise);
             UL.EndArea();
         }

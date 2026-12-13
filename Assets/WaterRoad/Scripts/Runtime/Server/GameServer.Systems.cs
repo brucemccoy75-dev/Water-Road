@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using System.Text;
 using FishNet.Object;
@@ -68,7 +69,6 @@ namespace WaterRoad.Server
 
         partial void OnKillSystems(Session owner, List<Session> members, Npc npc)
         {
-            foreach (Session m in members) LearnOnKill(m, npc);
             RollLoot(owner, members, npc);
             StoryOnKill(owner, members, npc);
         }
@@ -91,19 +91,29 @@ namespace WaterRoad.Server
 
         bool AbilityCommand(Session s, string cmd, string[] p)
         {
-            if (cmd == "ranks")
+            if (cmd == "ranks" || cmd == "skills")
             {
-                Tell(s, $"Expertise points: {ExpertisePoints(s)}. " + string.Join(", ", s.Character.ExpertiseRanks));
-                Log($"ranks {s.Name}: points {ExpertisePoints(s)} {string.Join(", ", s.Character.ExpertiseRanks)} hotbar {s.Character.Hotbar}");
+                string cls = HasClass(s) ? data.Expertise(s.Character.Expertise).displayName : "no class yet";
+                string known = string.Join(", ", KnownAbilities(s).Select(d => d.id));
+                Tell(s, $"{cls}, level {s.Character.Level}. Skills: {known}.");
+                Log($"skills {s.Name}: {s.Character.Expertise} L{s.Character.Level} [{known}] hotbar {s.Character.Hotbar}");
                 return true;
             }
             if (!devMode) return false;
-            if (cmd == "rank" && p.Length > 2 && int.TryParse(p[2], out int r))
+            if (cmd == "rank") { Tell(s, "There are no ranks now: skills come with levels (/level n)."); return true; }
+            if (cmd == "class")   // /class building|electronics|none: set or clear the class (none = asked again at the next stone)
             {
-                s.Character.ExpertiseRanks[p[1]] = Mathf.Clamp(r, 0, MaxRank);
-                EnsureHotbar(s);
-                SendState(s);
-                Tell(s, $"{p[1]} rank {r}.");
+                string id = p.Length > 1 ? p[1] : "";
+                if (id == "warrior") id = Classes.Warrior;
+                if (id == "inventor") id = Classes.Inventor;
+                if (id == "none") id = "";
+                if (id.Length > 0 && !Classes.IsClass(id)) { Tell(s, "Class: building (warrior), electronics (inventor) or none."); return true; }
+                if (id.Length > 0) ChooseClass(s, id);
+                else
+                {
+                    s.Character.Expertise = ""; s.Pc.Expertise.Value = ""; db.SetClass(s.Character.Id, "");
+                    EnsureHotbar(s); SendState(s); Save(s, "class"); Tell(s, "No class. Touch a stone to choose.");
+                }
                 return true;
             }
             if (cmd == "energy") { s.Vitals.RestoreEnergy(9999); return true; }

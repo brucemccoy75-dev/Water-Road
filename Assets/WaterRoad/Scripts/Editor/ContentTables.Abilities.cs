@@ -58,6 +58,10 @@ namespace WaterRoad.EditorTools
                 "For 30 s (longer with WIS) see the architects' hidden markings within 40 m.", "Si");
             sight.duration = 30f; sight.radius = 40f;
 
+            // Skills come with levels now (Classes.SkillLevel has the same table for old assets).
+            taunt.level = 1; brace.level = 2; warcry.level = 3; wall.level = 5; fortify.level = 7;
+            spark.level = 1; snare.level = 2; lamp.level = 4; arc.level = 6;
+
             return new[] { taunt, brace, warcry, wall, fortify, spark, snare, lamp, arc, recall, mend, sight };
         }
     }

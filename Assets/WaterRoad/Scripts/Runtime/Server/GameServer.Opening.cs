@@ -41,7 +41,7 @@ namespace WaterRoad.Server
 
         /// <summary>The way on (the "Where Are We?" Talk step with Ruth says this too).</summary>
         public const string RuthWayOn =
-            "\"When you've got your feet under you, go and put your hand on the stone. The first time, it gives you a welcome kit. Everyone gets one.\" She counts on her fingers. \"A compass, of sorts: it shows you where you are and points you where people are. A book for discovery and research, for what you find. Usually it's in a language you'd understand. Plain clothes. Something to hit things with.\" " +
+            "\"When you've got your feet under you, go and put your hand on the stone. The first time, it asks you something first. Not in words. You'll see two shapes, a fighter's and a tinkerer's, and one of them will feel like yours. Take whichever you like; it doesn't argue. Then it gives you a welcome kit. Everyone gets one.\" She counts on her fingers. \"A compass, of sorts: it shows you where you are and points you where people are. A book for discovery and research, for what you find. Usually it's in a language you'd understand. Plain clothes. Something to hit things with.\" " +
             "\"And a note. Everyone gets a note, and it's personal. It's meant to guide you on here. Whatever yours says is your business, as mine was mine.\"\n\n" +
             "\"Put the things from your kit on and get a feel for your body. There are pigs and the like in the woods past my hut. Kill a few, and keep the hides; they're worth something at the village. Once you've a feel for it, follow your compass down to the village. That's where most folks are.\"";
 
@@ -99,6 +99,8 @@ namespace WaterRoad.Server
         /// <summary>The first time you touch a stone (or, for anyone made before the kit existed, the next time).</summary>
         void GiveWelcomeKit(Session s, Monolith m)
         {
+            // A new character has no class yet: the stone asks first, and the kit follows the choice.
+            if (!HasClass(s)) { OfferClass(s, m); return; }
             if (Flag(s, "kit") != null) return;
             SetFlag(s, "compass", "1");
             AddItem(s, "stone_compass", 1, false);

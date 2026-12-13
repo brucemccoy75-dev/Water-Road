@@ -17,13 +17,33 @@ outcomes (damage, XP, loot, death rolls) will be server-side, per the design doc
 
 ## Milestone 2: character and save
 
-- Connect, then **log in** or **create account**; pick or create a character (name, Era, Expertise).
+- Log in, pick or create a character. (Reworked 12-13: see "Login, eras and classes" below.)
 - The server keeps everything in SQLite: `ServerData/waterroad.db` next to the server exe (in the editor, in the
   project folder; `-db=<path>` overrides). Tables follow the design doc. Passwords are PBKDF2-SHA256 hashed.
 - Characters save on logout/disconnect, every 60 s, and when the server shuts down; you come back where you left.
 - Eras and Expertises are assets in `Assets/WaterRoad/Data` (**Water Road > Build Game Data** writes the doc's numbers).
 - `Tools/test-save.ps1 -Fresh`: two players log in, create characters, walk, quit, then log back in.
-  Test switches: `-login user:pass`, `-character Name:era:expertise`, `-quitafter <s>`.
+  Test switches: `-login user:pass`, `-character Name:era[:class]`, `-quitafter <s>`.
+
+## Login, eras and classes (12-13 rework)
+
+- **Login** is one screen: name and password (prefilled with the test account ggg / gggg, `ClientFlow.TestName`;
+  clear before a public release) and **Enter**. It connects (this PC by default; Change server / Host here
+  underneath) and logs in; a name the server doesn't know gets an account made on the spot.
+- **Characters**: your people as cards; Play, or New character.
+- **New character**: a name and a point on the **era timeline** (Stone Age, Bronze Age, Classical, Medieval,
+  Industrial, Modern). Older is stronger, newer is smarter; every era adds +2 or +3 in total. Each stat has a
+  coloured line saying what it feeds. Only Stone Age and Modern are open; the middle four show faded ("not yet
+  woken") until they have death flashes. Set `playable` on the era asset to open one.
+- **Classes**: Warrior (guard skills, Grit; saved id `building`) and Inventor (shock skills, Charge; saved id
+  `electronics`). A new character has no class until the **first touch of a stone**, which shows both, marks the
+  one their era suits (`Classes.Suits`) and lets them take either; the welcome kit follows the choice.
+- **Skills come with levels**: Warrior Taunt 1, Brace 2, Warcry 3, Quick Wall 5, Fortify 7; Inventor Spark 1,
+  Galvanic Snare 2, Lamp of Clarity 4, Arc Chain 6 (`Classes.SkillLevel`, `AbilityDef.level`). No points, no
+  trainers. K shows what you know and what comes when.
+- **Crafting** is open to both classes; recipes unlock at levels 1, 3 and 6 (old ranks 1, 2, 3).
+- Maud and Tomas no longer train. Their old learning tasks are quests: "Hides for the Wall" and "Current in the Eels".
+- Dev: `/skills`, `/class building|electronics|none`. Test: `Tools\test-play.ps1 -Test classes`.
 
 ## Milestone 3: the valley, monoliths and death (first playable loop)
 

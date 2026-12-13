@@ -12,14 +12,13 @@ using WaterRoad.World;
 namespace WaterRoad.Server
 {
     /// <summary>
-    /// Milestone 5: expertise ranks and points, the two trainers, the hotbar, and every ability
+    /// Milestone 5 (reworked 12-13): class skills learned by level (no trainers, no points), the hotbar, and every ability
     /// (cost, readying with interrupts, cooldowns, the 1.2 s global cooldown, what it does).
     /// </summary>
     public sealed partial class GameServer
     {
         public const float GlobalCooldown = 1.2f;
         public const int MaxRank = 3;
-        public static readonly string[] ExpertiseIds = { "building", "electronics" };
 
         public sealed partial class Session
         {
@@ -31,27 +30,39 @@ namespace WaterRoad.Server
             public string ReadyingId;
         }
 
-        // ---- Ranks and points ----
+        // ---- Class and skills by level ----
 
-        static int RankCost(int rank) => rank;                       // rank 1, 2, 3 cost 1, 2, 3 points
-        static int CumulativeCost(int rank) => rank * (rank + 1) / 2;
-
-        public int RankOf(Session s, string expertise) =>
-            s.Character.ExpertiseRanks.TryGetValue(expertise, out int r) ? r : -1;
-
-        /// <summary>A point per level, level 1's included; the level 1 point is rank 1 of the starting expertise.</summary>
-        public int ExpertisePoints(Session s)
+        /// <summary>Old rank view for code that still asks: the class you have counts as rank 1-3 by level, any other -1.</summary>
+        public int RankOf(Session s, string expertise)
         {
-            int spent = s.Character.ExpertiseRanks.Values.Sum(r => CumulativeCost(Mathf.Max(0, r)));
-            return s.Character.Level - spent;
+            if (string.IsNullOrEmpty(expertise) || expertise != s.Character.Expertise) return -1;
+            int lv = s.Character.Level;
+            return lv >= 6 ? 3 : lv >= 3 ? 2 : 1;
         }
+
+        bool HasClass(Session s) => Classes.IsClass(s.Character.Expertise);
 
         void AbilitiesOnSpawned(Session s)
         {
-            // Everyone wakes knowing the basics of their own expertise.
-            if (RankOf(s, s.Character.Expertise) < 1) s.Character.ExpertiseRanks[s.Character.Expertise] = 1;
             EnsureHotbar(s);
             SendState(s);
+        }
+
+        /// <summary>After a level-up: tell the player about the skills this level brought (they go on the hotbar).</summary>
+        void LearnSkillsAtLevel(Session s, int fromLevel, int toLevel)
+        {
+            if (!HasClass(s)) return;
+            var learned = data.abilities.Where(d => d.expertise == s.Character.Expertise)
+                .Where(d => Classes.SkillLevel(d) > fromLevel && Classes.SkillLevel(d) <= toLevel)
+                .OrderBy(d => Classes.SkillLevel(d)).ToList();
+            if (learned.Count == 0) return;
+            EnsureHotbar(s);
+            foreach (AbilityDef d in learned)
+            {
+                Toast(s, $"You learned {d.displayName}.");
+                Tell(s, $"You learned {d.displayName}: {d.description}", ChatKind.Xp);
+                Log($"{s.Name} learned {d.id} at level {toLevel}");
+            }
         }
 
         string[] Hotbar(Session s)
@@ -89,7 +100,7 @@ namespace WaterRoad.Server
         bool Knows(Session s, AbilityDef d)
         {
             if (d.expertise == "echo") return EchoKnown(s, d.id);
-            return RankOf(s, d.expertise) >= d.rank;
+            return Classes.KnowsSkill(s.Character.Expertise, s.Character.Level, d);
         }
 
         public void SetHotbar(PlayerActions a, int slot, string entry)
@@ -121,152 +132,15 @@ namespace WaterRoad.Server
             else UseHotbarItem(s, entry);
         }
 
-        // ---- Trainers ----
-
-        /// <summary>The nearest person who teaches a craft (Maud at the Ford teaches Building, and the first
-        /// rank of Electronics; Tomas at the Edge teaches Electronics).</summary>
-        Talker TrainerFor(Session s, string expertise) => Interactables.All.OfType<Talker>().Where(t => t.Teaches(expertise))
-            .OrderBy(t => s.Player != null ? (t.transform.position - s.Player.transform.position).sqrMagnitude : 0f).FirstOrDefault();
-
-        static string TrainerPlace(string expertise) => expertise == "building" ? "Maud at the Ford" : "Tomas at the Edge (Maud at the Ford knows the first of it)";
-
-        bool NearTalker(Session s, Talker t) => t != null && s.Player != null &&
-            Vector3.Distance(s.Player.transform.position, t.transform.position) <= Talker.TalkRange + 2.5f;
-
+        /// <summary>Old client call (trainers are gone): a polite answer.</summary>
         public void Train(PlayerActions a, string expertise)
         {
             Session s = SessionOf(a);
-            if (s == null) return;
-            Talker t = TrainerFor(s, expertise);
-            if (!NearTalker(s, t)) { Tell(s, $"Only {TrainerPlace(expertise)} can train you in that."); return; }
-            TrainRank(s, t, expertise);
+            if (s != null) Tell(s, "Nobody trains anybody here. Your skills come to you as you grow.");
         }
 
-        void TrainRank(Session s, Talker t, string expertise)
-        {
-            int rank = RankOf(s, expertise);
-            ExpertiseDef ex = data.Expertise(expertise);
-            if (rank < 0) { Say(s, t, $"You don't know the first thing about {ex.displayName} yet. Ask me to teach you."); return; }
-            if (rank >= MaxRank) { Say(s, t, "There's nothing more I can show you. You're as good as I am. Better, maybe."); return; }
-            if (rank + 1 > t.TopRank(expertise)) { Say(s, t, $"That's all the {ex.displayName} I've got. Tomas has the rest of it, at the Edge, where the trees stop. Follow the river east past the Pine Stone."); return; }
-            int cost = RankCost(rank + 1);
-            int pts = ExpertisePoints(s);
-            if (pts < cost) { Say(s, t, $"Rank {rank + 1} takes {cost} expertise point{(cost > 1 ? "s" : "")} and you have {pts}. Come back when you've lived a little more."); return; }
-            s.Character.ExpertiseRanks[expertise] = rank + 1;
-            var learned = data.abilities.Where(d => d.expertise == expertise && d.rank == rank + 1).Select(d => d.displayName).ToList();
-            EnsureHotbar(s);
-            Save(s, "train");
-            SendState(s);
-            string what = learned.Count > 0 ? " You learn " + string.Join(" and ", learned) + "." : "";
-            Toast(s, $"{ex.displayName} rank {rank + 1}.{what}");
-            Tell(s, $"{t.displayName} trains you to {ex.displayName} rank {rank + 1}.{what}", ChatKind.Xp);
-            Log($"{s.Name} trained {expertise} to rank {rank + 1}");
-            TalkTo(s, t);
-        }
-
-        /// <summary>Learning the other expertise: the trainer's task first, then it starts at rank 0.</summary>
-        static readonly Dictionary<string, (string enemy, int count, string ask, string why)> LearnTasks = new Dictionary<string, (string, int, string, string)>
-        {
-            ["building"] = ("feral_boar", 4, "Bring down four feral boars along the bank.", "Hide for lashings, sinew for binding. Nothing stands up here without them."),
-            ["electronics"] = ("river_eel", 3, "Kill three river eels.", "Their bellies hold a charge. Don't ask me how I know. That's the first lesson."),
-        };
-
-        string LearnKey(string expertise) => "learn:" + expertise;
-
-        public int LearnProgress(Session s, string expertise) =>
-            s.Character.Flags.TryGetValue(LearnKey(expertise), out string v) && int.TryParse(v, out int n) ? n : -1;
-
-        void LearnOnKill(Session s, Npc npc)
-        {
-            foreach (var kv in LearnTasks)
-            {
-                int p = LearnProgress(s, kv.Key);
-                if (p < 0 || p >= kv.Value.count || npc.DefId.Value != kv.Value.enemy) continue;
-                s.Character.Flags[LearnKey(kv.Key)] = (p + 1).ToString();
-                Tell(s, $"{(kv.Key == "building" ? "Builder's" : "Tinkerer's")} task: {p + 1}/{kv.Value.count}.", ChatKind.Story);
-                if (p + 1 >= kv.Value.count) Toast(s, $"Go back to {(kv.Key == "building" ? "Maud at the Ford" : "Maud at the Ford, or Tomas at the Edge")}.");
-                SendState(s);
-            }
-        }
-
-        bool TalkTrainer(Session s, Talker t, string option)
-        {
-            string ex = t.Trains().FirstOrDefault();
-            if (string.IsNullOrEmpty(ex)) return false;
-            int colon = option.IndexOf(':');
-            if (colon > 0)
-            {
-                string want = option.Substring(colon + 1);
-                if (!t.Teaches(want)) return false;
-                ex = want;
-                option = option.Substring(0, colon);
-            }
-            ExpertiseDef def = data.Expertise(ex);
-            switch (option)
-            {
-                case "train": TrainRank(s, t, ex); return true;
-                case "learn":
-                {
-                    if (RankOf(s, ex) >= 0) { TalkTo(s, t); return true; }
-                    var task = LearnTasks[ex];
-                    int p = LearnProgress(s, ex);
-                    if (p < 0)
-                    {
-                        s.Character.Flags[LearnKey(ex)] = "0";
-                        Say(s, t, $"You want to learn {def.displayName}? Everyone does, once they've seen what it can do. Fine. {task.ask} {task.why}{LearnMaterialsText(ex)}");
-                        Tell(s, $"New task from {t.displayName}: {task.ask}", ChatKind.Story);
-                        SendState(s);
-                        return true;
-                    }
-                    if (p < task.count) { Say(s, t, $"{task.ask} You're at {p} of {task.count}."); return true; }
-                    if (!TakeLearnMaterials(s, ex, out string missing)) { Say(s, t, $"Good work out there. Now I need {missing}."); return true; }
-                    s.Character.ExpertiseRanks[ex] = 0;
-                    s.Character.Flags.Remove(LearnKey(ex));
-                    AddXp(s, 60 * s.Character.Level, "learning task");
-                    Save(s, "learned");
-                    SendState(s);
-                    Say(s, t, $"That'll do. You know enough {def.displayName} to be dangerous to yourself. Rank 1 costs a point whenever you're ready.");
-                    Log($"{s.Name} learned {ex}");
-                    return true;
-                }
-                case "abilities":
-                {
-                    var sb = new StringBuilder($"{def.displayName}: {def.fightsWith}\n");
-                    foreach (AbilityDef d in data.abilities.Where(d => d.expertise == ex).OrderBy(d => d.rank))
-                        sb.Append($"\nRank {d.rank}  <b>{d.displayName}</b>  ({Mathf.RoundToInt(d.cost * 100)}% {def.energyName}, {(d.readying > 0 ? d.readying + " s to ready" : "instant")}, {d.cooldown} s)\n{d.description}\n");
-                    Dialog(s, t, sb.ToString(), ("back", "Back"));
-                    return true;
-                }
-                case "back": TalkTo(s, t); return true;
-            }
-            return false;
-        }
-
-        void TalkTrainerOpen(Session s, Talker t, StringBuilder text, List<(string, string)> options)
-        {
-            int pts = ExpertisePoints(s);
-            bool several = t.Trains().Count() > 1;
-            foreach (string ex in t.Trains())
-            {
-                ExpertiseDef def = data.Expertise(ex);
-                if (def == null) continue;
-                int rank = RankOf(s, ex);
-                if (rank < 0)
-                {
-                    int p = LearnProgress(s, ex);
-                    options.Add(("learn:" + ex, p < 0 ? $"Teach me {def.displayName}." : $"About your {def.displayName} task ({p}/{LearnTasks[ex].count})."));
-                }
-                else if (rank >= MaxRank) text.Append($"\n\nYou've mastered {def.displayName}.");
-                else if (rank + 1 > t.TopRank(ex)) text.Append($"\n\nYou are {def.displayName} rank {rank}. That is as far as {t.displayName} can take you: Tomas, at the Edge, has the rest.");
-                else
-                {
-                    int cost = RankCost(rank + 1);
-                    text.Append($"\n\nYou are {def.displayName} rank {rank}. Rank {rank + 1} costs {cost} point{(cost > 1 ? "s" : "")}; you have {pts}.");
-                    if (pts >= cost) options.Add(("train:" + ex, $"Train {def.displayName} rank {rank + 1}."));
-                }
-                options.Add(("abilities:" + ex, several ? $"What can you teach of {def.displayName}?" : "What can you teach?"));
-            }
-        }
+        bool NearTalker(Session s, Talker t) => t != null && s.Player != null &&
+            Vector3.Distance(s.Player.transform.position, t.transform.position) <= Talker.TalkRange + 2.5f;
 
         // ---- Abilities ----
 
@@ -553,7 +427,7 @@ namespace WaterRoad.Server
         {
             var text = new StringBuilder(Greeting(s, t));
             var options = new List<(string, string)>();
-            if (t.Trains().Any()) TalkTrainerOpen(s, t, text, options);
+            WorkOpen(s, t, options);
             TalkOpenMore(s, t, text, options);
             // The replies anyone can always give.
             PeopleOpen(s, t, text, options);
@@ -585,11 +459,12 @@ namespace WaterRoad.Server
         {
             Session s = SessionOf(a);
             if (s == null) return;
+            if (StoneChoice(s, talker ?? "", option)) return;
             Talker t = Talker.Find(talker);
             if (t == null || !NearTalker(s, t)) return;
             if (option == "bye") return;
             if (option.StartsWith("ask:")) { Say(s, t, Answer(t, option.Substring(4))); return; }
-            if (TalkTrainer(s, t, option)) return;
+            if (WorkChoice(s, t, option)) return;
             if (TalkChoiceMore(s, t, option)) return;
             if (PeopleChoice(s, t, option)) return;
             if (RuthChoice(s, t, option)) return;
@@ -625,13 +500,8 @@ namespace WaterRoad.Server
         {
             if (s == null || s.Actions == null || s.Character == null) return;
             var v = new PlayerView();
-            foreach (string ex in ExpertiseIds)
-            {
-                int r = RankOf(s, ex);
-                if (r >= 0) v.ranks.Add(new PlayerView.Rank { expertise = ex, rank = r });
-                else if (LearnProgress(s, ex) >= 0) v.ranks.Add(new PlayerView.Rank { expertise = ex, rank = -1, learning = true });
-            }
-            v.expertisePoints = ExpertisePoints(s);
+            if (HasClass(s)) v.ranks.Add(new PlayerView.Rank { expertise = s.Character.Expertise, rank = RankOf(s, s.Character.Expertise) });
+            v.expertisePoints = 0;
             v.hotbar = Hotbar(s);
             v.abilities = KnownAbilities(s).Select(d => d.id).ToList();
             v.build = PlayerView.Build;
