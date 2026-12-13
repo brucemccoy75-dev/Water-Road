@@ -81,6 +81,10 @@ $tests = @{
     ,@('tam', 'tam:river819', 'Tam:stone_age:building',
       "waitintro; say /level 10; say /god; say /tp 331 471; wait 11; fight feral_boar 25; wait 1; floats; quit")
   )
+  'animals' = @(
+    ,@('bo', 'bo:river919', 'Bo:modern:building',
+      "waitintro; say /level 10; say /god; say /tp 640 520; wait 4; say /despawn 60; wait 1; say /spawn deer 3; say /spawn deer 3; say /spawn rabbit 2; say /spawn feral_boar 3; say /spawn brown_bear 6; wait 2; cam 30 4 9; wait 1; shot $logs\animals-herd.png; cam 120 3 6; wait 0.5; shot $logs\animals-herd2.png; say /npcs; say /spawn grey_wolf 4; say /spawn grey_wolf 4; wait 3; cam 60 5 12; shot $logs\animals-hunt.png; wait 4; shot $logs\animals-hunt2.png; wait 30; say /npcs; cam 60 6 14; shot $logs\animals-after.png; say /despawn 60; wait 1; say /level 3; say /spawn grey_wolf 3; say /spawn grey_wolf 3; wait 1; target grey_wolf; attack; wait 5; cam 90 4 8; shot $logs\animals-howl.png; wait 8; say /status; cam off; say /level 10; say /despawn 60; quit")
+  )
   'opening' = @(
     ,@('rue', 'rue:river131', 'Rue:modern:building',
       "waitintro; wait 2; shot $logs\opening-wake.png; cam 0 9 18; wait 1; shot $logs\opening-camp.png; cam off; log; talk greeter_1; wait 2; shot $logs\opening-ruth.png; choose ruth:who; wait 1; choose back; choose ruth:where; wait 1; choose back; choose ruth:cross; wait 1; shot $logs\opening-cult.png; choose back; choose ruth:new; wait 1; choose back; choose ruth:death; wait 1; choose back; choose q:where; wait 2; shot $logs\opening-wayon.png; choose bye; log; say /tpm 1; wait 1; interact; wait 2; say /bag; log; useitem sealed_note; wait 1; shot $logs\opening-note.png; useitem sealed_note; useitem discovery_book; useitem stone_compass; equip cloth_shirt; equip cloth_pants; equip cloth_wraps; equip sharpened_stick; say /gear; say /tp 322 486; wait 3; fight feral_boar 70; say /give boar_hide 3; wait 2; log; shot $logs\opening-compass.png; say /tp 486 484; wait 4; log; quit")
