@@ -70,7 +70,6 @@ namespace WaterRoad
         float zoneTitleUntil; string lastZone;
         // Nameplates and floating numbers
         readonly Dictionary<TextMesh, Plate> plates = new Dictionary<TextMesh, Plate>();
-        readonly List<(Label label, Vector3 world, float born)> floats = new List<(Label, Vector3, float)>();
         float nextPlateScan;
         // The architect's creep
         float creep, nextGlitch; VisualElement glitched; float glitchUntil;
@@ -85,6 +84,45 @@ namespace WaterRoad
         {
             public VisualElement box; public Label name, sub; public HBar bar;
             public Vitals vitals; public NetworkObject net; public int lastHealth = -1;
+            // Line of sight from the camera: walls and terrain hide the plate.
+            public bool seen = true; public float nextSight, fade = 1f;
+        }
+
+        static readonly RaycastHit[] sightHits = new RaycastHit[24];
+
+        /// <summary>Bot: log every nameplate near the camera, whether it is shown and why.</summary>
+        partial void BotPlates()
+        {
+            Camera cam = Camera.main;
+            foreach (var kv in plates)
+            {
+                if (kv.Key == null || cam == null) continue;
+                Plate pl = kv.Value;
+                float d = Vector3.Distance(cam.transform.position, kv.Key.transform.position);
+                if (d > 45f) continue;
+                bool tgt = pl.net != null && Hud.TargetObject == pl.net;
+                Debug.Log($"[WaterRoad] bot: plate '{kv.Key.text}' {d:F1} m seen {pl.seen} fade {pl.fade:F2} shown {pl.box.style.display.value == DisplayStyle.Flex} target {tgt}");
+            }
+            Debug.Log($"[WaterRoad] bot: ring {(ring != null && ring.enabled ? "on " + (ringFor != null ? ringFor.name : "?") + $" r {ringRadius:F2}" : "off")} shader {(ring != null && ring.sharedMaterial != null ? ring.sharedMaterial.shader.name : "none")}");
+        }
+
+        /// <summary>True when nothing solid but people and creatures lies between the camera and the point.</summary>
+        static bool ClearSight(Vector3 eye, Vector3 to, Transform owner)
+        {
+            Vector3 d = to - eye;
+            float len = d.magnitude;
+            if (len < 0.05f) return true;
+            int n = Physics.RaycastNonAlloc(eye, d / len, sightHits, len, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                Collider c = sightHits[i].collider;
+                if (c == null) continue;
+                if (owner != null && c.transform.IsChildOf(owner)) continue;
+                if (c.GetComponentInParent<Combatant>() != null) continue; // people and creatures never hide a plate
+                if (c.GetComponent<SightThrough>() != null) continue;     // a movement-only blocker box
+                return false;
+            }
+            return true;
         }
 
         /// <summary>A bar: track, fill and centred text.</summary>
@@ -150,6 +188,7 @@ namespace WaterRoad
             root.AddToClassList("root");
             if (BodyFont() != null) root.style.unityFontDefinition = FontDefinition.FromFont(BodyFont());
             root.pickingMode = PickingMode.Ignore;
+            HookFloats();
 
             // Unit frame
             unitFrame = E(root, "unit glass", PickingMode.Position);
@@ -327,7 +366,7 @@ namespace WaterRoad
             PlayerCharacter me = PlayerCharacter.Local;
             bool show = me != null && !IntroPlaying;
             root.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
-            if (!show) { PointerOverHud = false; return; }
+            if (!show) { PointerOverHud = false; if (ring != null) ring.enabled = false; return; }
 
             Typing = chatInput.style.display == DisplayStyle.Flex;
             Keyboard kb = Keyboard.current;
@@ -356,6 +395,7 @@ namespace WaterRoad
             UpdateChat();
             UpdateCentre(me);
             UpdatePlates(me);
+            UpdateTargetRing();
             UpdateFloats();
             UpdateCreep();
         }
@@ -736,10 +776,21 @@ namespace WaterRoad
                 float dist = Vector3.Distance(eye, w);
                 Vector3 vp = cam.WorldToViewportPoint(w);
                 bool alive = tm.gameObject.activeInHierarchy;
-                if (!alive || vp.z <= 0 || dist > 42f || vp.x < -0.1f || vp.x > 1.1f || vp.y < -0.1f || vp.y > 1.1f)
+                // Walls and terrain hide plates, bars and numbers. Two rays (plate and chest), a few times a second,
+                // so a low wall or a thin post doesn't hide someone you can plainly see.
+                if (alive && vp.z > 0 && dist <= 45f && Time.unscaledTime >= pl.nextSight)
+                {
+                    pl.nextSight = Time.unscaledTime + 0.1f + Random.value * 0.05f;
+                    Transform owner = pl.vitals != null ? pl.vitals.transform : tm.transform.root;
+                    Vector3 chest = (pl.vitals != null ? pl.vitals.transform.position : w + Vector3.down * 1.4f) + Vector3.up * 1.0f;
+                    pl.seen = ClearSight(eye, w, owner) || ClearSight(eye, chest, owner);
+                }
+                // Your own target always keeps its plate and bar, walls or not.
+                if (pl.net != null && Hud.TargetObject == pl.net) { pl.seen = true; pl.fade = 1f; }
+                pl.fade = Mathf.MoveTowards(pl.fade, pl.seen ? 1f : 0f, Time.unscaledDeltaTime * 8f);
+                if (!alive || pl.fade <= 0.001f || vp.z <= 0 || dist > 42f || vp.x < -0.1f || vp.x > 1.1f || vp.y < -0.1f || vp.y > 1.1f)
                 {
                     pl.box.style.display = DisplayStyle.None;
-                    // Floating numbers still work off screen; health is tracked below.
                 }
                 else
                 {
@@ -752,20 +803,17 @@ namespace WaterRoad
                     Color c = tm.color; c.a = 1f;
                     bool tgt = pl.net != null && Hud.TargetObject == pl.net;
                     pl.name.style.color = tgt ? KitGold : c;
-                    pl.box.style.opacity = Mathf.Clamp01((42f - dist) / 12f);
+                    pl.box.style.opacity = Mathf.Clamp01((42f - dist) / 12f) * pl.fade;
                     bool hurt = pl.vitals != null && pl.vitals.HealthFraction < 0.999f;
                     pl.bar.el.style.display = pl.vitals != null && !pl.vitals.Dead.Value && (hurt || tgt) ? DisplayStyle.Flex : DisplayStyle.None;
                     if (pl.vitals != null) pl.bar.Set(pl.vitals.HealthFraction);
                 }
-                // Floating damage and healing numbers from health changes.
+                // Hit feel from health changes (the numbers come from the server's hit messages: Hud.Floats).
                 if (pl.vitals != null)
                 {
                     int hp = pl.vitals.Health.Value;
-                    if (pl.lastHealth >= 0 && hp != pl.lastHealth && dist < 45f && alive)
-                    {
-                        Float(w + Vector3.up * 0.3f, hp - pl.lastHealth);
-                        if (hp < pl.lastHealth) Feel.Hit(pl.vitals.gameObject, (pl.lastHealth - hp) / (float)Mathf.Max(1, pl.vitals.MaxHealth.Value), false);
-                    }
+                    if (pl.lastHealth >= 0 && hp < pl.lastHealth && dist < 45f && alive && pl.seen)
+                        Feel.Hit(pl.vitals.gameObject, (pl.lastHealth - hp) / (float)Mathf.Max(1, pl.vitals.MaxHealth.Value), false);
                     pl.lastHealth = hp;
                 }
             }
@@ -774,39 +822,11 @@ namespace WaterRoad
             {
                 int hp = me.Vitals.Health.Value;
                 if (myLastHealth >= 0 && hp < myLastHealth)
-                {
-                    Float(me.transform.position + Vector3.up * 2.2f, hp - myLastHealth);
                     Feel.Hit(me.gameObject, (myLastHealth - hp) / (float)Mathf.Max(1, me.Vitals.MaxHealth.Value), true);
-                }
                 myLastHealth = hp;
             }
         }
         int myLastHealth = -1;
-
-        void Float(Vector3 world, int delta)
-        {
-            if (delta == 0 || floats.Count > 40) return;
-            var l = L(root, "float", delta > 0 ? "+" + delta : (-delta).ToString());
-            l.style.color = delta > 0 ? KitParty : (Color)new Color32(0xFF, 0xE6, 0xC8, 255);
-            floats.Add((l, world + new Vector3(Random.Range(-0.3f, 0.3f), 0, Random.Range(-0.3f, 0.3f)), Time.unscaledTime));
-        }
-
-        void UpdateFloats()
-        {
-            Camera cam = Camera.main;
-            for (int i = floats.Count - 1; i >= 0; i--)
-            {
-                var (label, world, born) = floats[i];
-                float age = Time.unscaledTime - born;
-                if (age > 1.1f || cam == null) { label.RemoveFromHierarchy(); floats.RemoveAt(i); continue; }
-                Vector3 w = world + Vector3.up * (age * 1.4f);
-                if (cam.WorldToViewportPoint(w).z <= 0) { label.style.display = DisplayStyle.None; continue; }
-                Vector2 pp = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, w, cam);
-                label.style.left = pp.x; label.style.top = pp.y;
-                label.style.opacity = 1f - Mathf.Clamp01((age - 0.6f) / 0.5f);
-                label.style.scale = new Scale(Vector3.one * (age < 0.12f ? 1.4f - age * 3.3f : 1f));
-            }
-        }
 
         // ---- The architect's creep ----
 

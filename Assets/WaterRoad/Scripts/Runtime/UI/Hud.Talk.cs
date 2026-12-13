@@ -167,18 +167,28 @@ namespace WaterRoad
                 bool hover = row.Contains(MouseP);
                 bool story = id.StartsWith("q:") || id.StartsWith("start:");
                 bool leave = id == "bye";
+                bool asked = dialogAsked.Contains(id);
                 if (e.type == EventType.Repaint)
                 {
-                    Fill(row, hover ? new Color(1f, 0.82f, 0.48f, 0.22f) : new Color(0.96f, 0.92f, 0.85f, 0.07f));
-                    Fill(new Rect(row.x, row.y, 3, row.height), story ? HudGold : leave ? Muted : new Color(0.96f, 0.92f, 0.85f, 0.4f));
+                    Fill(row, hover ? new Color(1f, 0.82f, 0.48f, asked ? 0.12f : 0.22f) : new Color(0.96f, 0.92f, 0.85f, asked ? 0.03f : 0.07f));
+                    Fill(new Rect(row.x, row.y, 3, row.height), story ? HudGold : leave || asked ? new Color(Muted.r, Muted.g, Muted.b, asked ? 0.35f : Muted.a) : new Color(0.96f, 0.92f, 0.85f, 0.4f));
                     Rect key = new Rect(row.x + 10, row.y + 6, 22, 22);
-                    Fill(key, new Color(0.96f, 0.92f, 0.85f, 0.9f));
+                    Fill(key, new Color(0.96f, 0.92f, 0.85f, asked ? 0.4f : 0.9f));
                     var ks = new GUIStyle(UI.skin.label) { fontSize = 13, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
                     ks.normal.textColor = new Color(0.086f, 0.07f, 0.063f);
                     UI.Label(key, (i + 1).ToString(), ks);
                     var ls = new GUIStyle(UI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Clip, richText = true };
-                    ls.normal.textColor = story ? HudGold : leave ? new Color(0.96f, 0.92f, 0.85f, 0.7f) : BagSand;
-                    UI.Label(new Rect(row.x + 42, row.y, row.width - 48, row.height), (story ? "<b>!</b>  " : "") + label, ls);
+                    ls.normal.textColor = story ? HudGold : leave ? new Color(0.96f, 0.92f, 0.85f, 0.7f) : asked ? new Color(0.96f, 0.92f, 0.85f, 0.58f) : BagSand;
+                    // Asked before: grayed and italic, with an "ASKED" tag at the right edge so it reads at a glance;
+                    // picking it shows the answer again.
+                    string shownLabel = asked ? $"<i>{label}</i>" : (story ? "<b>!</b>  " : "") + label;
+                    UI.Label(new Rect(row.x + 42, row.y, row.width - (asked ? 110 : 48), row.height), shownLabel, ls);
+                    if (asked)
+                    {
+                        var ts = new GUIStyle(UI.skin.label) { fontSize = 11, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleRight };
+                        ts.normal.textColor = new Color(0.78f, 0.72f, 0.62f, 0.8f);
+                        UI.Label(new Rect(row.xMax - 96, row.y, 84, row.height), "ASKED", ts);
+                    }
                 }
                 if (e.type == EventType.MouseDown && e.button == 0 && hover) { ChooseDialog(id); e.Use(); }
             }

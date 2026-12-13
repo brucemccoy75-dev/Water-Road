@@ -86,6 +86,7 @@ namespace WaterRoad
                 Rect r = GUILayoutUtility.GetRect(size * Z, size * Z, GUILayout.Width(size * Z), GUILayout.Height(size * Z));
                 if (Event.current.type == EventType.Repaint && tex != null) GUI.DrawTexture(r, tex, ScaleMode.ScaleToFit);
             }
+            public static bool Toggle(bool v, string text, params GUILayoutOption[] o) => GUILayout.Toggle(v, T(text), St(GUI.skin.toggle), Opts(o));
             public static void Space(float px) => GUILayout.Space(px * Z);
             public static void FlexibleSpace() => GUILayout.FlexibleSpace();
             public static void BeginHorizontal(params GUILayoutOption[] o) => GUILayout.BeginHorizontal(Opts(o));

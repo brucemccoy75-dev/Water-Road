@@ -47,6 +47,8 @@ namespace WaterRoad
         public State Mind { get; private set; } = State.Idle;
         public Vector3 Home;
         public NpcSpawner Spawner;
+        /// <summary>From a calm spawner (the newcomers' boars): fights alone and never runs away.</summary>
+        public bool Calm => Spawner != null && Spawner.calm;
         public string Camp;
         /// <summary>Summon Corpse: the Reborn's bound skeleton follows its master, fights beside it (same camp),
         /// and falls apart when the master dies. Null for everyone else.</summary>
@@ -192,10 +194,10 @@ namespace WaterRoad
             fled = false;
             agent.speed = Def.runSpeed;
             // Social: nearby kin join in.
-            float joinRadius = Def.social * 2f;
+            float joinRadius = Calm ? 0f : Def.social * 2f;
             if (joinRadius > 0)
                 foreach (Npc n in All)
-                    if (n != this && n.Mind == State.Idle && n.Def != null && n.Def.group == Def.group &&
+                    if (n != this && n.Mind == State.Idle && !n.Calm && n.Def != null && n.Def.group == Def.group &&
                         (n.transform.position - transform.position).sqrMagnitude < joinRadius * joinRadius)
                     {
                         Combatant top = TopHate();
@@ -387,7 +389,8 @@ namespace WaterRoad
             // Leash: dragged too far from home, or no progress for too long.
             if ((transform.position - Home).magnitude > LeashDistance) { ResetCamp("leashed"); return; }
             float reach = Combatant.Gear.Range;
-            bool inReach = Combatant.InReach(target, reach);
+            // Shooters and casters need a clear line too: behind a wall they close in instead.
+            bool inReach = Combatant.InReach(target, reach) && (!Combatant.Gear.Ranged || Combatant.Sees(Combatant, target));
             if (inReach) lastProgress = Time.time;
             if (Time.time - lastProgress > LeashSeconds) { ResetCamp("gave up"); return; }
 
@@ -409,7 +412,7 @@ namespace WaterRoad
 
             // Courage: flee to kin when badly hurt (once), then come back with them.
             float fleeAt = (10 - Def.courage) * 0.03f;
-            if (!fled && Def.courage < 10 && Vitals.HealthFraction < fleeAt)
+            if (!fled && !Calm && Def.courage < 10 && Vitals.HealthFraction < fleeAt)
             {
                 fled = true;
                 fleeTo = NearestKin(40f);
@@ -419,13 +422,13 @@ namespace WaterRoad
                 return;
             }
             // Pack: call nearby allies at 50% health.
-            if (!calledHelp && Vitals.HealthFraction < 0.5f && (Def.behaviour == Tactic.Pack || Def.social >= 6))
+            if (!calledHelp && !Calm && Vitals.HealthFraction < 0.5f && (Def.behaviour == Tactic.Pack || Def.social >= 6))
             {
                 calledHelp = true;
                 float r = 12f + Def.social * 3f;
                 int n = 0;
                 foreach (Npc k in All)
-                    if (k != this && k.Mind != State.Dead && k.Def != null && k.Def.group == Def.group &&
+                    if (k != this && k.Mind != State.Dead && !k.Calm && k.Def != null && k.Def.group == Def.group &&
                         (k.transform.position - transform.position).sqrMagnitude < r * r)
                     { k.AddHate(target, 1f, false); n++; }
                 if (n > 0) CombatEvents.Tell?.Invoke(target, $"{TheName} howls for help!");
@@ -456,7 +459,7 @@ namespace WaterRoad
                     Combatant.Gear.Range = 2.6f;   // cornered: melee
                 }
                 else Combatant.Gear.Range = Def.rangedRange + 5f;
-                if (d > Def.rangedRange) agent.SetDestination(tp);
+                if (d > Def.rangedRange || !inReach) agent.SetDestination(tp);
                 else agent.ResetPath();
                 return;
             }

@@ -182,17 +182,7 @@ namespace WaterRoad.Server
             return true;
         }
 
-        static bool LineOfSight(Combatant a, Combatant b)
-        {
-            Vector3 from = a.transform.position + Vector3.up * 1.5f, to = b.transform.position + Vector3.up * 0.8f;
-            foreach (RaycastHit h in Physics.RaycastAll(from, to - from, Vector3.Distance(from, to), ~0, QueryTriggerInteraction.Ignore))
-            {
-                if (h.collider.GetComponentInParent<Combatant>() != null) continue;
-                if (h.collider is TerrainCollider) return false;
-                if (h.collider.GetComponentInParent<Placed>() != null) return false;
-            }
-            return true;
-        }
+        static bool LineOfSight(Combatant a, Combatant b) => Combatant.Sees(a, b);
 
         IEnumerator Readying(Session s, Combatant me, AbilityDef d, Combatant target)
         {
@@ -212,6 +202,7 @@ namespace WaterRoad.Server
                 if ((s.Player.transform.position - start).sqrMagnitude > 1f) { fail = $"You move and lose your focus on {d.displayName}."; break; }
             }
             if (fail == null && target != null && (!target.Alive || !me.InReach(target, d.range + 3f))) fail = $"Your target slipped away before {d.displayName} was ready.";
+            if (fail == null && target != null && !LineOfSight(me, target)) fail = $"You lost sight of your target before {d.displayName} was ready.";
             if (fail == null && s.Vitals.Energy.Value < EnergyCost(s, d)) fail = $"Not enough {EnergyName(s)}.";
             s.ReadyRoutine = null;
             s.ReadyingId = null;
@@ -357,13 +348,16 @@ namespace WaterRoad.Server
                 {
                     var hit = new List<Combatant> { target };
                     Vector3 from = target.transform.position;
+                    Combatant prev = target;
                     foreach (Npc npc in Npc.All.OrderBy(n => (n.transform.position - from).sqrMagnitude))
                     {
                         if (hit.Count >= 3) break;
                         if (npc.Combatant == target || !npc.Combatant.Alive || npc.Def.disposition == Disposition.Friendly) continue;
                         if ((npc.transform.position - from).sqrMagnitude > d.radius * d.radius) break;
+                        if (!Combatant.Sees(prev, npc.Combatant)) continue;   // the arc doesn't jump through walls
                         hit.Add(npc.Combatant);
                         from = npc.transform.position;
+                        prev = npc.Combatant;
                     }
                     for (int i = 0; i < hit.Count; i++)
                     {
@@ -424,7 +418,7 @@ namespace WaterRoad.Server
         public void Dialog(Session s, Talker t, string text, params (string id, string label)[] options)
         {
             var sb = new StringBuilder(text);
-            foreach (var o in options) sb.Append($"\n@{o.id} {o.label}");
+            AppendOptions(s, t.id, sb, options);
             s.Actions.TargetDialog(s.Conn, $"{t.id}|{t.displayName}", sb.ToString());
         }
 
@@ -466,7 +460,9 @@ namespace WaterRoad.Server
         public void DialogChoice(PlayerActions a, string talker, string option)
         {
             Session s = SessionOf(a);
-            if (s == null) return;
+            if (s == null || option == null) return;
+            if (option.StartsWith("~")) option = option.Substring(1);   // an older client sends the asked mark back
+            NoteAsked(s, talker, option);
             if (StoneChoice(s, talker ?? "", option)) return;
             if (NpcChoice(s, talker, option)) return;
             Talker t = Talker.Find(talker);

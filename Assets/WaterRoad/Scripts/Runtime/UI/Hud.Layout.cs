@@ -11,7 +11,8 @@ namespace WaterRoad
     /// The player's own interface layout, kept between sessions: every window (bag, character,
     /// expertise, log, crafting, talk, these options) can be dragged by its top edge and resized
     /// from its bottom-right corner, and the Interface window (O) has sliders for the size and
-    /// opacity of the HUD and of the windows, and the size of the chat box.
+    /// opacity of the HUD and of the windows, the size of the chat box, and the floating combat text
+    /// (size, speed, which kinds show: Hud.Floats).
     /// </summary>
     public sealed partial class Hud
     {
@@ -38,6 +39,7 @@ namespace WaterRoad
             winAlpha = PlayerPrefs.GetFloat(Pref + "WinAlpha2", 0.97f);
             chatW = PlayerPrefs.GetFloat(Pref + "ChatW", 470f);
             chatH = PlayerPrefs.GetFloat(Pref + "ChatH", 230f);
+            LoadFloatPrefs();
         }
 
         static void SaveLayout()
@@ -48,6 +50,7 @@ namespace WaterRoad
             PlayerPrefs.SetFloat(Pref + "WinAlpha2", winAlpha);
             PlayerPrefs.SetFloat(Pref + "ChatW", chatW);
             PlayerPrefs.SetFloat(Pref + "ChatH", chatH);
+            SaveFloatPrefs();
             PlayerPrefs.Save();
         }
 
@@ -107,6 +110,7 @@ namespace WaterRoad
             foreach (Window w in System.Enum.GetValues(typeof(Window))) PlayerPrefs.DeleteKey(Pref + "Win." + w);
             winRects.Clear();
             hudScale = winScale = 1f; hudAlpha = 0.88f; winAlpha = 0.97f; chatW = 470f; chatH = 230f;
+            ResetFloatPrefs();
             SaveLayout();
             nextLayoutApply = 0f;
         }
@@ -123,10 +127,11 @@ namespace WaterRoad
 
         void DrawOptions()
         {
-            Rect r = Win(Window.Options, new Rect(SW / 2f - 200, 120, 400, 330));
+            Rect r = Win(Window.Options, new Rect(SW / 2f - 210, 90, 420, 560));
             UL.BeginArea(r, UI.skin.box);
             UL.Label("<b><color=#FFD27A>Interface</color></b>   <size=13>drag a window by its top edge, resize from its corner</size>");
             UL.Space(4);
+            optionsScroll = UL.BeginScrollView(optionsScroll);
             float a = hudScale, b = hudAlpha, c = winScale, d = winAlpha, f = chatW, g = chatH;
             hudScale = Slider("HUD size", hudScale, 0.7f, 1.6f, $"{hudScale * 100:F0}%");
             hudAlpha = Slider("HUD opacity", hudAlpha, 0.1f, 1f, $"{hudAlpha * 100:F0}%");
@@ -135,8 +140,10 @@ namespace WaterRoad
             chatW = Slider("Chat width", chatW, 320f, 900f, $"{chatW:F0}");
             chatH = Slider("Chat height", chatH, 140f, 600f, $"{chatH:F0}");
             if (a != hudScale || b != hudAlpha || c != winScale || d != winAlpha || f != chatW || g != chatH) { nextLayoutApply = 0f; layoutDirty = true; }
+            if (DrawFloatOptions()) layoutDirty = true;
             if (layoutDirty && Event.current.rawType == EventType.MouseUp) { layoutDirty = false; SaveLayout(); }
-            UL.FlexibleSpace();
+            UL.EndScrollView();
+            UL.Space(4);
             UL.BeginHorizontal();
             if (UL.Button("Reset everything")) ResetLayout();
             if (UL.Button("Close (O)")) Close(Window.Options);
@@ -144,6 +151,7 @@ namespace WaterRoad
             UL.EndArea();
         }
         bool layoutDirty;
+        Vector2 optionsScroll;
 
         /// <summary>Push the settings into the UI Toolkit HUD: panel scale, glass opacity, chat size.</summary>
         void ApplyLayout()

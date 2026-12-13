@@ -86,12 +86,14 @@ namespace WaterRoad.EditorTools
             var root = new GameObject("Spawners").transform;
             // Feral boars along both banks, harder the further from the village. The first three sit
             // just past the first monolith's safe zone, so there is something to fight from the start.
-            Spawner(root, terrain, "Boars Near A", "feral_boar", 192, 48, 1, 1, 3, 10);
-            Spawner(root, terrain, "Boars Near B", "feral_boar", 175, 110, 1, 1, 3, 10);
-            Spawner(root, terrain, "Boars Near C", "feral_boar", 282, 55, 1, 2, 3, 12);
-            Spawner(root, terrain, "Boars A", "feral_boar", 330, 45, 1, 2, 3, 12);
-            Spawner(root, terrain, "Boars B", "feral_boar", 345, 150, 1, 2, 3, 12);
-            Spawner(root, terrain, "Boars C", "feral_boar", 420, 95, 2, 2, 3, 14);
+            // Between the Waking Stone and the Ford they are calm: each fights alone and none runs off,
+            // a gentle first fight (Bruce 12-13).
+            Spawner(root, terrain, "Boars Near A", "feral_boar", 192, 48, 1, 1, 3, 10).calm = true;
+            Spawner(root, terrain, "Boars Near B", "feral_boar", 175, 110, 1, 1, 3, 10).calm = true;
+            Spawner(root, terrain, "Boars Near C", "feral_boar", 282, 55, 1, 2, 3, 12).calm = true;
+            Spawner(root, terrain, "Boars A", "feral_boar", 330, 45, 1, 2, 3, 12).calm = true;
+            Spawner(root, terrain, "Boars B", "feral_boar", 345, 150, 1, 2, 3, 12).calm = true;
+            Spawner(root, terrain, "Boars C", "feral_boar", 420, 95, 2, 2, 3, 14).calm = true;
             Spawner(root, terrain, "Boars D", "feral_boar", 600, -50, 2, 3, 3, 14);
             Spawner(root, terrain, "Boars E", "feral_boar", 660, 65, 3, 3, 3, 14);
             Spawner(root, terrain, "Boars F", "feral_boar", 700, -95, 3, 4, 3, 14);

@@ -198,6 +198,16 @@ namespace WaterRoad
             {
                 case "target": return BotTarget(p.Length > 1 ? p[1] : null);
                 case "attack": PlayerActions.Local?.CmdAutoAttack(true); return Pause(0.3f);
+                case "untarget": PlayerActions.Local?.CmdTarget(null); return Pause(0.4f);
+                case "chat":   // chat [n]: log the last n chat lines (5)
+                {
+                    int n = p.Length > 1 && int.TryParse(p[1], out int k) ? k : 5;
+                    for (int i = Mathf.Max(0, chat.Count - n); i < chat.Count; i++) Debug.Log($"[WaterRoad] bot: chat {chat[i].kind} {chat[i].text}");
+                    return Pause(0.2f);
+                }
+                case "plates": BotPlates(); return Pause(0.2f);
+                case "floats": BotFloats(); return Pause(0.2f);       // log floating numbers by kind so far
+                case "floatsample": BotFloatSample(); return Pause(0.1f);
                 case "fight": return BotFight(p.Length > 1 ? p[1] : null, p.Length > 2 && float.TryParse(p[2], out float s) ? s : 60f);
                 case "spend":
                     int stat = System.Array.IndexOf(Stats.Names, p.Length > 1 ? p[1].ToUpperInvariant() : "");
@@ -246,5 +256,8 @@ namespace WaterRoad
         }
 
         partial void BotFightTick(Combatant target);
+        partial void BotPlates();
+        partial void BotFloats();
+        partial void BotFloatSample();
     }
 }

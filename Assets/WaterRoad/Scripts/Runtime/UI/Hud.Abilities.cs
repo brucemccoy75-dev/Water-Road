@@ -20,6 +20,8 @@ namespace WaterRoad
         // Talk window
         string dialogTalker, dialogSpeaker, dialogText;
         readonly List<(string id, string label)> dialogOptions = new List<(string, string)>();
+        /// <summary>Replies already picked before (the server marks them "@~id"): shown grayed, still pickable.</summary>
+        readonly HashSet<string> dialogAsked = new HashSet<string>();
         Vector2 dialogScroll;
         Vector3 dialogOpenedAt;
 
@@ -54,13 +56,17 @@ namespace WaterRoad
             dialogTalker = who[0];
             dialogSpeaker = who.Length > 1 ? who[1] : who[0];
             dialogOptions.Clear();
+            dialogAsked.Clear();
             var body = new List<string>();
             foreach (string line in text.Split('\n'))
             {
                 if (line.StartsWith("@"))
                 {
                     int sp = line.IndexOf(' ');
-                    dialogOptions.Add((line.Substring(1, sp - 1), line.Substring(sp + 1)));
+                    if (sp < 2) continue;
+                    string id = line.Substring(1, sp - 1);
+                    if (id.StartsWith("~")) { id = id.Substring(1); dialogAsked.Add(id); }
+                    dialogOptions.Add((id, line.Substring(sp + 1)));
                 }
                 else body.Add(line);
             }
