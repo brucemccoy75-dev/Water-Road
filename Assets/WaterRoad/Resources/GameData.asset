@@ -34,6 +34,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 98b413edc5d677b4aa8e7b47885eb8a7, type: 2}
   - {fileID: 11400000, guid: 7f0c1459db879474a85ffe74699e317d, type: 2}
   - {fileID: 11400000, guid: c021f7679b6d635439697a82e9699c5b, type: 2}
+  - {fileID: 11400000, guid: 536eb2a8f1992e14eb4960f5518fc61d, type: 2}
+  - {fileID: 11400000, guid: c3da3f02b524db547a7f8ca4d50d63a0, type: 2}
+  - {fileID: 11400000, guid: f13cd80ab707a17449f8685826ab6680, type: 2}
+  - {fileID: 11400000, guid: 8cc08804ff802e1429d59cc718081bce, type: 2}
+  - {fileID: 11400000, guid: 39cc5d4b3fce41d4ba52b424b5661e6c, type: 2}
+  - {fileID: 11400000, guid: c45e21b136df8ec4a84b61cf8ade9b00, type: 2}
+  - {fileID: 11400000, guid: 89bf237b8ed13a3498d9788c9bf11952, type: 2}
+  - {fileID: 11400000, guid: b999a17a36ab2a2409fa93cd52db70d5, type: 2}
+  - {fileID: 11400000, guid: b623b79556f9d0041a68ff6065498f4c, type: 2}
+  - {fileID: 11400000, guid: 927e29829edf60145a6723d81d8142bb, type: 2}
   abilities:
   - {fileID: 11400000, guid: 355880ddf8befeb408927f25ed13ad02, type: 2}
   - {fileID: 11400000, guid: eec46fc14a512164486cbbafe99e1ba3, type: 2}
@@ -122,6 +132,24 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e43b3bc0b7b3a6c44a658f7a0d70629a, type: 2}
   - {fileID: 11400000, guid: 452a8d98957bcc5448fa2ec682e7aff1, type: 2}
   - {fileID: 11400000, guid: 9ce275c52cec7264fb6587aa23fd2943, type: 2}
+  - {fileID: 11400000, guid: d77c90d05eb7a6445a26e107ff8b52ea, type: 2}
+  - {fileID: 11400000, guid: 110a34a3daad539479b832ad49db45ed, type: 2}
+  - {fileID: 11400000, guid: ef3a8ec615150e148a01a9efe2c6791b, type: 2}
+  - {fileID: 11400000, guid: fb9fd0263b075ed4d9cf2889878b695b, type: 2}
+  - {fileID: 11400000, guid: eec614ea3bfc3d64892ecd503decfa2d, type: 2}
+  - {fileID: 11400000, guid: 38912452da63e0e49a1d4eb8607d0d4d, type: 2}
+  - {fileID: 11400000, guid: f0c3e6e75ad7c7549a4da43d28264075, type: 2}
+  - {fileID: 11400000, guid: 396f8d5155056c648b726268972cf5af, type: 2}
+  - {fileID: 11400000, guid: cf07bd087c0c8b64ba7b4f21c2af56bc, type: 2}
+  - {fileID: 11400000, guid: e8275ba750ce4de4f8d8f92577dd472a, type: 2}
+  - {fileID: 11400000, guid: 41e0d324352b39e4c9e17cee25958ba4, type: 2}
+  - {fileID: 11400000, guid: ae12f8b9f033a22469337860d03a077c, type: 2}
+  - {fileID: 11400000, guid: 41081af09130ab048a6ee02b546b3cb2, type: 2}
+  - {fileID: 11400000, guid: bf9f20042116ca64f886c7c146835105, type: 2}
+  - {fileID: 11400000, guid: 3c5725401057d69408d04c1c8d2967ae, type: 2}
+  - {fileID: 11400000, guid: 064188ff8b43d6a43ad95a723b60fe30, type: 2}
+  - {fileID: 11400000, guid: 70ef83e0f5a34684aae438c0c3d32ad4, type: 2}
+  - {fileID: 11400000, guid: e99e34ecb92f6c0469e8917cb0057581, type: 2}
   recipes:
   - {fileID: 11400000, guid: d5f4252a0021ea34ea344efb506b00e0, type: 2}
   - {fileID: 11400000, guid: 26c49ac6a2847774fbf2f947c0dd302f, type: 2}

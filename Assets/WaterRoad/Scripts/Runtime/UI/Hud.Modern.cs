@@ -551,13 +551,14 @@ namespace WaterRoad
             }
             for (int i = used; i < pips.Count; i++) pips[i].style.display = DisplayStyle.None;
 
-            string zone = WorldLayout.BiomeName(WorldLayout.BiomeAt(p));
-            Monolith near = Monolith.Nearest(p, Monolith.SafeRadius);
-            zoneLabel.text = near != null ? Cap(near.displayName) : zone;
-            coordLabel.text = PlayerView.Current.nextDawn > 0 ? $"dawn in {Mathf.CeilToInt(Mathf.Max(0, PlayerView.Current.nextDawn - (Time.time - PlayerView.Current.receivedAt)) / 60f)} min" : "";
+            DungeonLayout.Floor floor = DungeonLayout.FloorAt(p);
+            string zone = floor != null ? floor.name : WorldLayout.BiomeName(WorldLayout.BiomeAt(p));
+            Monolith near = floor != null ? null : Monolith.Nearest(p, Monolith.SafeRadius);
+            zoneLabel.text = near != null ? Cap(near.displayName) : floor != null ? Cap(zone) : zone;
+            coordLabel.text = floor != null ? $"under the hill, floor {floor.index + 1}" : PlayerView.Current.nextDawn > 0 ? $"dawn in {Mathf.CeilToInt(Mathf.Max(0, PlayerView.Current.nextDawn - (Time.time - PlayerView.Current.receivedAt)) / 60f)} min" : "";
             if (zone != lastZone)
             {
-                if (lastZone != null || true) { zoneTitle.text = zone.ToUpperInvariant(); zoneSub.text = zone == "the Plains" ? "Wide grass, raiders, and the last stones" : "Where everyone wakes"; zoneTitleUntil = Time.unscaledTime + 4.5f; }
+                if (lastZone != null || true) { zoneTitle.text = zone.ToUpperInvariant(); zoneSub.text = floor != null ? (floor.index == 0 ? "Cold, wet, and not empty" : floor.index == 1 ? "Someone kept these books" : "Nothing down here sleeps") : zone == "the Plains" ? "Wide grass, raiders, and the last stones" : "Where everyone wakes"; zoneTitleUntil = Time.unscaledTime + 4.5f; }
                 lastZone = zone;
             }
             float za = Mathf.Clamp01(zoneTitleUntil - Time.unscaledTime) * Mathf.Clamp01((4.5f - (zoneTitleUntil - Time.unscaledTime)) * 2f);

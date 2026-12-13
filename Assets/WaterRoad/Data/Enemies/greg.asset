@@ -48,5 +48,8 @@ MonoBehaviour:
   resistPoison: 0
   resistNanite: 0
   loot: []
+  model: 
+  talkForms: 
+  risesFromFloor: 0
   considerText: He looks at you the way a man looks at weather. He has died more
     often than you have eaten, and it has taught him one thing.

@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e64edd48f1c01c24fbc30889705e412d, type: 3}
+  m_Name: rusted_mace
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.ItemDef
+  id: rusted_mace
+  displayName: Rusted mace
+  kind: 0
+  slot: 8
+  stack: 1
+  color: {r: 0.43137255, g: 0.3529412, b: 0.28235295, a: 1}
+  rare: 0
+  itemLevel: 8
+  boss: 0
+  crafted: 0
+  description: A flanged iron mace, rusted brown. Still heavy where it counts.
+  damageMin: 11
+  damageMax: 19
+  delay: 2.8
+  range: 2.8
+  ranged: 0
+  damageType: 0
+  armour: 0
+  block: 0
+  resistShock: 0
+  resistFire: 0
+  resistPoison: 0
+  resistNanite: 0
+  stats:
+    STR: 0
+    CON: 0
+    DEX: 0
+    INT: 0
+    WIS: 0
+    LUCK: 0
+  useEffect: 
+  useMagnitude: 0
+  useSeconds: 0
+  special: 
+  startsQuest: 

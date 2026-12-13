@@ -78,6 +78,9 @@ MonoBehaviour:
     min: 1
     max: 1
     minLevel: 4
+  model: 
+  talkForms: 
+  risesFromFloor: 0
   considerText: Clean bones, wired together by nothing at all. Two pinpricks of red
     where the eyes were. It turns its skull to follow you a moment before the rest
     of it turns.

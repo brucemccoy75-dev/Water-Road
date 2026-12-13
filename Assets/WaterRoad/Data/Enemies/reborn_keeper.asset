@@ -63,5 +63,8 @@ MonoBehaviour:
     min: 1
     max: 1
     minLevel: 0
+  model: 
+  talkForms: 
+  risesFromFloor: 0
   considerText: It stands at the head of the stairs and has not moved since you arrived.
     The red in its eyes is brighter than the others', and steadier.

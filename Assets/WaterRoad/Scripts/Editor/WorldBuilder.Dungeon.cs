@@ -96,6 +96,13 @@ namespace WaterRoad.EditorTools
                 if (src == null) { Debug.LogWarning("[WaterRoad] no " + body); continue; }
                 var go = Object.Instantiate(src);
                 go.name = body;
+                // Weapons are set against the idle pose: hold still in Idle's first frame, then stand each
+                // weapon up in the body's own frame (axe, blade and staff upright and tipped 20 degrees
+                // forward, the shield face out, the crossbow pointing ahead) and let the hand carry it.
+                var idleAnim = go.GetComponent<Animation>();
+                if (idleAnim != null)
+                    foreach (AnimationState st in idleAnim)
+                        if (st.name.EndsWith("Idle")) { st.clip.SampleAnimation(go, 0f); break; }
                 foreach (var (weapon, slot) in gear)
                 {
                     Transform hand = FindDeep(go.transform, slot);
@@ -103,9 +110,13 @@ namespace WaterRoad.EditorTools
                     if (hand == null || w == null) { Debug.LogWarning($"[WaterRoad] {body}: no {slot} or {weapon}"); continue; }
                     var wi = Object.Instantiate(w, hand, false);
                     wi.name = weapon;
+                    // KayKit's weapon files carry a 100x root scale and a -90 X turn (Blender's Z up):
+                    // keep both, or the weapon is a centimetre long and lies on its side.
                     wi.transform.localPosition = Vector3.zero;
-                    wi.transform.localRotation = Quaternion.identity;
-                    wi.transform.localScale = Vector3.one;
+                    wi.transform.localScale = w.transform.localScale;
+                    bool flat = weapon.Contains("Shield") || weapon.Contains("Crossbow");
+                    float turn = weapon.Contains("Crossbow") ? 90f : 0f;
+                    wi.transform.rotation = go.transform.rotation * Quaternion.Euler(flat ? 0f : 20f, turn, 0f) * w.transform.localRotation;
                 }
                 foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true))
                 {
@@ -318,11 +329,11 @@ namespace WaterRoad.EditorTools
             }
             // A torch, if the dark has gone on long enough.
             Vector3 torchAt = face - dir * 0.05f + Vector3.up * 2.4f;
-            if (piece != "wall_pillar" && !LightNear(torchAt, f.index == 2 ? 13f : 10f) && R() < 0.5f)
+            if (piece != "wall_pillar" && !LightNear(torchAt, f.index == 2 ? 12f : 10f) && R() < 0.7f)
             {
                 GameObject t = Kit("torch_mounted", props, torchAt, yaw, Vector3.one * 1.1f, dWood);
                 Block("Flame", props, torchAt + Vector3.up * 0.75f - dir * 0.45f, new Vector3(0.16f, 0.26f, 0.16f), dFlame, 0f, PrimitiveType.Sphere);
-                PointLight(lights, torchAt + Vector3.up * 0.8f - dir * 0.9f, new Color(1f, 0.58f, 0.3f), 10f, 2.4f, true);
+                PointLight(lights, torchAt + Vector3.up * 0.8f - dir * 0.9f, new Color(1f, 0.58f, 0.3f), 12f, 6f, true);
             }
         }
 
@@ -333,7 +344,7 @@ namespace WaterRoad.EditorTools
             if (LightNear(at, 9f) || R() > 0.4f) return;
             Kit("candle_triple", props, at, yaw, Vector3.one, dWood);
             Block("Flame", props, at + Vector3.up * 0.85f, new Vector3(0.07f, 0.12f, 0.07f), dFlame, 0f, PrimitiveType.Sphere);
-            PointLight(lights, at + Vector3.up * 1f - dir * 0.4f, new Color(1f, 0.72f, 0.42f), 7f, 1.5f, true);
+            PointLight(lights, at + Vector3.up * 1f - dir * 0.4f, new Color(1f, 0.72f, 0.42f), 8f, 3.5f, true);
         }
 
         static void CellContent(DungeonLayout.Floor f, int x, int y, char c, Vector3 cc, Transform props, Transform lights, Transform fr)
@@ -385,7 +396,7 @@ namespace WaterRoad.EditorTools
                     Block("Flame", props, cc + new Vector3(0.6f, 1.85f, 0.2f), new Vector3(0.07f, 0.12f, 0.07f), dFlame, 0f, PrimitiveType.Sphere);
                     for (int i = 0; i < 5; i++)
                         Block("Book", props, cc + new Vector3(R() * 1.6f - 0.9f, 1.05f + i * 0.07f, R() * 0.8f - 0.4f), new Vector3(0.4f, 0.07f, 0.55f), i % 2 == 0 ? dRust : dWood, R() * 40f);
-                    PointLight(lights, cc + new Vector3(0.6f, 2.4f, 0.2f), new Color(1f, 0.72f, 0.42f), 9f, 2f, true);
+                    PointLight(lights, cc + new Vector3(0.6f, 2.4f, 0.2f), new Color(1f, 0.72f, 0.42f), 9f, 3.5f, true);
                     break;
                 }
                 case 'W':
@@ -399,7 +410,7 @@ namespace WaterRoad.EditorTools
             }
             // The basement's red: a few low lights that make the water look like something else.
             if (f.index == 2 && (c == 'w') && !LightNear(cc, 14f))
-                PointLight(lights, cc + Vector3.up * 1.2f, new Color(0.75f, 0.18f, 0.3f), 9f, 1.3f, false);
+                PointLight(lights, cc + Vector3.up * 1.2f, new Color(0.75f, 0.18f, 0.3f), 9f, 2.5f, false);
         }
 
         static bool Open(DungeonLayout.Floor f, int x, int y) => !Solid(f.At(x, y));
@@ -432,7 +443,7 @@ namespace WaterRoad.EditorTools
                 Block("Band", props, cc + Vector3.up * h, new Vector3(2.32f, 0.08f, 2.32f), dIron, 0f, PrimitiveType.Cylinder);
             Block("Pipe Up", props, cc + Vector3.up * 3.8f, new Vector3(0.25f, 1.25f, 0.25f), dIron, 0f, PrimitiveType.Cylinder);
             Solid(props, "Vat", cc + Vector3.up * 1.3f, new Vector3(2.3f, 2.6f, 2.3f));
-            PointLight(lights, cc + Vector3.up * 2.9f, new Color(0.85f, 0.2f, 0.32f), 8f, 1.6f, false);
+            PointLight(lights, cc + Vector3.up * 2.9f, new Color(0.85f, 0.2f, 0.32f), 8f, 2.8f, false);
         }
 
         /// <summary>The lab's iron door: no handle, no keyhole. It listens.</summary>
@@ -597,7 +608,7 @@ namespace WaterRoad.EditorTools
                     }
                 }
             Vector3 bottom = b.center + downDir * 1.6f + Vector3.down * depth;
-            PointLight(lights, bottom + Vector3.up * 2f, new Color(1f, 0.58f, 0.3f), 9f, 1.6f, true);
+            PointLight(lights, bottom + Vector3.up * 2f, new Color(1f, 0.58f, 0.3f), 9f, 3f, true);
             var go = new GameObject("Stairs down_" + f.index);
             go.transform.SetParent(fr, false);
             go.transform.position = bottom;

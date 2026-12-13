@@ -14,8 +14,15 @@ namespace WaterRoad.World
     [DefaultExecutionOrder(500)]
     public sealed class DungeonMood : MonoBehaviour
     {
-        static readonly Color Fog = new Color(0.035f, 0.045f, 0.045f);
-        static readonly Color AmbSky = new Color(0.07f, 0.08f, 0.09f), AmbEq = new Color(0.05f, 0.06f, 0.06f), AmbGround = new Color(0.025f, 0.025f, 0.025f);
+        // Dark, but never black: the walls must read at ten metres without a torch, and the torches,
+        // the player's own lantern and the fog do the rest. These are gamma colours and Unity turns
+        // them into the ambient probe in linear light, so a "dark" 0.07 is 0.006 on screen: the first
+        // cut (ambient 0.07, fog 0.048) drew a black screen with a few orange dots in the built client.
+        static readonly Color Fog = new Color(0.05f, 0.065f, 0.063f);
+        static readonly Color AmbSky = new Color(0.36f, 0.40f, 0.42f), AmbEq = new Color(0.27f, 0.30f, 0.30f), AmbGround = new Color(0.14f, 0.15f, 0.14f);
+        const float FogDensity = 0.034f;
+        static readonly Color AmbientAdd = new Color(0.085f, 0.1f, 0.1f);
+        static readonly int AmbientAddId = Shader.PropertyToID("_WRAmbientAdd");
 
         /// <summary>0 outside, 1 below (smoothed).</summary>
         public static float Below { get; private set; }
@@ -25,6 +32,8 @@ namespace WaterRoad.World
         GameObject outdoorLife;
         ParticleSystem drips;
         AudioSource draught, near, far;
+        Light lantern;
+
         AudioClip[] dripClips, creakClips;
         float nextDrip, nextCreak;
         CameraClearFlags outdoorClear;
@@ -39,7 +48,7 @@ namespace WaterRoad.World
             volume.weight = 0f;
             volume.profile = ScriptableObject.CreateInstance<VolumeProfile>();
             var vig = volume.profile.Add<Vignette>(true);
-            vig.intensity.Override(0.42f);
+            vig.intensity.Override(0.32f);
             vig.smoothness.Override(0.5f);
             vig.color.Override(new Color(0.02f, 0.03f, 0.03f));
             var col = volume.profile.Add<ColorAdjustments>(true);
@@ -51,6 +60,14 @@ namespace WaterRoad.World
             var life = FindAnyObjectByType<GroundLife>();
             if (life != null) outdoorLife = life.gameObject;
             drips = MakeDrips();
+            // A lantern's worth of warm light round the player while below, so the floor at your feet
+            // and the enemy in front of you are never lost in the dark.
+            var lg = new GameObject("Dungeon Lantern");
+            lg.transform.SetParent(transform, false);
+            lantern = lg.AddComponent<Light>();
+            lantern.type = LightType.Point; lantern.color = new Color(1f, 0.8f, 0.6f); lantern.range = 11f;
+            lantern.intensity = 0f; lantern.shadows = LightShadows.None; lantern.enabled = false;
+
             dripClips = new[] { Drip(1500f, 0.18f), Drip(1150f, 0.22f), Drip(1900f, 0.14f), Drip(900f, 0.25f) };
             creakClips = new[] { Creak(110f, 1.6f, 0.35f), Creak(70f, 2.2f, 0.5f), Creak(160f, 1.1f, 0.2f) };
             draught = Source("Draught", 0f, Draught(), true, 0f);
@@ -58,6 +75,8 @@ namespace WaterRoad.World
             far = Source("Creaks", 1f, null, false, 0.45f);
             far.minDistance = 6f; far.maxDistance = 40f;
         }
+
+        private void OnDisable() => Shader.SetGlobalVector(AmbientAddId, Vector4.zero);
 
         AudioSource Source(string name, float spatial, AudioClip clip, bool loop, float volume)
         {
@@ -90,11 +109,16 @@ namespace WaterRoad.World
             }
             float k = Below;
             volume.weight = k;
+            // Ambient the Stylized shader adds straight on (linear light): it does not depend on how the
+            // player turns RenderSettings' trilight colours into a probe, which in the built client left
+            // the dungeon black whatever colours were set.
+            Shader.SetGlobalVector(AmbientAddId, (Vector4)(AmbientAdd * k));
+            if (k <= 0f && lantern != null) lantern.enabled = false;
             draught.volume = 0.22f * k;
             if (k <= 0f) return;
 
             RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, Fog, k);
-            RenderSettings.fogDensity = Mathf.Lerp(RenderSettings.fogDensity, 0.048f, k);
+            RenderSettings.fogDensity = Mathf.Lerp(RenderSettings.fogDensity, FogDensity, k);
             RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, AmbSky, k);
             RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, AmbEq, k);
             RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, AmbGround, k);
@@ -105,6 +129,9 @@ namespace WaterRoad.World
                 if (v != volume && !v.isGlobal) v.weight *= 1f - k;
 
             drips.transform.position = p + Vector3.up * 4.6f;
+            lantern.enabled = true;
+            lantern.intensity = 3.2f * k;
+            lantern.transform.position = p + Vector3.up * 2.2f;
             float t = Time.time;
             if (below && t >= nextDrip)
             {
@@ -130,18 +157,18 @@ namespace WaterRoad.World
             var ps = go.AddComponent<ParticleSystem>();
             ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = ps.main;
-            main.loop = true; main.startLifetime = 0.9f; main.startSpeed = 0f; main.startSize = 0.035f;
+            main.loop = true; main.startLifetime = 0.9f; main.startSpeed = 0f; main.startSize = 0.02f;
             main.gravityModifier = 1.2f; main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = 60;
-            main.startColor = new Color(0.75f, 0.85f, 0.9f, 0.55f);
+            main.startColor = new Color(0.75f, 0.85f, 0.9f, 0.4f);
             var em = ps.emission; em.rateOverTime = 7f; em.enabled = false;
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(16f, 0.1f, 16f);
             var r = go.GetComponent<ParticleSystemRenderer>();
-            r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = 0.04f; r.lengthScale = 2f;
+            r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = 0.04f; r.lengthScale = 1.2f;
             var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
             if (shader != null)
             {
                 var m = new Material(shader);
-                m.SetColor("_BaseColor", new Color(0.75f, 0.85f, 0.9f, 0.6f));
+                m.SetColor("_BaseColor", new Color(0.75f, 0.85f, 0.9f, 0.4f));
                 r.sharedMaterial = m;
             }
             ps.Play();

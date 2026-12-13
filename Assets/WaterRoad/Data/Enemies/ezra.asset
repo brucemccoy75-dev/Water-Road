@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7c948d564b8d2c4ab22b6041ae387dc, type: 3}
+  m_Name: ezra
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EnemyDef
+  id: ezra
+  displayName: Ezra
+  group: ezra
+  shape: 3
+  color: {r: 0.23137255, g: 0.13333334, b: 0.2901961, a: 1}
+  size: 1
+  healthScale: 24
+  damageMin: 4
+  damageMax: 9
+  attackDelay: 2.6
+  damageType: 0
+  armour: 30
+  walkSpeed: 1.6
+  runSpeed: 3.8
+  canParry: 0
+  xpScale: 8
+  behaviour: 0
+  disposition: 0
+  rangedRange: 20
+  aggression: 0
+  courage: 10
+  social: 0
+  cunning: 6
+  immuneStun: 1
+  immuneRoot: 1
+  immuneSlow: 0
+  immunePoison: 1
+  immuneBleed: 1
+  immuneInterrupt: 0
+  waterOnly: 0
+  weakTo: 0
+  resistShock: 0
+  resistFire: 0
+  resistPoison: 0
+  resistNanite: 40
+  loot: []
+  model: 
+  talkForms: cat,woman
+  risesFromFloor: 0
+  considerText: Whatever you are looking at, it is looking back, and it is not worried.

@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7c948d564b8d2c4ab22b6041ae387dc, type: 3}
+  m_Name: bone_guard
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EnemyDef
+  id: bone_guard
+  displayName: skeleton guard
+  group: skeletons
+  shape: 3
+  color: {r: 0.7882353, g: 0.75686276, b: 0.65882355, a: 1}
+  size: 1
+  healthScale: 1.25
+  damageMin: 3
+  damageMax: 7
+  attackDelay: 2.8
+  damageType: 0
+  armour: 26
+  walkSpeed: 1.5
+  runSpeed: 4.4
+  canParry: 1
+  xpScale: 1
+  behaviour: 0
+  disposition: 0
+  rangedRange: 20
+  aggression: 7
+  courage: 10
+  social: 6
+  cunning: 2
+  immuneStun: 0
+  immuneRoot: 0
+  immuneSlow: 0
+  immunePoison: 1
+  immuneBleed: 1
+  immuneInterrupt: 0
+  waterOnly: 0
+  weakTo: 0
+  resistShock: 0
+  resistFire: 0
+  resistPoison: 0
+  resistNanite: 0
+  loot:
+  - itemId: bone
+    chance: 0.4
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: iron_cap
+    chance: 0.06
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: mail_shirt
+    chance: 0.05
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: iron_greaves
+    chance: 0.05
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: rusted_mace
+    chance: 0.05
+    min: 1
+    max: 1
+    minLevel: 0
+  model: Skeleton_Warrior
+  talkForms: 
+  risesFromFloor: 1
+  considerText: Somebody's armour, still being worn. Whoever was inside it is mostly
+    gone.

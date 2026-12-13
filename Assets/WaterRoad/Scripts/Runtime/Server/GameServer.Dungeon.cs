@@ -382,7 +382,10 @@ namespace WaterRoad.Server
             b.adds.RemoveAll(a => a == null || a.Mind == Npc.State.Dead);
             float frac = e.Vitals.HealthFraction;
 
-            if (e.Vitals.Health.Value <= e.Vitals.Floor) { Catch(e, b); return true; }
+            // At the floor (5%) she is caught. A little slack over it: her in-combat regeneration can tick
+            // a point or two back between the blow that floored her and this check, and then nothing
+            // could ever bring her lower (seen in the play test: the fight went on at 5%).
+            if (e.Vitals.Health.Value <= e.Vitals.Floor + Mathf.CeilToInt(e.Vitals.MaxHealth.Value * 0.005f)) { Catch(e, b); return true; }
             int want = frac > 0.66f ? 0 : frac > 0.33f ? 1 : 2;
             if (want > b.formStage) Reform(e, b, want);
 

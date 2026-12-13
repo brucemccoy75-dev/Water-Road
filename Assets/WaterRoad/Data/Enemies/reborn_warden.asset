@@ -83,5 +83,8 @@ MonoBehaviour:
     min: 1
     max: 1
     minLevel: 0
+  model: 
+  talkForms: 
+  risesFromFloor: 0
   considerText: Iron plates under the robe, and a heavy cleaver it holds like a tool
     it uses every day. It has died before. It did not mind.
