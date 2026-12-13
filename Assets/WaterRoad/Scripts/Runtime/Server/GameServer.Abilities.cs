@@ -418,7 +418,7 @@ namespace WaterRoad.Server
         public void Dialog(Session s, Talker t, string text, params (string id, string label)[] options)
         {
             var sb = new StringBuilder(text);
-            foreach (var o in options) sb.Append($"\n@{o.id} {o.label}");
+            AppendOptions(s, t.id, sb, options);
             s.Actions.TargetDialog(s.Conn, $"{t.id}|{t.displayName}", sb.ToString());
         }
 
@@ -460,7 +460,9 @@ namespace WaterRoad.Server
         public void DialogChoice(PlayerActions a, string talker, string option)
         {
             Session s = SessionOf(a);
-            if (s == null) return;
+            if (s == null || option == null) return;
+            if (option.StartsWith("~")) option = option.Substring(1);   // an older client sends the asked mark back
+            NoteAsked(s, talker, option);
             if (StoneChoice(s, talker ?? "", option)) return;
             if (NpcChoice(s, talker, option)) return;
             Talker t = Talker.Find(talker);

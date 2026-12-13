@@ -625,7 +625,7 @@ namespace WaterRoad.Server
         void NpcDialog(Session s, Npc n, string text, params (string id, string label)[] options)
         {
             var sb = new StringBuilder(text);
-            foreach (var o in options) sb.Append($"\n@{o.id} {o.label}");
+            AppendOptions(s, "npc:" + n.DefId.Value, sb, options);
             s.Actions.TargetDialog(s.Conn, $"npc:{n.DefId.Value}|{n.DisplayName}", sb.ToString());
         }
 
