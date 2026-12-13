@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7c948d564b8d2c4ab22b6041ae387dc, type: 3}
+  m_Name: bound_skeleton
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EnemyDef
+  id: bound_skeleton
+  displayName: bound skeleton
+  group: skeletons
+  shape: 9
+  color: {r: 0.7882353, g: 0.7529412, b: 0.6666667, a: 1}
+  size: 0.92
+  healthScale: 0.55
+  damageMin: 1
+  damageMax: 4
+  attackDelay: 2.4
+  damageType: 0
+  armour: 4
+  walkSpeed: 2
+  runSpeed: 5.6
+  canParry: 0
+  xpScale: 0.4
+  behaviour: 0
+  disposition: 0
+  rangedRange: 20
+  aggression: 7
+  courage: 10
+  social: 2
+  cunning: 3
+  immuneStun: 0
+  immuneRoot: 0
+  immuneSlow: 0
+  immunePoison: 1
+  immuneBleed: 1
+  immuneInterrupt: 0
+  waterOnly: 0
+  weakTo: 2
+  resistShock: 0
+  resistFire: 0
+  resistPoison: 0
+  resistNanite: 0
+  loot:
+  - itemId: bone
+    chance: 0.4
+    min: 1
+    max: 1
+    minLevel: 0
+  considerText: It walks a step behind one of the Reborn, the way a dog does. When
+    its master looks at you, so does it.

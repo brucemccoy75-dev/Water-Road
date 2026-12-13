@@ -58,6 +58,9 @@ namespace WaterRoad.EditorTools
             // Architect tech glows in HDR so the bloom catches it.
             var cyan = AssetDatabase.LoadAssetAtPath<Material>($"{Root}/Materials/SignalCyan.mat");
             if (cyan != null) { cyan.EnableKeyword("_EMISSION"); cyan.SetColor("_EmissionColor", SignalCyan * 4f); EditorUtility.SetDirty(cyan); }
+            // The Reborn's ember stays red when it blooms: little green or blue, or the tonemapper turns it peach.
+            var ember = AssetDatabase.LoadAssetAtPath<Material>($"{Root}/Materials/Reborn Ember.mat");
+            if (ember != null) { ember.EnableKeyword("_EMISSION"); ember.SetColor("_EmissionColor", new Color(1f, 0.1f, 0.04f) * 2.4f); EditorUtility.SetDirty(ember); }
             AssetDatabase.SaveAssets();
             ArtImport.ReimportAll();
         }

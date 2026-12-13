@@ -266,3 +266,5 @@ MonoBehaviour:
   Home: {x: 0, y: 0, z: 0}
   Spawner: {fileID: 0}
   Camp: 
+  Master: {fileID: 0}
+  Pet: {fileID: 0}

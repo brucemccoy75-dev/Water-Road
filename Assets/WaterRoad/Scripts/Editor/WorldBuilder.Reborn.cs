@@ -98,7 +98,9 @@ namespace WaterRoad.EditorTools
         {
             var root = new GameObject("Reborn Town").transform;
             var spawners = GameObject.Find("Spawners")?.transform ?? root;
-            Material iron = Mat("Reborn Iron", Hex(0x3E3B40), 0.45f), ember = Emissive("Reborn Ember", Hex(0xE0402A), 3f);
+            Material iron = Mat("Reborn Iron", Hex(0x3E3B40), 0.45f);
+            // The palette's ember (EnsureArtPalette sets its deep red glow); Emissive() would reset it.
+            Material ember = AssetDatabase.LoadAssetAtPath<Material>($"{Root}/Materials/Reborn Ember.mat") ?? Emissive("Reborn Ember", Hex(0xE0402A), 3f);
             Material purple = Mat("Reborn Purple", Hex(0x4A2A5C), 0.05f), stone = Mat("Stone", StoneGrey, 0.15f);
 
             GameObject Piece(string mesh, Transform parent, Vector3 pos, float yaw, bool meshCollider, Vector3 blockSize)
@@ -125,6 +127,14 @@ namespace WaterRoad.EditorTools
             }
             Vector3 At(float x, float z) => Ground(terrain, new Vector2(x, z));
             float Face(Vector2 from, Vector2 to) { Vector2 d = to - from; return Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg; }
+            // A marker on its own child: putting it on the group and moving it would carry every piece with it.
+            void Marker(Transform parent, string id, string name, float radius, Vector3 at)
+            {
+                var m = new GameObject("Marker " + id);
+                m.transform.SetParent(parent, false);
+                m.transform.position = at;
+                AddWorldMarker(m, id, name, radius);
+            }
 
             // ---- The fence: plates and posts round the rectangle, open at the two gates and where the hill rises ----
             var fence = new GameObject("Reborn Fence").transform; fence.SetParent(root);
@@ -160,7 +170,7 @@ namespace WaterRoad.EditorTools
             Vector3 gp = At(GateX, RbZ1);
             Piece("Reborn_GateFrame", gate, gp, 0f, true, new Vector3(12.8f, 9f, 2.8f));
             Leaves(gate, gp, 0f, 4f, "Reborn_GateLeaf", 72f, 14f, new Vector3(4f, 7f, 0.35f));
-            AddWorldMarker(gate.gameObject, "curio_reborn_gate", "the Reborn gate", 9f).transform.position = gp + Vector3.forward * 4f;
+            Marker(gate, "curio_reborn_gate", "the Reborn gate", 9f, gp + Vector3.forward * 4f);
             var back = new GameObject("Reborn Back Gate").transform; back.SetParent(root);
             Vector3 bp = At(RbX1, BackGateZ);
             Piece("Reborn_BackGate", back, bp, 90f, true, new Vector3(8.8f, 6.5f, 2.8f));
@@ -227,7 +237,7 @@ namespace WaterRoad.EditorTools
             for (int k = 0; k < 7; k++)   // the sorted heap in the nearest cage
                 Part(cages, PrimitiveType.Capsule, At(cagesAt[0].x, cagesAt[0].y) + Quaternion.Euler(0, 30f, 0) * new Vector3(1.45f, 1.48f + k * 0.03f, 0) + new Vector3(Mathf.Sin(k) * 0.2f, 0, Mathf.Cos(k * 1.7f) * 0.2f),
                     new Vector3(0.06f, 0.18f - k * 0.015f, 0.06f), boneMat).transform.rotation = Quaternion.Euler(90f, k * 37f, 0);
-            AddWorldMarker(cages.gameObject, "curio_reborn_cages", "the cages", 7f).transform.position = At(cagesAt[1].x, cagesAt[1].y);
+            Marker(cages, "curio_reborn_cages", "the cages", 7f, At(cagesAt[1].x, cagesAt[1].y));
 
             // A stretch of fence anyone can put a hand on: seamless iron.
             AddWorldMarker(new GameObject("Marker Reborn iron"), "curio_reborn_iron", "the Reborn fence", 5f).transform.position = At(RbX0 + 1.5f, 236f);
@@ -245,7 +255,7 @@ namespace WaterRoad.EditorTools
             dl.transform.SetParent(door.transform, false);
             dl.transform.localPosition = new Vector3(0, 1.6f, 1.2f);
             dl.type = LightType.Point; dl.color = Hex(0xE0402A); dl.range = 6f; dl.intensity = 1.2f; dl.shadows = LightShadows.None;
-            AddWorldMarker(stair.gameObject, "curio_reborn_stair", "the stairs in the hill", 7f).transform.position = top + new Vector3(0, 0, -3f);
+            Marker(stair, "curio_reborn_stair", "the stairs in the hill", 7f, top + new Vector3(0, 0, -3f));
             Brazier(stair, At(StairTop.x - 5.6f, StairTop.y + 1.5f));
             Brazier(stair, At(StairTop.x + 5.6f, StairTop.y + 1.5f));
             Piece("Reborn_Banner", stair, At(StairTop.x - 5.4f, StairTop.y - 2f), 90f, false, new Vector3(0.2f, 5.5f, 0.2f));

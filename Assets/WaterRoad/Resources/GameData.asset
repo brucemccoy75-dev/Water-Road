@@ -28,6 +28,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: abdd784b608663f47b7fa795fd9d0a3d, type: 2}
   - {fileID: 11400000, guid: 17a8971736e31864f936860043a64ea5, type: 2}
   - {fileID: 11400000, guid: b6c435da5d545a34d8abda3d23095b49, type: 2}
+  - {fileID: 11400000, guid: 6558a1f5cdb5baa49a723889c0f9f6b1, type: 2}
+  - {fileID: 11400000, guid: 250363ddc84eaac4d95384a29f0ca6f6, type: 2}
+  - {fileID: 11400000, guid: a635c8a1eea701647b8bf2e37636524b, type: 2}
+  - {fileID: 11400000, guid: 98b413edc5d677b4aa8e7b47885eb8a7, type: 2}
+  - {fileID: 11400000, guid: 7f0c1459db879474a85ffe74699e317d, type: 2}
+  - {fileID: 11400000, guid: c021f7679b6d635439697a82e9699c5b, type: 2}
   abilities:
   - {fileID: 11400000, guid: 355880ddf8befeb408927f25ed13ad02, type: 2}
   - {fileID: 11400000, guid: eec46fc14a512164486cbbafe99e1ba3, type: 2}
@@ -107,6 +113,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6c7747b35ff515e48bb00a066786e57b, type: 2}
   - {fileID: 11400000, guid: 45b8a92a47e5598499a4b3a772066ce3, type: 2}
   - {fileID: 11400000, guid: 8fa6584535965da418f351bcf154cb91, type: 2}
+  - {fileID: 11400000, guid: 5e62f590fdbd5e64d8ddad4189c92660, type: 2}
+  - {fileID: 11400000, guid: 962690551f99c2145b91df54810549b6, type: 2}
+  - {fileID: 11400000, guid: 75c61b734da6f8a4d87206b9f4be682c, type: 2}
+  - {fileID: 11400000, guid: 1525d09bec12a2140aafd8ff827fc4bd, type: 2}
+  - {fileID: 11400000, guid: 574704b4af0401e4bab1522345dd3dbc, type: 2}
+  - {fileID: 11400000, guid: c65339ce7f53590428f58daff1d56db0, type: 2}
+  - {fileID: 11400000, guid: e43b3bc0b7b3a6c44a658f7a0d70629a, type: 2}
+  - {fileID: 11400000, guid: 452a8d98957bcc5448fa2ec682e7aff1, type: 2}
+  - {fileID: 11400000, guid: 9ce275c52cec7264fb6587aa23fd2943, type: 2}
   recipes:
   - {fileID: 11400000, guid: d5f4252a0021ea34ea344efb506b00e0, type: 2}
   - {fileID: 11400000, guid: 26c49ac6a2847774fbf2f947c0dd302f, type: 2}
