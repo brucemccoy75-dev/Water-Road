@@ -12,8 +12,9 @@ namespace WaterRoad.Server
     /// keep the stones. Nobody here is an authority: each one explains the world from where they stand,
     /// and the explanations do not agree.
     ///
-    /// Greeters are the in-world tutorial: they hand new arrivals the dawn pile (plain cloth clothes and
-    /// a ration), give one rule each visit, and meet you again when you die at their stone. Their
+    /// Greeters are the in-world tutorial: Ruth, at the Waking Stone, talks new arrivals through their
+    /// first hour (GameServer.Opening.cs); the others hand the dawn pile (plain cloth clothes and a
+    /// ration) to anyone who reaches them before touching a stone, give one rule each visit, and meet you again when you die at their stone. Their
     /// welcome is word for word the same at every stone, whoever says it; a player who hears it from two
     /// of them has noticed something (Suspicion).
     /// </summary>
@@ -62,9 +63,6 @@ namespace WaterRoad.Server
         static readonly Dictionary<string, string> Answers = new Dictionary<string, string>
         {
             // The greeters. Asked how long, they all say the same thing.
-            ["greeter_1:who"] = "\"Ruth. I ran a school office. Lost children, lost coats, lost parents. This is the same job with fewer coats.\"",
-            ["greeter_1:place"] = "\"Don't think yet. Bind, eat, breathe. Thinking is for people who've slept. Ask at the ford; they've all got an answer there, and none of them match.\"",
-            ["greeter_1:advice"] = "\"Clothes on. Hand on the stone. Then the boars past the reeds, if you need to hit something, and most people do. When you're steady, follow the river to the ford.\"",
             ["greeter_2:who"] = "He taps his chest. \"Tak.\" He holds up both hands, all fingers, closes them, opens them again, many times, and shrugs.",
             ["greeter_2:place"] = "He crouches and draws in the dirt: a long wavy line, and stones standing along it at even spaces. He looks at the spaces for a while. Then he rubs it out.",
             ["greeter_2:advice"] = "He points at the woman laying the wall. \"Maud. Learn.\" Then at the wolves' side of the woods, and shows you his teeth.",
@@ -116,6 +114,7 @@ namespace WaterRoad.Server
         /// <summary>What a person says when you walk up (null = the older tables).</summary>
         string PeopleGreeting(Session s, Talker t)
         {
+            if (t.id == RuthId) return RuthGreeting(s);
             if (IsGreeter(t))
             {
                 GreeterLooks.TryGetValue(t.id, out string look);
@@ -135,8 +134,9 @@ namespace WaterRoad.Server
         {
             if (IsGreeter(t))
             {
-                // The dawn pile, once.
-                if (Flag(s, "dawnpile") == null)
+                // The dawn pile, once, for anyone who reached a greeter before their first stone
+                // (the welcome kit has clothes in it). Ruth sends you to the stone for yours.
+                if (t.id != RuthId && Flag(s, "dawnpile") == null && Flag(s, "kit") == null)
                 {
                     SetFlag(s, "dawnpile", "1");
                     foreach (string item in DawnPile) AddItem(s, item, 1, false);
@@ -145,8 +145,8 @@ namespace WaterRoad.Server
                     Tell(s, "You are given a cloth shirt, cloth pants, cloth wraps and a ration. Open your bag (I) to put them on.", ChatKind.Loot);
                     Log($"{s.Name} takes the dawn pile from {t.id}");
                 }
-                // One rule a visit.
-                if (GreeterRules.TryGetValue(t.id, out string[] rules))
+                // One rule a visit (Ruth's start once you have your kit).
+                if (GreeterRules.TryGetValue(t.id, out string[] rules) && (t.id != RuthId || Flag(s, "kit") != null))
                 {
                     int n = int.TryParse(Flag(s, "greet:" + t.id), out int k) ? k : 0;
                     text.Append("\n\n" + rules[n % rules.Length]);

@@ -30,7 +30,7 @@ namespace WaterRoad.EditorTools
             }
 
             // Where the line begins: the shallows past the reeds.
-            Marker(terrain, root, "waking_shallows", "the shallows", WorldLayout.OnBank(WorldLayout.StartX + 8f, 12f), 6f);
+            Marker(terrain, root, "waking_shallows", "the shallows", WorldLayout.OnBank(WorldLayout.WakeX - 6f, 11f), 6f);
 
             // The burned tree past the second stone, the spiral burned into its heartwood.
             Vector3 tree = WorldLayout.OnBank(585f, 92f);

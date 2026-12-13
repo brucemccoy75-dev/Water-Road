@@ -90,17 +90,17 @@ namespace WaterRoad.Server
         {
             // ---- "Where Are We?": the line ----
             new QuestDef { id = Line, title = "Where Are We?", source = "Line", xp = 60,
-                lore = "You woke on a riverbank with strangers from every age of the world. Nobody knew anything. The stones hum, and when you die you come back to them.",
+                lore = "You woke by a stone on a riverbank with strangers from every age of the world. A woman called Ruth told you what little anyone knows, and the stone gave you a kit and a note with your name on it. The stones hum, and when you die you come back to them.",
                 steps = new[]
                 {
-                    new QuestStep { kind = StepKind.Go, target = "waking_shallows", text = "Find water.", hint = "Your throat is raw. The river is right there, past the reeds.",
-                        say = "The water is cold and tastes of stone. It's real. Everything is real." },
-                    new QuestStep { kind = StepKind.Talk, target = "greeter_1", text = "Find someone who isn't panicking.", hint = "A woman by the tall stone is handing out clothes as if she has done it a thousand times.",
-                        ask = "Where am I? What is this?",
-                        say = "\"I don't know, love. Nobody does, and the ones who say they do don't agree.\" Ruth looks you over. \"What I know is this: the stone brings you back, the stone feeds you at dawn, and the boars don't care about either. Put the clothes on. Then put your hand on it.\"" },
-                    new QuestStep { kind = StepKind.Bind, text = "Touch the stone.", hint = "The tall stone by the water. Ruth said to put your hand on it.",
+                    new QuestStep { kind = StepKind.Talk, target = "greeter_1", text = "Find someone who isn't panicking.", hint = "A woman sits by a small fire next to the tall stone, watching people come up out of the water as if she has seen it a thousand times.",
+                        ask = "What do I do now?", say = GameServer.RuthWayOn },
+                    new QuestStep { kind = StepKind.Bind, text = "Put your hand on the stone for your welcome kit.", hint = "Ruth said: the first time you touch the stone, it gives you a kit. Everyone gets one.",
                         say = "The stone is warm under your hand, and for a second you're sure it noticed you." },
-                    new QuestStep { kind = StepKind.Go, target = "ford_hamlet", text = "Follow the river to the people at the ford.", hint = "Ruth said: there are people at the ford. Follow the river east along the bank path, past the boars, to the second stone.",
+                    new QuestStep { kind = StepKind.Collect, item = "boar_hide", count = 3, take = false, text = "Get a feel for your body: kill a few boars and keep the hides.",
+                        hint = "Put on what was in the kit first. Ruth said there are pigs and the like in the woods past her hut.",
+                        say = "Your arms know what they're doing now, mostly. The hides are heavy, and worth something at the village, Ruth said." },
+                    new QuestStep { kind = StepKind.Go, target = "ford_hamlet", text = "Follow your compass down to the village.", hint = "The marker on your compass points the way: east along the river, to the people at the ford and the second stone.",
                         say = "A wall, half built, round a handful of roofs and a second stone. Somebody here decided to stay." },
                 },
                 next = "where_threads" },

@@ -1,0 +1,188 @@
+using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
+using WaterRoad.Data;
+using WaterRoad.Net;
+using WaterRoad.World;
+
+namespace WaterRoad.Server
+{
+    /// <summary>
+    /// The opening: you wake a few steps from the Waking Stone, where Ruth keeps a small hut and a
+    /// firepit. She tells you what she knows (which is not much, and she says so), and sends you to the
+    /// stone for your welcome kit: a compass of sorts (the minimap and the compass strip), a discovery
+    /// book, plain clothes, a sharpened stick, and a sealed note with your name on it. Then boars for
+    /// their hides, and the compass to the village.
+    ///
+    /// Flags: ruth:&lt;topic&gt; = asked; kit = the welcome kit was given; compass = the HUD map and
+    /// compass are on; note:read = the note has been read once (using it again destroys it);
+    /// compass:edge = reached the Edge (the compass stops pointing anywhere).
+    /// </summary>
+    public sealed partial class GameServer
+    {
+        public const string RuthId = "greeter_1";
+
+        public const string RuthWelcome = "\"Welcome. I know you're new. This stone is only ever used for new arrivals.\"";
+
+        /// <summary>What Ruth can be asked: (topic, the reply you give, needs this topic asked first, what she says).</summary>
+        static readonly (string topic, string label, string after, string says)[] RuthTopics =
+        {
+            ("who", "Who are you?", null,
+                "\"Ruth.\" She says it like it's the one thing she's sure of. \"I ran a school office, before. Lost children, lost coats, lost parents. Here, my job is the first hour: get people calm, get them dressed, get them pointed the right way. Somebody has to sit by this stone, and I'm good at calm.\""),
+            ("where", "Where are we?", null,
+                "\"Nobody knows, love. Not really.\" She pokes the fire. \"People from all over started turning up here a few years back. Every age you can think of, and a few you can't. Since then we've built some settlements, done a lot of exploring, a lot of research, a lot of arguing. The river runs on ahead, east. Further up it becomes impassable. Nobody's got past it, and plenty have tried. So we all seem stuck here, going round in the same loop.\""),
+            ("new", "New arrivals?", null,
+                "\"You. Them.\" She nods at the people stumbling about on the bank. \"A few every day, more some days. They come up out of the water right here, by this stone, and nowhere else. Nobody wakes anywhere else first; not that I've ever heard. That's how I know you're new. Everyone who isn't has been here before.\""),
+            ("cross", "Can we get across the river?", "where",
+                "\"Here? Yes. There are shallows near here where you can cross, if you know where to look.\" She doesn't tell you where. \"But don't. The other side's been taken over by the R-Cult. Mostly modern-era folk, your phones-and-cars lot, who banded together early on and found out they could do things. Things nobody should be able to do. Some say they can raise the dead in the time between dying and waking at the stone.\" She shrugs. \"I don't know what's true. I know people who went over and came back quiet. And nobody agrees what the R stands for. They don't say.\""),
+            ("death", "What happens if I die?", null,
+                "\"You come back. Here, or at whichever stone you last put your hand on. It isn't always painless, and you come back weak for a while, but as far as anyone can tell it's never permanent.\" A pause. \"That's the good news. The bad news is the land's full of dangers and mysteries, and some of them will test that for you.\""),
+        };
+
+        /// <summary>The way on (the "Where Are We?" Talk step with Ruth says this too).</summary>
+        public const string RuthWayOn =
+            "\"When you've got your feet under you, go and put your hand on the stone. The first time, it gives you a welcome kit. Everyone gets one.\" She counts on her fingers. \"A compass, of sorts: it shows you where you are and points you where people are. A book for discovery and research, for what you find. Usually it's in a language you'd understand. Plain clothes. Something to hit things with.\" " +
+            "\"And a note. Everyone gets a note, and it's personal. It's meant to guide you on here. Whatever yours says is your business, as mine was mine.\"\n\n" +
+            "\"Put the things from your kit on and get a feel for your body. There are pigs and the like in the woods past my hut. Kill a few, and keep the hides; they're worth something at the village. Once you've a feel for it, follow your compass down to the village. That's where most folks are.\"";
+
+        /// <summary>Ruth's own greeting at her fire (her welcome first, then the words every greeter says).</summary>
+        string RuthGreeting(Session s)
+        {
+            bool met = Flag(s, "ruth:met") != null;
+            SetFlag(s, "ruth:met", "1");
+            if (!met)
+                return "A woman sits on a log by a small fire outside a hut, a stack of folded cloth beside her. She is up and beside you before you've finished stumbling over.\n\n" + RuthWelcome + " " + Welcome;
+            if (Flag(s, "kit") == null)
+                return "Ruth looks up from the fire. \"Still here? That's all right. Ask what you like. Then the stone: your kit's waiting.\"";
+            return "Ruth looks up from the fire and takes in the clothes, the stick, the way you're standing. \"Better. You look like you live here now.\"";
+        }
+
+        /// <summary>Ruth's replies: the questions you haven't asked first, then the ones you have.</summary>
+        void RuthOptions(Session s, List<(string, string)> options)
+        {
+            var asked = new List<(string, string)>();
+            foreach (var (topic, label, after, _) in RuthTopics)
+            {
+                if (after != null && Flag(s, "ruth:" + after) == null) continue;
+                (Flag(s, "ruth:" + topic) == null ? options : asked).Add(("ruth:" + topic, label));
+            }
+            options.AddRange(asked);
+            // The way on, once the line has moved past her (while it is her step, the gold reply says it).
+            if (!(StepOf(s, StoryTables.Line) == 0)) options.Add(("ruth:now", "What should I do now?"));
+        }
+
+        bool RuthChoice(Session s, Talker t, string option)
+        {
+            if (t.id != RuthId || !option.StartsWith("ruth:")) return false;
+            string topic = option.Substring(5);
+            if (topic == "now")
+            {
+                Say(s, t, Flag(s, "kit") == null ? RuthWayOn
+                    : "\"Kill a few pigs in the woods past the hut, keep the hides. Then follow your compass to the village. And read your note, if you haven't. Then do what it says, or don't.\"");
+                return true;
+            }
+            foreach (var (id, _, _, says) in RuthTopics)
+            {
+                if (id != topic) continue;
+                SetFlag(s, "ruth:" + id, "1");
+                Log($"{s.Name} asks Ruth: {id}");
+                Say(s, t, says);
+                return true;
+            }
+            return false;
+        }
+
+        // ---- The welcome kit ----
+
+        static readonly string[] KitClothes = { "cloth_shirt", "cloth_pants", "cloth_wraps" };
+
+        /// <summary>The first time you touch a stone (or, for anyone made before the kit existed, the next time).</summary>
+        void GiveWelcomeKit(Session s, Monolith m)
+        {
+            if (Flag(s, "kit") != null) return;
+            SetFlag(s, "compass", "1");
+            AddItem(s, "stone_compass", 1, false);
+            AddItem(s, "discovery_book", 1, false);
+            AddItem(s, "sealed_note", 1, false);
+            // Somebody who already took the dawn pile from a greeter doesn't need a second set.
+            if (Flag(s, "dawnpile") == null) foreach (string item in KitClothes) AddItem(s, item, 1, false);
+            SetFlag(s, "dawnpile", "1");
+            AddItem(s, "sharpened_stick", 1, false);
+            Toast(s, "Your welcome kit");
+            Tell(s, $"In the cylinder at the foot of {m.displayName} lies a bundle tied with cord: a compass of sorts, a book, plain clothes, a sharpened stick, and a sealed note with your name on it.", ChatKind.Story);
+            Tell(s, "Open your bag (I) to put them on. The compass is working already: your map and heading are up.", ChatKind.Loot);
+            Log($"{s.Name} takes the welcome kit at {m.id}");
+            // Set last, so the "touch the stone" step completes after the kit is in your hands.
+            SetFlag(s, "kit", m.id);
+            CheckPassiveSteps(s);
+            SendState(s);
+        }
+
+        /// <summary>Using the kit's things. True if it was one of them.</summary>
+        bool UseKitItem(Session s, ItemDef d)
+        {
+            switch (d.id)
+            {
+                case "sealed_note":
+                    if (Flag(s, "note:read") == null)
+                    {
+                        SetFlag(s, "note:read", "1");
+                        Tell(s, $"The note is folded small and sealed. On the outside, in a hand you don't know: {s.Name}.", ChatKind.Story);
+                        Tell(s, "Inside: \"You are different. You are special. Find the source of the river, and find the captain. He should be waiting for you. Destroy this note.\"", ChatKind.Story);
+                        Toast(s, "\"Find the source of the river, and find the captain.\"");
+                        Tell(s, "(Use the note again to destroy it.)");
+                        Log($"{s.Name} reads the note");
+                        SendState(s);
+                        return true;
+                    }
+                    RemoveItem(s, "sealed_note", 1);
+                    SetFlag(s, "note:gone", "1");
+                    Tell(s, "You tear the note into small pieces and let the river have them. The words stay with you anyway.", ChatKind.Story);
+                    Log($"{s.Name} destroys the note");
+                    SendState(s);
+                    return true;
+                case "discovery_book":
+                    Tell(s, "The book's pages fill as you go: places, people, what was said and what didn't add up. The hand is plain and easy to read, in your own tongue. (L opens your Discovery Log.)", ChatKind.Story);
+                    return true;
+                case "stone_compass":
+                    Tell(s, "A smooth stone disc with a needle under glass that isn't quite glass. The needle doesn't point north. It points where people are.", ChatKind.Story);
+                    return true;
+            }
+            return false;
+        }
+
+        // ---- The compass ----
+
+        /// <summary>The map and compass are on, and where the needle points: the village (the Ford) until
+        /// you have got there, then the Edge until you have seen it, then nowhere.</summary>
+        void FillViewOpening(Session s, PlayerView v)
+        {
+            v.compass = Flag(s, "compass") != null;
+            v.compassLabel = "";
+            if (!v.compass) return;
+            string target = null;
+            if (!QuestDone(s, StoryTables.Line)) { target = "ford_hamlet"; v.compassLabel = "Village"; }
+            else if (Flag(s, "compass:edge") == null) { target = "village_hearth"; v.compassLabel = "The Edge"; }
+            WorldMarker mk = target != null ? WorldMarker.Find(target) : null;
+            v.hasCompassTarget = mk != null;
+            if (mk != null) v.compassTarget = mk.transform.position;
+        }
+
+        float nextCompassTick;
+
+        void CompassTick()
+        {
+            if (Time.time < nextCompassTick) return;
+            nextCompassTick = Time.time + 2f;
+            WorldMarker edge = WorldMarker.Find("village_hearth");
+            if (edge == null) return;
+            foreach (Session s in Playing)
+            {
+                if (s.Character == null || Flag(s, "compass:edge") != null || !QuestDone(s, StoryTables.Line)) continue;
+                if (Flat(edge.transform.position - s.Player.transform.position) > 40f) continue;
+                SetFlag(s, "compass:edge", "1");
+                SendState(s);
+            }
+        }
+    }
+}

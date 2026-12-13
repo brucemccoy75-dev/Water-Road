@@ -116,6 +116,16 @@ This replaces parts of Milestones 5, 7 and 8 below (the village trainers, "follo
 - **Greg** (level 12, a group; `Server/GameServer.Greg.cs`) replaces the Warden at the broken site, now walled in. Phase 1: every 20 s he Readies the Creed for 4 s; an Electronics snare or stun breaks it, otherwise he and every Chosen near him hit faster and harder for 15 s. Phase 2 (under 60%): every 35 s a Chosen and a Husk wake at the stone and run in, unless a player is standing in the stone's ring (6 m). Phase 3: Greg cannot die while the stone is his (`Vitals.Floor`). At 1 health he falls for 10 s; press E on the Broken Stone three times while he is down to break his hold (strikes carry over between falls), or he wakes at the stone with 40% health back. With the hold broken he gets up once more and can be finished. Then put your hand on the stone for the last flash. He is back in 30 minutes.
 - Dev commands for tests: `/fell` (take Greg to the ground), `/strike` (a blow on the stone from anywhere). Tests: `-Test story` (a tour of every new place with screenshots), `-Test greg` (one bot: fall, three strikes, kill, the ending, bind at the Broken Stone and wake there), `-Test m8` (three bots fight him).
 
+## The opening: Ruth, the welcome kit and the compass
+
+This replaces the start of "Where Are We?" and the Waking Camp's layout. Code: `Server/GameServer.Opening.cs`.
+
+- **You wake right by the Waking Stone** (spawns at x 146), with the panicking strangers around you. Beside the stone: Ruth's small hut and firepit (`WorldBuilder.Settlements.cs`).
+- **Ruth** greets you ("Welcome. I know you're new. This stone is only ever used for new arrivals.") and answers what she knows: who she is, where we are (people from every age started arriving a few years ago; settlements, research and exploring since; the river becomes impassable further on, so everyone is stuck in the same loop), new arrivals, crossing the river (the far side belongs to the **R-Cult**: mostly modern-era people with powers nobody should have; some say they raise the dead between death and the stone), and death. "What do I do now?" sends you to the stone.
+- **The welcome kit**, on your first touch of any stone (characters made before this get it at their next touch): a compass (turns on the minimap and the compass strip at the top of the screen, whose gold marker points to the village, then the Edge), a discovery book, a sealed note addressed to your character, cloth shirt, pants and wraps, and a sharpened stick. Using the note reads it; using it again destroys it.
+- **"Where Are We?"** now runs: talk to Ruth, touch the stone, collect 3 boar hides, follow the compass to the Ford.
+- Test: `Tools\test-play.ps1 -Test opening`.
+
 ## Milestone 8: the Plains, the Warden, and the end of the MVP
 
 - **The Plains filled in** (levels 6 to 10): three raider camps with tents, a fire and a palisade (raiders and raider archers, sharing hate per camp), five stalker packs hunting from patches of tall grass, Husks drifting out of the east, eels in the wide river. Copper at the mountains' foot and architect salvage at the far edge were already there.

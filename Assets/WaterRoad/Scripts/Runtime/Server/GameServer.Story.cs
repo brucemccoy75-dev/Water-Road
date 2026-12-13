@@ -136,6 +136,12 @@ namespace WaterRoad.Server
                         CompleteStep(s, q, false);
                         advanced = true;
                     }
+                    else if (step.kind == StepKind.Bind && string.IsNullOrEmpty(step.target) && Flag(s, "kit") != null)
+                    {
+                        // Took the kit before Ruth sent you for it: that step is done already.
+                        CompleteStep(s, q, false);
+                        advanced = true;
+                    }
                     else if (step.kind == StepKind.Threads && StoryTables.Threads.All(t => QuestDone(s, t)))
                     {
                         CompleteStep(s, q, false);
@@ -205,6 +211,7 @@ namespace WaterRoad.Server
 
         void ExamineItem(Session s, ItemDef d)
         {
+            if (UseKitItem(s, d)) return;
             Tell(s, d.description, ChatKind.Story);
             if (!string.IsNullOrEmpty(d.startsQuest)) StartQuest(s, d.startsQuest);
         }

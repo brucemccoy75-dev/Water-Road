@@ -78,6 +78,7 @@ namespace WaterRoad.Server
             if (StrikeStone(s, m)) return;
             if (s.Character.BoundMonolith == m.id)
             {
+                if (Flag(s, "kit") == null) { GiveWelcomeKit(s, m); return; }
                 if (!TryCollectRation(s, m)) Tell(s, $"You are already bound to {m.displayName}. It hums under your hand.");
                 return;
             }

@@ -24,8 +24,10 @@ namespace WaterRoad.World
         /// <summary>The Edge: the oldest settlement, where the trees stop (a short walk east of the Pine Stone).</summary>
         public const float VillageX = 930f;
         public const float StartX = 110f;
-        /// <summary>The Waking Camp's fire, on the shore between where you wake and the Waking Stone.</summary>
-        public const float CampX = 134f;
+        /// <summary>The Waking Camp's firepit, beside the Waking Stone: Ruth's fire and her hut, a few steps from where you wake.</summary>
+        public const float CampX = 136f;
+        /// <summary>Where new arrivals wake: right by the Waking Stone, between it and the water.</summary>
+        public const float WakeX = 146f;
         /// <summary>The Ford hamlet, just west of the Ford Stone.</summary>
         public const float FordHamletX = 486f;
 

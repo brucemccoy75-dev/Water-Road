@@ -47,6 +47,11 @@ namespace WaterRoad
         VisualElement mapCircle, mapImage, meArrow;
         Label zoneLabel, coordLabel;
         readonly List<VisualElement> pips = new List<VisualElement>();
+        // Compass strip (top centre), on with the minimap once the welcome kit's compass is yours
+        VisualElement compassStrip, compassTarget;
+        Label compassTargetText;
+        readonly List<(Label label, float deg)> compassMarks = new List<(Label, float)>();
+        const float CompassWidth = 440f;
         // Tracker
         VisualElement tracker, trackerList;
         HBar suspicionBar;
@@ -185,6 +190,19 @@ namespace WaterRoad
             meArrow.generateVisualContent += DrawArrow;
             mapCircle.Add(meArrow);
             coordLabel = L(mapBox, "clock");
+
+            // Compass strip: headings slide past as you turn; a gold diamond marks where the needle points.
+            compassStrip = E(root, "compass-strip glass");
+            string[] heads = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
+            for (int i = 0; i < 24; i++)
+            {
+                float deg = i * 15f;
+                bool major = i % 3 == 0;
+                var l = L(compassStrip, major ? "compass-head" + (i % 6 == 0 ? " cardinal" : "") : "compass-tick", major ? heads[i / 3] : "|");
+                compassMarks.Add((l, deg));
+            }
+            compassTarget = E(compassStrip, "compass-target");
+            compassTargetText = L(root, "compass-target-text");
 
             // Tracker
             tracker = E(root, "tracker glass");
@@ -454,9 +472,44 @@ namespace WaterRoad
         readonly List<(Vector3 pos, string cls)> pipData = new List<(Vector3, string)>();
         const float MapMetresAcross = 240f;   // what the 190 px circle shows
 
+        /// <summary>The compass strip: on with the kit's compass; headings by camera yaw (0 = north = +Z).</summary>
+        void UpdateCompass(PlayerCharacter me, float yaw)
+        {
+            PlayerView v = PlayerView.Current;
+            bool on = v.compass;
+            compassStrip.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+            compassTargetText.style.display = on && v.hasCompassTarget ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!on) return;
+            float ppd = CompassWidth / 180f;   // the strip shows 90 degrees either side
+            foreach (var (label, deg) in compassMarks)
+            {
+                float d = Mathf.DeltaAngle(yaw, deg);
+                bool show = Mathf.Abs(d) < 86f;
+                label.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+                if (show) label.style.left = CompassWidth * 0.5f + d * ppd;
+            }
+            compassTarget.style.display = v.hasCompassTarget ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!v.hasCompassTarget) return;
+            Vector3 to = v.compassTarget - me.transform.position;
+            float bearing = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+            float off = Mathf.Clamp(Mathf.DeltaAngle(yaw, bearing), -86f, 86f);
+            compassTarget.style.left = CompassWidth * 0.5f + off * ppd;
+            float metres = new Vector2(to.x, to.z).magnitude;
+            string side = off <= -86f ? "< " : "";
+            string side2 = off >= 86f ? " >" : "";
+            compassTargetText.text = $"{side}{v.compassLabel}  {metres:0} m{side2}";
+        }
+
         void UpdateMap(PlayerCharacter me)
         {
             Vector3 p = me.transform.position;
+            {
+                Camera c0 = Camera.main;
+                UpdateCompass(me, c0 != null ? c0.transform.eulerAngles.y : me.transform.eulerAngles.y);
+            }
+            // The minimap needs the welcome kit's compass; without it you only know the zone and the dawn.
+            bool mapOn = PlayerView.Current.compass;
+            mapCircle.style.display = mapOn ? DisplayStyle.Flex : DisplayStyle.None;
             float px = 190f / MapMetresAcross;
             Texture2D map = Resources.Load<Texture2D>("UI/Map") ?? MapTexture;
             if (map != null)

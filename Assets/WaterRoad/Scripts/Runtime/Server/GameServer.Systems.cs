@@ -37,6 +37,7 @@ namespace WaterRoad.Server
             StoryTick();
             GregTick();
             ChosenTick();
+            CompassTick();
             CurioTick();
             WildsTick();
         }
@@ -76,6 +77,7 @@ namespace WaterRoad.Server
 
         void OnBound(Session s, Monolith m, bool first)
         {
+            GiveWelcomeKit(s, m);
             ItemsOnBound(s, m, first);
             StoryOnBound(s, m, first);
         }
@@ -84,6 +86,7 @@ namespace WaterRoad.Server
         {
             FillViewItems(s, v);
             FillViewStory(s, v);
+            FillViewOpening(s, v);
         }
 
         bool AbilityCommand(Session s, string cmd, string[] p)

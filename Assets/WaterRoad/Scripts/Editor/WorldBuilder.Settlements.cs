@@ -6,8 +6,8 @@ namespace WaterRoad.EditorTools
 {
     /// <summary>
     /// Where people live, and what each place believes (Docs: "how the new world explains itself").
-    ///   The Waking Camp, on the shore by the Waking Stone: lean-tos, one fire, a greeter, a pile of
-    ///     plain cloth clothes that is there every dawn. Nobody stays long. No shops, no trainers.
+    ///   The Waking Camp, right beside the Waking Stone where new arrivals wake: Ruth's small hut and
+    ///     firepit, and a pile of plain cloth. Nobody stays long. No shops, no trainers.
     ///   The Ford, at the Ford Stone: a hamlet behind a half-built wall. "We were given another go."
     ///   The Empty Camp, in the deep wood inside the Bone Tree loop: fallen shelters, open graves.
     ///   The Edge, where the trees stop (WorldBuilder.BuildVillage): the oldest arrivals, and a watch
@@ -17,7 +17,7 @@ namespace WaterRoad.EditorTools
     /// </summary>
     public static partial class WorldBuilder
     {
-        public static Vector3 CampFire => WorldLayout.OnBank(WorldLayout.CampX, 15f);
+        public static Vector3 CampFire => WorldLayout.OnBank(WorldLayout.CampX, 30f);
         public static Vector3 FordCenter => WorldLayout.OnBank(WorldLayout.FordHamletX, 50f);
         public static Vector3 EmptyCamp => new Vector3(800f, 0, 555f);   // clear of the wolf den (760, 639)
         /// <summary>The broken stone stands at the back of the broken site, toward the mountains.</summary>
@@ -26,7 +26,7 @@ namespace WaterRoad.EditorTools
 
         static void SettlementExclusions()
         {
-            exclusions.Add((new Vector2(CampFire.x, CampFire.z + 10f), 20f));
+            exclusions.Add((new Vector2(CampFire.x - 3f, CampFire.z + 3f), 14f));
             exclusions.Add((new Vector2(FordCenter.x, FordCenter.z), 26f));
             exclusions.Add((new Vector2(EmptyCamp.x, EmptyCamp.z), 15f));
             exclusions.Add((new Vector2(BrokenSite.x, BrokenSite.z), ChosenWall + 5f));
@@ -36,6 +36,7 @@ namespace WaterRoad.EditorTools
         {
             h = Flatten(h, x, z, FordCenter, 20f, 34f, -1f);
             h = Flatten(h, x, z, EmptyCamp, 10f, 20f, -1f);
+            h = Flatten(h, x, z, CampFire + new Vector3(-3f, 0, 3f), 9f, 17f, -1f);
         }
 
         /// <summary>Worn ground: the Ford's yard, and the foot of the Waking Camp's fire.</summary>
@@ -62,13 +63,20 @@ namespace WaterRoad.EditorTools
             camp.position = cf;
             var fire = Fire(camp, cf, true, "Camp Fire");
             AddWorldMarker(fire, "camp_fire", "the Waking Camp's fire", 6f);
-            // Driftwood lean-tos in a loose row above the bank path, open toward the fire and the water.
-            float[] lx = { -14f, -5f, 4f };
-            for (int i = 0; i < lx.Length; i++)
+            // Ruth's hut, behind the fire, its door toward the fire and the stone.
+            Vector3 hutAt = WorldLayout.OnBank(WorldLayout.CampX - 7f, 36f);
+            hutAt.y = terrain.SampleHeight(hutAt);
+            float toFire = Mathf.Atan2(cf.z - hutAt.z, cf.x - hutAt.x) * Mathf.Rad2Deg;   // polar angle, hut -> fire
+            var hut = ArtPiece(HutsFbx, HutArt[0], camp, "Ruth's Hut");
+            if (hut != null)
             {
-                Vector3 p = WorldLayout.OnBank(WorldLayout.CampX + lx[i], 34f + (i % 2) * 2.5f);
-                LeanToProp(terrain, camp, p, 180f + (i - 1) * 14f, wood, thatch, false);
+                // The Ford's huts face their centre with yaw = -(angle from centre) - 90; same here, from the fire.
+                hut.transform.SetPositionAndRotation(hutAt - Vector3.up * 0.05f, Quaternion.Euler(0, -(toFire + 180f) - 90f, 0));
+                hut.AddComponent<MeshCollider>().sharedMesh = hut.GetComponent<MeshFilter>().sharedMesh;
+                hut.isStatic = true;
+                exclusions.Add((new Vector2(hutAt.x, hutAt.z), 6f));
             }
+            else LeanToProp(terrain, camp, hutAt, 90f - toFire, wood, thatch, false);
             // Drift logs to sit on round the fire.
             for (int i = 0; i < 3; i++)
             {
@@ -76,10 +84,11 @@ namespace WaterRoad.EditorTools
                 var log = Part(camp, PrimitiveType.Cylinder, new Vector3(Mathf.Cos(a) * 3.2f, 0.22f, Mathf.Sin(a) * 3.2f), new Vector3(0.4f, 1.1f, 0.4f), Mat("Driftwood", Hex(0x9A9184), 0.05f));
                 log.transform.localRotation = Quaternion.Euler(90f, -a * Mathf.Rad2Deg, 0);
             }
-            // The greeter by the stone, and the dawn pile: folded cloth nobody has ever seen arrive.
-            Vector3 stone1 = MonolithSpot(0);
-            Person(terrain, root, "greeter_1", "Ruth", "Greeter", null, stone1 + new Vector3(-4.5f, 0, -3.5f), 225f, Hex(0xC9BFA8), Hex(0xB5AA92));
-            DawnPile(terrain, camp, stone1 + new Vector3(-6.2f, 0, -2.2f), cloth, 7);
+            // Ruth by her fire, facing where people wake; the dawn pile against the hut.
+            Vector3 ruth = cf + new Vector3(3.4f, 0, -1.2f);
+            float faceWake = Mathf.Atan2(StartSpot.x - ruth.x, StartSpot.z - ruth.z) * Mathf.Rad2Deg;
+            Person(terrain, root, "greeter_1", "Ruth", "Greeter", null, ruth, faceWake, Hex(0xC9BFA8), Hex(0xB5AA92));
+            DawnPile(terrain, camp, hutAt + new Vector3(4.2f, 0, -2.6f), cloth, 7);
 
             // ================= The Ford =================
             var ford = new GameObject("The Ford").transform;

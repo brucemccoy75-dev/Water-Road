@@ -13,6 +13,14 @@ namespace WaterRoad.EditorTools
             var bone = I("carved_bone", "Carved bone", ItemKind.Curious, EquipSlot.None, 0xDDD2B0,
                 "A wolf's thigh bone scratched all over with marks: lines, five dots, a wavy line through them. Someone did this with care.");
             bone.startsQuest = "bone";
+
+            // The welcome kit (GameServer.Opening.cs): what the stone gives on your first touch.
+            I("stone_compass", "Compass", ItemKind.Quest, EquipSlot.None, 0x8C8A82,
+                "A compass, of sorts: a smooth stone disc with a needle under something that isn't quite glass. It doesn't point north. It points where people are. With it you know where you are (your map and heading).");
+            I("discovery_book", "Discovery book", ItemKind.Quest, EquipSlot.None, 0x6B4A32,
+                "A plain book for discovery and research. Its pages fill with what you find, in a tongue you read easily. (L opens your Discovery Log.)");
+            I("sealed_note", "Sealed note", ItemKind.Quest, EquipSlot.None, 0xDDD2B0,
+                "A note folded small and sealed. Your name is on the outside. Use it to read it.");
             ItemsPlains();
         }
 

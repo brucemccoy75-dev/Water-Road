@@ -558,6 +558,7 @@ namespace WaterRoad.Server
             // The replies anyone can always give.
             PeopleOpen(s, t, text, options);
             if (t.role == "Waking") options.Add(("ask:calm", "Easy. You're all right. Breathe."));
+            else if (t.id == RuthId) RuthOptions(s, options);
             else
             {
                 options.Add(("ask:who", "Who are you?"));
@@ -591,6 +592,7 @@ namespace WaterRoad.Server
             if (TalkTrainer(s, t, option)) return;
             if (TalkChoiceMore(s, t, option)) return;
             if (PeopleChoice(s, t, option)) return;
+            if (RuthChoice(s, t, option)) return;
             TalkTo(s, t);
         }
 

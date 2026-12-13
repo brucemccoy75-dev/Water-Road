@@ -48,7 +48,7 @@
 .member-name { font-size: 16px; color: rgb(169, 224, 122); }
 
 /* ---- Target ---- */
-.target { position: absolute; top: 16px; left: 50%; width: 380px; translate: -190px 0; }
+.target { position: absolute; top: 74px; left: 50%; width: 380px; translate: -190px 0; }
 .target-name { font-size: 20px; -unity-text-align: middle-center; }
 .target-sub { font-size: 15px; color: rgb(222, 211, 188); -unity-text-align: middle-center; margin-top: 3px; }
 .cast { margin-top: 6px; }
@@ -65,6 +65,14 @@
 .pip.ally { background-color: rgb(169, 224, 122); }
 .pip.tgt { background-color: rgb(255, 210, 122); width: 10px; height: 10px; border-radius: 5px; translate: -5px -5px; }
 .compass { position: absolute; font-size: 15px; color: rgb(244, 234, 216); -unity-font-style: bold; }
+/* Compass strip: top centre, on with the welcome kit's compass */
+.compass-strip { position: absolute; top: 10px; left: 50%; width: 440px; height: 34px; translate: -220px 0; overflow: hidden; }
+.compass-head, .compass-tick { position: absolute; top: 6px; width: 40px; translate: -20px 0; -unity-text-align: middle-center; color: rgb(222, 211, 188); }
+.compass-head { font-size: 15px; -unity-font-style: bold; }
+.compass-head.cardinal { color: rgb(244, 234, 216); font-size: 17px; }
+.compass-tick { font-size: 11px; top: 9px; color: rgba(222, 211, 188, 0.5); }
+.compass-target { position: absolute; top: 24px; width: 10px; height: 10px; translate: -5px 0; rotate: 45deg; background-color: rgb(255, 210, 122); }
+.compass-target-text { position: absolute; top: 47px; left: 50%; width: 300px; translate: -150px 0; font-size: 14px; color: rgb(255, 210, 122); -unity-text-align: middle-center; }
 .clock { font-size: 15px; color: rgb(222, 211, 188); margin-top: 4px; }
 
 .tracker { position: absolute; right: 16px; top: 270px; width: 300px; }
@@ -127,7 +135,7 @@
 
 /* ---- Fonts (SIL OFL, Resources/Fonts) ---- */
 /* Body text inherits the font Hud.Modern sets on the root (a semibold system face; the variable Nunito file renders too thin). */
-.name, .sub, .num, .bar-text, .slot-face, .slot-name, .slot-key, .slot-cdtext, .target-name, .target-sub, .tab, .key, .compass,
+.name, .sub, .num, .bar-text, .slot-face, .slot-name, .slot-key, .slot-cdtext, .target-name, .target-sub, .tab, .key, .compass, .compass-head, .compass-tick, .compass-target-text,
 .clock, .tracker-head, .quest-title, .member-name, .plate-name, .plate-sub, .chip, .float, .help, .state, .portrait, .zone { -unity-font: resource("Fonts/BarlowCondensed-SemiBold"); }
 .zone-title, .zone { -unity-font: resource("Fonts/Cinzel"); }
 .sys, .sys .prompt-text, .msg.sys { -unity-font: resource("Fonts/ChakraPetch-Medium"); color: rgb(95, 242, 255); }

@@ -41,7 +41,7 @@ namespace WaterRoad.EditorTools
 
         public static Vector3 VillageCenter => new Vector3(WorldLayout.VillageX, 0, WorldLayout.RiverZ(WorldLayout.VillageX) + 62f);
         public static Vector3 MonolithSpot(int i) => WorldLayout.OnBank(WorldLayout.MonolithX[i], 30f);
-        public static Vector3 StartSpot => WorldLayout.OnBank(WorldLayout.StartX, 17f);
+        public static Vector3 StartSpot => WorldLayout.OnBank(WorldLayout.WakeX, 19f);
 
         [MenuItem("Water Road/Build World")]
         public static void Build()
