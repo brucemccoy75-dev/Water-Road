@@ -775,7 +775,7 @@ namespace WaterRoad.Server
 
         // ---- Testing ----
 
-        /// <summary>Dev: /dng [0-2 | hill | out | words | waves | cat | phase n | reset]</summary>
+        /// <summary>Dev: /dng [0-2 | hill | out | lab | ezra | words | forget | waves | cat | phase n | reset]</summary>
         bool DungeonCommand(Session s, string cmd, string[] p)
         {
             if (!devMode || cmd != "dng") return false;
@@ -792,6 +792,10 @@ namespace WaterRoad.Server
                 case "out":
                     m = WorldMarker.Find(DungeonLayout.HillLanding);
                     if (m != null) Teleport(s, m.transform.position + Vector3.up * 0.2f, 0);
+                    return true;
+                case "ezra":   // stand a few steps from where the cat sits
+                    m = WorldMarker.Find(DungeonLayout.CatSpot);
+                    if (m != null) Teleport(s, m.transform.position + Vector3.forward * 4f + Vector3.up * 0.2f, 180f);
                     return true;
                 case "lab":
                     m = WorldMarker.Find(DungeonLayout.LabInside);
@@ -827,7 +831,7 @@ namespace WaterRoad.Server
                     Tell(s, "The basement resets.");
                     return true;
             }
-            Tell(s, "/dng 0|1|2 (landings), hill, lab, words, forget, waves, cat, phase 2|3|4, reset");
+            Tell(s, "/dng 0|1|2 (landings), hill, lab, ezra, words, forget, waves, cat, phase 2|3|4, reset");
             return true;
         }
     }
