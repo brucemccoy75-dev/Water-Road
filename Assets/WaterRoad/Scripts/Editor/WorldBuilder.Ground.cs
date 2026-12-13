@@ -152,8 +152,9 @@ namespace WaterRoad.EditorTools
                         float mott = Noise(u, v, 1.2f, seed + 5);
                         Color col = px[i] * (0.86f + mott * 0.26f + (grit - 0.5f) * 0.22f);
                         float h = 0.12f + grit * 0.12f + mott * 0.08f;
-                        TileWorley(u, v, gc, seed + 6, out float c1, out float c2, out _);
-                        float crack = Mathf.Clamp01(1f - (c2 - c1) * (tile / gc) / 0.012f) * (Noise(u, v, 0.8f, seed + 7) > 0.5f ? 0.5f : 0f);
+                        float cu = u + (Noise(u, v, 0.5f, seed + 16) - 0.5f) * 0.9f / gc, cv = v + (Noise(u, v, 0.5f, seed + 17) - 0.5f) * 0.9f / gc;
+                        TileWorley(cu, cv, gc, seed + 6, out float c1, out float c2, out _);
+                        float crack = Mathf.Clamp01(1f - (c2 - c1) * (tile / gc) / 0.01f) * Mathf.Clamp01((Noise(u, v, 1.1f, seed + 7) - 0.66f) * 6f) * 0.3f;
                         col *= 1f - crack * 0.45f; h -= crack * 0.1f;
                         TileWorley(u, v, gp, seed + 8, out float p1, out _, out int pid);
                         float pr = 0.03f + CellHash(pid, seed + 9) * 0.025f;
@@ -432,7 +433,7 @@ namespace WaterRoad.EditorTools
 
         // ---- Grass and ground cover ----
 
-        enum Cover { Short, Lush, Tall, FlowerYellow, FlowerWhite, FlowerPurple, Reeds, Moss, Pebbles, Stone, Twigs }
+        enum Cover { Short, Lush, Tall, FlowerYellow, FlowerWhite, FlowerPurple, Reeds, Moss, Pebbles, Stone, Twigs, Turf }
 
         /// <summary>Plants the grass and ground cover as terrain details. Reads the finished paint map,
         /// so grass grows where the ground is grass and never on earth, paths, trails or rock.</summary>
@@ -454,6 +455,8 @@ namespace WaterRoad.EditorTools
                 Proto("Pebbles", PebbleMesh(7, 0.28f, 0.022f, 0.05f, 61), PropMat("Pebbles"), 0.7f, 1.4f),
                 Proto("Stone", PebbleMesh(1, 0f, 0.1f, 0.16f, 67), PropMat("Stone"), 0.7f, 1.8f),
                 Proto("Twigs", TwigMesh(71), PropMat("Twigs"), 0.8f, 1.3f),
+                // Short green turf for the Plains openings: ankle-high, keeps its own green (little gold drift).
+                Proto("Turf", ClumpMesh(11, 0.2f, 0.05f, 0.22f, 73, Color.white), TurfMat(), 0.8f, 1.3f),
             };
             td.detailPrototypes = protos.ToArray();
             td.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);
@@ -541,12 +544,12 @@ namespace WaterRoad.EditorTools
                     float opening = PlainsOpening(x, z);
                     drift = Mathf.Lerp(drift, driftPlains, plains) * (1f - opening);
                     float tall = hillView ? 0f : drift * grassy * allow * sun * 2.2f;
-                    shortG *= (1f - drift * 0.6f) * (1f - opening * 0.9f);
-                    lush += opening * allow * sun * 3.5f;
+                    shortG *= (1f - drift * 0.6f) * (1f - opening);
+                    float turf = opening * allow * sun * 7f;
                     // The grass line: lush on the forest floor, tall gold where the ground is grassy.
                     shortG *= 1f + fringe * 0.7f;
                     lush *= 1f + fringe * 0.7f;
-                    tall += hillView ? 0f : fringe * grassy * allow * sun * 1.2f;
+                    tall += hillView ? 0f : fringe * grassy * allow * sun * 1.2f * (1f - opening);
                     // Flowers in drifts, one colour per drift, mostly in glades and on the Plains.
                     float fl = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.68f, 0.82f, Mathf.PerlinNoise(x * 0.022f + 9f, z * 0.022f + 31f)));
                     float flowers = fl * allow * sun * (glade * 0.9f + grassy * 0.35f) * (1f + opening * 2f);
@@ -563,6 +566,9 @@ namespace WaterRoad.EditorTools
                     maps[(int)Cover.Tall][zi, xi] = c;
                     maps[(int)flower][zi, xi] = d;
                     maps[(int)Cover.Moss][zi, xi] = e;
+                    int tf = Round(turf * cellArea);
+                    maps[(int)Cover.Turf][zi, xi] = tf;
+                    planted += tf;
                     planted += a + b + c + d + e;
                 }
             }
@@ -581,7 +587,7 @@ namespace WaterRoad.EditorTools
             float plains = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.85f, 1f, Wilds.Openness(x, z)));
             if (plains <= 0f) return 0f;
             float n = Mathf.PerlinNoise(x * 0.022f + 140f, z * 0.022f + 60f) * 0.8f + Mathf.PerlinNoise(x * 0.09f + 7f, z * 0.09f + 3f) * 0.2f;
-            return plains * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.52f, 0.62f, n));
+            return plains * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.47f, 0.57f, n));
         }
 
         static bool GroundExcluded(float x, float z)
@@ -879,6 +885,15 @@ namespace WaterRoad.EditorTools
                 }
             }
             return b.Build("Twigs");
+        }
+
+        /// <summary>The Plains openings' turf: green root to fresh tip, only a touch of the gold drift.</summary>
+        static Material TurfMat()
+        {
+            Material m = GrassMat("Turf", 0x3E5A26, 0x8DB04E, 0xA9A55A, 0.1f, 0.2f);
+            m.SetFloat("_UseMacro", 0.25f);
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         /// <summary>Props use the Grass shader with white colours (the mesh carries them), no wind, no glow.</summary>
