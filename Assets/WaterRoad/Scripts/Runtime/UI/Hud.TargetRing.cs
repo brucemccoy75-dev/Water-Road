@@ -84,17 +84,26 @@ namespace WaterRoad
             foreach (LineRenderer r in ripples) r.enabled = on;
         }
 
-        static float BodyRadius(NetworkObject t)
+        static float MeshRadius(NetworkObject t, bool skinnedOnly)
         {
-            var cap = t.GetComponent<CapsuleCollider>();
-            float r = cap != null ? cap.radius * Mathf.Max(t.transform.lossyScale.x, t.transform.lossyScale.z) : 0f;
             bool any = false; Bounds b = default;
             foreach (Renderer rr in t.GetComponentsInChildren<Renderer>())
             {
                 if (!rr.enabled || rr is LineRenderer || rr is ParticleSystemRenderer || rr.GetComponent<TextMesh>() != null) continue;
+                if (skinnedOnly && !(rr is SkinnedMeshRenderer)) continue;
                 if (!any) { b = rr.bounds; any = true; } else b.Encapsulate(rr.bounds);
             }
-            if (any) r = Mathf.Max(r, Mathf.Max(b.extents.x, b.extents.z) * 0.8f);
+            return any ? Mathf.Max(b.extents.x, b.extents.z) * 0.8f : 0f;
+        }
+
+        static float BodyRadius(NetworkObject t)
+        {
+            var cap = t.GetComponent<CapsuleCollider>();
+            float body = cap != null ? cap.radius * Mathf.Max(t.transform.lossyScale.x, t.transform.lossyScale.z) : 0f;
+            // The body's own mesh, not what it holds: a bow or staff on a separate renderer would make the ring too big.
+            float r = MeshRadius(t, true);
+            if (r <= 0f) r = MeshRadius(t, false);
+            if (body > 0f) r = Mathf.Clamp(r, body, body * 2.5f);
             return Mathf.Clamp(r + 0.25f, 0.6f, 4f);
         }
 
