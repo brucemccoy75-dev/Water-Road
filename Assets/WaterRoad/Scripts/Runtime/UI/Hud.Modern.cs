@@ -420,22 +420,8 @@ namespace WaterRoad
             unitState.text = state;
             unitState.style.display = state.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
 
-            // Effects as chips with timers.
-            StatusEffects fx = me.Effects;
-            var list = fx != null ? fx.All().Where(e => e.Id != EffectIds.Readying).ToList() : new List<EffectState>();
-            while (effectsRow.childCount < list.Count) L(effectsRow, "chip");
-            for (int i = 0; i < effectsRow.childCount; i++)
-            {
-                var chip = (Label)effectsRow[i];
-                if (i >= list.Count) { chip.style.display = DisplayStyle.None; continue; }
-                EffectState e = list[i];
-                float left = fx.Remaining(e);
-                string time = left < 0 ? "" : left >= 60 ? $"  {Mathf.CeilToInt(left / 60f)}m" : $"  {Mathf.CeilToInt(left)}s";
-                string mag = e.Id == EffectIds.Rebirth ? $" -{e.Magnitude:P0}" : "";
-                chip.text = EffectIds.Name(e.Id) + mag + time;
-                chip.EnableInClassList("harm", EffectIds.IsHarmful(e.Id));
-                chip.style.display = DisplayStyle.Flex;
-            }
+            // Buffs and debuffs: tiles above the hotbar (Hud.Buffs.cs).
+            UpdateBuffs(me);
         }
 
         float nextPartyScan;

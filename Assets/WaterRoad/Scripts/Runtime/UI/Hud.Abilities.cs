@@ -120,7 +120,7 @@ namespace WaterRoad
         {
             // Walking away ends a conversation.
             if (IsOpen(Window.Dialog) && (me.transform.position - dialogOpenedAt).sqrMagnitude > 49f) Close(Window.Dialog);
-            if (!Modern) { DrawHotbar(me); DrawReadying(); }
+            if (!Modern) { DrawBuffs(me); DrawHotbar(me); DrawReadying(); }
             if (IsOpen(Window.Expertise)) DrawExpertise(me);
             DrawItems(me);
             if (IsOpen(Window.Dialog)) DrawDialog();

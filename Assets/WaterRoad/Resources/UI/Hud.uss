@@ -37,7 +37,13 @@
 .sub { font-size: 15px; color: rgb(222, 211, 188); }
 .state { font-size: 15px; color: rgb(222, 211, 188); -unity-font-style: italic; margin-top: 3px; }
 
-.effects { position: absolute; left: 16px; top: 128px; flex-direction: row; }
+.effects { position: absolute; bottom: 160px; left: 50%; translate: -50% 0; flex-direction: row; }
+.buff { width: 44px; height: 44px; margin: 0 3px 18px 3px; background-color: rgba(10, 8, 7, 0.85); border-radius: 7px; border-width: 2px; border-color: rgb(127, 217, 115); }
+.buff.harm { border-color: rgb(230, 85, 70); }
+.buff-icon { position: absolute; left: 1px; right: 1px; top: 1px; bottom: 1px; border-radius: 5px; -unity-background-scale-mode: scale-to-fit; display: none; }
+.buff-face { position: absolute; left: 0; right: 0; top: 0; bottom: 0; font-size: 17px; -unity-text-align: middle-center; -unity-font-style: bold; color: rgb(190, 242, 178); }
+.buff.harm .buff-face { color: rgb(255, 160, 150); }
+.buff-time { position: absolute; left: -8px; right: -8px; top: 44px; font-size: 14px; -unity-text-align: upper-center; color: rgb(244, 234, 216); }
 .chip { background-color: rgba(30, 52, 38, 0.8); border-radius: 6px; padding: 2px 7px; margin-right: 5px; font-size: 15px; color: rgb(244, 234, 216); }
 .chip.harm { background-color: rgba(96, 34, 26, 0.85); }
 
@@ -136,7 +142,7 @@
 /* ---- Fonts (SIL OFL, Resources/Fonts) ---- */
 /* Body text inherits the font Hud.Modern sets on the root (a semibold system face; the variable Nunito file renders too thin). */
 .name, .sub, .num, .bar-text, .slot-face, .slot-name, .slot-key, .slot-cdtext, .target-name, .target-sub, .tab, .key, .compass, .compass-head, .compass-tick, .compass-target-text,
-.clock, .tracker-head, .quest-title, .member-name, .plate-name, .plate-sub, .chip, .float, .help, .state, .portrait, .zone { -unity-font: resource("Fonts/BarlowCondensed-SemiBold"); }
+.clock, .tracker-head, .quest-title, .member-name, .plate-name, .plate-sub, .chip, .buff-time, .buff-face, .float, .help, .state, .portrait, .zone { -unity-font: resource("Fonts/BarlowCondensed-SemiBold"); }
 .zone-title, .zone { -unity-font: resource("Fonts/Cinzel"); }
 .sys, .sys .prompt-text, .msg.sys { -unity-font: resource("Fonts/ChakraPetch-Medium"); color: rgb(95, 242, 255); }
 

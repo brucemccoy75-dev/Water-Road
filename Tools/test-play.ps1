@@ -37,7 +37,7 @@ $tests = @{
     @('cora', 'cora:river515', 'Cora:stone_age',
       "waitintro; say /skills; view; say /tpm 1; wait 1; interact; wait 2; shot $logs\classes-stone.png; choose class:electronics; wait 2; say /skills; say /bag; view; say /level 4; wait 1; say /skills; view; window Expertise; wait 1; shot $logs\classes-skills.png; window Expertise; say /tp 484 500; wait 2; talk builder; wait 1; choose job:builder; wait 1; say /log; quit"),
     @('dex', 'dex:river516', 'Dex:modern',
-      "waitintro; wait 2; say /tpm 1; wait 1; interact; wait 2; choose class:building; wait 2; say /skills; view; hover hot2; wait 1; shot $logs\classes-tooltip.png; hover; hotbar 1 kick; wait 1; view; say /level 7; wait 1; say /skills; view; say /tp 322 486; wait 3; fightwith feral_boar 60 kick,taunt,brace,warcry,quick_wall,fortify; say /tp 934 463; wait 2; talk tinkerer; wait 1; choose job:tinkerer; wait 1; say /log; quit")
+      "waitintro; wait 2; say /tpm 1; wait 1; interact; wait 2; choose class:building; wait 2; say /skills; view; hover hot2; wait 1; shot $logs\classes-tooltip.png; hover; hotbar 1 kick; wait 1; view; say /level 7; wait 1; say /skills; view; use brace; wait 0.6; use warcry; wait 1; shot $logs\classes-buffs.png; say /tp 322 486; wait 3; fightwith feral_boar 60 kick,taunt,brace,warcry,quick_wall,fortify; say /tp 934 463; wait 2; talk tinkerer; wait 1; choose job:tinkerer; wait 1; say /log; quit")
   )
   'm6' = @(
     @('ash6', 'gina:river111', 'Hale:stone_age:building',

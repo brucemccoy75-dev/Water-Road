@@ -168,7 +168,6 @@ namespace WaterRoad
                 if (!Modern)
                 {
                     DrawVitals(me);
-                    DrawEffects(me);
                     DrawPrompt(me);
                     DrawChat();
                 }

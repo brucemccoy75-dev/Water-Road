@@ -45,6 +45,8 @@ outcomes (damage, XP, loot, death rolls) will be server-side, per the design doc
 - Maud and Tomas no longer train. Their old learning tasks are quests: "Hides for the Wall" and "Current in the Eels".
 - **Hotbar**: hover a slot for its tooltip (what it does, cost, readying, cooldown, range); drag a slot onto another
   to swap them, like the bag (Hud.Hotbar.cs, both HUDs). Test scripts: `hover hot1`..`hover hot6`.
+- **Buffs and debuffs** show as tiles above the hotbar (skill icon or two letters, time left, red edge if harmful,
+  tooltip on hover): Hud.Buffs.cs.
 - Dev: `/skills`, `/class building|electronics|none`. Test: `Tools\test-play.ps1 -Test classes`.
 
 ## Milestone 3: the valley, monoliths and death (first playable loop)
