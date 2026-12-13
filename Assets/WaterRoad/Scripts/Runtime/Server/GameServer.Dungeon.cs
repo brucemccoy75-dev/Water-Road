@@ -186,7 +186,7 @@ namespace WaterRoad.Server
             if (t >= st.nextBook)
             {
                 st.nextBook = t + 8f;
-                Session who = HatedPlayers(l).OrderBy(_ => Random.value).FirstOrDefault();
+                Session who = HatedPlayers(l).Where(o => Combatant.Sees(l.Combatant, CombatantOf(o))).OrderBy(_ => Random.value).FirstOrDefault();
                 if (who != null)
                 {
                     int dmg = Roll(l, 1.0f);
@@ -510,6 +510,7 @@ namespace WaterRoad.Server
         void Bolt(Npc e)
         {
             Session who = HatedPlayers(e).Where(o => (o.Player.transform.position - e.transform.position).sqrMagnitude < 30f * 30f)
+                .Where(o => Combatant.Sees(e.Combatant, CombatantOf(o)))
                 .OrderBy(_ => Random.value).FirstOrDefault();
             if (who == null) return;
             Combatant me = e.Combatant, them = CombatantOf(who);

@@ -4,7 +4,8 @@
 # Each bot logs in (making its account and character if needed) and runs a BotScript
 # (see Assets/WaterRoad/Scripts/Runtime/BotScript.cs). The server's [WaterRoad] lines and
 # the bots' own lines are printed at the end; screenshots land in Builds\Logs.
-param([string]$Test = 'm3', [switch]$Keep, [int]$Width = 960, [int]$Height = 540, [int]$QuitAfter = 240, [int]$Port = 7771)
+param([string]$Test = 'm3', [switch]$Keep, [int]$Width = 960, [int]$Height = 540, [int]$QuitAfter = 240, [int]$Port = 7771, [string]$Builds = '')
+# -Builds Test runs Builds\ServerTest and Builds\ClientTest (WaterRoadBuilds.BuildAllTest) instead of the launcher's builds.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $logs = Join-Path $root 'Builds\Logs'
@@ -70,6 +71,10 @@ $tests = @{
     ,@('wick', 'wick:river414', 'Wick:modern:electronics',
       "waitintro; say /level 10; say /god; say /dng hill; wait 4; face 180; shot $logs\dungeon-hill.png; interact; wait 4; shot $logs\dungeon-cellars.png; cam 0 9 16; wait 1; shot $logs\dungeon-cellars-cam.png; cam off; say /npcs; fight bone_minion 70; say /bag; say /dng 1; wait 4; shot $logs\dungeon-stacks.png; say /npcs; fight bone_reader 70; say /dng lab; wait 3; shot $logs\dungeon-lab.png; interact; wait 1; choose dng:leave; wait 3; interact; wait 1; shot $logs\dungeon-door.png; choose dng:openup; wait 2; say /dng words; interact; wait 1; choose dng:openup; wait 3; say /where; say /dng 2; wait 4; shot $logs\dungeon-basement.png; say /dng ezra; wait 2; say /dng cat; wait 6; say /npcs; cam 60 4 20; wait 1; shot $logs\dungeon-cat.png; cam off; interact; wait 1; shot $logs\dungeon-cat-talk.png; choose ezra:pet; wait 3; choose bye; cam 60 7 10; wait 0.5; shot $logs\dungeon-ezra-robe.png; say /dng phase 2; wait 4; cam 60 10 12; wait 0.5; shot $logs\dungeon-golem.png; say /dng phase 3; wait 4; cam 60 7 10; wait 0.5; shot $logs\dungeon-robe-magic.png; say /dng phase 4; wait 5; cam 60 6 10; wait 0.5; shot $logs\dungeon-woman.png; cam off; interact; wait 1; shot $logs\dungeon-offer.png; choose ezra:ask:pain; wait 1; choose ezra:take:pain; wait 2; say /bag; say /log; quit")
   )
+  'plates' = @(
+    ,@('lin', 'lin:river717', 'Lin:modern:electronics',
+      "waitintro; say /level 10; say /god; say /dng 0; wait 4; say /despawn 40; wait 1; say /spawnhidden bone_archer 8; wait 2; untarget; wait 1; plates; shot $logs\plates-hidden.png; target bone_archer; wait 1; say /sees; plates; shot $logs\plates-hidden-targeted.png; use spark; wait 1.5; chat 4; say /god; wait 10; client; chat 8; say /god; untarget; say /dng 1; wait 4; say /despawn 40; wait 1; say /spawnhidden bone_mage 8; wait 2; plates; shot $logs\plates-hidden2.png; target bone_mage; wait 1; say /sees; use spark; wait 1.5; chat 3; untarget; say /tp 330 470; wait 4; say /despawn 30; wait 1; say /spawn feral_boar 3; wait 2; target feral_boar; wait 1; say /sees; use spark; wait 2; chat 3; attack; wait 4; plates; cam 120 5 30; wait 1; shot $logs\plates-ring.png; cam off; quit")
+  )
   'opening' = @(
     ,@('rue', 'rue:river131', 'Rue:modern:building',
       "waitintro; wait 2; shot $logs\opening-wake.png; cam 0 9 18; wait 1; shot $logs\opening-camp.png; cam off; log; talk greeter_1; wait 2; shot $logs\opening-ruth.png; choose ruth:who; wait 1; choose back; choose ruth:where; wait 1; choose back; choose ruth:cross; wait 1; shot $logs\opening-cult.png; choose back; choose ruth:new; wait 1; choose back; choose ruth:death; wait 1; choose back; choose q:where; wait 2; shot $logs\opening-wayon.png; choose bye; log; say /tpm 1; wait 1; interact; wait 2; say /bag; log; useitem sealed_note; wait 1; shot $logs\opening-note.png; useitem sealed_note; useitem discovery_book; useitem stone_compass; equip cloth_shirt; equip cloth_pants; equip cloth_wraps; equip sharpened_stick; say /gear; say /tp 322 486; wait 3; fight feral_boar 70; say /give boar_hide 3; wait 2; log; shot $logs\opening-compass.png; say /tp 486 484; wait 4; log; quit")
@@ -102,12 +107,12 @@ $tests = @{
 
 $bots = $tests[$Test]
 if (-not $bots) { throw "no test named $Test" }
-$server = Start-Process (Join-Path $root 'Builds\Server\WaterRoadServer.exe') -PassThru -WindowStyle Hidden `
+$server = Start-Process (Join-Path $root "Builds\Server$Builds\WaterRoadServer.exe") -PassThru -WindowStyle Hidden `
     -ArgumentList @('-batchmode', '-nographics', '-dev', '-port', "$Port", "-db=$db", '-logFile', "$logs\$Test-server.log")
 Start-Sleep 4
 $procs = @()
 foreach ($b in $bots) {
-  $procs += Start-Process (Join-Path $root 'Builds\Client\WaterRoad.exe') -PassThru -ArgumentList @(
+  $procs += Start-Process (Join-Path $root "Builds\Client$Builds\WaterRoad.exe") -PassThru -ArgumentList @(
     '-screen-fullscreen', '0', '-screen-width', "$Width", '-screen-height', "$Height", '-connect', '127.0.0.1', '-port', "$Port",
     '-login', $b[1], '-character', $b[2], '-script', "`"$($b[3])`"", '-quitafter', "$QuitAfter", '-logFile', "$logs\$Test-$($b[0]).log")
   Start-Sleep 1

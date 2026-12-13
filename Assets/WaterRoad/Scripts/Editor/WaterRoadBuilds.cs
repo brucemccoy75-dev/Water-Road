@@ -28,6 +28,15 @@ namespace WaterRoad.EditorTools
             if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
         }
 
+        /// <summary>Test builds beside the real ones (Builds/ServerTest, Builds/ClientTest), so a test never
+        /// overwrites the builds the launcher plays. Tools/test-play.ps1 -Builds Test runs them.</summary>
+        public static void BuildAllTest()
+        {
+            bool ok = Build("Builds/ServerTest/WaterRoadServer.exe", StandaloneBuildSubtarget.Server)
+                && Build("Builds/ClientTest/WaterRoad.exe", StandaloneBuildSubtarget.Player);
+            if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
+        }
+
         static bool Build(string exe, StandaloneBuildSubtarget subtarget)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(exe));

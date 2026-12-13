@@ -22,6 +22,7 @@ namespace WaterRoad.Server
             "/summon - pull your group to you;  /healgroup - heal your group",
             "/spawn enemy [level];  /npcs;  /level n;  /xp n;  /give item [n]",
             "/tp x z;  /tpto name;  /tpm n;  /heal;  /hurt n;  /die;  /dawn",
+            "/spawnhidden enemy [level] - spawn one out of your sight behind a wall, rooted 40 s;  /sees - line of sight to your target",
         };
 
         bool DevCommand(Session s, string cmd, string[] p)
@@ -47,6 +48,26 @@ namespace WaterRoad.Server
                 case "devhelp":
                     foreach (string line in DevHelp) Tell(s, line);
                     return true;
+                case "spawnhidden":
+                {
+                    Data.EnemyDef def = p.Length > 1 ? data.Enemy(p[1]) : null;
+                    if (def == null) { Tell(s, "Spawn what?"); return true; }
+                    int lv = p.Length > 2 && int.TryParse(p[2], out int l) ? l : 1;
+                    if (!HiddenSpot(s, out Vector3 at)) { Tell(s, "No hidden spot near you."); Log($"spawnhidden: no spot near {s.Name}"); return true; }
+                    Npc n = SpawnNpc(def, lv, at, null, null);
+                    if (n != null && n.Fx != null) n.Fx.Add(Combat.EffectIds.Root, 1f, 40f);
+                    Log($"spawnhidden {def.id} L{lv} {Vector3.Distance(at, me):F1} m from {s.Name}, out of sight");
+                    return true;
+                }
+                case "sees":
+                {
+                    Combat.Combatant mine = CombatantOf(s), t = mine != null ? mine.TargetCombatant : null;
+                    string line = t == null ? "sees: no target" : $"sees {t.DisplayName} at {Vector3.Distance(t.transform.position, me):F1} m: {Combat.Combatant.Sees(mine, t)} (they see you: {Combat.Combatant.Sees(t, mine)})";
+                    if (t != null) line += "; blocked by " + DevBlocker(mine.transform.position + Vector3.up * 1.5f, t.transform.position + Vector3.up * 0.8f)
+                        + " / " + DevBlocker(mine.transform.position + Vector3.up * 1.5f, t.transform.position + Vector3.up * 1.6f);
+                    Log(line); Tell(s, line);
+                    return true;
+                }
                 case "god":
                     s.Vitals.God = !s.Vitals.God;
                     Tell(s, s.Vitals.God ? "God mode on: nothing hurts you." : "God mode off.");
@@ -124,6 +145,51 @@ namespace WaterRoad.Server
                 networkManager.ServerManager.Despawn(n.gameObject);
             }
             return list.Count;
+        }
+
+        /// <summary>Dev: a NavMesh point 6-22 m away, on your floor, that neither your eyes nor a third-person camera behind you can see.</summary>
+        bool HiddenSpot(Session s, out Vector3 at)
+        {
+            Transform t = s.Player.transform;
+            Vector3 me = t.position;
+            Vector3[] eyes = { me + Vector3.up * 1.5f, me + Vector3.up * 3.5f, me - t.forward * 4f + Vector3.up * 2.5f };
+            for (int tries = 0; tries < 2000; tries++)
+            {
+                float a = Random.value * Mathf.PI * 2f, d = Random.Range(6f, 22f);
+                Vector3 c = me + new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d);
+                if (!UnityEngine.AI.NavMesh.SamplePosition(c, out var hit, 1.5f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                if (Mathf.Abs(hit.position.y - me.y) > 1.2f) continue;
+                bool seen = false;
+                foreach (Vector3 e in eyes)
+                    foreach (float up in new[] { 0.8f, 1.6f, 2.4f })
+                        if (DevClear(e, hit.position + Vector3.up * up)) { seen = true; break; }
+                if (seen) continue;
+                var path = new UnityEngine.AI.NavMeshPath();
+                if (!UnityEngine.AI.NavMesh.CalculatePath(me, hit.position, UnityEngine.AI.NavMesh.AllAreas, path) || path.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) continue;
+                at = hit.position;
+                return true;
+            }
+            at = me;
+            return false;
+        }
+
+        static string DevBlocker(Vector3 from, Vector3 to)
+        {
+            RaycastHit best = default; bool any = false;
+            foreach (RaycastHit h in Physics.RaycastAll(from, to - from, Vector3.Distance(from, to), ~0, QueryTriggerInteraction.Ignore))
+                if (h.collider.GetComponentInParent<Combat.Combatant>() == null && h.collider.GetComponent<Combat.SightThrough>() == null && (!any || h.distance < best.distance)) { best = h; any = true; }
+            if (!any) return "nothing";
+            Collider c = best.collider; Transform tr = c.transform;
+            string path = tr.name; for (Transform u = tr.parent; u != null && path.Length < 90; u = u.parent) path = u.name + "/" + path;
+            var r = c.GetComponent<Renderer>();
+            return $"{path} [{c.GetType().Name} {c.bounds.size.x:F1}x{c.bounds.size.y:F1}x{c.bounds.size.z:F1}{(r == null ? ", no renderer" : r.enabled ? "" : ", hidden")}] at {best.distance:F1} m";
+        }
+
+        static bool DevClear(Vector3 from, Vector3 to)
+        {
+            foreach (RaycastHit h in Physics.RaycastAll(from, to - from, Vector3.Distance(from, to), ~0, QueryTriggerInteraction.Ignore))
+                if (h.collider.GetComponentInParent<Combat.Combatant>() == null && h.collider.GetComponent<Combat.SightThrough>() == null) return false;
+            return true;
         }
     }
 }
