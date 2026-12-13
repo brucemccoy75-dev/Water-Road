@@ -75,7 +75,7 @@ namespace WaterRoad.Server
             {
                 if (s.Character == null || s.Vitals.Dead.Value) continue;
                 Vector3 p = s.Player.transform.position;
-                foreach (var c in Curios)
+                foreach (var c in AllCurios)
                 {
                     if (Flag(s, "seen:" + c.id) != null) continue;
                     WorldMarker m = WorldMarker.Find(c.id);
@@ -92,7 +92,7 @@ namespace WaterRoad.Server
 
         void FillViewCurios(Session s, PlayerView v)
         {
-            foreach (var c in Curios)
+            foreach (var c in AllCurios)
                 if (Flag(s, "seen:" + c.id) != null)
                     v.log.Add(new PlayerView.LogEntry { id = c.id, kind = "place", title = c.title, source = "Place", text = c.log, done = true });
         }

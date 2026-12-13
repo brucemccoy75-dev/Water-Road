@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 1
   itemLevel: 7
   boss: 0
+  ultra: 0
   crafted: 0
   description: 'The Stair Keeper''s weapon: a long iron hook for dragging things
     up from below. Whatever it dragged, it did not use the stairs.'

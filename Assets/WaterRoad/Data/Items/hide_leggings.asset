@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 3
   boss: 0
+  ultra: 0
   crafted: 1
   description: Boar hide, a bit stiff.
   damageMin: 0

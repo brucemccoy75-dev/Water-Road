@@ -102,6 +102,7 @@ namespace WaterRoad.Server
             if (t == null || !t.Alive) { Tell(s, "You need a target first (Tab or click one).", ChatKind.Combat); return; }
             if (t.IsPlayer) { Tell(s, "Water Road is no place for fighting each other.", ChatKind.Combat); return; }
             if (t.Npc != null && t.Npc.Def != null && t.Npc.Def.disposition == Disposition.Friendly) { Tell(s, "They mean you no harm.", ChatKind.Combat); return; }
+            if (t.Npc != null && NpcTalk.Talks(t.Npc)) { Tell(s, "Not like that. Try talking (E).", ChatKind.Combat); return; }
             if (s.Vitals.Sitting.Value) s.Vitals.SetSitting(false);
             me.Engage(t);
         }

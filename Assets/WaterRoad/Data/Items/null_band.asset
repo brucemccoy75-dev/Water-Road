@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 1
   itemLevel: 12
   boss: 1
+  ultra: 0
   crafted: 0
   description: A ring of no metal you know. Your pulse is quieter with it on.
   damageMin: 0

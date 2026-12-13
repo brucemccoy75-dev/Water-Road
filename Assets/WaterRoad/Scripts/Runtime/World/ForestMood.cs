@@ -41,8 +41,10 @@ namespace WaterRoad.World
             float k = 1f - Mathf.Exp(-Time.deltaTime * 1.2f);
             Canopy = Mathf.Lerp(Canopy, canopy, k);
             Clearing = Mathf.Lerp(Clearing, glade, k);
-            if (canopyVolume != null) canopyVolume.weight = Canopy;
-            if (clearingVolume != null) clearingVolume.weight = Clearing;
+            // Under the hill there is no canopy and no glade (off the map, Wilds still reads a canopy there).
+            float open = 1f - DungeonMood.Below;
+            if (canopyVolume != null) canopyVolume.weight = Canopy * open;
+            if (clearingVolume != null) clearingVolume.weight = Clearing * open;
 
             if (mist != null)
             {

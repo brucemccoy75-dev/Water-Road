@@ -52,7 +52,7 @@ namespace WaterRoad
         static GUIStyle Left(ItemDef d)
         {
             var st = new GUIStyle(UI.skin.button) { alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Clip };
-            if (d != null && d.rare) st.normal.textColor = new Color(0.37f, 0.89f, 0.88f);
+            if (d != null && d.rare) st.normal.textColor = d.ultra ? new Color(1f, 0.6f, 0.24f) : new Color(0.37f, 0.89f, 0.88f);
             return st;
         }
 

@@ -122,6 +122,10 @@ namespace WaterRoad.World
             var vel = ps.velocityOverLifetime;
             vel.enabled = true;
             vel.space = ParticleSystemSimulationSpace.Local;
+            // All three orbital curves in the same mode, or the player logs "Particle Orbital Velocity
+            // curves must all be in the same mode" every frame (tens of thousands of lines a test).
+            vel.orbitalX = new ParticleSystem.MinMaxCurve(0f, 0f);
+            vel.orbitalY = new ParticleSystem.MinMaxCurve(0f, 0f);
             vel.orbitalZ = new ParticleSystem.MinMaxCurve(0.35f, 0.6f);   // a slow swirl round the stone
             vel.x = new ParticleSystem.MinMaxCurve(0f, 0f);
             vel.y = new ParticleSystem.MinMaxCurve(0f, 0f);

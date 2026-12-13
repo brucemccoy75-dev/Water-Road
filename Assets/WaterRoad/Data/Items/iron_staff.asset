@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 5
   boss: 0
+  ultra: 0
   crafted: 0
   description: A length of dark iron, warm at one end. The adepts carry them and
     rarely seem to need them.

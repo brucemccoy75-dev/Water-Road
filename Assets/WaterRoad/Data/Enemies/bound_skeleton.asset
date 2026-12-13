@@ -53,5 +53,8 @@ MonoBehaviour:
     min: 1
     max: 1
     minLevel: 0
+  model: 
+  talkForms: 
+  risesFromFloor: 0
   considerText: It walks a step behind one of the Reborn, the way a dog does. When
     its master looks at you, so does it.

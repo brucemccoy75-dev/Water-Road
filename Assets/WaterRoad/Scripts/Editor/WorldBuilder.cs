@@ -109,6 +109,9 @@ namespace WaterRoad.EditorTools
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
+            // After the town (BuildSetPieces/Wilds) so the hill door can find "Reborn Stair Door".
+            BuildDungeon(terrain);
+
             BakeNavMesh();
 
             EditorSceneManager.SaveScene(scene, ScenePath);

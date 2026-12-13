@@ -32,6 +32,8 @@ Shader "WaterRoad/Stylized"
     CBUFFER_END
 
     TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+    // Extra ambient, linear, set globally by DungeonMood under the hill (zero everywhere else).
+    half3 _WRAmbientAdd;
 
     // Wind: a slow lean plus a quicker flutter, phase from where the object stands.
     float3 Sway(float3 posOS, float3 posWS)
@@ -120,7 +122,7 @@ Shader "WaterRoad/Stylized"
                 #endif
 
                 // Ambient from the sky's gradient (spherical harmonics).
-                half3 color = SampleSH(n) * albedo.rgb * ao;
+                half3 color = (SampleSH(n) + _WRAmbientAdd) * albedo.rgb * ao;
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(v.world), v.world, half4(1, 1, 1, 1));   // with the cloud-shadow cookie
                 half ndl = saturate(dot(n, sun.direction));

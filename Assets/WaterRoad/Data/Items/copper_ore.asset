@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 0
   boss: 0
+  ultra: 0
   crafted: 0
   description: Green-streaked ore from the mountain foot.
   damageMin: 0

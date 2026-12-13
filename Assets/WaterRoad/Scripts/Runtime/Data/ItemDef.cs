@@ -23,6 +23,7 @@ namespace WaterRoad.Data
         public bool rare;
         public int itemLevel;             // where a player can first get it; the budget (Balance) is set by this
         public bool boss;                 // a boss's drop: rare budget x1.3 instead of x1.25
+        public bool ultra;                // ultra rare (always also rare): budget x1.5 and 2 more stat points
         public bool crafted;              // made by a recipe (set by Build Game Data)
         [TextArea] public string description;
 

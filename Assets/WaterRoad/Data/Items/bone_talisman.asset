@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 3
   boss: 0
+  ultra: 0
   crafted: 0
   description: A carved knuckle bone on sinew.
   damageMin: 0

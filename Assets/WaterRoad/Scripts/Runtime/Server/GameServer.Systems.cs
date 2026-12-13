@@ -37,6 +37,7 @@ namespace WaterRoad.Server
             DawnTick();
             StoryTick();
             GregTick();
+            DungeonTick();
             ChosenTick();
             CompassTick();
             CurioTick();
@@ -53,6 +54,7 @@ namespace WaterRoad.Server
         {
             if (target is Talker t) InteractTalk(s, t);
             else if (target is GatherNode n) Gather(s, n);
+            else if (UseStairs(s, target) || TalkToNpc(s, target)) { }
             else InteractMore(s, target);
         }
 
@@ -60,6 +62,7 @@ namespace WaterRoad.Server
         {
             if (DevCommand(s, cmd, p)) return true;
             if (GregCommand(s, cmd)) return true;
+            if (DungeonCommand(s, cmd, p)) return true;
             if (CombatCommand(s, cmd, p)) return true;
             if (AbilityCommand(s, cmd, p)) return true;
             if (ItemCommand(s, cmd, p)) return true;
@@ -71,6 +74,7 @@ namespace WaterRoad.Server
         {
             RollLoot(owner, members, npc);
             StoryOnKill(owner, members, npc);
+            DungeonOnKill(owner, members, npc);
         }
 
         partial void OnLevelSystems(Session s) => SendState(s);

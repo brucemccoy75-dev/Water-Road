@@ -72,7 +72,9 @@ namespace WaterRoad
 
         void TakePortrait()
         {
-            Talker t = Talker.Find(dialogTalker);
+            // A talker in the world, or a fighter you can talk to (Ezra: "npc:ezra"), which is no Talker.
+            Component t = Talker.Find(dialogTalker);
+            if (t == null) t = Interactables.Find(dialogTalker) as NpcTalk;
             if (t == null) return;
             if (talkPortrait == null) { talkPortrait = new RenderTexture(320, 320, 16) { name = "Portrait", antiAliasing = 4 }; }
             if (portraitCam == null)

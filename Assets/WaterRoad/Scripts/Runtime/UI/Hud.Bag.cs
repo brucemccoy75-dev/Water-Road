@@ -212,7 +212,8 @@ namespace WaterRoad
             {
                 Rect inner = new Rect(at.x + 2, at.y + 2, at.width - 4, at.height - 4);
                 Pic(inner, icon, alpha);
-                if (d.rare) Fill(new Rect(inner.x, inner.y, inner.width, 2), new Color(0.37f, 0.95f, 1f, alpha));
+                if (d.ultra) UltraFrame(inner, alpha);
+                else if (d.rare) Fill(new Rect(inner.x, inner.y, inner.width, 2), RareColour(d, alpha));
                 if (count > 1)
                 {
                     var n = new GUIStyle(UI.skin.label) { fontSize = 14, fontStyle = FontStyle.Bold, alignment = TextAnchor.LowerRight };
@@ -226,7 +227,8 @@ namespace WaterRoad
             Color col = d.color; col.a = 0.62f * alpha;
             Fill(new Rect(at.x + 3, at.y + 3, at.width - 6, at.height - 6), col);
             Fill(new Rect(at.x + 3, at.yMax - 3 - (at.height - 6) * 0.45f, at.width - 6, (at.height - 6) * 0.45f), new Color(0f, 0f, 0f, 0.28f * alpha));
-            if (d.rare) { Fill(new Rect(at.x + 3, at.y + 3, at.width - 6, 2), new Color(0.37f, 0.95f, 1f, alpha)); }
+            if (d.ultra) UltraFrame(new Rect(at.x + 3, at.y + 3, at.width - 6, at.height - 6), alpha);
+            else if (d.rare) { Fill(new Rect(at.x + 3, at.y + 3, at.width - 6, 2), RareColour(d, alpha)); }
             bool roomy = at.width >= 58;
             var big = new GUIStyle(UI.skin.label) { fontSize = Mathf.RoundToInt(at.width * (roomy ? 0.3f : 0.36f)), fontStyle = FontStyle.Bold, alignment = roomy ? TextAnchor.UpperCenter : TextAnchor.MiddleCenter };
             big.normal.textColor = new Color(1f, 0.97f, 0.9f, alpha);
@@ -281,12 +283,25 @@ namespace WaterRoad
         static string Signed(float n, string unit) => $"<color={(n > 0 ? "#A9E07A" : "#FF8370")}>{(n > 0 ? "+" : "")}{n:0.#} {unit}</color>";
 
         /// <summary>Everything about an item, for the tooltip: what it is, its numbers, how it compares with what is worn, how to use it.</summary>
+        /// <summary>Rares glow cyan; ultra rares burn orange.</summary>
+        const string UltraHex = "#FF9A3C";
+        /// <summary>An ultra rare's tile: an orange frame all round, with a heavier bar along the top.</summary>
+        static void UltraFrame(Rect r, float alpha)
+        {
+            Color c = new Color(1f, 0.6f, 0.24f, alpha);
+            Fill(new Rect(r.x, r.y, r.width, 3), c);
+            Fill(new Rect(r.x, r.yMax - 2, r.width, 2), c);
+            Fill(new Rect(r.x, r.y, 2, r.height), c);
+            Fill(new Rect(r.xMax - 2, r.y, 2, r.height), c);
+        }
+        static Color RareColour(ItemDef d, float alpha) => d.ultra ? new Color(1f, 0.6f, 0.24f, alpha) : new Color(0.37f, 0.95f, 1f, alpha);
+
         string TooltipText(PlayerView v, GameData gd, Cell c)
         {
             ItemDef d = c.def;
             var sb = new StringBuilder();
-            sb.Append($"<size=18><b><color={(d.rare ? "#5FF2FF" : "#FFD27A")}>{d.displayName}</color></b></size>{(c.count > 1 ? $"  x{c.count}" : "")}\n");
-            sb.Append($"<size=13><color=#D8CCB4>{KindLine(d)}{(d.rare ? "  ·  <color=#5FF2FF>rare</color>" : "")}</color></size>\n");
+            sb.Append($"<size=18><b><color={(d.ultra ? UltraHex : d.rare ? "#5FF2FF" : "#FFD27A")}>{d.displayName}</color></b></size>{(c.count > 1 ? $"  x{c.count}" : "")}\n");
+            sb.Append($"<size=13><color=#D8CCB4>{KindLine(d)}{(d.ultra ? $"  ·  <color={UltraHex}>ultra rare</color>" : d.rare ? "  ·  <color=#5FF2FF>rare</color>" : "")}</color></size>\n");
             if (d.damageMax > 0)
             {
                 string type = d.damageType == DamageType.Physical ? "" : d.damageType.ToString().ToLower() + " ";
@@ -348,7 +363,7 @@ namespace WaterRoad
             if (x + w > SW - 6f) x = mouse.x - w - 12f;
             if (y + h > SH - 6f) y = Mathf.Max(6f, SH - 6f - h);
             Rect box = new Rect(x, y, w, h);
-            Fill(box, c.def.rare ? new Color(0.37f, 0.95f, 1f, 0.7f) : new Color(1f, 0.82f, 0.48f, 0.55f));
+            Fill(box, c.def.rare ? RareColour(c.def, 0.7f) : new Color(1f, 0.82f, 0.48f, 0.55f));
             Fill(new Rect(box.x + 1, box.y + 1, box.width - 2, box.height - 2), new Color(0.07f, 0.055f, 0.05f, 1f));
             if (icon != null) Pic(new Rect(box.xMax - 74f, box.y + 10, 64f, 64f), icon, 1f);
             UI.Label(new Rect(box.x + 12, box.y + 10, w - 24f - pad, h - 20f), text, st);

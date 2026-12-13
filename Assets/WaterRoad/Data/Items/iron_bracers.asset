@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 5
   boss: 0
+  ultra: 0
   crafted: 0
   description: Two cuffs of dark iron, each one piece. Warm when you put them on,
     and they stay warm.

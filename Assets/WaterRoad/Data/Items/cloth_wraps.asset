@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 1
   boss: 0
+  ultra: 0
   crafted: 0
   description: Strips of cloth to bind round your feet. Better than the stones.
   damageMin: 0
