@@ -84,6 +84,35 @@ namespace WaterRoad.Combat
 
         public bool InReach(Combatant other, float range) => DistanceTo(other) <= range;
 
+        static readonly RaycastHit[] sightHits = new RaycastHit[24];
+
+        /// <summary>
+        /// Line of sight for spells and ranged attacks: walls, buildings, rocks, trees and terrain block it;
+        /// people and creatures don't. Eye to the target's chest or head, so a low wall doesn't block a plain view.
+        /// </summary>
+        public static bool Sees(Combatant a, Combatant b)
+        {
+            if (a == null || b == null) return false;
+            Vector3 eye = a.transform.position + Vector3.up * 1.5f;
+            Vector3 bp = b.transform.position;
+            return Clear(eye, bp + Vector3.up * 0.8f) || Clear(eye, bp + Vector3.up * 1.6f);
+        }
+
+        static bool Clear(Vector3 from, Vector3 to)
+        {
+            Vector3 d = to - from;
+            float len = d.magnitude;
+            if (len < 0.05f) return true;
+            int n = Physics.RaycastNonAlloc(from, d / len, sightHits, len, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                Collider c = sightHits[i].collider;
+                if (c == null || c.GetComponentInParent<Combatant>() != null) continue;
+                return false;
+            }
+            return true;
+        }
+
         /// <summary>Is either side inside a monolith safe zone (no attacks into or out of it)?</summary>
         public static bool SafeBetween(Combatant a, Combatant b) =>
             (a.IsPlayer && Monolith.InSafeZone(a.transform.position)) || (b.IsPlayer && Monolith.InSafeZone(b.transform.position));
@@ -117,6 +146,15 @@ namespace WaterRoad.Combat
                 {
                     lastOutOfRangeWarn = Time.time;
                     CombatEvents.Tell?.Invoke(this, "Your target is out of reach.");
+                }
+                return;
+            }
+            if (Gear.Ranged && !Sees(this, t))
+            {
+                if (IsPlayer && Time.time - lastOutOfRangeWarn > 3f)
+                {
+                    lastOutOfRangeWarn = Time.time;
+                    CombatEvents.Tell?.Invoke(this, "You can't see your target.");
                 }
                 return;
             }

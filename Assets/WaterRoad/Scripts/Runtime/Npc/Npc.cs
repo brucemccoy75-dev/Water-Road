@@ -387,7 +387,8 @@ namespace WaterRoad
             // Leash: dragged too far from home, or no progress for too long.
             if ((transform.position - Home).magnitude > LeashDistance) { ResetCamp("leashed"); return; }
             float reach = Combatant.Gear.Range;
-            bool inReach = Combatant.InReach(target, reach);
+            // Shooters and casters need a clear line too: behind a wall they close in instead.
+            bool inReach = Combatant.InReach(target, reach) && (!Combatant.Gear.Ranged || Combatant.Sees(Combatant, target));
             if (inReach) lastProgress = Time.time;
             if (Time.time - lastProgress > LeashSeconds) { ResetCamp("gave up"); return; }
 
@@ -456,7 +457,7 @@ namespace WaterRoad
                     Combatant.Gear.Range = 2.6f;   // cornered: melee
                 }
                 else Combatant.Gear.Range = Def.rangedRange + 5f;
-                if (d > Def.rangedRange) agent.SetDestination(tp);
+                if (d > Def.rangedRange || !inReach) agent.SetDestination(tp);
                 else agent.ResetPath();
                 return;
             }
