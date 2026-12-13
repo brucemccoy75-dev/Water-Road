@@ -47,6 +47,7 @@ namespace WaterRoad.EditorTools
             skeleton.walkSpeed = 1.5f; skeleton.runSpeed = 4.6f; skeleton.behaviour = Tactic.Melee; skeleton.disposition = Disposition.Hostile;
             skeleton.aggression = 6; skeleton.courage = 10; skeleton.social = 3; skeleton.cunning = 2;
             skeleton.immuneBleed = true; skeleton.immunePoison = true; skeleton.weakTo = DamageType.Fire;
+            skeleton.model = "Skeleton_Town";   // the CGTrader model when it is there, else NpcVisual's own bones
             skeleton.considerText = "Clean bones, wired together by nothing at all. Two pinpricks of red where the eyes were. It turns its skull to follow you a moment before the rest of it turns.";
 
             var bound = E(dir, "bound_skeleton", "bound skeleton", "skeletons", EnemyShape.Skeleton, 0xC9C0AA, 0.92f);
@@ -54,6 +55,7 @@ namespace WaterRoad.EditorTools
             bound.walkSpeed = 2.0f; bound.runSpeed = 5.6f; bound.behaviour = Tactic.Melee; bound.disposition = Disposition.Hostile;
             bound.aggression = 7; bound.courage = 10; bound.social = 2; bound.cunning = 3; bound.xpScale = 0.4f;
             bound.immuneBleed = true; bound.immunePoison = true; bound.weakTo = DamageType.Fire;
+            bound.model = "Skeleton_Bound";
             bound.considerText = "It walks a step behind one of the Reborn, the way a dog does. When its master looks at you, so does it.";
 
             return new[] { acolyte, adept, warden, keeper, skeleton, bound };

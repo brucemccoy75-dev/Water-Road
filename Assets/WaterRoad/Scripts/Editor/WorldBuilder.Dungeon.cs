@@ -83,16 +83,24 @@ namespace WaterRoad.EditorTools
         static void BuildDungeonBodies()
         {
             Directory.CreateDirectory(DungeonResources);
+            if (!BuildSkeletonBodies())
+                BuildKayKitBodies();
+            BuildShadeMaterial();
+        }
+
+        static void BuildKayKitBodies()
+        {
             var bodies = new (string body, (string weapon, string slot)[] gear)[]
             {
                 ("Skeleton_Minion", new[] { ("Skeleton_Axe", "handslot.r") }),
                 ("Skeleton_Warrior", new[] { ("Skeleton_Blade", "handslot.r"), ("Skeleton_Shield_Small_A", "handslot.l") }),
                 ("Skeleton_Rogue", new[] { ("Skeleton_Crossbow", "handslot.r") }),
                 ("Skeleton_Mage", new[] { ("Skeleton_Staff", "handslot.r") }),
+                ("Skeleton_Bare", new (string, string)[0]),   // the reader: the minion's body, empty-handed
             };
             foreach (var (body, gear) in bodies)
             {
-                var src = AssetDatabase.LoadAssetAtPath<GameObject>(KayKitSkeletons + body + ".fbx");
+                var src = AssetDatabase.LoadAssetAtPath<GameObject>(KayKitSkeletons + (body == "Skeleton_Bare" ? "Skeleton_Minion" : body) + ".fbx");
                 if (src == null) { Debug.LogWarning("[WaterRoad] no " + body); continue; }
                 var go = Object.Instantiate(src);
                 go.name = body;
@@ -130,7 +138,14 @@ namespace WaterRoad.EditorTools
                 PrefabUtility.SaveAsPrefabAsset(go, $"{DungeonResources}/{body}.prefab");
                 Object.DestroyImmediate(go);
             }
+            // KayKit has no town skeletons: drop any left from a skeleton-model build so the town falls
+            // back to NpcVisual's own bones.
+            AssetDatabase.DeleteAsset($"{DungeonResources}/Skeleton_Town.prefab");
+            AssetDatabase.DeleteAsset($"{DungeonResources}/Skeleton_Bound.prefab");
+        }
 
+        static void BuildShadeMaterial()
+        {
             // The shades' see-through stuff, as an asset so its transparent variant is kept in builds.
             string shadePath = DungeonResources + "/Shade.mat";
             var shade = AssetDatabase.LoadAssetAtPath<Material>(shadePath);
@@ -149,6 +164,192 @@ namespace WaterRoad.EditorTools
             shade.SetColor("_EmissionColor", new Color(0.22f, 0.32f, 0.42f));
             EditorUtility.SetDirty(shade);
             AssetDatabase.SaveAssets();
+        }
+
+        // ---- The skeleton model (CGTrader, gitignored under Assets/ThirdParty/Skeleton) ----
+
+        const float SkeletonHeadTop = 1.74f;   // top of the skull, in metres: a little under the players' 1.8
+
+        /// <summary>The skeleton bodies from the CGTrader model when Tools/import_store_assets.py skeleton has
+        /// put it in Assets/ThirdParty/Skeleton: the dungeon's four (same prefab names, so the enemy defs do
+        /// not change) and the Reborn bank's two (town skeletons and the acolytes' bound pets). Each holds
+        /// KayKit's weapons in its own hands. False when the model is not there (KayKit's are used).</summary>
+        static bool BuildSkeletonBodies()
+        {
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(ArtImport.SkeletonFbx);
+            if (src == null) return false;
+            Material bone = SkeletonMaterial();
+            // Only what each skeleton fights with and can drop is in its hands (Bruce, 12-13): the minion
+            // and the guard the rusted mace (the guard its iron shield too), the archer its old bow, the mage
+            // the burnt staff, the bank's skeletons the rusty sword. The reader and the bound pets drop
+            // nothing to fight with, so they fight with their hands.
+            var bodies = new (string body, (string weapon, bool left, float length)[] gear)[]
+            {
+                ("Skeleton_Minion", new[] { ("mace", false, 0.7f) }),
+                ("Skeleton_Warrior", new[] { ("mace", false, 0.78f), ("Skeleton_Shield_Small_A", true, 0.62f) }),
+                ("Skeleton_Rogue", new[] { ("bow", true, 1.2f) }),
+                ("Skeleton_Mage", new[] { ("Skeleton_Staff", false, 1.65f) }),
+                ("Skeleton_Town", new[] { ("Skeleton_Blade", false, 0.9f) }),
+                ("Skeleton_Bare", new (string, bool, float)[0]),
+                ("Skeleton_Bound", new (string, bool, float)[0]),
+            };
+            foreach (var (body, gear) in bodies)
+            {
+                var root = new GameObject(body);
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(src);
+                PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                go.name = "Model";
+                go.transform.SetParent(root.transform, false);
+                var anim = go.GetComponent<Animation>();
+                AnimationClip idle = anim != null ? anim.GetClip("idle") : null;
+                if (idle != null) { idle.SampleAnimation(go, 0f); anim.clip = idle; anim.playAutomatically = true; }
+                if (anim != null) anim.cullingType = AnimationCullingType.BasedOnRenderers;
+
+                // Stand it on the ground at our height: the skull's top bone sets the scale, the toes the floor.
+                Transform head = FindDeep(go.transform, "Bip01_Head2"), lToe = FindDeep(go.transform, "Bip01_L_Toe0"), rToe = FindDeep(go.transform, "Bip01_R_Toe0");
+                if (head != null && lToe != null && rToe != null)
+                {
+                    float floor = Mathf.Min(lToe.position.y, rToe.position.y);
+                    float tall = head.position.y - floor;
+                    if (tall > 0.01f) go.transform.localScale *= (SkeletonHeadTop - 0.07f) / tall;
+                    floor = Mathf.Min(lToe.position.y, rToe.position.y) - 0.025f;
+                    go.transform.localPosition -= new Vector3(0, floor, 0);
+                }
+
+                foreach (var (weapon, left, length) in gear)
+                {
+                    Transform hand = FindDeep(go.transform, left ? "Bip01_L_Hand" : "Bip01_R_Hand");
+                    Transform fingers = FindDeep(go.transform, left ? "Bip01_L_Finger2" : "Bip01_R_Finger2");
+                    GameObject wi = SkeletonWeapon(weapon);
+                    if (hand == null || wi == null) { Debug.LogWarning($"[WaterRoad] {body}: no hand or {weapon}"); continue; }
+                    // Sized to a real length (KayKit's are for its short, big-handed skeletons), then held in the
+                    // palm standing in the body's frame: mace, blade and staff upright and tipped forward, the
+                    // shield face out at the side, the bow upright in the left hand.
+                    Bounds bb = WorldBounds(wi);
+                    float longest = Mathf.Max(bb.size.x, Mathf.Max(bb.size.y, bb.size.z));
+                    if (longest > 1e-4f) wi.transform.localScale *= length / longest;
+                    bool shield = weapon.Contains("Shield"), bow = weapon == "bow";
+                    float tilt = shield ? 0f : bow ? 8f : 25f;
+                    float turn = shield ? (left ? -90f : 90f) : bow ? 90f : 0f;
+                    wi.transform.rotation = root.transform.rotation * Quaternion.Euler(tilt, turn, 0f);
+                    Vector3 grip = fingers != null ? Vector3.Lerp(hand.position, fingers.position, 0.6f) : hand.position;
+                    wi.transform.position = grip;
+                    wi.transform.SetParent(hand, true);
+                }
+
+                // Two pinpricks of red where the eyes were.
+                Transform skull = FindDeep(go.transform, "Bip01_Head1");
+                if (skull != null && head != null)
+                {
+                    Vector3 eyes = Vector3.Lerp(skull.position, head.position, 0.55f) + root.transform.forward * 0.085f;
+                    foreach (float sx in new[] { -0.032f, 0.032f })
+                    {
+                        var eye = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                        Object.DestroyImmediate(eye.GetComponent<Collider>());
+                        eye.name = "Eye";
+                        eye.transform.position = eyes + root.transform.right * sx;
+                        eye.transform.localScale = Vector3.one * 0.022f;
+                        eye.GetComponent<Renderer>().sharedMaterial = dGlowRed;
+                        eye.transform.SetParent(skull, true);
+                    }
+                }
+
+                foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (r.name == "Eye" || r is MeshRenderer && r.sharedMaterial != null && r.sharedMaterial.name.StartsWith("Skeleton")) continue;
+                    var mats = new Material[Mathf.Max(1, r.sharedMaterials.Length)];
+                    for (int i = 0; i < mats.Length; i++) mats[i] = r is SkinnedMeshRenderer ? bone : dBone;
+                    r.sharedMaterials = mats;
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                    if (r is SkinnedMeshRenderer smr) { smr.updateWhenOffscreen = false; smr.localBounds = new Bounds(new Vector3(0, 0.9f, 0) / go.transform.localScale.y, Vector3.one * 2.6f / go.transform.localScale.y); }
+                }
+                PrefabUtility.SaveAsPrefabAsset(root, $"{DungeonResources}/{body}.prefab");
+                Object.DestroyImmediate(root);
+            }
+            Debug.Log("[WaterRoad] skeleton bodies built from " + ArtImport.SkeletonFbx);
+            return true;
+        }
+
+        /// <summary>A weapon standing along +Y with its grip at the origin: a KayKit skeleton weapon by file
+        /// name, or one of the two KayKit has none of, blocked out in the item's colour ("mace", "bow").</summary>
+        static GameObject SkeletonWeapon(string weapon)
+        {
+            var holder = new GameObject(weapon);
+            GameObject P(PrimitiveType t, Vector3 pos, Vector3 scale, Material m, Vector3 euler = default)
+            {
+                var g = GameObject.CreatePrimitive(t);
+                Object.DestroyImmediate(g.GetComponent<Collider>());
+                g.transform.SetParent(holder.transform, false);
+                g.transform.localPosition = pos; g.transform.localScale = scale; g.transform.localEulerAngles = euler;
+                g.GetComponent<Renderer>().sharedMaterial = m;
+                return g;
+            }
+            switch (weapon)
+            {
+                case "mace":   // rusted_mace: an ash haft, an iron head with six flanges
+                {
+                    Material haft = Mat("SkeletonHaft", new Color32(0x4A, 0x3A, 0x2A, 255), 0.15f);
+                    Material iron = Mat("SkeletonMace", new Color32(0x6E, 0x5A, 0x48, 255), 0.35f);
+                    P(PrimitiveType.Cylinder, new Vector3(0, 0.25f, 0), new Vector3(0.035f, 0.38f, 0.035f), haft);
+                    P(PrimitiveType.Sphere, new Vector3(0, 0.66f, 0), new Vector3(0.12f, 0.15f, 0.12f), iron);
+                    for (int i = 0; i < 6; i++)
+                        P(PrimitiveType.Cube, new Vector3(0, 0.66f, 0), new Vector3(0.2f, 0.17f, 0.02f), iron, new Vector3(0, i * 30f, 0));
+                    P(PrimitiveType.Cylinder, new Vector3(0, -0.12f, 0), new Vector3(0.05f, 0.02f, 0.05f), iron);
+                    return holder;
+                }
+                case "bow":    // old_bow: dark yew in three bent pieces, a pale string
+                {
+                    Material yew = Mat("SkeletonBow", new Color32(0x4A, 0x3A, 0x2A, 255), 0.2f);
+                    Material cord = Mat("SkeletonBowString", new Color32(0xC9, 0xB4, 0x6A, 255), 0.1f);
+                    P(PrimitiveType.Cube, Vector3.zero, new Vector3(0.04f, 0.42f, 0.035f), yew);
+                    P(PrimitiveType.Cube, new Vector3(0, 0.39f, -0.05f), new Vector3(0.03f, 0.4f, 0.028f), yew, new Vector3(-16, 0, 0));
+                    P(PrimitiveType.Cube, new Vector3(0, -0.39f, -0.05f), new Vector3(0.03f, 0.4f, 0.028f), yew, new Vector3(16, 0, 0));
+                    P(PrimitiveType.Cube, new Vector3(0, 0, -0.105f), new Vector3(0.006f, 1.16f, 0.006f), cord);
+                    return holder;
+                }
+            }
+            var w = AssetDatabase.LoadAssetAtPath<GameObject>(KayKitSkeletons + weapon + ".fbx");
+            if (w == null) { Object.DestroyImmediate(holder); return null; }
+            // KayKit's weapon roots carry a 100x scale and a -90 X turn (Blender's Z up): keep both.
+            var wi = Object.Instantiate(w, holder.transform, false);
+            wi.name = weapon;
+            wi.transform.localPosition = Vector3.zero;
+            wi.transform.localRotation = w.transform.localRotation;
+            wi.transform.localScale = w.transform.localScale;
+            return holder;
+        }
+
+        static Bounds WorldBounds(GameObject go)
+        {
+            var rs = go.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) return new Bounds(go.transform.position, Vector3.zero);
+            Bounds b = rs[0].bounds;
+            foreach (Renderer r in rs) b.Encapsulate(r.bounds);
+            return b;
+        }
+
+        /// <summary>URP Lit from the model's Unity 5 metal/roughness set: albedo, and metallic with
+        /// smoothness in its alpha. Kept beside the model (gitignored) since it points at its textures.</summary>
+        static Material SkeletonMaterial()
+        {
+            string path = ArtImport.SkeletonDir + "Skeleton_Body.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, path); }
+            m.shader = Shader.Find("Universal Render Pipeline/Lit");
+            var albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtImport.SkeletonDir + "Skeleton_Body_Albedo.png");
+            var metal = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtImport.SkeletonDir + "Skeleton_Body_MetallicSmoothness.png");
+            m.SetTexture("_BaseMap", albedo);
+            m.SetColor("_BaseColor", new Color(0.93f, 0.91f, 0.86f));
+            if (metal != null)
+            {
+                m.SetTexture("_MetallicGlossMap", metal);
+                m.EnableKeyword("_METALLICSPECGLOSSMAP");
+                m.SetFloat("_Smoothness", 0.55f);       // scales the map's alpha
+                m.SetFloat("_SmoothnessTextureChannel", 0f);
+            }
+            else { m.SetFloat("_Metallic", 0f); m.SetFloat("_Smoothness", 0.25f); }
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         static Transform FindDeep(Transform t, string name)

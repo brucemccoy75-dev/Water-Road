@@ -45,6 +45,34 @@ KEVIN = ("Kevin Iglesias/Animation/Human Mega Animations Pack.unitypackage",
 
 PACKS = {"people": KEVIN}
 
+# The skeleton (CGTrader free model "Skeleton", cgtrader.com/free-3d-models/character/human-anatomy/
+# skeleton-e7f32f47-1381-4c18-b3eb-b4f201591ea2): free to use in the game but not to redistribute, so it
+# lives outside the repo. Bruce downloads skeleton_animated.FBX and Unity5_MetalRough_Texs.rar and
+# unpacks them into this folder; we copy what Unity needs. ArtImport splits its one take into clips and
+# WorldBuilder.Dungeon builds the skeleton bodies from it (KayKit's CC0 skeletons when it is missing).
+SKELETON_SRC = os.environ.get("WR_SKELETON_SRC", r"C:\Users\bruce\water-road-skeleton-src")
+SKELETON = {
+    "skeleton_animated.FBX": "skeleton_animated.FBX",
+    "Unity 5 - Metal/Skeleton_Body_AlbedoTransparency.png": "Skeleton_Body_Albedo.png",
+    "Unity 5 - Metal/Skeleton_Body_MetallicSmoothness.png": "Skeleton_Body_MetallicSmoothness.png",
+}
+
+
+def copy_skeleton():
+    import shutil
+    out_dir = os.path.join(DEST, "Skeleton")
+    n = 0
+    for src, dst in SKELETON.items():
+        p = os.path.join(SKELETON_SRC, src)
+        if not os.path.exists(p):
+            print("missing:", p)
+            continue
+        os.makedirs(out_dir, exist_ok=True)
+        shutil.copyfile(p, os.path.join(out_dir, dst))
+        n += 1
+    print(f"Skeleton: {n} files")
+    return n
+
 
 def extract(pack):
     rel, prefix, folder, wanted = pack
@@ -81,6 +109,9 @@ def extract(pack):
 
 
 if __name__ == "__main__":
-    names = sys.argv[1:] or list(PACKS)
+    names = sys.argv[1:] or list(PACKS) + ["skeleton"]
     for k in names:
-        extract(PACKS[k])
+        if k == "skeleton":
+            copy_skeleton()
+        else:
+            extract(PACKS[k])

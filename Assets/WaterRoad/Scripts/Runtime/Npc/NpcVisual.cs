@@ -30,7 +30,7 @@ namespace WaterRoad
         string builtForm;
         float plateHeight = -1f;
         Animation anim;
-        AnimationState aIdle, aWalk, aRun, aSwing, aShoot, aDie, aWake;
+        AnimationState aIdle, aWalk, aRun, aSwing, aSwing2, aShoot, aDie, aWake;
         float actUntil;
         bool wasDead;
 
@@ -479,6 +479,18 @@ namespace WaterRoad
                 foreach (AnimationState st in anim)
                 {
                     string n = st.name;
+                    // The CGTrader skeleton's clips (ArtImport.SkeletonClips) by name; KayKit's below.
+                    switch (n)
+                    {
+                        case "idle": aIdle = st; continue;
+                        case "walk": aWalk = st; continue;
+                        case "run": aRun = st; continue;
+                        case "attack_chop": aSwing = st; continue;
+                        case "attack_swipe": aSwing2 = st; continue;
+                        case "attack_overhead": aShoot = st; continue;
+                        case "death": aDie = st; continue;
+                        case "getup_back": aWake = st; continue;
+                    }
                     if (n.EndsWith("Idle_Combat") || (aIdle == null && n.EndsWith("Idle"))) aIdle = st;
                     else if (n.EndsWith("Walking_D_Skeletons")) aWalk = st;
                     else if (n.EndsWith("Running_A")) aRun = st;
@@ -489,7 +501,7 @@ namespace WaterRoad
                 }
                 foreach (AnimationState st in new[] { aIdle, aWalk, aRun })
                     if (st != null) st.wrapMode = WrapMode.Loop;
-                foreach (AnimationState st in new[] { aSwing, aShoot, aWake })
+                foreach (AnimationState st in new[] { aSwing, aSwing2, aShoot, aWake })
                     if (st != null) { st.wrapMode = WrapMode.Once; st.layer = 1; }
                 if (aDie != null) { aDie.wrapMode = WrapMode.ClampForever; aDie.layer = 2; }
                 if (aShoot == null) aShoot = aSwing;
@@ -529,7 +541,7 @@ namespace WaterRoad
         public void Act(string what)
         {
             if (anim == null) return;
-            AnimationState st = what == "shoot" ? aShoot : aSwing;
+            AnimationState st = what == "shoot" ? aShoot : aSwing2 != null && Random.value < 0.4f ? aSwing2 : aSwing;
             if (st == null) return;
             anim.Stop(st.name);
             anim.CrossFade(st.name, 0.08f);
