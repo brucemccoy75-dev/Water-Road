@@ -75,6 +75,7 @@ namespace WaterRoad.Server
 
         void UseMonolith(Session s, Monolith m)
         {
+            if (StrikeStone(s, m)) return;
             if (s.Character.BoundMonolith == m.id)
             {
                 if (!TryCollectRation(s, m)) Tell(s, $"You are already bound to {m.displayName}. It hums under your hand.");
@@ -84,6 +85,7 @@ namespace WaterRoad.Server
             s.Character.BoundMonolith = m.id;
             s.Pc.BoundMonolith.Value = m.id;
             Toast(s, $"You are bound to {m.displayName}. You will wake here.");
+            if (m.held) Tell(s, $"{m.heldBy} hold this stone. It takes you all the same: a stone never refuses anyone. You will wake among them.", ChatKind.Story);
             Log($"{s.Name} bound to {m.id}");
             OnBound(s, m, first);
             Save(s, "bind");
@@ -154,6 +156,7 @@ namespace WaterRoad.Server
             Vector3 p = RespawnPoint(s);
             Teleport(s, p, Random.Range(0f, 360f));
             Log($"{s.Name} wakes at {s.Character.BoundMonolith ?? "the riverbank"} ({p.x:F0},{p.z:F0})");
+            GreetTheDead(s, p);
         }
 
         Vector3 RespawnPoint(Session s)

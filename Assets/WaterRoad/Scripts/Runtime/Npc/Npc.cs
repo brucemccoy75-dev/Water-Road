@@ -48,6 +48,8 @@ namespace WaterRoad
         public string Camp;
         /// <summary>A custom brain (the Warden) runs before the normal one; return true to skip it.</summary>
         public Func<Npc, bool> Brain;
+        /// <summary>"The grey wolf", but "Greg": a named person takes no article.</summary>
+        string TheName => !string.IsNullOrEmpty(NameOverride.Value) ? DisplayName : "The " + DisplayName;
 
         readonly Dictionary<Combatant, float> hate = new Dictionary<Combatant, float>();
         NavMeshAgent agent;
@@ -75,6 +77,7 @@ namespace WaterRoad
             Level.Value = level;
             NameOverride.Value = nameOverride;
             Home = home;
+            walkingHome = false;
             Spawner = spawner;
             Camp = camp;
         }
@@ -99,7 +102,7 @@ namespace WaterRoad
             EnemyDef d = Def;
             Combatant.Gear = new CombatGear
             {
-                WeaponName = d.behaviour == Tactic.Ranged ? "bow" : "claws",
+                WeaponName = d.behaviour == Tactic.Ranged ? "bow" : d.shape == EnemyShape.Humanoid ? "blade" : d.shape == EnemyShape.Husk ? "hands" : "claws",
                 Min = d.damageMin, Max = d.damageMax, Delay = d.attackDelay,
                 Range = d.behaviour == Tactic.Ranged ? d.rangedRange + 5f : 2.6f + 0.3f * d.size,
                 Ranged = d.behaviour == Tactic.Ranged, Type = d.damageType,
@@ -254,13 +257,21 @@ namespace WaterRoad
                 if (Def.disposition == Disposition.Fearful) { FleeFrom(seen.transform.position); return; }
                 if (warnOnly)
                 {
-                    if (warned.Add(seen)) CombatEvents.Tell?.Invoke(seen, $"The {DisplayName} {WarnVerb()} a warning at you.");
+                    if (warned.Add(seen)) CombatEvents.Tell?.Invoke(seen, $"{TheName} {WarnVerb()} a warning at you.");
                 }
                 else
                 {
                     AddHate(seen, 1f);
                     return;
                 }
+            }
+            if (walkingHome)
+            {
+                // Still idle, so they notice you on the way; but they are going somewhere.
+                agent.speed = Def.runSpeed * 0.7f;
+                if (!agent.hasPath && !agent.pathPending) agent.SetDestination(Home);
+                if ((transform.position - Home).sqrMagnitude < 64f) walkingHome = false;
+                return;
             }
             if (Time.time >= nextWander)
             {
@@ -375,7 +386,7 @@ namespace WaterRoad
                 fleeTo = NearestKin(40f);
                 Mind = State.Fleeing;
                 Combatant.Attacking.Value = false;
-                CombatEvents.Tell?.Invoke(target, $"The {DisplayName} turns to flee!");
+                CombatEvents.Tell?.Invoke(target, $"{TheName} turns to flee!");
                 return;
             }
             // Pack: call nearby allies at 50% health.
@@ -388,7 +399,7 @@ namespace WaterRoad
                     if (k != this && k.Mind != State.Dead && k.Def != null && k.Def.group == Def.group &&
                         (k.transform.position - transform.position).sqrMagnitude < r * r)
                     { k.AddHate(target, 1f, false); n++; }
-                if (n > 0) CombatEvents.Tell?.Invoke(target, $"The {DisplayName} howls for help!");
+                if (n > 0) CombatEvents.Tell?.Invoke(target, $"{TheName} howls for help!");
             }
 
             if (held || unreachable && Monolith.InSafeZone(target.transform.position)) { agent.ResetPath(); return; }
@@ -498,6 +509,22 @@ namespace WaterRoad
 
         /// <summary>Full reset: forget all hate, heal to full, immune until home. The whole camp goes with it.</summary>
         [Server]
+        /// <summary>Stay in the fight without moving (Greg speaking the Creed, or down).</summary>
+        public void Hold()
+        {
+            lastProgress = Time.time;
+            unreachableSince = -1f;
+            if (agent.enabled && agent.isOnNavMesh) agent.ResetPath();
+        }
+
+        /// <summary>One of the Chosen who woke at their stone: walk back to the camp you belong to.</summary>
+        public void WalkHome(Vector3 home)
+        {
+            Home = home;
+            walkingHome = true;
+        }
+        bool walkingHome;
+
         public void ResetCamp(string why)
         {
             ResetSelf(why);
@@ -508,7 +535,7 @@ namespace WaterRoad
 
         void ResetSelf(string why)
         {
-            foreach (Combatant c in hate.Keys) if (c != null) CombatEvents.Tell?.Invoke(c, $"The {DisplayName} {(why == "nobody left" ? "loses interest" : "gives up")} and heads home.");
+            foreach (Combatant c in hate.Keys) if (c != null) CombatEvents.Tell?.Invoke(c, $"{TheName} {(why == "nobody left" ? "loses interest" : "gives up")} and heads home.");
             hate.Clear();
             warned.Clear();
             Combatant.SetTarget(null);

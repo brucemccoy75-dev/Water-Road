@@ -15,6 +15,10 @@ namespace WaterRoad.World
         public string id;
         public string displayName;
         public string biome;
+        /// <summary>Held by a faction (Greg's Chosen at the broken stone): anyone may still bind here,
+        /// but there is no safe ring, and you wake among the people who hold it.</summary>
+        public bool held;
+        public string heldBy;
 
         static readonly List<Monolith> all = new List<Monolith>();
         public static IReadOnlyList<Monolith> All => all;
@@ -34,7 +38,7 @@ namespace WaterRoad.World
                 var me = PlayerCharacter.Local;
                 if (me != null && me.BoundMonolith.Value == id)
                     return me.RationReady.Value ? $"E: collect your dawn ration from {displayName}" : $"{displayName} (you are bound here)";
-                return $"E: bind to {displayName}";
+                return held ? $"E: bind to {displayName} ({heldBy} hold it: you would wake among them)" : $"E: bind to {displayName}";
             }
         }
 
@@ -57,7 +61,12 @@ namespace WaterRoad.World
             return best;
         }
 
-        public static bool InSafeZone(Vector3 pos) => Nearest(pos, SafeRadius) != null;
+        public static bool InSafeZone(Vector3 pos)
+        {
+            foreach (var m in all)
+                if (!m.held && Flat(m.transform.position - pos).sqrMagnitude < SafeRadius * SafeRadius) return true;
+            return false;
+        }
 
         static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
 

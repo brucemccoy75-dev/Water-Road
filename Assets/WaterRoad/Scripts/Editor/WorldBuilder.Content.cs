@@ -95,7 +95,7 @@ namespace WaterRoad.EditorTools
             Spawner(root, terrain, "Boars D", "feral_boar", 600, -50, 2, 3, 3, 14);
             Spawner(root, terrain, "Boars E", "feral_boar", 660, 65, 3, 3, 3, 14);
             Spawner(root, terrain, "Boars F", "feral_boar", 700, -95, 3, 4, 3, 14);
-            Spawner(root, terrain, "Boars G", "feral_boar", 960, 55, 4, 5, 3, 14);
+            Spawner(root, terrain, "Boars G", "feral_boar", 1012, 95, 4, 5, 3, 14);   // clear of the Edge
             // Wolf packs deeper in, and the den under the mountains.
             Spawner(root, terrain, "Wolves A", "grey_wolf", 620, 125, 3, 3, 3, 8, true);
             Spawner(root, terrain, "Wolves B", "grey_wolf", 780, -60, 4, 4, 3, 8, true);

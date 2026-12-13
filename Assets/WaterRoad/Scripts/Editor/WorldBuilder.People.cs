@@ -87,9 +87,8 @@ namespace WaterRoad.EditorTools
         {
             var people = new GameObject("People").transform;
             Vector3 c = VillageCenter;
-            // The Builder by a half-raised wall on the west side, the Tinkerer at a bench on the east.
-            Person(terrain, people, "builder", "Maud Ashby", "Builder", "building", c + new Vector3(-9f, 0, 5f), 120f, Hex(0x8A5A3A), Hex(0x4A3A2A));
-            Person(terrain, people, "tinkerer", "Tomas Reyes", "Tinkerer", "electronics", c + new Vector3(9f, 0, 5f), 240f, Hex(0x3A5A7A), Hex(0x2B2D33));
+            // Who lives where is in WorldBuilder.Settlements.cs: Maud builds at the Ford, Tomas has his bench at the Edge.
+            BuildSettlements(terrain);
             Props(terrain, people, c);
             SetPiecesItems(terrain);
             SetPiecesStory(terrain);
@@ -134,18 +133,9 @@ namespace WaterRoad.EditorTools
             return p;
         }
 
-        /// <summary>The trainers' work: a half-built stone and timber wall, a bench of salvaged copper.</summary>
+        /// <summary>The Tinkerer's bench of salvaged copper, at the Edge.</summary>
         static void Props(Terrain terrain, Transform parent, Vector3 c)
         {
-            var wall = new GameObject("Builder's Wall").transform;
-            wall.SetParent(parent);
-            Vector3 wp = c + new Vector3(-12.5f, 0, 6.5f); wp.y = terrain.SampleHeight(wp);
-            wall.SetPositionAndRotation(wp, Quaternion.Euler(0, 120f, 0));
-            for (int i = 0; i < 5; i++)
-                Part(wall, PrimitiveType.Cube, new Vector3(-2f + i, 0.3f + (i < 3 ? 0.3f : 0f), 0), new Vector3(0.95f, i < 3 ? 1.2f : 0.6f, 0.6f), Mat("Stone", StoneGrey, 0.15f));
-            Part(wall, PrimitiveType.Cube, new Vector3(-0.5f, 1.25f, 0), new Vector3(3.2f, 0.18f, 0.2f), Mat("Bark", Bark, 0.1f));
-            wall.gameObject.AddComponent<BoxCollider>().size = new Vector3(5f, 1.4f, 0.7f);
-
             var bench = new GameObject("Tinkerer's Bench").transform;
             bench.SetParent(parent);
             Vector3 bp = c + new Vector3(11.5f, 0, 7f); bp.y = terrain.SampleHeight(bp);

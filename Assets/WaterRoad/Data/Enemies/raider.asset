@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: raider
   m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EnemyDef
   id: raider
-  displayName: raider
+  displayName: Chosen raider
   group: raiders
   shape: 3
   color: {r: 0.5411765, g: 0.3529412, b: 0.22745098, a: 1}
@@ -103,4 +103,5 @@ MonoBehaviour:
     min: 1
     max: 1
     minLevel: 0
-  considerText: Someone who decided early that taking is easier than making.
+  considerText: One of Greg's Chosen. Somebody who woke on the bank like you did,
+    and decided that taking is easier than making.

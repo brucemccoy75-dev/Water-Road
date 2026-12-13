@@ -22,8 +22,8 @@ MonoBehaviour:
   itemLevel: 12
   boss: 1
   crafted: 0
-  description: One of the Warden's manipulators, prised loose. It still twitches
-    toward living things.
+  description: 'Greg''s weapon: a jointed arm of architect metal prised out of the
+    broken stone''s wreck. It still twitches toward living things.'
   damageMin: 19
   damageMax: 31
   delay: 3

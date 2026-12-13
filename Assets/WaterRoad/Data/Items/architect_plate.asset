@@ -22,7 +22,8 @@ MonoBehaviour:
   itemLevel: 12
   boss: 1
   crafted: 0
-  description: A curved panel of the Warden's hull, strapped on. Seamless. Warm.
+  description: A curved panel from the wreck round the broken stone, which Greg wore
+    strapped to his chest. Seamless. Warm.
   damageMin: 0
   damageMax: 0
   delay: 2.6

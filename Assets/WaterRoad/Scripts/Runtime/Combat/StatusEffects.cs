@@ -169,8 +169,8 @@ namespace WaterRoad.Combat
             Taunted => "Taunted",
             Returning => "Returning home",
             Sight => "Sight of the Makers",
-            WindupBeam => "READYING SAMPLE BEAM",
-            WindupRecall => "READYING RECALL PROTOCOL",
+            WindupBeam => "READYING THE CREED",
+            WindupRecall => "DOWN: STRIKE HIS STONE",
             _ => id,
         };
 

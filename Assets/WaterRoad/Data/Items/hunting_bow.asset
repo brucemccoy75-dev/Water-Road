@@ -22,7 +22,7 @@ MonoBehaviour:
   itemLevel: 6
   boss: 0
   crafted: 0
-  description: A raider's bow. Shoots from 25 m.
+  description: A bow one of the Chosen carried. Shoots from 25 m.
   damageMin: 9
   damageMax: 16
   delay: 3

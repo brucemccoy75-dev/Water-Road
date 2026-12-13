@@ -10,14 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e7c948d564b8d2c4ab22b6041ae387dc, type: 3}
-  m_Name: warden
+  m_Name: greg
   m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EnemyDef
-  id: warden
-  displayName: the Warden
-  group: architect
-  shape: 6
-  color: {r: 0.16862746, g: 0.1764706, b: 0.2, a: 1}
-  size: 1.8
+  id: greg
+  displayName: Greg
+  group: raiders
+  shape: 3
+  color: {r: 0.7882353, g: 0.7490196, b: 0.65882355, a: 1}
+  size: 1.25
   healthScale: 10
   damageMin: 2
   damageMax: 5
@@ -25,8 +25,8 @@ MonoBehaviour:
   damageType: 0
   armour: 40
   walkSpeed: 1.8
-  runSpeed: 3.2
-  canParry: 0
+  runSpeed: 3.6
+  canParry: 1
   xpScale: 6
   behaviour: 0
   disposition: 0
@@ -44,8 +44,9 @@ MonoBehaviour:
   waterOnly: 0
   weakTo: 1
   resistShock: 0
-  resistFire: 30
+  resistFire: 0
   resistPoison: 0
-  resistNanite: 80
+  resistNanite: 0
   loot: []
-  considerText: It is not looking at you. It is measuring you.
+  considerText: He looks at you the way a man looks at weather. He has died more
+    often than you have eaten, and it has taught him one thing.

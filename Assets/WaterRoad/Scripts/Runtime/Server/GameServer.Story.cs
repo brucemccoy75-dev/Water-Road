@@ -362,16 +362,18 @@ namespace WaterRoad.Server
         {
             int sus = Suspicion(s);
             if (t.role == "Waking") return t.displayName + " stares past you. " + WakerLine(t);
+            string people = PeopleGreeting(s, t);
+            if (people != null) return people;
             switch (t.id)
             {
                 case "elder":
                     return sus >= 3
                         ? "Oru grips your sleeve before you speak. \"You notice things. Good. Don't stop. They count the ones who notice, I think. Count them and... I don't know what.\""
-                        : "Oru sits by the hearth, too close to it, and doesn't seem to feel the heat. \"Another one. Sit. The stones are humming tonight. They always are. Things that are born don't hum.\"";
+                        : "Oru sits by the Edge's hearth, too close to it, and doesn't seem to feel the heat. \"Another one. Sit. The stones are humming tonight. They always are. Things that are born don't hum.\"";
                 case "dana":
                     return sus >= 3
                         ? "Dana is drawing squares in the dirt, one inside another. \"You see it too. I can tell. Don't say it out loud near the stones.\""
-                        : "Dana Whitfield is pacing a tight line by the Builder's wall. \"Look at the shadows. Look at the river. It's too clean. This is a simulation. I'm not crazy. I was an engineer.\"";
+                        : "Dana Whitfield is pacing a tight line by the watch post, her back to the grass. \"Look at the shadows. Look at the river. It's too clean. This is a simulation. I'm not crazy. I was an engineer.\"";
             }
             return null;
         }
@@ -385,7 +387,7 @@ namespace WaterRoad.Server
             "\"I died. I know I died. I watched the monitor go flat.\"",
             "\"Stop touching the stone! Something's wrong with the stone!\"",
             "\"The water's real. I keep checking. It's real.\"",
-            "\"Follow the smoke, they said. Who said? Who's they?\"",
+            "\"Follow the river, she said. To what? Who's at the end of it?\"",
         };
 
         static string WakerLine(Talker t) => WakerLines[Mathf.Abs(t.GetInstanceID() + (int)Time.time / 9) % WakerLines.Length];
@@ -447,7 +449,10 @@ namespace WaterRoad.Server
         static string PlaceName(Vector3 p)
         {
             Monolith near = Monolith.All.OrderBy(m => (m.transform.position - p).sqrMagnitude).FirstOrDefault();
-            if (Flat(WorldLayoutVillage() - p) < 60f) return "the village";
+            if (Flat(WorldLayoutVillage() - p) < 60f) return "the Edge";
+            WorldMarker ford = WorldMarker.Find("ford_hamlet"), camp = WorldMarker.Find("camp_fire");
+            if (ford != null && Flat(ford.transform.position - p) < 45f) return "the Ford";
+            if (camp != null && Flat(camp.transform.position - p) < 40f) return "the Waking Camp";
             return near != null ? "near " + near.displayName : WorldLayout.BiomeName(WorldLayout.BiomeAt(p));
         }
 

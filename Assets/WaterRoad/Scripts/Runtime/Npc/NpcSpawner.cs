@@ -26,6 +26,7 @@ namespace WaterRoad
         public bool Paused;
 
         int alive;
+        bool filled;   // the first fill is done: from now on the dead are coming back
         float nextCheck;
         int pending;
 
@@ -43,6 +44,7 @@ namespace WaterRoad
             CancelInvoke(nameof(Queue));
             alive = 0;
             pending = count;
+            filled = false;
             Paused = false;
             nextCheck = 0;
         }
@@ -63,10 +65,19 @@ namespace WaterRoad
                 Vector3 p = transform.position + new Vector3(r.x, 0, r.y);
                 if (!NavMesh.SamplePosition(p, out NavMeshHit hit, 6f, NavMesh.AllAreas)) { nextCheck = Time.time + 5f; return; }
                 int level = Random.Range(minLevel, maxLevel + 1);
-                gs.SpawnNpc(def, level, hit.position, this, linkedCamp ? (string.IsNullOrEmpty(campId) ? name : campId) : null, nameOverride);
+                // People come back at the stone their faction holds and walk home: Greg's Chosen wake at
+                // the broken stone, so a cleared camp fills again from the north, on foot.
+                World.Monolith stone = filled && def.group == "raiders" && def.id != GameServer.GregId ? GameServer.ChosenStone : null;
+                Vector3 at = hit.position;
+                if (stone != null && (stone.transform.position - at).sqrMagnitude > 40f * 40f
+                    && NavMesh.SamplePosition(stone.RespawnPoint(), out NavMeshHit sh, 6f, NavMesh.AllAreas)) at = sh.position;
+                else stone = null;
+                Npc npc = gs.SpawnNpc(def, level, at, this, linkedCamp ? (string.IsNullOrEmpty(campId) ? name : campId) : null, nameOverride);
+                if (stone != null) npc.WalkHome(hit.position);
                 alive++;
                 pending--;
             }
+            filled = true;
         }
 
         public void OnDied(Npc npc)

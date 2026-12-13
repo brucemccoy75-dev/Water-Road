@@ -18,7 +18,7 @@ namespace WaterRoad.EditorTools
 
         static Vector3 CairnSpot => WorldLayout.OnBank(WorldLayout.StartX + 13f, 23f);
         static Vector3 HaloSpot => WorldLayout.OnBank(392f, 112f);
-        const float DockX = WorldLayout.VillageX + 16f;
+        const float DockX = WorldLayout.FordHamletX - 12f;   // the Ford's dock, where Sela fishes
 
         /// <summary>Palette materials the art uses that nothing else made yet. Existing ones are left alone.</summary>
         static void EnsureArtPalette()
@@ -144,7 +144,7 @@ namespace WaterRoad.EditorTools
             var root = new GameObject("Art Pieces").transform;
             BuildMouthWall(terrain);
 
-            // ---- The dock below the village, and a dugout tied at its end ----
+            // ---- The dock below the Ford, and a dugout tied at its end ----
             // Find where the bank comes down to a metre above the water; the dock starts there and runs out.
             float land = 30f;
             for (float off = 34f; off > 6f; off -= 0.5f)
