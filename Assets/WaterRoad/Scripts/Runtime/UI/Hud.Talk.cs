@@ -178,10 +178,17 @@ namespace WaterRoad
                     ks.normal.textColor = new Color(0.086f, 0.07f, 0.063f);
                     UI.Label(key, (i + 1).ToString(), ks);
                     var ls = new GUIStyle(UI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Clip, richText = true };
-                    ls.normal.textColor = story ? HudGold : leave ? new Color(0.96f, 0.92f, 0.85f, 0.7f) : asked ? new Color(0.96f, 0.92f, 0.85f, 0.42f) : BagSand;
-                    // Asked before: grayed, italic, with a quiet "asked" at the end; picking it shows the answer again.
-                    string shownLabel = asked ? $"<i>{label}</i>   <size=12><color=#9A8F7E>asked</color></size>" : (story ? "<b>!</b>  " : "") + label;
-                    UI.Label(new Rect(row.x + 42, row.y, row.width - 48, row.height), shownLabel, ls);
+                    ls.normal.textColor = story ? HudGold : leave ? new Color(0.96f, 0.92f, 0.85f, 0.7f) : asked ? new Color(0.96f, 0.92f, 0.85f, 0.58f) : BagSand;
+                    // Asked before: grayed and italic, with an "ASKED" tag at the right edge so it reads at a glance;
+                    // picking it shows the answer again.
+                    string shownLabel = asked ? $"<i>{label}</i>" : (story ? "<b>!</b>  " : "") + label;
+                    UI.Label(new Rect(row.x + 42, row.y, row.width - (asked ? 110 : 48), row.height), shownLabel, ls);
+                    if (asked)
+                    {
+                        var ts = new GUIStyle(UI.skin.label) { fontSize = 11, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleRight };
+                        ts.normal.textColor = new Color(0.78f, 0.72f, 0.62f, 0.8f);
+                        UI.Label(new Rect(row.xMax - 96, row.y, 84, row.height), "ASKED", ts);
+                    }
                 }
                 if (e.type == EventType.MouseDown && e.button == 0 && hover) { ChooseDialog(id); e.Use(); }
             }
