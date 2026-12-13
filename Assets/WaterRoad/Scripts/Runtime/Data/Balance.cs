@@ -46,6 +46,8 @@ namespace WaterRoad.Data
         public const float BossFactor = 1.3f;        // a boss's drops by 30%
         public const float RangedFactor = 0.8f;      // a bow's damage per second
         public const float RareArmourFactor = 1.3f;
+        public const float UltraFactor = 1.5f;       // an ultra rare (a few per boss, a few % a kill) beats a common by 50%
+        public const int UltraExtraStats = 2;        // and carries 2 stat points over the rare budget
         public const float Tolerance = 0.2f;         // fixed-stat items may sit 20% either side
 
         /// <summary>Weapon damage per second (average roll / delay) for an on-level common: 2.5 + 0.42(L-1).</summary>
@@ -78,7 +80,8 @@ namespace WaterRoad.Data
             : (rare ? 1 + itemLevel / 4 : itemLevel / 6);
 
         /// <summary>An item's stat budget. Crafts from rank 3 up (item level 6+) get the rare budget: crafting them is the reward.</summary>
-        public static int StatBudget(ItemDef i) => StatBudget(i.slot, i.itemLevel, i.rare || (i.crafted && i.itemLevel >= 6));
+        public static int StatBudget(ItemDef i) => StatBudget(i.slot, i.itemLevel, i.rare || i.ultra || (i.crafted && i.itemLevel >= 6))
+            + (i.ultra ? UltraExtraStats : 0);
 
         public static int StatPoints(ItemDef i)
         {
@@ -90,10 +93,10 @@ namespace WaterRoad.Data
         /// <summary>The DPS or armour this item should have, or 0 if neither applies.</summary>
         public static float Budget(ItemDef i)
         {
-            float rareF = i.rare ? (i.boss ? BossFactor : RareFactor) : 1f;
+            float rareF = i.ultra ? UltraFactor : i.rare ? (i.boss ? BossFactor : RareFactor) : 1f;
             if (i.kind == ItemKind.Weapon) return WeaponDps(i.itemLevel) * rareF * (i.ranged ? RangedFactor : 1f);
             float share = SlotShare(i.slot);
-            if (share > 0f) return SetArmour(i.itemLevel) * share * (i.rare ? RareArmourFactor : 1f);
+            if (share > 0f) return SetArmour(i.itemLevel) * share * (i.ultra ? UltraFactor : i.rare ? RareArmourFactor : 1f);
             return 0f;
         }
 
@@ -131,7 +134,7 @@ namespace WaterRoad.Data
             string have = i.kind == ItemKind.Weapon ? $"{i.Dps:0.00} DPS" : i.armour > 0 ? $"armour {i.armour}" : "stats only";
             float b = Budget(i);
             string vs = b > 0f ? $" vs {b:0.0} ({Deviation(i):+0%;-0%})" : "";
-            return $"L{i.itemLevel,-2} {i.slot,-8} {i.displayName}{(i.rare ? " (rare)" : "")}: {have}{vs}, stats {StatPoints(i)}/{StatBudget(i)}";
+            return $"L{i.itemLevel,-2} {i.slot,-8} {i.displayName}{(i.ultra ? " (ultra rare)" : i.rare ? " (rare)" : "")}: {have}{vs}, stats {StatPoints(i)}/{StatBudget(i)}";
         }
     }
 }

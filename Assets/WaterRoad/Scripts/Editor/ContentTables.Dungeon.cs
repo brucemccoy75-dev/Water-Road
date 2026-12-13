@@ -123,6 +123,38 @@ namespace WaterRoad.EditorTools
             var ring = I("tarnished_ring", "Tarnished ring", ItemKind.Armour, EquipSlot.Ring, 0x8C8A82, "A plain ring gone dark. It was somebody's.");
             ring.itemLevel = 8; ring.stats = S(str: 1, con: 1);
 
+            // More from below (12-13 items pass). Leans Inventor: INT, WIS and DEX, and typed blades.
+            var sleeves = Ar("mail_sleeves", "Mail sleeves", EquipSlot.Arms, 3, 0x5D6673, "Iron rings on padded sleeves. Someone's arms filled these for a long time.");
+            sleeves.itemLevel = 7; sleeves.stats = S(wis: 1);
+            var belt = I("tool_belt", "Tool belt", ItemKind.Armour, EquipSlot.Waist, 0x4A3A2A, "A leather belt with loops for tools that are not there. The loops are very small.");
+            belt.itemLevel = 7; belt.stats = S(dex: 1, intel: 1);
+            var obow = W("old_bow", "Old bow", 9, 15, 2.8f, 0x4A3A2A, "A yew bow gone dark with damp. It still pulls true.");
+            obow.itemLevel = 7; obow.ranged = true; obow.range = 25f;
+            var saw = W("bone_saw", "Bone saw", 7, 12, 2.0f, 0x8C8A82, "A short saw with very fine teeth, wiped very clean.");
+            saw.itemLevel = 7; saw.stats = S(intel: 1);
+            var gauntlets = Ar("iron_gauntlets", "Iron gauntlets", EquipSlot.Hands, 4, 0x5D6673, "Plated iron gloves, cold, with the knuckles worn bright.");
+            gauntlets.itemLevel = 8; gauntlets.stats = S(dex: 1);
+            var cloak = Ar("grey_cloak", "Grey cloak", EquipSlot.Back, 2, 0xB8C8D6, "Thin grey cloth that never quite dries. You can almost see through it.");
+            cloak.itemLevel = 8; cloak.stats = S(wis: 1);
+            var kite = Ar("iron_shield", "Iron shield", EquipSlot.OffHand, 7, 0x5D6673, "A heavy kite shield, its paint long gone. Somebody's mark was on it once.");
+            kite.itemLevel = 8; kite.block = 0.15f;
+            var staff = W("burnt_staff", "Burnt staff", 12, 22, 3.2f, 0x2B2D33, "A blackened staff, cold at the scorched tip. The skeleton mages hold it the way they were taught.");
+            staff.itemLevel = 8; staff.damageType = DamageType.Fire; staff.range = 3.2f; staff.stats = S(intel: 1);
+
+            // Rares from the middle floors, 1% each.
+            var lancet = W("auls_lancet", "Aul's Lancet", 8, 14, 1.6f, 0x2B2D33, "A thin blade sharpened on both edges, initials scratched near the grip. Brother Aul was moved to the lab. This is what came back out.");
+            lancet.itemLevel = 8; lancet.rare = true; lancet.damageType = DamageType.Nanite; lancet.stats = S(dex: 1, intel: 1, wis: 1);
+            var bell = I("long_room_bell", "Long Room Bell", ItemKind.Armour, EquipSlot.Neck, 0xB8C8D6, "A small iron bell on a cord, its clapper wrapped in cloth. The shades drift toward it. Do not unwrap it in the long room.");
+            bell.itemLevel = 8; bell.rare = true; bell.stats = S(wis: 2, luck: 1); bell.resistNanite = 8;
+
+            // Ultra rares: a few percent from the bosses (GameServer.Dungeon.cs).
+            var index = I("the_index", "The Index", ItemKind.Armour, EquipSlot.Charm, 0xC9B46A, "A slim book with no title, in the Librarian's hand. It lists every book in the stacks, and three that are not there yet.");
+            index.itemLevel = 9; index.rare = true; index.ultra = true; index.stats = S(intel: 4, wis: 2);
+            var rod = W("catching_rod", "The Catching Rod", 14, 24, 2.0f, 0x3B224A, "A black rod with a loop of the same stuff at the end, made for catching something that is between one place and another. It is very light. It does not feel empty.");
+            rod.itemLevel = 10; rod.rare = true; rod.ultra = true; rod.damageType = DamageType.Nanite; rod.range = 3.2f; rod.stats = S(intel: 3, wis: 2);
+            var eye = I("first_eye", "First Eye", ItemKind.Armour, EquipSlot.Neck, 0xE0402A, "A bead of red glass, deeper than the others, on a cord of grey felt. The first of them got their eyes from this. Wear it and you see the room as it is.");
+            eye.itemLevel = 10; eye.rare = true; eye.ultra = true; eye.stats = S(intel: 2, wis: 3, luck: 1);
+
             // The Librarian's.
             var glass = I("reading_glass", "Reading Glass", ItemKind.Armour, EquipSlot.Charm, 0xC9B46A, "The Librarian's lens, on a cord. Through it the damp pages are almost dry.");
             glass.itemLevel = 9; glass.rare = true; glass.boss = true; glass.stats = S(intel: 2, wis: 2);
@@ -144,15 +176,17 @@ namespace WaterRoad.EditorTools
         static LootEntry[] DungeonLoot(string id) => id switch
         {
             "bone_minion" => new[] { new LootEntry("bone", 0.5f), new LootEntry("rusted_mace", 0.03f), new LootEntry("tarnished_ring", 0.02f) },
-            "bone_guard" => new[] { new LootEntry("bone", 0.4f), new LootEntry("iron_cap", 0.06f), new LootEntry("mail_shirt", 0.05f),
-                new LootEntry("iron_greaves", 0.05f), new LootEntry("rusted_mace", 0.05f) },
-            "bone_archer" => new[] { new LootEntry("bone", 0.4f), new LootEntry("hobnail_boots", 0.05f), new LootEntry("reeds", 0.2f, 1, 2) },
-            "bone_mage" => new[] { new LootEntry("bone", 0.4f), new LootEntry("tarnished_ring", 0.05f), new LootEntry("hint_book_stones", 0.03f) },
+            "bone_guard" => new[] { new LootEntry("bone", 0.4f), new LootEntry("dark_iron", 0.2f), new LootEntry("iron_cap", 0.06f), new LootEntry("mail_shirt", 0.05f),
+                new LootEntry("iron_greaves", 0.05f), new LootEntry("rusted_mace", 0.05f), new LootEntry("mail_sleeves", 0.05f), new LootEntry("iron_gauntlets", 0.05f),
+                new LootEntry("iron_shield", 0.04f) },
+            "bone_archer" => new[] { new LootEntry("bone", 0.4f), new LootEntry("hobnail_boots", 0.05f), new LootEntry("old_bow", 0.06f), new LootEntry("reeds", 0.2f, 1, 2) },
+            "bone_mage" => new[] { new LootEntry("bone", 0.4f), new LootEntry("tarnished_ring", 0.05f), new LootEntry("burnt_staff", 0.06f), new LootEntry("hint_book_stones", 0.03f) },
             "bone_reader" => new[] { new LootEntry("bone", 0.3f), new LootEntry("hint_book_river", 0.05f), new LootEntry("hint_book_eyes", 0.05f) },
-            "pale_shade" => new[] { new LootEntry("hint_book_lab", 0.04f) },
+            "pale_shade" => new[] { new LootEntry("hint_book_lab", 0.04f), new LootEntry("grey_cloak", 0.06f), new LootEntry("long_room_bell", 0.01f) },
             "cellar_rat" => new[] { new LootEntry("bone", 0.2f) },
-            "reborn_surgeon" => new[] { new LootEntry("salvage", 0.2f), new LootEntry("iron_cap", 0.04f), new LootEntry("mail_shirt", 0.04f),
-                new LootEntry("hobnail_boots", 0.05f), new LootEntry("hint_book_lab", 0.06f), new LootEntry("hint_book_ezra", 0.03f) },
+            "reborn_surgeon" => new[] { new LootEntry("salvage", 0.2f), new LootEntry("dark_iron", 0.2f), new LootEntry("iron_cap", 0.04f), new LootEntry("mail_shirt", 0.04f),
+                new LootEntry("hobnail_boots", 0.05f), new LootEntry("tool_belt", 0.05f), new LootEntry("bone_saw", 0.05f), new LootEntry("bitter_tea", 0.05f),
+                new LootEntry("auls_lancet", 0.01f), new LootEntry("hint_book_lab", 0.06f), new LootEntry("hint_book_ezra", 0.03f) },
             "librarian" => new[] { new LootEntry("bone", 1f) },
             _ => null,
         };

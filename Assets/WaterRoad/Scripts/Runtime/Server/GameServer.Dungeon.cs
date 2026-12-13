@@ -726,6 +726,10 @@ namespace WaterRoad.Server
         static readonly string[] HintBooks = { "hint_book_stones", "hint_book_river", "hint_book_ezra", "hint_book_lab", "hint_book_eyes" };
         static readonly string[] LibrarianRares = { "reading_glass", "archivist_robe" };
         static readonly string[] EzraRares = { "ezra_needle", "stone_heart", "watcher_hood", "grey_collar" };
+        // Ultra rares: one roll per kill, shared by the group the same way as the rares.
+        const float LibrarianUltraChance = 0.05f, EzraUltraChance = 0.08f;
+        static readonly string[] LibrarianUltras = { "the_index" };
+        static readonly string[] EzraUltras = { "catching_rod", "first_eye" };
 
         void DungeonOnKill(Session owner, List<Session> members, Npc npc)
         {
@@ -744,11 +748,13 @@ namespace WaterRoad.Server
                     AddItem(who, book, 1);
                 }
                 RollRare(members, LibrarianRares, 1);
+                if (Random.value < LibrarianUltraChance) RollRare(members, LibrarianUltras, 1);
                 Log($"librarian falls to {string.Join(", ", members.Select(m => m.Name))}");
             }
             else if (id == EzraId)
             {
                 RollRare(members, EzraRares, Random.Range(2, 4));
+                if (Random.value < EzraUltraChance) RollRare(members, EzraUltras, 1);
                 foreach (Session o in Playing) Tell(o, $"Somewhere under the hill behind the Reborn town, {owner.Name}'s group has caught something the Reborn would rather nobody caught.", ChatKind.Story);
             }
         }
@@ -765,6 +771,7 @@ namespace WaterRoad.Server
                 foreach (Session m in members)
                     Tell(m, $"{d.displayName}: " + string.Join(", ", rolls.Select(r => $"{r.m.Name} {(r.need ? "need" : "greed")} {r.roll}")) + $". {winner.m.Name} wins it.", ChatKind.Loot);
                 AddItem(winner.m, id, 1);
+                if (d.ultra) TellAll($"{winner.m.Name} has found {AOrAn(d.displayName)}, an ultra rare!", ChatKind.Loot);
                 Log($"dungeon loot {id} -> {winner.m.Name}");
             }
         }

@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using WaterRoad.Combat;
 
 namespace WaterRoad.World
 {
@@ -23,6 +24,9 @@ namespace WaterRoad.World
         const float FogDensity = 0.022f;
         static readonly Color AmbientAdd = new Color(0.27f, 0.27f, 0.255f);   // working light: people get things done down here (Bruce 12-13)
         static readonly int AmbientAddId = Shader.PropertyToID("_WRAmbientAdd");
+        // Bitter tea's night sight (the Reborn's first gift): a dim, faintly red light on everything, anywhere.
+        static readonly Color NightAdd = new Color(0.17f, 0.13f, 0.12f);
+        float night;
 
         /// <summary>0 outside, 1 below (smoothed).</summary>
         public static float Below { get; private set; }
@@ -112,7 +116,9 @@ namespace WaterRoad.World
             // Ambient the Stylized shader adds straight on (linear light): it does not depend on how the
             // player turns RenderSettings' trilight colours into a probe, which in the built client left
             // the dungeon black whatever colours were set.
-            Shader.SetGlobalVector(AmbientAddId, (Vector4)(AmbientAdd * k));
+            var fx = PlayerCharacter.Local != null ? PlayerCharacter.Local.GetComponent<StatusEffects>() : null;
+            night = Mathf.MoveTowards(night, fx != null && fx.Has(EffectIds.NightSight) ? 1f : 0f, Time.deltaTime * 0.7f);
+            Shader.SetGlobalVector(AmbientAddId, (Vector4)(AmbientAdd * k + NightAdd * night));
             if (k <= 0f && lantern != null) lantern.enabled = false;
             draught.volume = 0.22f * k;
             if (k <= 0f) return;

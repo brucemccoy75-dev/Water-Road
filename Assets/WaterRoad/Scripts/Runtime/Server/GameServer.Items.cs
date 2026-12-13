@@ -254,7 +254,8 @@ namespace WaterRoad.Server
             {
                 case ItemKind.Ration:
                     s.Effects.Add(d.useEffect, d.useMagnitude, d.useSeconds);
-                    Tell(s, $"You eat the {d.displayName.ToLower()}. It tastes of nothing at all, and you feel {(d.useEffect == EffectIds.RationXp ? "sharper" : d.useEffect == EffectIds.RationSpeed ? "lighter on your feet" : "warm right through")}.", ChatKind.Loot);
+                    if (d.useEffect == EffectIds.NightSight) Tell(s, $"You drink the {d.displayName.ToLower()}. It is very bitter. Behind your eyes something warms, and the dark thins out at the edges.", ChatKind.Loot);
+                    else Tell(s, $"You eat the {d.displayName.ToLower()}. It tastes of nothing at all, and you feel {(d.useEffect == EffectIds.RationXp ? "sharper" : d.useEffect == EffectIds.RationSpeed ? "lighter on your feet" : "warm right through")}.", ChatKind.Loot);
                     used = true;
                     break;
                 case ItemKind.Battery:
@@ -334,7 +335,8 @@ namespace WaterRoad.Server
                 if (d == null) continue;
                 AddItem(who, item, n, true, "loot");
                 foreach (Session m in members) if (m != who) Tell(m, $"{who.Name} loots {Count(d, n)}.", ChatKind.Loot);
-                if (d.rare) TellAll($"{who.Name} has found {AOrAn(d.displayName)}!", ChatKind.Loot);
+                if (d.ultra) TellAll($"{who.Name} has found {AOrAn(d.displayName)}, an ultra rare!", ChatKind.Loot);
+                else if (d.rare) TellAll($"{who.Name} has found {AOrAn(d.displayName)}!", ChatKind.Loot);
                 Log($"loot {d.id} x{n} -> {who.Name}");
             }
             if (group.Count > 1) roundRobin[group] = next;

@@ -21,7 +21,7 @@ namespace WaterRoad.EditorTools
             var i = GameDataBuilder.Asset<ItemDef>($"{itemDir}/Items/{id}.asset");
             i.id = id; i.displayName = name; i.kind = kind; i.slot = slot; i.color = Hex(color); i.description = desc; i.stack = stack;
             i.damageMin = i.damageMax = 0; i.armour = 0; i.block = 0; i.stats = default; i.rare = false; i.ranged = false;
-            i.resistShock = i.resistFire = i.resistPoison = i.resistNanite = 0; i.itemLevel = 0; i.boss = false; i.crafted = false; i.useEffect = null; i.special = null; i.startsQuest = null;
+            i.resistShock = i.resistFire = i.resistPoison = i.resistNanite = 0; i.itemLevel = 0; i.boss = false; i.ultra = false; i.crafted = false; i.useEffect = null; i.special = null; i.startsQuest = null;
             i.damageType = DamageType.Physical; i.range = 2.8f; i.delay = 2.6f;
             items.Add(i);
             return i;
@@ -229,9 +229,13 @@ namespace WaterRoad.EditorTools
                     "raider" => new[] { new LootEntry("salvage", 0.3f), new LootEntry("copper_ore", 0.25f), new LootEntry("raider_machete", 0.07f),
                         new LootEntry("rusty_sword", 0.08f), new LootEntry("work_jacket", 0.07f), new LootEntry("work_gloves", 0.07f),
                         new LootEntry("cargo_pants", 0.07f), new LootEntry("boots", 0.07f), new LootEntry("raider_buckler", 0.06f),
-                        new LootEntry("bone_glaive", 0.03f, 1, 1, 8), new LootEntry("dog_tags", 0.015f) },
+                        new LootEntry("riveted_bracers", 0.05f), new LootEntry("chain_hood", 0.05f, 1, 1, 8), new LootEntry("padded_gloves", 0.05f, 1, 1, 8),
+                        new LootEntry("spiked_club", 0.05f, 1, 1, 8), new LootEntry("wide_belt", 0.04f, 1, 1, 8), new LootEntry("scrap_vest", 0.04f, 1, 1, 9),
+                        new LootEntry("plated_trousers", 0.04f, 1, 1, 9), new LootEntry("steel_toe_boots", 0.04f, 1, 1, 9), new LootEntry("door_shield", 0.04f, 1, 1, 9),
+                        new LootEntry("nut_ring", 0.03f, 1, 1, 9), new LootEntry("bone_glaive", 0.03f, 1, 1, 8), new LootEntry("dog_tags", 0.015f) },
                     "raider_archer" => new[] { new LootEntry("salvage", 0.3f), new LootEntry("hunting_bow", 0.08f), new LootEntry("reeds", 0.4f, 1, 3),
-                        new LootEntry("work_gloves", 0.06f), new LootEntry("boots", 0.06f), new LootEntry("dog_tags", 0.015f) },
+                        new LootEntry("work_gloves", 0.06f), new LootEntry("boots", 0.06f), new LootEntry("heavy_crossbow", 0.05f, 1, 1, 9),
+                        new LootEntry("chain_hood", 0.04f, 1, 1, 8), new LootEntry("nut_ring", 0.03f, 1, 1, 9), new LootEntry("dog_tags", 0.015f) },
                     "plains_stalker" => new[] { new LootEntry("stalker_hide", 0.6f), new LootEntry("bone", 0.5f), new LootEntry("stalker_fang", 0.03f) },
                     "husk" => new[] { new LootEntry("salvage", 0.5f, 1, 2), new LootEntry("welding_mask", 0.04f), new LootEntry("copper_ore", 0.2f) },
                     _ => DungeonLoot(e.id) ?? e.loot,

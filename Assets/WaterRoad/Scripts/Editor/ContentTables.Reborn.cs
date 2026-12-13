@@ -75,6 +75,29 @@ namespace WaterRoad.EditorTools
             var eye = I("ember_eye", "Ember eye", ItemKind.Armour, EquipSlot.Neck, 0xE0402A, "A bead of red glass on an iron chain. Wear it and the dark gets thinner at the edges, the way it must for them.");
             eye.rare = true; eye.stats = S(intel: 1, wis: 1, luck: 1);
 
+            // More of what the bank wears (12-13 items pass). Leans Inventor: INT and WIS, and blades of the
+            // Reborn's warm iron that burn (typed damage scales with INT, and the bank's skeletons hate fire).
+            Ar("purple_trousers", "Purple trousers", EquipSlot.Legs, 5, 0x4A2A5C, "Purple cloth like the robes, with no seam. The knees are worn pale from kneeling on stone.");
+            Ar("felt_boots", "Felt boots", EquipSlot.Feet, 3, 0x3B2A40, "Thick felt with soft soles. The Reborn make no sound on their own floors.");
+            I("purple_sash", "Purple sash", ItemKind.Armour, EquipSlot.Waist, 0x5C3082, "A long purple sash, knotted the same way every time. Somebody taught them that knot.").stats = S(intel: 1);
+            var knife = W("iron_knife", "Iron knife", 4, 7, 1.5f, 0x3E3B40, "One piece of dark iron, blade and grip together. The spine is warm, and what it cuts smokes a little.");
+            knife.damageType = DamageType.Fire;
+            Ar("iron_mitts", "Iron mitts", EquipSlot.Hands, 3, 0x3E3B40, "Iron gloves with no joints you can see, and yet the fingers bend. Sparks slide off them.").resistShock = 8;
+            Ar("iron_disc", "Iron disc", EquipSlot.OffHand, 5, 0x3E3B40, "A round shield pressed from a single sheet. Knock on it and it rings far too long.").block = 0.15f;
+            var bbow = W("bone_bow", "Bone bow", 6, 11, 2.8f, 0xDDD6C4, "Long bones bound with sinew. The string is not sinew, and nobody can say what it is.");
+            bbow.ranged = true; bbow.range = 25f;
+            I("dark_iron", "Dark iron scrap", ItemKind.Material, EquipSlot.None, 0x3E3B40, "Offcuts of the Reborn's iron, still warm. Nobody on the bank knows how to work it. Yet.", 20);
+            I("purple_cloth", "Purple cloth", ItemKind.Material, EquipSlot.None, 0x4A2A5C, "A bolt end of seamless purple cloth. It will not fray, however you cut it.", 20);
+
+            var plate = Ar("weldless_plate", "Weldless Plate", EquipSlot.Chest, 12, 0x2E2A33, "A breastplate with no rivet, seam or weld, as if it grew. The wardens wear theirs under the robe. This one has a name scratched inside: AUL.");
+            plate.rare = true; plate.stats = S(con: 1, intel: 1);
+            var key = I("keepers_key", "Keeper's Key", ItemKind.Armour, EquipSlot.Charm, 0x2A1834, "A heavy iron key with no teeth. It fits no lock on the bank. Somebody once asked who keeps the keeper.");
+            key.rare = true; key.stats = S(intel: 1, wis: 1, luck: 1);
+            I("sealed_box", "Sealed iron box", ItemKind.Curious, EquipSlot.None, 0x3E3B40,
+                "A box of one piece of iron: no lid, no hinge, no seam. Something slides inside when you tilt it, soft, like paper. The Reborn keeper carried it as if it mattered.");
+            var tea = I("bitter_tea", "Bitter tea", ItemKind.Ration, EquipSlot.None, 0x5A2E2A, "Leaves steeped dark in an iron cup. The Reborn drink it before they go below. For ten minutes the dark gets thinner, the way it must for them.", 5);
+            tea.useEffect = "night_sight"; tea.useMagnitude = 1f; tea.useSeconds = 600;
+
             // The one thing the Reborn write down.
             I("stamped_tin", "Stamped tin", ItemKind.Curious, EquipSlot.None, 0x7A746F,
                 "A sheet of iron thin as paper, stamped, not written: THE STONE GAVE YOU BACK. WE GIVE YOU MORE. On the back, scratched small in another hand: she was here before the first of us. she is here now. which one is she.");
@@ -84,23 +107,28 @@ namespace WaterRoad.EditorTools
         {
             ["purple_robe"] = 4, ["purple_hood"] = 4, ["iron_bracers"] = 5, ["iron_ring"] = 4,
             ["iron_cleaver"] = 4, ["iron_staff"] = 5, ["grave_hook"] = 7, ["ember_eye"] = 7,
+            ["purple_trousers"] = 4, ["felt_boots"] = 4, ["purple_sash"] = 4, ["iron_knife"] = 4, ["iron_mitts"] = 5,
+            ["iron_disc"] = 5, ["bone_bow"] = 5, ["weldless_plate"] = 6, ["keepers_key"] = 7,
         };
 
         static void RebornLoot(EnemyDef e)
         {
             e.loot = e.id switch
             {
-                "reborn_acolyte" => new[] { new LootEntry("bone", 0.3f), new LootEntry("copper_ore", 0.2f), new LootEntry("purple_robe", 0.06f),
-                    new LootEntry("purple_hood", 0.07f), new LootEntry("iron_ring", 0.04f), new LootEntry("iron_cleaver", 0.05f, 1, 1, 4),
-                    new LootEntry("rusty_sword", 0.04f, 1, 1, 4), new LootEntry("stamped_tin", 0.05f) },
-                "reborn_adept" => new[] { new LootEntry("copper_ore", 0.2f), new LootEntry("iron_staff", 0.07f), new LootEntry("purple_robe", 0.06f),
-                    new LootEntry("purple_hood", 0.06f), new LootEntry("iron_ring", 0.05f), new LootEntry("stamped_tin", 0.06f) },
-                "reborn_warden" => new[] { new LootEntry("copper_ore", 0.25f), new LootEntry("iron_cleaver", 0.08f), new LootEntry("iron_bracers", 0.07f),
-                    new LootEntry("purple_robe", 0.06f), new LootEntry("iron_ring", 0.05f), new LootEntry("ember_eye", 0.01f, 1, 1, 6),
-                    new LootEntry("stamped_tin", 0.05f) },
-                "reborn_keeper" => new[] { new LootEntry("iron_bracers", 0.5f), new LootEntry("purple_robe", 0.4f), new LootEntry("iron_cleaver", 0.3f) },
+                "reborn_acolyte" => new[] { new LootEntry("bone", 0.3f), new LootEntry("copper_ore", 0.2f), new LootEntry("purple_cloth", 0.2f), new LootEntry("purple_robe", 0.06f),
+                    new LootEntry("purple_hood", 0.07f), new LootEntry("purple_trousers", 0.06f), new LootEntry("felt_boots", 0.06f), new LootEntry("iron_knife", 0.05f),
+                    new LootEntry("iron_ring", 0.04f), new LootEntry("iron_cleaver", 0.05f, 1, 1, 4), new LootEntry("rusty_sword", 0.04f, 1, 1, 4), new LootEntry("stamped_tin", 0.05f) },
+                "reborn_adept" => new[] { new LootEntry("copper_ore", 0.2f), new LootEntry("purple_cloth", 0.2f), new LootEntry("iron_staff", 0.07f), new LootEntry("purple_robe", 0.06f),
+                    new LootEntry("purple_hood", 0.06f), new LootEntry("purple_trousers", 0.05f), new LootEntry("purple_sash", 0.06f), new LootEntry("iron_ring", 0.05f),
+                    new LootEntry("bitter_tea", 0.05f), new LootEntry("stamped_tin", 0.06f) },
+                "reborn_warden" => new[] { new LootEntry("copper_ore", 0.25f), new LootEntry("dark_iron", 0.25f), new LootEntry("iron_cleaver", 0.08f), new LootEntry("iron_bracers", 0.07f),
+                    new LootEntry("iron_mitts", 0.07f), new LootEntry("iron_disc", 0.06f), new LootEntry("purple_robe", 0.06f), new LootEntry("iron_ring", 0.05f),
+                    new LootEntry("ember_eye", 0.01f, 1, 1, 6), new LootEntry("weldless_plate", 0.01f, 1, 1, 6), new LootEntry("stamped_tin", 0.05f) },
+                "reborn_keeper" => new[] { new LootEntry("iron_bracers", 0.5f), new LootEntry("purple_robe", 0.4f), new LootEntry("iron_cleaver", 0.3f),
+                    new LootEntry("keepers_key", 0.15f), new LootEntry("sealed_box", 0.25f), new LootEntry("dark_iron", 0.6f, 1, 3) },
                 "skeleton" => new[] { new LootEntry("bone", 0.7f, 1, 2), new LootEntry("rusty_bar", 0.05f), new LootEntry("bone_ring", 0.04f),
-                    new LootEntry("bone_bracers", 0.04f), new LootEntry("bone_talisman", 0.03f), new LootEntry("rusty_sword", 0.04f, 1, 1, 4) },
+                    new LootEntry("bone_bracers", 0.04f), new LootEntry("bone_talisman", 0.03f), new LootEntry("bone_bow", 0.05f), new LootEntry("iron_knife", 0.03f),
+                    new LootEntry("rusty_sword", 0.04f, 1, 1, 4) },
                 "bound_skeleton" => new[] { new LootEntry("bone", 0.4f) },
                 _ => e.loot,
             };

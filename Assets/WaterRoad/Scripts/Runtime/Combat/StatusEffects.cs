@@ -148,6 +148,7 @@ namespace WaterRoad.Combat
         public const string Taunted = "taunted";
         public const string Returning = "returning";
         public const string Sight = "sight";
+        public const string NightSight = "night_sight";
         public const string Readying = "readying";
         public const string WindupBeam = "windup_beam";
         public const string WindupRecall = "windup_recall";
@@ -169,6 +170,7 @@ namespace WaterRoad.Combat
             Taunted => "Taunted",
             Returning => "Returning home",
             Sight => "Sight of the Makers",
+            NightSight => "Night sight",
             WindupBeam => "READYING THE CREED",
             WindupRecall => "DOWN: STRIKE HIS STONE",
             _ => id,
