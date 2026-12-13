@@ -70,7 +70,6 @@ namespace WaterRoad
         float zoneTitleUntil; string lastZone;
         // Nameplates and floating numbers
         readonly Dictionary<TextMesh, Plate> plates = new Dictionary<TextMesh, Plate>();
-        readonly List<(Label label, Vector3 world, float born)> floats = new List<(Label, Vector3, float)>();
         float nextPlateScan;
         // The architect's creep
         float creep, nextGlitch; VisualElement glitched; float glitchUntil;
@@ -189,6 +188,7 @@ namespace WaterRoad
             root.AddToClassList("root");
             if (BodyFont() != null) root.style.unityFontDefinition = FontDefinition.FromFont(BodyFont());
             root.pickingMode = PickingMode.Ignore;
+            HookFloats();
 
             // Unit frame
             unitFrame = E(root, "unit glass", PickingMode.Position);
@@ -789,8 +789,7 @@ namespace WaterRoad
                 if (!alive || pl.fade <= 0.001f || vp.z <= 0 || dist > 42f || vp.x < -0.1f || vp.x > 1.1f || vp.y < -0.1f || vp.y > 1.1f)
                 {
                     pl.box.style.display = DisplayStyle.None;
-                    // Floating numbers still work off screen; health is tracked below.
-                }
+                    }
                 else
                 {
                     pl.box.style.display = DisplayStyle.Flex;
@@ -807,15 +806,12 @@ namespace WaterRoad
                     pl.bar.el.style.display = pl.vitals != null && !pl.vitals.Dead.Value && (hurt || tgt) ? DisplayStyle.Flex : DisplayStyle.None;
                     if (pl.vitals != null) pl.bar.Set(pl.vitals.HealthFraction);
                 }
-                // Floating damage and healing numbers from health changes.
+                // Hit feel from health changes (the numbers come from the server's hit messages: Hud.Floats).
                 if (pl.vitals != null)
                 {
                     int hp = pl.vitals.Health.Value;
-                    if (pl.lastHealth >= 0 && hp != pl.lastHealth && dist < 45f && alive && pl.seen)
-                    {
-                        Float(w + Vector3.up * 0.3f, hp - pl.lastHealth);
-                        if (hp < pl.lastHealth) Feel.Hit(pl.vitals.gameObject, (pl.lastHealth - hp) / (float)Mathf.Max(1, pl.vitals.MaxHealth.Value), false);
-                    }
+                    if (pl.lastHealth >= 0 && hp < pl.lastHealth && dist < 45f && alive && pl.seen)
+                        Feel.Hit(pl.vitals.gameObject, (pl.lastHealth - hp) / (float)Mathf.Max(1, pl.vitals.MaxHealth.Value), false);
                     pl.lastHealth = hp;
                 }
             }
@@ -824,39 +820,11 @@ namespace WaterRoad
             {
                 int hp = me.Vitals.Health.Value;
                 if (myLastHealth >= 0 && hp < myLastHealth)
-                {
-                    Float(me.transform.position + Vector3.up * 2.2f, hp - myLastHealth);
                     Feel.Hit(me.gameObject, (myLastHealth - hp) / (float)Mathf.Max(1, me.Vitals.MaxHealth.Value), true);
-                }
                 myLastHealth = hp;
             }
         }
         int myLastHealth = -1;
-
-        void Float(Vector3 world, int delta)
-        {
-            if (delta == 0 || floats.Count > 40) return;
-            var l = L(root, "float", delta > 0 ? "+" + delta : (-delta).ToString());
-            l.style.color = delta > 0 ? KitParty : (Color)new Color32(0xFF, 0xE6, 0xC8, 255);
-            floats.Add((l, world + new Vector3(Random.Range(-0.3f, 0.3f), 0, Random.Range(-0.3f, 0.3f)), Time.unscaledTime));
-        }
-
-        void UpdateFloats()
-        {
-            Camera cam = Camera.main;
-            for (int i = floats.Count - 1; i >= 0; i--)
-            {
-                var (label, world, born) = floats[i];
-                float age = Time.unscaledTime - born;
-                if (age > 1.1f || cam == null) { label.RemoveFromHierarchy(); floats.RemoveAt(i); continue; }
-                Vector3 w = world + Vector3.up * (age * 1.4f);
-                if (cam.WorldToViewportPoint(w).z <= 0) { label.style.display = DisplayStyle.None; continue; }
-                Vector2 pp = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, w, cam);
-                label.style.left = pp.x; label.style.top = pp.y;
-                label.style.opacity = 1f - Mathf.Clamp01((age - 0.6f) / 0.5f);
-                label.style.scale = new Scale(Vector3.one * (age < 0.12f ? 1.4f - age * 3.3f : 1f));
-            }
-        }
 
         // ---- The architect's creep ----
 
