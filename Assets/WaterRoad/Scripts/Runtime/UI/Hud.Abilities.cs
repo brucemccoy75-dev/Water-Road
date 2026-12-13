@@ -265,6 +265,10 @@ namespace WaterRoad
                     BotHover = p.Length > 1 ? p[1] : null;
                     e = Pause(0.3f);
                     return;
+                case "hotbar":   // hotbar <slot 1-6> <ability id | item:id>
+                    if (p.Length > 2 && int.TryParse(p[1], out int hs)) PlayerActions.Local?.CmdSetHotbar(hs - 1, p[2]);
+                    e = Pause(0.3f);
+                    return;
                 case "window":
                     if (p.Length > 1 && System.Enum.TryParse(p[1], true, out Window w)) Show(w);
                     e = Pause(0.4f);

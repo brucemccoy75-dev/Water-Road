@@ -1,14 +1,16 @@
 {
   "style": {
-    "positive": "game inventory icon of {subject}, single object centered, three-quarter view, stylized hand-painted digital painting, chunky readable silhouette, bold shapes, {light}, plain dark charcoal background with soft vignette, high contrast, clean edges, crisp detail",
-    "negative": "text, letters, numbers, words, watermark, signature, logo, frame, border, ui, multiple objects, collage, grid, person, hands, face, photo, photorealistic, blurry, noisy, cluttered background, cropped, out of frame, lowres, jpeg artifacts",
+    "positive": "(hand-painted fantasy RPG inventory icon:1.2) of {subject}, one single large object filling most of the frame, centered, isolated on a (plain dark charcoal background:1.3) with soft vignette, three-quarter view, (painterly digital painting, visible brush strokes:1.2), stylized game art, chunky readable silhouette, bold shapes, {light}, high contrast, clean edges",
+    "negative": "text, letters, numbers, words, watermark, signature, logo, frame, border, ui, multiple objects, many objects, pattern, repeating, scattered, collage, grid, person, hands, face, (photo, photorealistic, product photography:1.3), 3d render, table, wooden table, floor, planks, ground, surface, scenery, landscape, blurry, noisy, cluttered background, cropped, out of frame, lowres, jpeg artifacts",
     "light": {
-      "warm": "warm golden-hour rim light, amber and honey tones, earthy riverbank palette",
-      "copper": "warm golden-hour light on copper, small blue-white electric sparks",
+      "warm": "warm golden-hour rim light, earthy natural colours, riverbank palette",
+      "copper": "warm golden light gleaming on copper metal, tiny electric sparks",
       "cyan": "cold glowing cyan #5FF2FF emissive light, seamless dark alien metal, faint bloom, mysterious advanced technology"
     },
-    "skillPositive": "fantasy game ability icon, {subject}, symbolic, centered, stylized hand-painted digital painting, bold readable shapes, {light}, dark charcoal background with soft vignette, high contrast, clean",
-    "skillNegative": "text, letters, numbers, words, watermark, signature, logo, frame, border, ui, collage, grid, photo, photorealistic, blurry, cluttered, lowres"
+    "skillPositive": "(hand-painted fantasy RPG ability icon:1.2), {subject}, symbolic emblem filling the frame, centered, on a (plain dark charcoal background:1.3) with soft vignette, (painterly digital painting, visible brush strokes:1.2), stylized game art, bold readable shapes, {light}, high contrast, clean",
+    "skillNegative": "text, letters, numbers, words, watermark, signature, logo, frame, border, ui, collage, grid, (photo, photorealistic:1.3), 3d render, cartoon outline, clip art, scenery, blurry, cluttered, lowres",
+    "facePositive": "(hand-painted fantasy RPG character portrait:1.2) of {subject}, head and shoulders, facing three-quarters toward the viewer, centered, on a (plain dark charcoal background:1.3) with soft vignette, (painterly digital painting, visible brush strokes:1.2), stylized game art, expressive face, {light}, high contrast",
+    "faceNegative": "text, letters, numbers, words, watermark, signature, logo, frame, border, ui, collage, grid, multiple people, two faces, (photo, photorealistic:1.3), 3d render, anime, scenery, blurry, deformed, extra eyes, lowres, jpeg artifacts, nsfw"
   },
   "items": {
     "wood":              ["a bleached driftwood branch", "warm"],
@@ -16,10 +18,10 @@
     "reeds":             ["a bundle of long green river reeds tied with a cord", "warm"],
     "copper_ore":        ["a chunk of rock ore with green and copper streaks", "warm"],
     "salvage":           ["a smooth seamless dark grey metal fragment, alien, no seams or bolts", "cyan"],
-    "boar_hide":         ["a folded bristly brown boar hide", "warm"],
-    "wolf_pelt":         ["a rolled grey wolf pelt", "warm"],
+    "boar_hide":         ["a folded square of tanned brown leather with coarse bristly hair on top, a crafting material, no head, no animal", "warm"],
+    "wolf_pelt":         ["a rolled-up bundle of thick grey fur tied with a leather thong, a crafting material, no head, no animal", "warm"],
     "bone":              ["a clean white animal bone", "warm"],
-    "eel_organ":         ["a glistening teal eel organ with faint electric shimmer", "copper"],
+    "eel_organ":         ["a glistening teal fleshy organ shaped like a large kidney bean, raw monster part with faint electric shimmer, no snake, no eel", "copper"],
     "charcoal":          ["a few black lumps of charcoal", "warm"],
     "lantern_moss":      ["a clump of moss glowing soft pale green", "warm"],
     "stalker_hide":      ["a folded tawny supple animal hide the colour of dry grass", "warm"],
@@ -72,7 +74,7 @@
     "architect_plate":   ["a curved seamless dark alien metal chest plate with straps", "cyan"],
     "warden_lens":       ["a dark round lens on a cord with a faint cyan glint", "cyan"],
     "null_band":         ["a ring of strange dark matte metal with a faint cyan line", "cyan"],
-    "lattice_greaves":   ["leg armour plates woven from dark alien wire lattice", "cyan"]
+    "lattice_greaves":   ["one pair of armoured leg greaves made of dark alien metal lattice, a single armour piece, standing upright", "cyan"]
   },
   "skills": {
     "taunt":           ["a clenched fist raised with bold shout lines", "warm"],
@@ -87,5 +89,23 @@
     "recall":          ["a tall dark monolith stone with a cyan spiral fold of space", "cyan"],
     "mend":            ["three glowing cyan musical notes over an open palm", "cyan"],
     "sight_of_makers": ["an eye made of cyan glowing lines seeing hidden geometric marks", "cyan"]
+  },
+  "faces": {
+    "greeter_1":  ["Ruth, a kind brisk middle-aged woman with greying hair tied back, a stack of folded pale undyed cloth over one arm, wearing a plain pale linen shirt", "warm"],
+    "greeter_2":  ["Tak, a lean weathered Stone Age hunter man with long dark braided hair and a watchful stare, wearing a brown hide tunic", "warm"],
+    "greeter_3":  ["Halloran, a tired grey-stubbled modern man in his fifties with half-shut eyes, wearing a grey-blue work shirt", "warm"],
+    "builder":    ["Maud Ashby, a sturdy no-nonsense woman builder in her forties with sawdust in her short hair and a rust-brown work shirt", "warm"],
+    "preacher":   ["Brother Amos, a loud cheerful bearded lay preacher with a broad grin and a dark grey coat", "warm"],
+    "fisher":     ["Sela, a sharp-eyed sun-browned young fisherwoman with a dark braid and a faded blue-grey shirt", "warm"],
+    "tinkerer":   ["Tomas Reyes, a wiry clever Latino tinkerer in his thirties with a coil of copper wire around one hand and a dark blue work shirt", "copper"],
+    "trader":     ["Nkem, a shrewd smiling West African trader woman with a bright orange-red wrap and a coil of wire over her shoulder", "warm"],
+    "watch":      ["Ilse, a stern lean woman lookout with short blonde hair and a moss-green jacket, eyes narrowed toward the distance", "warm"],
+    "elder":      ["Oru, a very old wise Stone Age elder man with deep wrinkles, white hair and beard, a bone necklace and a brown hide cloak, lit by hearth fire", "warm"],
+    "dana":       ["Dana Whitfield, a sceptical modern woman engineer in her thirties with short dark hair and a slate grey jacket, arms crossed, frowning", "warm"],
+    "waker1":     ["a dazed soaking-wet modern man in a dark business suit and loosened tie", "warm"],
+    "waker2":     ["a frightened Stone Age woman wrapped in brown furs, wet hair", "warm"],
+    "waker3":     ["a scared soaked boy of about twelve in a light blue t-shirt, wet hair", "warm"],
+    "waker4":     ["a bewildered Stone Age hunter man with no spear, bare-chested with a hide wrap, wet hair", "warm"],
+    "waker5":     ["a shocked soaked modern nurse in teal scrubs, wet hair", "warm"]
   }
 }

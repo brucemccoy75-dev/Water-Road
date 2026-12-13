@@ -5,7 +5,8 @@ using WaterRoad.World;
 namespace WaterRoad
 {
     /// <summary>
-    /// Talking to someone: their talkPortrait (a live picture of the person, taken by a small camera) and
+    /// Talking to someone: their painted face (Icons/Faces/&lt;talker id&gt;), or without one a talkPortrait
+    /// (a live picture of the person, taken by a small camera), and
     /// name on the left, what they say in large type on the right (speech bright, narration soft,
     /// written out quickly), and the replies as a numbered list underneath. Keys 1-6 or a click
     /// pick a reply; every person has standing replies (who are you, what is this place, what
@@ -105,7 +106,7 @@ namespace WaterRoad
         /// <summary>Each frame: the portrait camera films the person while the talk window is open (URP draws it into the texture).</summary>
         void TalkUpdate()
         {
-            bool open = IsOpen(Window.Dialog) && dialogTalker != null;
+            bool open = IsOpen(Window.Dialog) && dialogTalker != null && Icons.Face(dialogTalker) == null;
             if (open) TakePortrait();
             if (portraitCam != null && portraitCam.enabled != open) portraitCam.enabled = open;
         }
@@ -123,7 +124,12 @@ namespace WaterRoad
             Fill(frame, new Color(1f, 0.82f, 0.48f, 0.85f));
             Rect pic = new Rect(frame.x + 2, frame.y + 2, frame.width - 4, frame.height - 4);
             Fill(pic, new Color(0.16f, 0.13f, 0.11f, 1f));
-            if (talkPortrait != null && e.type == EventType.Repaint) UI.DrawTexture(pic, talkPortrait, ScaleMode.ScaleAndCrop, false);
+            Texture face = Icons.Face(dialogTalker);
+            if (e.type == EventType.Repaint)
+            {
+                if (face != null) UI.DrawTexture(pic, face, ScaleMode.ScaleAndCrop, false);
+                else if (talkPortrait != null) UI.DrawTexture(pic, talkPortrait, ScaleMode.ScaleAndCrop, false);
+            }
             var name = new GUIStyle(UI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperCenter, wordWrap = true };
             name.normal.textColor = HudGold;
             UI.Label(new Rect(frame.x - 10, frame.yMax + 8, frame.width + 20, 26), dialogSpeaker, name);

@@ -149,3 +149,6 @@ InitTestScene*.unity*
 /[Aa]ssets/ThirdParty/
 /[Aa]ssets/ThirdParty.meta
 /Art/Private/
+
+# Raw ComfyUI paintings for Tools/icons/gen_icons.py (all variants; only the picks are committed)
+/IconsRaw/

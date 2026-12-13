@@ -1,0 +1,18 @@
+{
+  "wood": 0, "stone": 2, "reeds": 0, "copper_ore": 1, "salvage": 0, "boar_hide": 2, "wolf_pelt": 0, "bone": 0,
+  "eel_organ": 0, "charcoal": 2, "lantern_moss": 0, "stalker_hide": 2, "ration_xp": 0, "ration_speed": 0,
+  "ration_recovery": 1, "eel_cell": 1,
+  "battery": 1, "lean_to": 1, "braced_wall": 0, "sharpened_stick": 0, "rusty_bar": 2, "flint_hatchet": 0,
+  "stone_spear": 0, "rusty_sword": 1, "copper_axe": 2, "copper_baton": 0, "wolf_tooth_club": 2,
+  "raider_machete": 2, "bone_glaive": 1, "stalker_fang": 0, "hunting_bow": 1, "bark_shield": 0,
+  "raider_buckler": 1, "cloth_shirt": 1, "cloth_pants": 1, "cloth_wraps": 2, "hide_cap": 1, "welding_mask": 1,
+  "fur_wrap": 2, "work_jacket": 1, "stalker_vest": 0, "bone_bracers": 0, "hide_wraps": 1, "work_gloves": 1,
+  "galvanic_gauntlets": 1, "hide_leggings": 1, "cargo_pants": 2, "reed_sandals": 2,
+  "boots": 2, "reed_cloak": 1, "bone_talisman": 0, "dog_tags": 1, "wire_ring": 1, "bone_ring": 0, "rope_belt": 1,
+  "scorched_shard": 1, "carved_bone": 2, "sampling_arm": 1, "architect_plate": 1, "warden_lens": 1,
+  "null_band": 0, "lattice_greaves": 2,
+  "taunt": 1, "brace": 1, "warcry": 1, "quick_wall": 1, "fortify": 1, "spark": 2, "galvanic_snare": 2,
+  "lamp_of_clarity": 1, "arc_chain": 1, "recall": 1, "mend": 0, "sight_of_makers": 0,
+  "greeter_1": 2, "greeter_2": 0, "greeter_3": 1, "builder": 2, "preacher": 0, "fisher": 1, "tinkerer": 0,
+  "trader": 1, "watch": 1, "elder": 1, "dana": 2, "waker1": 1, "waker2": 1, "waker3": 1, "waker4": 0, "waker5": 0
+}

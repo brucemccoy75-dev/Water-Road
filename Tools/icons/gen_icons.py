@@ -1,20 +1,25 @@
 """
 Water Road icon generator: drives a local ComfyUI (http://127.0.0.1:8188 by default) to paint every
-item and skill icon in manifest.json with one locked style prompt, then finishes them as 256 px PNGs in
-Assets/WaterRoad/Resources/Icons/{Items,Skills}/<id>.png, which the HUD loads by id.
+item and skill icon, and every talker's face, in manifest.json with one locked style prompt, then finishes them as 256 px PNGs in
+Assets/WaterRoad/Resources/Icons/{Items,Skills,Faces}/<id>.png (faces 320 px), which the HUD loads by id.
 
   python Tools/icons/gen_icons.py generate [--only id,id] [--variants 3] [--ckpt NAME] [--force]
-  python Tools/icons/gen_icons.py sheet            # Temp/icons-raw/sheet-*.png, numbered variants
+  python Tools/icons/gen_icons.py sheet            # IconsRaw/sheet-*.png, numbered variants
   python Tools/icons/gen_icons.py finish           # picks.json (id -> variant, default 0) -> Resources
 
+The shipped set (2026-12-13) was painted with Juggernaut-XL_v9_RunDiffusionPhoto_v2.safetensors
+(RunDiffusion, https://huggingface.co/RunDiffusion/Juggernaut-XL-v9, licence CreativeML Open RAIL-M,
+which lets the images be used commercially) at 1024 px, 30 steps, cfg 5.5, dpmpp_2m karras; picks.json says which
+variant of each was kept. Seeds come from the id, so the same model and prompts repaint the same pictures.
+
 Needs only the standard library and Pillow (ComfyUI's own python has both). Raw paintings stay in
-Temp/icons-raw (git-ignored) so a re-run only paints what is missing.
+IconsRaw/ (git-ignored) so a re-run only paints what is missing.
 """
 import argparse, hashlib, json, os, sys, time, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-RAW = os.path.join(ROOT, "Temp", "icons-raw")
+RAW = os.path.join(ROOT, "IconsRaw")      # not Temp/: Unity empties Temp/ whenever the editor closes
 OUT = os.path.join(ROOT, "Assets", "WaterRoad", "Resources", "Icons")
 MANIFEST = json.load(open(os.path.join(HERE, "manifest.json"), encoding="utf-8"))
 PICKS = os.path.join(HERE, "picks.json")
@@ -44,7 +49,8 @@ def pick_ckpt(server, wanted):
 def jobs():
     st = MANIFEST["style"]
     for kind, table, pos, neg in (("Items", MANIFEST["items"], st["positive"], st["negative"]),
-                                  ("Skills", MANIFEST["skills"], st["skillPositive"], st["skillNegative"])):
+                                  ("Skills", MANIFEST["skills"], st["skillPositive"], st["skillNegative"]),
+                                  ("Faces", MANIFEST.get("faces", {}), st.get("facePositive", ""), st.get("faceNegative", ""))):
         for id_, (subject, light) in table.items():
             yield kind, id_, pos.format(subject=subject, light=st["light"][light]), neg
 
@@ -103,8 +109,8 @@ def generate(a):
 
 def sheet(a):
     from PIL import Image, ImageDraw
-    for kind in ("Items", "Skills"):
-        ids = list(MANIFEST[kind.lower()].keys())
+    for kind in ("Items", "Skills", "Faces"):
+        ids = list(MANIFEST.get(kind.lower(), {}).keys())
         cell, per = 160, 16
         for page in range(0, len(ids), per):
             chunk = ids[page:page + per]
@@ -127,13 +133,15 @@ def finish(a):
     for kind, id_, _, _ in jobs():
         src = os.path.join(RAW, kind, f"{id_}_{picks.get(id_, 0)}.png")
         if not os.path.exists(src): print("missing", src); continue
-        im = Image.open(src).convert("RGB").resize((256, 256), Image.LANCZOS)
+        px = 320 if kind == "Faces" else 256      # faces fill the talk window's 230 px frame at 1.4x UI scale
+        im = Image.open(src).convert("RGB").resize((px, px), Image.LANCZOS)
         im = im.filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=2))
         # One shared vignette so every icon sits on the same dark ground.
-        mask = Image.new("L", (256, 256), 0)
-        ImageDraw.Draw(mask).ellipse((-40, -40, 296, 296), fill=255)
-        mask = mask.filter(ImageFilter.GaussianBlur(28))
-        dark = Image.new("RGB", (256, 256), (14, 12, 11))
+        k = px / 256
+        mask = Image.new("L", (px, px), 0)
+        ImageDraw.Draw(mask).ellipse((-40 * k, -40 * k, 296 * k, 296 * k), fill=255)
+        mask = mask.filter(ImageFilter.GaussianBlur(28 * k))
+        dark = Image.new("RGB", (px, px), (14, 12, 11))
         im = Image.composite(im, dark, mask)
         dst = os.path.join(OUT, kind, f"{id_}.png")
         os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -147,6 +155,6 @@ if __name__ == "__main__":
     p.add_argument("--server", default="http://127.0.0.1:8188")
     p.add_argument("--ckpt"); p.add_argument("--only"); p.add_argument("--force", action="store_true")
     p.add_argument("--variants", type=int, default=3); p.add_argument("--size", type=int)
-    p.add_argument("--steps", type=int, default=30); p.add_argument("--cfg", type=float, default=6.0)
+    p.add_argument("--steps", type=int, default=30); p.add_argument("--cfg", type=float, default=5.5)
     a = p.parse_args()
     {"generate": generate, "sheet": sheet, "finish": finish}[a.cmd](a)
