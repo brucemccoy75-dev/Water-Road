@@ -9,13 +9,18 @@ namespace WaterRoad.EditorTools
 {
     /// <summary>
     /// The ground pass: ground that looks grown, not stitched.
-    ///  - Softer ground textures, 8 to 12 m tiles, with a height map in alpha (no pebble print).
+    ///  - Structured ground textures, 7 to 12 m tiles: grass clumps, pebbly cracked earth, slab rock,
+    ///    needles and twigs, with real height in alpha and a relief map (normal + cavity AO).
     ///  - A finer, noise-roughened paint map, so layer edges wander instead of following a grid.
-    ///  - The WaterRoad/Ground terrain shader: height blends, anti-tiling, the large colour drift
-    ///    shared with the grass, and a fade to flat colour with distance.
+    ///  - The WaterRoad/Ground terrain shader: frayed paint edges, tight height blends, lit relief, a
+    ///    damp rim at living edges, anti-tiling, the colour drift shared with the grass, and a fade to
+    ///    flat colour with distance. Tuned by a GroundProfile asset (one per biome).
     ///  - Knee-high grass and ground cover as GPU-instanced terrain details, placed by zone: short
     ///    grass on the Plains, lush grass in the glades, tall drifts, flower drifts, reeds on the bank
-    ///    and moss tufts on the forest floor. Nothing on trails, paths, set pieces or rock.
+    ///    and moss tufts on the forest floor. Nothing on trails, paths, set pieces or rock. Grass thickens
+    ///    along its own edge; the Plains are tall drifts broken by short-turf openings.
+    ///  - Small props as details: pebbles at earth edges and down paths, stones at the foot of rock,
+    ///    twigs on the needle floor (drawn within 40 m).
     ///  - Cloud shadows (a sun cookie) and the run-time GroundLife and AmbientLife components.
     /// Everything is generated from code and the seed, like the rest of the world.
     /// </summary>
@@ -28,113 +33,211 @@ namespace WaterRoad.EditorTools
 
         // ---- Ground textures ----
 
-        /// <summary>Drop-in for <c>Layer()</c>: the same six names, a softer texture with height in alpha,
-        /// and bigger tiles. Grass-bearing layers are pulled toward the grass root colour, so the ground
-        /// between clumps reads as more grass, not as yellow floor.</summary>
+        /// <summary>Drop-in for <c>Layer()</c>: the same six names, a structured texture with real height in
+        /// alpha (grass clumps, pebbles and cracks, slab joints, needles and twigs) and a relief map (rg =
+        /// normal, b = cavity AO) that the Ground shader lights, so stones and joints catch the sun. Height
+        /// is contrasty on purpose: it is what makes the tight height blend interlock layers at their edges.
+        /// Grass-bearing layers are pulled toward the grass root colour, so the ground between clumps reads
+        /// as more grass, not as yellow floor.</summary>
         static TerrainLayer GroundLayer(string name, Color color, float variation)
         {
             Directory.CreateDirectory(GroundDir);
             Color c = color;
-            float tile = 9f;
+            float tile = 9f, relief = 0.02f;   // relief: metres of bump for the full height range
             switch (name)
             {
-                case "DryGrass": c = Color.Lerp(color, Hex(0x666A34), 0.62f); tile = 11f; break;
-                case "Sage": c = Color.Lerp(color, Hex(0x5E6A3C), 0.35f); tile = 11f; break;
-                case "Moss": c = Color.Lerp(color, DeepPine, 0.15f); tile = 9f; break;
-                case "PineLitter": tile = 8f; break;
-                case "Earth": c = Color.Lerp(color, Hex(0x67645C), 0.8f); tile = 7f; break;   // greyish: the warm sun and grade turn it a worn brown (the ochre came out orange)
-                case "Slate": tile = 12f; break;
+                case "DryGrass": c = Color.Lerp(color, Hex(0x666A34), 0.62f); tile = 11f; relief = 0.06f; break;
+                case "Sage": c = Color.Lerp(color, Hex(0x5E6A3C), 0.35f); tile = 11f; relief = 0.06f; break;
+                case "Moss": c = Color.Lerp(color, DeepPine, 0.15f); tile = 9f; relief = 0.07f; break;
+                case "PineLitter": tile = 8f; relief = 0.035f; break;
+                case "Earth": c = Color.Lerp(color, Hex(0x67645C), 0.8f); tile = 7f; relief = 0.055f; break;   // greyish: the warm sun and grade turn it a worn brown (the ochre came out orange)
+                case "Slate": tile = 16f; relief = 0.1f; break;
             }
-            string texPath = $"{GroundDir}/{name}.png";
             const int N = 512;
+            float mpp = tile / N;   // metres per pixel
             int seed = name.Length * 31 + name[0] + 7;
             var px = new Color[N * N];
             var ht = new float[N * N];
-            // Soft blotches at three scales; height starts from the same noise.
+            int P(float featureMetres) => Mathf.Clamp(Mathf.RoundToInt(tile / featureMetres), 1, N / 2);
+            float Noise(float u, float v, float featureMetres, int s) { int p = P(featureMetres); return TileNoise(u * p, v * p, p, s); }
+
+            // Soft blotches at three scales underneath everything (the old texture, quieter).
             for (int y = 0; y < N; y++)
                 for (int x = 0; x < N; x++)
                 {
                     float u = x / (float)N, v = y / (float)N;
                     float n = TileNoise(u * 3, v * 3, 3, seed) * 0.5f + TileNoise(u * 9, v * 9, 9, seed + 1) * 0.32f + TileNoise(u * 27, v * 27, 27, seed + 2) * 0.18f;
-                    float k = 1f + (n - 0.5f) * variation * 2.4f;
+                    float k = 1f + (n - 0.5f) * variation * 1.6f;
                     px[y * N + x] = new Color(c.r * k, c.g * k, c.b * k, 1f);
-                    ht[y * N + x] = n * 0.5f;
+                    ht[y * N + x] = n * 0.2f;
                 }
-            var rnd = new System.Random(seed);
-            float R() => (float)rnd.NextDouble();
-            void Dab(float cx, float cy, float r, Color col, float a, float h)
-            {
-                int ir = Mathf.CeilToInt(r) + 1;
-                for (int dy = -ir; dy <= ir; dy++)
-                    for (int dx = -ir; dx <= ir; dx++)
-                    {
-                        float d = Mathf.Sqrt(dx * dx + dy * dy) / r;
-                        if (d >= 1f) continue;
-                        float w = (1f - d * d) * a;
-                        int ix = ((Mathf.RoundToInt(cx) + dx) % N + N) % N, iy = ((Mathf.RoundToInt(cy) + dy) % N + N) % N;
-                        int i = iy * N + ix;
-                        px[i] = Color.Lerp(px[i], col, w);
-                        ht[i] = Mathf.Max(ht[i], h * (1f - d * d));
-                    }
-            }
+
             bool grass = name == "Moss" || name == "DryGrass" || name == "Sage";
             if (grass)
             {
-                // Low-contrast tufts: soft clusters, a little lighter, high in the height map
-                // (so grass wins the blend at its tufts and dirt shows between; kept below Earth's stones).
-                for (int i = 0; i < 520; i++)
-                {
-                    float cx = R() * N, cy = R() * N, s = 3f + R() * 6f;
-                    float shade = 1.04f + R() * 0.1f;
-                    Dab(cx, cy, s, new Color(c.r * shade, c.g * shade, c.b * shade), 0.45f, 0.5f + R() * 0.2f);
-                }
-                for (int i = 0; i < 260; i++)
-                {
-                    float shade = 0.86f + R() * 0.06f;
-                    Dab(R() * N, R() * N, 2f + R() * 4f, new Color(c.r * shade, c.g * shade, c.b * shade), 0.4f, 0.2f);
-                }
+                // Clumps (cells of ~0.22 m, cushions of ~0.35 m for moss), fine strands, a slow hue drift between
+                // yellow-green and blue-green, darker gaps; dry grass shows straw in patches.
+                bool moss = name == "Moss";
+                float cell = moss ? 0.35f : 0.22f, radius = moss ? 0.3f : 0.16f;
+                int g = P(cell);
+                float dry = name == "DryGrass" ? 0.7f : name == "Sage" ? 0.2f : 0f;
+                Color warm = new Color(c.r * 1.18f, c.g * 1.05f, c.b * 0.7f), cool = new Color(c.r * 0.8f, c.g * 0.97f, c.b * 1.08f);
+                Color straw = Hex(0xA89A5C);
+                for (int y = 0; y < N; y++)
+                    for (int x = 0; x < N; x++)
+                    {
+                        float u = x / (float)N, v = y / (float)N;
+                        TileWorley(u, v, g, seed + 3, out float f1, out _, out _);
+                        float clump = Mathf.Clamp01(1f - f1 * (tile / g) / radius);
+                        if (moss) clump = Mathf.SmoothStep(0f, 1f, clump);
+                        float strand = Noise(u, v, 0.03f, seed + 4);
+                        float hue = Noise(u, v, 1.6f, seed + 5), patch = Noise(u, v, 0.9f, seed + 6);
+                        int i = y * N + x;
+                        float pv = moss ? 0.68f + patch * 0.55f : 0.85f + patch * 0.3f;
+                        Color col = Color.Lerp(cool, warm, moss ? Mathf.SmoothStep(0f, 1f, hue) : hue) * ((0.66f + clump * 0.38f + (strand - 0.5f) * 0.28f) * pv);
+                        if (dry > 0f)
+                        {
+                            float dm = Mathf.Clamp01((Noise(u, v, 0.6f, seed + 7) - 0.5f) * 3f + dry) * dry;
+                            col = Color.Lerp(col, straw * (0.72f + clump * 0.35f), dm * 0.6f);
+                        }
+                        col.a = 1f;
+                        px[i] = Color.Lerp(px[i], col, 0.85f);
+                        ht[i] = Mathf.Max(ht[i], clump * 0.72f + strand * 0.25f);
+                    }
             }
             else if (name == "PineLitter")
             {
-                for (int i = 0; i < 900; i++)
+                var rnd = new System.Random(seed);
+                float R() => (float)rnd.NextDouble();
+                void Line(float x0, float y0, float ang, float len, Color col, float a, float h, float width)
                 {
-                    float ang = R() * Mathf.PI, len = 4 + R() * 7, x0 = R() * N, y0 = R() * N;
-                    float shade = R() < 0.5f ? 1.1f : 0.85f;
-                    var col = new Color(c.r * shade, c.g * shade, c.b * shade);
                     for (float t = 0; t < len; t += 0.7f)
-                        Dab(x0 + Mathf.Cos(ang) * t, y0 + Mathf.Sin(ang) * t, 1.1f, col, 0.3f, 0.5f);
+                    {
+                        float cx = x0 + Mathf.Cos(ang) * t, cy = y0 + Mathf.Sin(ang) * t;
+                        int ir = Mathf.CeilToInt(width) + 1;
+                        for (int dy = -ir; dy <= ir; dy++)
+                            for (int dx = -ir; dx <= ir; dx++)
+                            {
+                                float d = Mathf.Sqrt(dx * dx + dy * dy) / width;
+                                if (d >= 1f) continue;
+                                int ix = ((Mathf.RoundToInt(cx) + dx) % N + N) % N, iy = ((Mathf.RoundToInt(cy) + dy) % N + N) % N;
+                                int i = iy * N + ix;
+                                float wgt = (1f - d * d) * a;
+                                px[i] = Color.Lerp(px[i], col, wgt);
+                                ht[i] = Mathf.Max(ht[i], h * (1f - d * d));
+                            }
+                    }
                 }
+                // Needles in layers (each layer a little higher), then a few twigs on top.
+                for (int i = 0; i < 1400; i++)
+                {
+                    float shade = R() < 0.5f ? 1.12f : 0.82f;
+                    Line(R() * N, R() * N, R() * Mathf.PI, 4 + R() * 7, new Color(c.r * shade, c.g * shade, c.b * shade), 0.45f, 0.3f + R() * 0.4f, 1.1f);
+                }
+                Color twig = Color.Lerp(Bark, Color.black, 0.35f);
+                for (int i = 0; i < 26; i++)
+                    Line(R() * N, R() * N, R() * Mathf.PI, 14 + R() * 26, twig * (0.85f + R() * 0.3f), 0.85f, 0.85f + R() * 0.15f, 1.6f + R());
             }
             else if (name == "Earth")
             {
-                for (int i = 0; i < ht.Length; i++) ht[i] += 0.15f;   // grass tufts no longer polka-dot bare ground
-                // A few soft stones, low contrast: high in the height map so they poke through grass edges.
-                for (int i = 0; i < 70; i++)
-                {
-                    float cx = R() * N, cy = R() * N, r = 2.5f + R() * 5f;
-                    Dab(cx + 1.2f, cy - 1.2f, r, c * 0.82f, 0.35f, 0f);
-                    Dab(cx, cy, r, Color.Lerp(c, StoneGrey, 0.45f) * (1.0f + R() * 0.08f), 0.55f, 0.85f + R() * 0.15f);
-                }
+                // Packed earth: grit and mottling, pebbles (domes ~3-5 cm), a few stones, cracks in patches.
+                Color pebble = Color.Lerp(StoneGrey, c, 0.35f) * 0.85f, stone = Color.Lerp(StoneGrey, c, 0.25f) * 0.82f;
+                int gp = P(0.09f), gs = P(0.6f), gc = P(0.35f);
+                for (int y = 0; y < N; y++)
+                    for (int x = 0; x < N; x++)
+                    {
+                        float u = x / (float)N, v = y / (float)N;
+                        int i = y * N + x;
+                        float grit = Noise(u, v, 0.02f, seed + 3) * 0.5f + Noise(u, v, 0.06f, seed + 4) * 0.5f;
+                        float mott = Noise(u, v, 1.2f, seed + 5);
+                        Color col = px[i] * (0.86f + mott * 0.26f + (grit - 0.5f) * 0.22f);
+                        float h = 0.12f + grit * 0.12f + mott * 0.08f;
+                        float cu = u + (Noise(u, v, 0.5f, seed + 16) - 0.5f) * 0.9f / gc, cv = v + (Noise(u, v, 0.5f, seed + 17) - 0.5f) * 0.9f / gc;
+                        TileWorley(cu, cv, gc, seed + 6, out float c1, out float c2, out _);
+                        float crack = Mathf.Clamp01(1f - (c2 - c1) * (tile / gc) / 0.01f) * Mathf.Clamp01((Noise(u, v, 1.1f, seed + 7) - 0.66f) * 6f) * 0.3f;
+                        col *= 1f - crack * 0.45f; h -= crack * 0.1f;
+                        TileWorley(u, v, gp, seed + 8, out float p1, out _, out int pid);
+                        float pr = 0.03f + CellHash(pid, seed + 9) * 0.025f;
+                        float peb = CellHash(pid, seed + 10) < 0.13f ? Mathf.Clamp01(1f - Sq(p1 * (tile / gp) / pr)) : 0f;
+                        if (peb > 0f)
+                        {
+                            col = Color.Lerp(col, pebble * (0.75f + CellHash(pid, seed + 11) * 0.45f), Mathf.Clamp01(peb * 4f));
+                            h = Mathf.Max(h, 0.35f + Mathf.Sqrt(peb) * 0.55f);
+                        }
+                        TileWorley(u, v, gs, seed + 12, out float s1, out _, out int sid);
+                        float sr = 0.06f + CellHash(sid, seed + 13) * 0.08f;
+                        float st = CellHash(sid, seed + 14) < 0.04f ? Mathf.Clamp01(1f - Sq(s1 * (tile / gs) / (sr * 0.6f))) : 0f;
+                        if (st > 0f)
+                        {
+                            col = Color.Lerp(col, stone * (0.8f + CellHash(sid, seed + 15) * 0.35f), Mathf.Clamp01(st * 5f));
+                            h = Mathf.Max(h, 0.55f + Mathf.Sqrt(st) * 0.45f);
+                        }
+                        col.a = 1f;
+                        px[i] = col; ht[i] = h;
+                    }
             }
             else if (name == "Slate")
             {
+                // Weathered bedrock, not paving: wobbly strata (~0.45 m and ~1.6 m layers, horizontal on cliffs,
+                // where the shader maps rock from the side), a faceted ridged surface, big fracture blocks whose
+                // joints show only in places, a few fine cracks, broad light/dark blotches, lichen on the highs.
+                int g = P(2.6f), g2 = P(0.7f), pb = P(0.45f), pb2 = P(1.6f);
+                Color lichenA = Hex(0xA9B07A), lichenB = Hex(0xC0A070), warm = Hex(0x7A7268);
                 for (int y = 0; y < N; y++)
-                {
-                    float band = TileNoise(y / 24f, 0, 21, seed + 5);
                     for (int x = 0; x < N; x++)
                     {
+                        float u = x / (float)N, v = y / (float)N;
                         int i = y * N + x;
-                        px[i] *= 0.93f + band * 0.12f;
-                        ht[i] = 0.4f + band * 0.5f;
+                        float wob = (Noise(u, v, 3f, seed + 3) - 0.5f) * 0.09f + (Noise(u, v, 0.8f, seed + 4) - 0.5f) * 0.02f;
+                        float band = TileNoise(0.37f, (v + wob) * pb, pb, seed + 5);
+                        float band2 = TileNoise(0.71f, (v + wob * 1.5f) * pb2, pb2, seed + 6);
+                        float ridged = 1f - Mathf.Abs(Noise(u, v, 0.35f, seed + 7) * 2f - 1f);
+                        float grain = Noise(u, v, 0.03f, seed + 8) * 0.6f + Noise(u, v, 0.1f, seed + 9) * 0.4f;
+                        float blotch = Noise(u, v, 5f, seed + 10) * 0.6f + Noise(u, v, 1.8f, seed + 11) * 0.4f;
+                        float wu = u + (Noise(u, v, 1.2f, seed + 12) - 0.5f) * 1.1f / g, wv = v + (Noise(u, v, 1.2f, seed + 13) - 0.5f) * 1.1f / g;
+                        TileWorley(wu, wv, g, seed + 14, out float f1, out float f2, out int id);
+                        float joint = Mathf.Clamp01(1f - (f2 - f1) * (tile / g) / (0.04f + CellHash(id, seed + 23) * 0.04f)) * Mathf.Clamp01((Noise(u, v, 1.5f, seed + 15) - 0.42f) * 5f);
+                        TileWorley(u + (Noise(u, v, 0.4f, seed + 16) - 0.5f) * 0.8f / g2, v, g2, seed + 17, out float c1, out float c2, out _);
+                        float fine = Mathf.Clamp01(1f - (c2 - c1) * (tile / g2) / 0.028f) * Mathf.Clamp01((Noise(u, v, 0.9f, seed + 18) - 0.66f) * 5f) * 0.45f;   // 0.028 m: about a pixel wide, so cracks stay solid lines, not dotted chains
+                        float crack = Mathf.Max(joint, fine);
+                        float val = (0.78f + blotch * 0.4f) * (0.92f + band * 0.16f) * (0.95f + CellHash(id, seed + 19) * 0.1f) * (0.86f + grain * 0.28f);
+                        Color col = Color.Lerp(px[i], warm, band2 * 0.35f) * val;
+                        col *= 1f - crack * 0.5f;
+                        float h = 0.4f + band * 0.18f + band2 * 0.1f + ridged * 0.22f + grain * 0.1f;
+                        float li = Mathf.Clamp01((Noise(u, v, 0.6f, seed + 20) - 0.68f) * 5f) * Mathf.Clamp01((Noise(u, v, 0.07f, seed + 21) - 0.45f) * 4f) * Mathf.Clamp01(h * 1.6f - 0.6f);
+                        col = Color.Lerp(col, CellHash(id, seed + 22) > 0.5f ? lichenA : lichenB, li * 0.5f);
+                        col.a = 1f;
+                        px[i] = col;
+                        ht[i] = Mathf.Clamp01(h * (1f - crack * 0.75f));
                     }
-                }
             }
+
+            // Albedo + height (sRGB), and the relief map (linear): normal from height, AO from the hollows.
+            string texPath = $"{GroundDir}/{name}.png", relPath = $"{GroundDir}/{name}_Relief.png";
             var tex = new Texture2D(N, N, TextureFormat.RGBA32, true);
             for (int i = 0; i < px.Length; i++) px[i].a = Mathf.Clamp01(ht[i]);
             tex.SetPixels(px);
             tex.Apply(true);
             File.WriteAllBytes(texPath, tex.EncodeToPNG());
             Object.DestroyImmediate(tex);
+            var blur = BoxBlurWrap(BoxBlurWrap(ht, N, Mathf.Max(1, Mathf.RoundToInt(0.05f / mpp))), N, Mathf.Max(1, Mathf.RoundToInt(0.05f / mpp)));
+            var rel = new Color[N * N];
+            float kRel = relief / (2f * mpp);
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    float sx = (ht[y * N + (x + 1) % N] - ht[y * N + (x + N - 1) % N]) * kRel;
+                    float sy = (ht[((y + 1) % N) * N + x] - ht[((y + N - 1) % N) * N + x]) * kRel;
+                    var nrm = new Vector3(-sx, -sy, 1f).normalized;
+                    float ao = Mathf.Clamp(1f + (ht[y * N + x] - blur[y * N + x]) * 3.2f, 0.4f, 1f);
+                    rel[y * N + x] = new Color(nrm.x * 0.5f + 0.5f, nrm.y * 0.5f + 0.5f, ao, 1f);
+                }
+            var rtex = new Texture2D(N, N, TextureFormat.RGBA32, true, true);
+            rtex.SetPixels(rel);
+            rtex.Apply(true);
+            File.WriteAllBytes(relPath, rtex.EncodeToPNG());
+            Object.DestroyImmediate(rtex);
+
             AssetDatabase.ImportAsset(texPath);
             var imp = (TextureImporter)AssetImporter.GetAtPath(texPath);
             imp.wrapMode = TextureWrapMode.Repeat;
@@ -143,6 +246,14 @@ namespace WaterRoad.EditorTools
             imp.alphaSource = TextureImporterAlphaSource.FromInput;
             imp.alphaIsTransparency = false;
             imp.SaveAndReimport();
+            AssetDatabase.ImportAsset(relPath);
+            var rimp = (TextureImporter)AssetImporter.GetAtPath(relPath);
+            rimp.sRGBTexture = false;
+            rimp.wrapMode = TextureWrapMode.Repeat;
+            rimp.filterMode = FilterMode.Trilinear;
+            rimp.anisoLevel = 4;
+            rimp.alphaSource = TextureImporterAlphaSource.None;
+            rimp.SaveAndReimport();
 
             var layer = Asset($"{Dir}/{name}.terrainlayer", () => new TerrainLayer());
             layer.diffuseTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
@@ -151,7 +262,64 @@ namespace WaterRoad.EditorTools
             layer.metallic = 0f;
             EditorUtility.SetDirty(layer);
             groundAvg[name] = c;
+            groundRelief[name] = AssetDatabase.LoadAssetAtPath<Texture2D>(relPath);
             return layer;
+        }
+
+        static readonly Dictionary<string, Texture2D> groundRelief = new Dictionary<string, Texture2D>();
+        static float Sq(float v) => v * v;
+
+        static uint Hash3(int a, int b, int s)
+        {
+            uint h = (uint)(a * 374761393 + b * 668265263 + s * 1442695041);
+            h = (h ^ (h >> 13)) * 1274126177u;
+            return h ^ (h >> 16);
+        }
+
+        static float CellHash(int id, int s) => (Hash3(id, id * 7 + 3, s) & 0xFFFF) / 65535f;
+
+        /// <summary>Tileable Worley noise: one jittered point per cell on a g x g grid that wraps. Returns the
+        /// nearest and second-nearest distances (in cells) and the nearest cell's id.</summary>
+        static void TileWorley(float u, float v, int g, int seed, out float f1, out float f2, out int id)
+        {
+            float x = u * g, y = v * g;
+            int cx = Mathf.FloorToInt(x), cy = Mathf.FloorToInt(y);
+            f1 = f2 = 9f; id = 0;
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    int ix = cx + dx, iy = cy + dy;
+                    int wx = ((ix % g) + g) % g, wy = ((iy % g) + g) % g;
+                    uint h = Hash3(wx, wy, seed);
+                    float jx = (h & 0xFFFF) / 65535f, jy = (h >> 16) / 65535f;
+                    float ddx = ix + jx - x, ddy = iy + jy - y;
+                    float d = Mathf.Sqrt(ddx * ddx + ddy * ddy);
+                    if (d < f1) { f2 = f1; f1 = d; id = wx + wy * g; }
+                    else if (d < f2) f2 = d;
+                }
+        }
+
+        /// <summary>A separable box blur that wraps, for the relief map's AO.</summary>
+        static float[] BoxBlurWrap(float[] src, int n, int r)
+        {
+            var tmp = new float[src.Length];
+            var dst = new float[src.Length];
+            float inv = 1f / (2 * r + 1);
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float s = 0;
+                    for (int k = -r; k <= r; k++) s += src[y * n + ((x + k) % n + n) % n];
+                    tmp[y * n + x] = s * inv;
+                }
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float s = 0;
+                    for (int k = -r; k <= r; k++) s += tmp[(((y + k) % n + n) % n) * n + x];
+                    dst[y * n + x] = s * inv;
+                }
+            return dst;
         }
 
         static readonly Dictionary<string, Color> groundAvg = new Dictionary<string, Color>();
@@ -206,6 +374,8 @@ namespace WaterRoad.EditorTools
             {
                 TerrainLayer l = layers[i];
                 m.SetTexture("_L" + i, l.diffuseTexture);
+                m.SetTexture("_N" + i, groundRelief.TryGetValue(l.name, out Texture2D rel) && rel != null
+                    ? rel : AssetDatabase.LoadAssetAtPath<Texture2D>($"{GroundDir}/{l.name}_Relief.png"));
                 float tile = l.tileSize.x;
                 if (i < 4) tileA[i] = tile; else tileB[i - 4] = tile;
                 Color avg = groundAvg.TryGetValue(l.name, out Color a) ? a : AverageColour(l.diffuseTexture);
@@ -217,11 +387,37 @@ namespace WaterRoad.EditorTools
             // Earth (a little), Slate (no), Sage.
             m.SetVector("_LiveA", new Vector4(1f, 0.35f, 1f, 0f));
             m.SetVector("_LiveB", new Vector4(0f, 1f, 0f, 0f));
+            m.SetVector("_TerrainSize", new Vector4(WorldLayout.SizeX, WorldLayout.SizeZ, 0f, 0f));
+            ValleyProfile().Apply(m);
             EditorUtility.SetDirty(m);
             terrain.materialTemplate = m;
             terrain.drawInstanced = false;
             terrain.basemapDistance = 20000f;   // the shader fades to flat colour itself
             return m;
+        }
+
+        /// <summary>The valley's ground profile (edge fray, blend, relief, rim, sheen): an asset, so it can be
+        /// tuned in the inspector, and the pattern a later biome (ice) copies with its own values.</summary>
+        static GroundProfile ValleyProfile()
+        {
+            string path = $"{GroundDir}/Profile_Valley.asset";
+            var p = AssetDatabase.LoadAssetAtPath<GroundProfile>(path);
+            if (p == null)
+            {
+                p = ScriptableObject.CreateInstance<GroundProfile>();
+                AssetDatabase.CreateAsset(p, path);
+            }
+            // Written every build, like the rest of the world (tweak here; the inspector is for trying values).
+            p.fray = 0.65f; p.heightBlend = 1.4f; p.heightDepth = 0.07f;
+            p.rimDark = 0.3f; p.rimWidth = 1.6f;
+            p.textureStrength = 0.95f; p.normalStrength = 1.4f;
+            p.cavityTint = Color.white;
+            p.sheenA = Vector4.zero;
+            p.sheenB = new Vector4(0.04f, 0f, 0f, 0f);   // slate: a faint wet glint, nothing else shines
+            p.sheenPower = 40f; p.sparkle = 0f;
+            p.farStart = 45f; p.farEnd = 140f;
+            EditorUtility.SetDirty(p);
+            return p;
         }
 
         public static void BindGround(Material m, TerrainData td)
@@ -245,7 +441,7 @@ namespace WaterRoad.EditorTools
 
         // ---- Grass and ground cover ----
 
-        enum Cover { Short, Lush, Tall, FlowerYellow, FlowerWhite, FlowerPurple, Reeds, Moss }
+        enum Cover { Short, Lush, Tall, FlowerYellow, FlowerWhite, FlowerPurple, Reeds, Moss, Pebbles, Stone, Twigs, Turf }
 
         /// <summary>Plants the grass and ground cover as terrain details. Reads the finished paint map,
         /// so grass grows where the ground is grass and never on earth, paths, trails or rock.</summary>
@@ -263,6 +459,12 @@ namespace WaterRoad.EditorTools
                 Proto("FlowerPurple", FlowerMesh(4, Hex(0x8E6BB5), 47), FlowerMat("Flower"), 0.8f, 1.2f),
                 Proto("Reeds", ReedMesh(53), FlowerMat("Reed"), 0.8f, 1.25f),
                 Proto("MossTuft", ClumpMesh(14, 0.11f, 0.045f, 0.28f, 59, Color.white), GrassMat("MossTuft", 0x2E4630, 0x6F8A45, 0x6B4A32, 0.25f, 0.05f), 0.8f, 1.6f),
+                // Small things that sit on the ground at edges: pebble scatters, single stones, twigs.
+                Proto("Pebbles", PebbleMesh(7, 0.28f, 0.022f, 0.05f, 61), PropMat("Pebbles"), 0.7f, 1.4f),
+                Proto("Stone", PebbleMesh(1, 0f, 0.1f, 0.16f, 67), PropMat("Stone"), 0.7f, 1.8f),
+                Proto("Twigs", TwigMesh(71), PropMat("Twigs"), 0.8f, 1.3f),
+                // Short green turf for the Plains openings: ankle-high, keeps its own green (little gold drift).
+                Proto("Turf", ClumpMesh(12, 0.26f, 0.05f, 0.22f, 73, Color.white), TurfMat(), 0.8f, 1.3f),
             };
             td.detailPrototypes = protos.ToArray();
             td.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);
@@ -307,11 +509,28 @@ namespace WaterRoad.EditorTools
                     if (slope > 34f) continue;
                     if (GroundExcluded(x, z)) continue;
 
+                    // Small props where things collect: pebbles along earth edges and down paths, stones at the
+                    // foot of rock, twigs on the needle floor under the canopy. Sparse, so it never gets busy.
+                    float canopyHere = Wilds.Canopy(x, z);
+                    float earthEdge = 4f * wEarth * (1f - wEarth), rockEdge = 4f * wRock * (1f - wRock);
+                    float pebbles = (wEarth * 0.015f + earthEdge * 0.2f + rockEdge * 0.18f) * (slope < 26f ? 1f : 0.3f);
+                    float stones = rockEdge * 0.06f + wEarth * 0.006f;
+                    float twigs = (wLitter * 0.07f + wMoss * canopyHere * 0.03f) * (1f - wEarth);
+                    int pa = Round(pebbles * cellArea), sa = Round(stones * cellArea), ta = Round(twigs * cellArea);
+                    maps[(int)Cover.Pebbles][zi, xi] = pa;
+                    maps[(int)Cover.Stone][zi, xi] = sa;
+                    maps[(int)Cover.Twigs][zi, xi] = ta;
+                    planted += pa + sa + ta;
+
                     // Bare ground (earth, paths, trails, mud) and rock keep grass off, with a frayed edge.
-                    float bare = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.22f, 0.55f, wEarth + wRock * 1.5f));
+                    float bareRaw = wEarth + wRock * 1.5f;
+                    float bare = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.22f, 0.55f, bareRaw));
+                    // The grass line: right where grass gives way to bare ground it grows a little denser and
+                    // taller (nothing grazes or treads it), so edges read as an edge, not a colour change.
+                    float fringe = Mathf.Clamp01(1f - Mathf.Abs(bareRaw - 0.3f) / 0.17f);
                     float allow = (1f - bare) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(24f, 34f, slope)));
                     if (allow <= 0.01f) continue;
-                    float canopy = Wilds.Canopy(x, z);
+                    float canopy = canopyHere;
                     float glade = Wilds.GladeAmount(x, z, out _);
                     float sun = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0.72f, canopy));
                     float grassy = Mathf.Clamp01(wDry + wSage);
@@ -326,11 +545,23 @@ namespace WaterRoad.EditorTools
                     float lush = glade * allow * 6.5f + wMoss * sun * (1f - glade) * 2.2f * allow;
                     // Tall drifts on the Plains and in the band, kept out of the kept views of Watch Hill.
                     float drift = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.6f, 0.78f, Mathf.PerlinNoise(x * 0.012f + 50f, z * 0.012f + 20f)));
+                    // Out on the Plains the tall gold grass is the rule, broken by openings of short green turf
+                    // (where flowers gather), so the Plains read open and varied instead of one even sheet.
+                    float plains = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.85f, 1f, Wilds.Openness(x, z)));
+                    float driftPlains = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.36f, 0.56f, Mathf.PerlinNoise(x * 0.02f + 50f, z * 0.02f + 20f)));
+                    float opening = PlainsOpening(x, z);
+                    float margin = PlainsOpening(x + 6f, z) + PlainsOpening(x - 6f, z) + PlainsOpening(x, z + 6f) + PlainsOpening(x, z - 6f);
+                    drift = Mathf.Lerp(drift, driftPlains, plains) * (1f - opening) * (1f - Mathf.Clamp01(margin * 0.25f) * 0.6f);
                     float tall = hillView ? 0f : drift * grassy * allow * sun * 2.2f;
-                    shortG *= 1f - drift * 0.6f;
+                    shortG *= (1f - drift * 0.6f) * (1f - opening);
+                    float turf = opening * allow * sun * 7.5f;
+                    // The grass line: lush on the forest floor, tall gold where the ground is grassy.
+                    shortG *= 1f + fringe * 0.7f;
+                    lush *= 1f + fringe * 0.7f;
+                    tall += hillView ? 0f : fringe * grassy * allow * sun * 1.2f * (1f - opening);
                     // Flowers in drifts, one colour per drift, mostly in glades and on the Plains.
                     float fl = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.68f, 0.82f, Mathf.PerlinNoise(x * 0.022f + 9f, z * 0.022f + 31f)));
-                    float flowers = fl * allow * sun * (glade * 0.9f + grassy * 0.35f);
+                    float flowers = fl * allow * sun * (glade * 0.9f + grassy * 0.35f) * (1f + opening * 2f);
                     float pick = Mathf.PerlinNoise(x * 0.006f + 70f, z * 0.006f + 5f);
                     Cover flower = pick < 0.42f ? Cover.FlowerYellow : pick < 0.62f ? Cover.FlowerWhite : Cover.FlowerPurple;
                     // Moss tufts on the shaded forest floor, in cushions.
@@ -344,6 +575,9 @@ namespace WaterRoad.EditorTools
                     maps[(int)Cover.Tall][zi, xi] = c;
                     maps[(int)flower][zi, xi] = d;
                     maps[(int)Cover.Moss][zi, xi] = e;
+                    int tf = Round(turf * cellArea);
+                    maps[(int)Cover.Turf][zi, xi] = tf;
+                    planted += tf;
                     planted += a + b + c + d + e;
                 }
             }
@@ -353,6 +587,16 @@ namespace WaterRoad.EditorTools
             terrain.drawTreesAndFoliage = true;
             EditorUtility.SetDirty(td);
             Debug.Log($"[WaterRoad] ground cover: {planted:N0} grass clumps, flowers, reeds and moss tufts in {count} layers");
+        }
+
+        /// <summary>Openings of short green turf out on the Plains (0..1), 40 to 90 m across, about 40% of the Plains: the grass
+        /// there is short and lush, the ground under it greener (sage), and flowers gather.</summary>
+        static float PlainsOpening(float x, float z)
+        {
+            float plains = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.85f, 1f, Wilds.Openness(x, z)));
+            if (plains <= 0f) return 0f;
+            float n = Mathf.PerlinNoise(x * 0.015f + 140f, z * 0.015f + 60f) * 0.82f + Mathf.PerlinNoise(x * 0.07f + 7f, z * 0.07f + 3f) * 0.18f;
+            return plains * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.43f, 0.51f, n));
         }
 
         static bool GroundExcluded(float x, float z)
@@ -559,6 +803,122 @@ namespace WaterRoad.EditorTools
                 }
             }
             return b.Build("Reeds");
+        }
+
+        /// <summary>Low-poly pebbles (or one stone when count is 1): squashed domes of 7 sides, a jittered
+        /// rim and a flattish top, half sunk, in grey-browns. Vertex alpha shades the base darker (the Grass
+        /// shader's root AO); props use a material with no wind, so nothing sways.</summary>
+        static Mesh PebbleMesh(int count, float spread, float rMin, float rMax, int seed)
+        {
+            var rnd = new System.Random(seed);
+            float R() => (float)rnd.NextDouble();
+            var b = new MeshB();
+            const int sides = 7;
+            for (int p = 0; p < count; p++)
+            {
+                float ang0 = R() * Mathf.PI * 2f, rr = spread * Mathf.Sqrt(R());
+                var c = new Vector3(Mathf.Cos(ang0) * rr, 0f, Mathf.Sin(ang0) * rr);
+                float rad = Mathf.Lerp(rMin, rMax, R()), squash = 0.45f + R() * 0.25f, stretch = 1f + R() * 0.5f;
+                float rot = R() * Mathf.PI;
+                float shade = 0.72f + R() * 0.4f;
+                // Mesh colours skip the sRGB->linear conversion materials get, so convert here (else cream).
+                Color col = (Color.Lerp(StoneGrey, Hex(0x6A5E50), 0.3f + R() * 0.5f) * shade * 0.75f).linear;
+                Vector3 Ring(float a, float scale, float y)
+                {
+                    float lx = Mathf.Cos(a) * scale * stretch, lz = Mathf.Sin(a) * scale;
+                    return c + new Vector3(lx * Mathf.Cos(rot) - lz * Mathf.Sin(rot), y, lx * Mathf.Sin(rot) + lz * Mathf.Cos(rot));
+                }
+                var baseRing = new int[sides];
+                var midRing = new int[sides];
+                var jit = new float[sides];
+                for (int k = 0; k < sides; k++) jit[k] = 0.85f + R() * 0.3f;
+                for (int k = 0; k < sides; k++)
+                {
+                    float a = k * Mathf.PI * 2f / sides;
+                    Vector3 bp = Ring(a, rad * jit[k], -rad * 0.15f);
+                    Vector3 mp = Ring(a + 0.2f, rad * jit[k] * 0.78f, rad * squash * 0.6f);
+                    Vector3 outN = (bp - c); outN.y = 0f;
+                    baseRing[k] = b.Add(bp, (outN.normalized + Vector3.up * 0.3f).normalized, new Color(col.r * 0.8f, col.g * 0.8f, col.b * 0.8f, 0.35f));
+                    midRing[k] = b.Add(mp, (outN.normalized + Vector3.up).normalized, new Color(col.r, col.g, col.b, 0.85f));
+                }
+                int top = b.Add(c + Vector3.up * rad * squash, Vector3.up, new Color(col.r * 1.05f, col.g * 1.05f, col.b * 1.05f, 1f));
+                for (int k = 0; k < sides; k++)
+                {
+                    int k2 = (k + 1) % sides;
+                    b.Tri(baseRing[k], midRing[k], midRing[k2]);
+                    b.Tri(baseRing[k], midRing[k2], baseRing[k2]);
+                    b.Tri(midRing[k], top, midRing[k2]);
+                }
+            }
+            return b.Build(count == 1 ? "Stone" : "Pebbles");
+        }
+
+        /// <summary>Three or four fallen twigs lying flat: thin strips with a top and a lit side, one with a fork.</summary>
+        static Mesh TwigMesh(int seed)
+        {
+            var rnd = new System.Random(seed);
+            float R() => (float)rnd.NextDouble();
+            var b = new MeshB();
+            void Stick(Vector3 a, Vector3 d, float len, float w, Color col)
+            {
+                Vector3 e = a + d * len;
+                Vector3 side = Vector3.Cross(Vector3.up, d).normalized * w * 0.5f;
+                float hgt = w * 0.8f;
+                var cTop = new Color(col.r, col.g, col.b, 1f);
+                var cLow = new Color(col.r * 0.7f, col.g * 0.7f, col.b * 0.7f, 0.5f);
+                int t0 = b.Add(a - side + Vector3.up * hgt, Vector3.up, cTop), t1 = b.Add(a + side + Vector3.up * hgt, Vector3.up, cTop);
+                int t2 = b.Add(e + side + Vector3.up * hgt, Vector3.up, cTop), t3 = b.Add(e - side + Vector3.up * hgt, Vector3.up, cTop);
+                b.Tri(t0, t3, t2); b.Tri(t0, t2, t1);
+                foreach (float sgn in new[] { -1f, 1f })
+                {
+                    Vector3 n = (side * sgn).normalized;
+                    int s0 = b.Add(a + side * sgn, n, cLow), s1 = b.Add(e + side * sgn, n, cLow);
+                    int s2 = b.Add(e + side * sgn + Vector3.up * hgt, n, cTop), s3 = b.Add(a + side * sgn + Vector3.up * hgt, n, cTop);
+                    b.Tri(s0, s1, s2); b.Tri(s0, s2, s3);
+                }
+            }
+            Color bark = Color.Lerp(Bark, Color.black, 0.25f).linear;   // linear: mesh colours are not converted
+            int sticks = 3 + (R() < 0.5f ? 1 : 0);
+            for (int i = 0; i < sticks; i++)
+            {
+                float ang = R() * Mathf.PI * 2f;
+                var d = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
+                var a = new Vector3(R() - 0.5f, 0f, R() - 0.5f) * 0.4f;
+                float len = 0.25f + R() * 0.35f, w = 0.014f + R() * 0.012f;
+                Color col = bark * (0.8f + R() * 0.4f);
+                Stick(a, d, len, w, col);
+                if (i == 0)
+                {
+                    var fork = Quaternion.Euler(0f, 35f, 0f) * d;
+                    Stick(a + d * len * 0.55f, fork, len * 0.4f, w * 0.7f, col);
+                }
+            }
+            return b.Build("Twigs");
+        }
+
+        /// <summary>The Plains openings' turf: green root to fresh tip, only a touch of the gold drift.</summary>
+        static Material TurfMat()
+        {
+            Material m = GrassMat("Turf", 0x435A2A, 0x8FA458, 0xA9A55A, 0.15f, 0.2f);
+            m.SetFloat("_UseMacro", 0.25f);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// <summary>Props use the Grass shader with white colours (the mesh carries them), no wind, no glow.</summary>
+        static Material PropMat(string name)
+        {
+            Material m = GroundMat(name);
+            m.SetColor("_BaseColor", Color.white);
+            m.SetColor("_TipColor", Color.white);
+            m.SetFloat("_DryAmount", 0f);
+            m.SetFloat("_UseMacro", 0.1f);
+            m.SetFloat("_WindStrength", 0f);
+            m.SetFloat("_Translucency", 0f);
+            m.SetFloat("_GustBright", 0f);
+            m.SetFloat("_FadeDistance", 40f);
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         // ---- Cloud shadows and the run-time pieces ----

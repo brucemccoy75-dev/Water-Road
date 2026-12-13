@@ -1,12 +1,18 @@
 // Water Road's ground: a terrain shader that blends instead of stitching. It reads the terrain's own
 // paint (control) maps, six layers, and for each pixel:
-//  - blends layers by height (alpha of each texture), so grass pokes through earth and stones show
-//    through litter instead of the two cross-fading;
+//  - reads the paint through a small two-scale wobble (about 1 m and 0.3 m), so layer borders fray into
+//    tufts and bays instead of following the 1 m paint grid;
+//  - blends layers by height (alpha of each texture: grass clumps, pebbles, slab joints), tightly, so
+//    grass grows between stones and earth shows between clumps instead of the two cross-fading;
+//  - lights a normal map per layer (rg = normal, b = cavity AO), so stones and joints catch the sun;
+//  - darkens a damp rim where living ground meets bare ground;
+//  - maps rock from the side on slopes (triplanar), so it never stretches down hills;
 //  - breaks tiling by blending each texture with a rotated, rescaled copy of itself in noise patches;
 //  - tints living layers with the large-scale colour drift shared with the grass (Ground.hlsl);
-//  - fades to each layer's average colour with distance, so far ground never shows a repeat.
+//  - fades detail and relief to each layer's average colour with distance, so far ground never repeats.
+// Biome knobs (GroundProfile): cavity tint, per-layer sheen, sparkle; all off or mild for the temperate valley.
 // Lighting matches Stylized.shader (sun + shadows + light cookie for cloud shadows, SH ambient, SSAO,
-// extra lights, fog). Built for a terrain with Draw Instanced off; one pass for up to 8 layers.
+// extra lights, fog). Built for a terrain with Draw Instanced off; one pass for up to 6 layers.
 Shader "WaterRoad/Ground"
 {
     Properties
@@ -19,6 +25,12 @@ Shader "WaterRoad/Ground"
         [NoScaleOffset] _L3 ("Layer 3", 2D) = "grey" {}
         [NoScaleOffset] _L4 ("Layer 4", 2D) = "grey" {}
         [NoScaleOffset] _L5 ("Layer 5", 2D) = "grey" {}
+        [NoScaleOffset] _N0 ("Relief 0 (rg normal, b AO)", 2D) = "bump" {}
+        [NoScaleOffset] _N1 ("Relief 1", 2D) = "bump" {}
+        [NoScaleOffset] _N2 ("Relief 2", 2D) = "bump" {}
+        [NoScaleOffset] _N3 ("Relief 3", 2D) = "bump" {}
+        [NoScaleOffset] _N4 ("Relief 4", 2D) = "bump" {}
+        [NoScaleOffset] _N5 ("Relief 5", 2D) = "bump" {}
         _TileA ("Tile size m, layers 0-3", Vector) = (8, 8, 8, 8)
         _TileB ("Tile size m, layers 4-5", Vector) = (8, 8, 8, 8)
         _LiveA ("Takes the colour drift, layers 0-3 (0..1)", Vector) = (1, 0.3, 1, 0.3)
@@ -34,6 +46,16 @@ Shader "WaterRoad/Ground"
         _FarStart ("Fade to flat colour from (m)", Float) = 45
         _FarEnd ("Fully flat colour at (m)", Float) = 140
         _TextureStrength ("Texture contrast", Range(0, 1.5)) = 0.75
+        _TerrainSize ("Terrain size (x, z metres)", Vector) = (2000, 800, 0, 0)
+        _Fray ("Paint edge fray (m)", Range(0, 2)) = 0.65
+        _NormalStrength ("Relief strength", Range(0, 2)) = 1
+        _RimDark ("Damp rim darkening", Range(0, 0.5)) = 0.18
+        _RimWidth ("Damp rim sharpness", Range(1, 6)) = 2.4
+        _CavityTint ("Cavity ambient tint", Color) = (1, 1, 1, 1)
+        _SheenA ("Sheen, layers 0-3", Vector) = (0, 0, 0, 0)
+        _SheenB ("Sheen, layers 4-5", Vector) = (0, 0, 0, 0)
+        _SheenPower ("Sheen tightness", Float) = 40
+        _Sparkle ("Sparkle on bright layers", Range(0, 4)) = 0
     }
 
     HLSLINCLUDE
@@ -44,12 +66,17 @@ Shader "WaterRoad/Ground"
     float4 _TileA, _TileB, _LiveA, _LiveB;
     half4 _Avg0, _Avg1, _Avg2, _Avg3, _Avg4, _Avg5;
     half _HeightBlend, _HeightDepth, _FarStart, _FarEnd, _TextureStrength;
+    float4 _TerrainSize;
+    half _Fray, _NormalStrength, _RimDark, _RimWidth;
+    half4 _CavityTint, _SheenA, _SheenB;
+    half _SheenPower, _Sparkle;
     CBUFFER_END
 
     TEXTURE2D(_Ctrl0); SAMPLER(sampler_Ctrl0);
     TEXTURE2D(_Ctrl1);
     TEXTURE2D(_L0); SAMPLER(sampler_L0);
     TEXTURE2D(_L1); TEXTURE2D(_L2); TEXTURE2D(_L3); TEXTURE2D(_L4); TEXTURE2D(_L5);
+    TEXTURE2D(_N0); TEXTURE2D(_N1); TEXTURE2D(_N2); TEXTURE2D(_N3); TEXTURE2D(_N4); TEXTURE2D(_N5);
     ENDHLSL
 
     SubShader
@@ -95,32 +122,66 @@ Shader "WaterRoad/Ground"
             }
 
             // One layer: the texture blended with a rotated, rescaled copy in noise patches (anti-tiling).
-            half4 Layer(TEXTURE2D_PARAM(tex, smp), float2 xz, float tile, float mixer)
+            // The relief map takes the same two reads; its normal is rotated back for the turned copy.
+            void Layer(TEXTURE2D_PARAM(tex, smp), TEXTURE2D_PARAM(rel, smp2), float2 xz, float tile, float mixer,
+                       out half4 col, out half3 rlf)
             {
                 float2 uv = xz / tile;
                 float2 uv2 = float2(uv.x * 0.799 - uv.y * 0.602, uv.x * 0.602 + uv.y * 0.799) * 0.71 + 0.37;
-                half4 a = SAMPLE_TEXTURE2D(tex, smp, uv);
-                half4 b = SAMPLE_TEXTURE2D(tex, smp, uv2);
-                return lerp(a, b, mixer);
+                col = lerp(SAMPLE_TEXTURE2D(tex, smp, uv), SAMPLE_TEXTURE2D(tex, smp, uv2), mixer);
+                half3 ra = SAMPLE_TEXTURE2D(rel, smp, uv).rgb;
+                half3 rb = SAMPLE_TEXTURE2D(rel, smp, uv2).rgb;
+                half2 na = ra.rg * 2 - 1, nb = rb.rg * 2 - 1;
+                // uv2 is uv turned by +37 degrees, so a slope read there points 37 degrees off: turn it back.
+                nb = half2(nb.x * 0.799 + nb.y * 0.602, -nb.x * 0.602 + nb.y * 0.799);
+                rlf = half3(lerp(na, nb, mixer), lerp(ra.b, rb.b, mixer));
             }
 
             half4 frag(V v) : SV_Target
             {
                 float2 xz = v.world.xz;
-                half4 c0 = SAMPLE_TEXTURE2D(_Ctrl0, sampler_Ctrl0, v.uv);
-                half4 c1 = SAMPLE_TEXTURE2D(_Ctrl1, sampler_Ctrl0, v.uv);
+                // Fray: read the paint a little off to the side, by two scales of noise, so borders break up.
+                float2 fray = float2(WR_Noise(xz / 1.4 + 3.1) + WR_Noise(xz / 0.35 + 9.7) * 0.34,
+                                     WR_Noise(xz / 1.4 + 17.3) + WR_Noise(xz / 0.35 + 23.9) * 0.34) - 0.67;
+                float2 cuv = v.uv + fray * (_Fray * 2) / max(_TerrainSize.xy, 1);
+                half4 c0 = SAMPLE_TEXTURE2D(_Ctrl0, sampler_Ctrl0, cuv);
+                half4 c1 = SAMPLE_TEXTURE2D(_Ctrl1, sampler_Ctrl0, cuv);
                 half w[6] = { c0.r, c0.g, c0.b, c0.a, c1.r, c1.g };
 
+                float dist = distance(GetCameraPositionWS(), v.world);
+                half far = smoothstep(_FarStart, _FarEnd, dist);
                 float mixer = smoothstep(0.3, 0.7, WR_Noise(xz / 11.0 + 7.3));
-                half4 t[6];
-                t[0] = Layer(TEXTURE2D_ARGS(_L0, sampler_L0), xz, _TileA.x, mixer);
-                t[1] = Layer(TEXTURE2D_ARGS(_L1, sampler_L0), xz, _TileA.y, mixer);
-                t[2] = Layer(TEXTURE2D_ARGS(_L2, sampler_L0), xz, _TileA.z, mixer);
-                t[3] = Layer(TEXTURE2D_ARGS(_L3, sampler_L0), xz, _TileA.w, mixer);
-                t[4] = Layer(TEXTURE2D_ARGS(_L4, sampler_L0), xz, _TileB.x, mixer);
-                t[5] = Layer(TEXTURE2D_ARGS(_L5, sampler_L0), xz, _TileB.y, mixer);
+                half4 t[6]; half3 r[6];
+                Layer(TEXTURE2D_ARGS(_L0, sampler_L0), TEXTURE2D_ARGS(_N0, sampler_L0), xz, _TileA.x, mixer, t[0], r[0]);
+                Layer(TEXTURE2D_ARGS(_L1, sampler_L0), TEXTURE2D_ARGS(_N1, sampler_L0), xz, _TileA.y, mixer, t[1], r[1]);
+                Layer(TEXTURE2D_ARGS(_L2, sampler_L0), TEXTURE2D_ARGS(_N2, sampler_L0), xz, _TileA.z, mixer, t[2], r[2]);
+                Layer(TEXTURE2D_ARGS(_L3, sampler_L0), TEXTURE2D_ARGS(_N3, sampler_L0), xz, _TileA.w, mixer, t[3], r[3]);
+                Layer(TEXTURE2D_ARGS(_L4, sampler_L0), TEXTURE2D_ARGS(_N4, sampler_L0), xz, _TileB.x, mixer, t[4], r[4]);
+                Layer(TEXTURE2D_ARGS(_L5, sampler_L0), TEXTURE2D_ARGS(_N5, sampler_L0), xz, _TileB.y, mixer, t[5], r[5]);
+                // Rock (layer 4) on slopes is mapped from the side too (triplanar), so it never stretches down a
+                // hillside and its strata run level on cliffs. Only where there's rock and the ground tilts.
+                float3 nGeo = normalize(v.normal);
+                float3 tx = normalize(float3(1, 0, 0) - nGeo * nGeo.x);
+                float3 bz = cross(tx, nGeo);
+                if (w[4] > 0.01 && nGeo.y < 0.94)
+                {
+                    float3 bw = pow(abs(nGeo), 4);
+                    bw /= (bw.x + bw.y + bw.z);
+                    half4 tX, tZ; half3 rX, rZ;
+                    Layer(TEXTURE2D_ARGS(_L4, sampler_L0), TEXTURE2D_ARGS(_N4, sampler_L0), v.world.zy, _TileB.x, mixer, tX, rX);
+                    Layer(TEXTURE2D_ARGS(_L4, sampler_L0), TEXTURE2D_ARGS(_N4, sampler_L0), v.world.xy, _TileB.x, mixer, tZ, rZ);
+                    // Each projection's slope as a world-space push (u, v axes of that projection), then back onto
+                    // the terrain's own tangent frame.
+                    float3 pTop = tx * r[4].x + bz * r[4].y;
+                    float3 pX = float3(0, rX.y, rX.x);
+                    float3 pZ = float3(rZ.x, rZ.y, 0);
+                    float3 pw = pTop * bw.y + pX * bw.x + pZ * bw.z;
+                    t[4] = t[4] * bw.y + tX * bw.x + tZ * bw.z;
+                    r[4] = half3(dot(pw, tx), dot(pw, bz), r[4].z * bw.y + rX.z * bw.x + rZ.z * bw.z);
+                }
                 half3 avg[6] = { _Avg0.rgb, _Avg1.rgb, _Avg2.rgb, _Avg3.rgb, _Avg4.rgb, _Avg5.rgb };
                 half live[6] = { _LiveA.x, _LiveA.y, _LiveA.z, _LiveA.w, _LiveB.x, _LiveB.y };
+                half sheen[6] = { _SheenA.x, _SheenA.y, _SheenA.z, _SheenA.w, _SheenB.x, _SheenB.y };
 
                 // Height blend: a layer wins where its own height (texture alpha) plus its paint is
                 // highest; the others fall away over _HeightDepth. A breakup noise keeps edges ragged.
@@ -141,32 +202,57 @@ Shader "WaterRoad/Ground"
                 }
                 sum = max(sum, 1e-4);
 
-                float dist = distance(GetCameraPositionWS(), v.world);
-                half far = smoothstep(_FarStart, _FarEnd, dist);
                 half3 tint = WR_MacroTint(xz);
                 half shade = WR_MacroShade(xz);
                 half3 albedo = 0;
+                half2 slope = 0;
+                half cavity = 0, gloss = 0, liveW = 0;
                 [unroll] for (int k = 0; k < 6; k++)
                 {
                     // Texture detail around the layer's average colour, softened (contrast), then faded out.
                     half3 near = avg[k] + (t[k].rgb - avg[k]) * _TextureStrength;
                     half3 col = lerp(near, avg[k], far);
                     col *= lerp(shade.xxx, tint, live[k]);
-                    albedo += col * (hw[k] / sum);
+                    half wk = hw[k] / sum;
+                    albedo += col * wk;
+                    slope += r[k].rg * wk;
+                    cavity += r[k].b * wk;
+                    gloss += sheen[k] * wk;
+                    liveW += live[k] * w[k];
                 }
+                // Damp rim: where living ground and bare ground share the paint, the bare side darkens.
+                half bareW = saturate(1 - liveW);
+                half rim = saturate(1 - abs(liveW - bareW) * _RimWidth) * bareW * 2;
+                albedo *= 1 - saturate(rim) * _RimDark * (1 - far);
 
-                float3 n = normalize(v.normal);
+                // Relief: the blended layer normal on the terrain's own normal, fading out with distance.
+                half relief = _NormalStrength * (1 - far);
+                slope *= relief;
+                float3 n = normalize(nGeo + tx * slope.x + bz * slope.y);
+                half ao = lerp(1, cavity, relief);
                 float3 view = normalize(GetWorldSpaceViewDir(v.world));
                 float2 screenUV = GetNormalizedScreenSpaceUV(v.pos);
-                half ao = 1;
                 #if defined(_SCREEN_SPACE_OCCLUSION)
                     AmbientOcclusionFactor aof = GetScreenSpaceAmbientOcclusion(screenUV);
-                    ao = aof.indirectAmbientOcclusion;
+                    ao *= aof.indirectAmbientOcclusion;
                 #endif
-                half3 color = SampleSH(n) * albedo * ao;
+                // Hollows take the cavity tint (blue in snow), so shadowed relief carries colour.
+                half3 cavCol = lerp(_CavityTint.rgb, half3(1, 1, 1), ao);
+                half3 color = SampleSH(n) * albedo * ao * cavCol;
                 Light sun = GetMainLight(TransformWorldToShadowCoord(v.world), v.world, half4(1, 1, 1, 1));
                 half ndl = saturate(dot(n, sun.direction));
-                color += albedo * sun.color * (sun.shadowAttenuation * sun.distanceAttenuation) * ndl;
+                half sunVis = sun.shadowAttenuation * sun.distanceAttenuation;
+                color += albedo * sun.color * sunVis * ndl * lerp(0.8, 1, ao);
+                // Sheen (wet rock, ice) and sparkle (snow): both off for most layers.
+                if (gloss > 0.001 || _Sparkle > 0.001)
+                {
+                    float3 hv = normalize(sun.direction + view);
+                    half ndh = saturate(dot(n, hv));
+                    color += sun.color * sunVis * gloss * pow(ndh, _SheenPower) * (1 - far * 0.5);
+                    float2 cell = floor(xz * 40);
+                    half glint = step(0.997, WR_Hash(cell + floor(view.xz * 3))) * step(0.5, ndl);
+                    color += sun.color * sunVis * glint * _Sparkle * saturate(1 - liveW) * (1 - far);
+                }
 
                 #if defined(_ADDITIONAL_LIGHTS)
                     InputData inputData = (InputData)0;
