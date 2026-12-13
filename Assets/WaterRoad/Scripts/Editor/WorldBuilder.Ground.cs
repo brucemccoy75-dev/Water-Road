@@ -196,9 +196,9 @@ namespace WaterRoad.EditorTools
                         float blotch = Noise(u, v, 5f, seed + 10) * 0.6f + Noise(u, v, 1.8f, seed + 11) * 0.4f;
                         float wu = u + (Noise(u, v, 1.2f, seed + 12) - 0.5f) * 1.1f / g, wv = v + (Noise(u, v, 1.2f, seed + 13) - 0.5f) * 1.1f / g;
                         TileWorley(wu, wv, g, seed + 14, out float f1, out float f2, out int id);
-                        float joint = Mathf.Clamp01(1f - (f2 - f1) * (tile / g) / 0.035f) * Mathf.Clamp01((Noise(u, v, 1.5f, seed + 15) - 0.42f) * 5f);
+                        float joint = Mathf.Clamp01(1f - (f2 - f1) * (tile / g) / (0.04f + CellHash(id, seed + 23) * 0.04f)) * Mathf.Clamp01((Noise(u, v, 1.5f, seed + 15) - 0.42f) * 5f);
                         TileWorley(u + (Noise(u, v, 0.4f, seed + 16) - 0.5f) * 0.8f / g2, v, g2, seed + 17, out float c1, out float c2, out _);
-                        float fine = Mathf.Clamp01(1f - (c2 - c1) * (tile / g2) / 0.01f) * Mathf.Clamp01((Noise(u, v, 0.9f, seed + 18) - 0.6f) * 5f) * 0.6f;
+                        float fine = Mathf.Clamp01(1f - (c2 - c1) * (tile / g2) / 0.028f) * Mathf.Clamp01((Noise(u, v, 0.9f, seed + 18) - 0.66f) * 5f) * 0.45f;   // 0.028 m: about a pixel wide, so cracks stay solid lines, not dotted chains
                         float crack = Mathf.Max(joint, fine);
                         float val = (0.78f + blotch * 0.4f) * (0.92f + band * 0.16f) * (0.95f + CellHash(id, seed + 19) * 0.1f) * (0.86f + grain * 0.28f);
                         Color col = Color.Lerp(px[i], warm, band2 * 0.35f) * val;
