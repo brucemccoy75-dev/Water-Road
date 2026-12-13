@@ -27,7 +27,7 @@ namespace WaterRoad
             new Color32(0xF6, 0xF2, 0xEA, 255),   // white
         };
         const float FloatBaseLife = 2.2f;   // seconds on screen at speed 100%
-        const float FloatBaseFont = 32f;    // px at size 100% (was 22 px)
+        const float FloatBaseFont = 38f;    // px at size 100% (was 22 px)
 
         static float floatSize = 1f, floatSpeed = 1f;
         static readonly bool[] floatShow = { true, true, true, true };
@@ -35,7 +35,7 @@ namespace WaterRoad
         sealed class FloatText
         {
             public Label label; public Vector3 world; public Vector2 dir;
-            public float born, life, reach;
+            public float born, life, reach, lift;
         }
         readonly List<FloatText> floats = new List<FloatText>();
         // Enemies this player is fighting: hit by them, or hitting them, in the last 15 seconds.
@@ -143,7 +143,7 @@ namespace WaterRoad
             SpawnFloat(at, change, kind);
         }
 
-        void SpawnFloat(Vector3 world, int change, FloatKind kind)
+        void SpawnFloat(Vector3 world, int change, FloatKind kind, float angleDeg = float.NaN)
         {
             if (floats.Count > 48) { floats[0].label.RemoveFromHierarchy(); floats.RemoveAt(0); }
             int n = Mathf.Abs(change);
@@ -153,7 +153,7 @@ namespace WaterRoad
             l.style.fontSize = Mathf.Round(FloatBaseFont * (kind == FloatKind.Mine ? 1.12f : 1f) * floatSize);
             // Radiating out: alternate left and right of straight up, so a burst fans out instead of stacking.
             floatSide = -floatSide;
-            float ang = floatSide * Random.Range(12f, 62f) * Mathf.Deg2Rad;
+            float ang = (float.IsNaN(angleDeg) ? floatSide * Random.Range(14f, 58f) : angleDeg) * Mathf.Deg2Rad;
             floats.Add(new FloatText
             {
                 label = l,
@@ -162,6 +162,8 @@ namespace WaterRoad
                 born = Time.unscaledTime,
                 life = FloatBaseLife / Mathf.Max(0.2f, floatSpeed),
                 reach = Random.Range(85f, 120f) * Mathf.Lerp(1f, floatSize, 0.6f),
+                // Born a little above the anchor, clear of the nameplate's name and level lines.
+                lift = 26f * Mathf.Lerp(1f, floatSize, 0.6f),
             });
             UpdateFloats();
         }
@@ -178,7 +180,7 @@ namespace WaterRoad
                 f.label.style.display = DisplayStyle.Flex;
                 float t = age / f.life;
                 float ease = 1f - (1f - t) * (1f - t) * (1f - t);   // quick burst out, then a slow drift
-                Vector2 pp = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, f.world, cam) + f.dir * f.reach * ease;
+                Vector2 pp = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, f.world, cam) + f.dir * f.reach * ease + new Vector2(0f, -f.lift);   // panel y runs down
                 f.label.style.left = pp.x; f.label.style.top = pp.y;
                 f.label.style.opacity = t < 0.6f ? 1f : 1f - (t - 0.6f) / 0.4f;
                 float pop = Mathf.Clamp01(age / 0.18f);
@@ -198,7 +200,8 @@ namespace WaterRoad
             if (PlayerCharacter.Local == null || root == null || root.panel == null) return;
             Vector3 at = PlayerCharacter.Local.transform.position + Vector3.up * 2.2f;
             int[] amounts = { -24, -11, 9, -7 };
-            for (int i = 0; i < amounts.Length; i++) SpawnFloat(at, amounts[i], (FloatKind)i);
+            float[] angles = { -54f, -18f, 18f, 54f };   // spread out, so each colour can be read
+            for (int i = 0; i < amounts.Length; i++) SpawnFloat(at, amounts[i], (FloatKind)i, angles[i]);
         }
 
         /// <summary>The Interface window's section for floating combat text. Returns true when something changed.</summary>

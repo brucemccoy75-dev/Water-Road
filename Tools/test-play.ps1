@@ -77,9 +77,9 @@ $tests = @{
   )
   'floats' = @(
     ,@('sol', 'sol:river818', 'Sol:modern:electronics',
-      "waitintro; say /level 10; say /tp 330 470; wait 4; say /despawn 30; wait 1; floatsample; wait 0.3; shot $logs\floats-sample.png; wait 3; say /spawn feral_boar 3; wait 2; target feral_boar; wait 1; attack; wait 2.5; shot $logs\floats-fight.png; wait 1.2; shot $logs\floats-fight2.png; wait 8; floats; chat 6; quit")
+      "waitintro; say /level 10; say /tp 330 470; wait 4; say /despawn 30; wait 1; floatsample; wait 0.8; shot $logs\floats-sample.png; wait 3; say /spawn feral_boar 10; wait 1.5; fight feral_boar 5; shot $logs\floats-fight.png; wait 1.2; shot $logs\floats-fight2.png; fight feral_boar 30; wait 1; floats; chat 6; quit")
     ,@('tam', 'tam:river819', 'Tam:stone_age:building',
-      "waitintro; say /level 10; say /god; say /tp 331 471; wait 9; target feral_boar; wait 1; attack; wait 10; floats; quit")
+      "waitintro; say /level 10; say /god; say /tp 331 471; wait 11; fight feral_boar 25; wait 1; floats; quit")
   )
   'opening' = @(
     ,@('rue', 'rue:river131', 'Rue:modern:building',

@@ -789,7 +789,7 @@ namespace WaterRoad
                 if (!alive || pl.fade <= 0.001f || vp.z <= 0 || dist > 42f || vp.x < -0.1f || vp.x > 1.1f || vp.y < -0.1f || vp.y > 1.1f)
                 {
                     pl.box.style.display = DisplayStyle.None;
-                    }
+                }
                 else
                 {
                     pl.box.style.display = DisplayStyle.Flex;
