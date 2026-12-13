@@ -8,7 +8,7 @@ namespace WaterRoad
     public sealed partial class Hud
     {
         const int RingPoints = 48;
-        static readonly Color RingRed = new Color(0.95f, 0.2f, 0.12f, 1f);
+        static readonly Color RingRed = new Color(1f, 0.3f, 0.2f, 1f);   // a warm coral red: hostile, but not a stop sign
         LineRenderer ring, ringGlow;
         readonly LineRenderer[] ripples = new LineRenderer[2];
         NetworkObject ringFor;
@@ -52,18 +52,18 @@ namespace WaterRoad
             {
                 float u = k / 7f, a = u * Mathf.PI * 2f;
                 float swell = 0.5f + 0.5f * Mathf.Sin(3f * a - time * 2.4f);
-                ringAlpha[k] = new GradientAlphaKey(0.22f + 0.38f * swell, u);
+                ringAlpha[k] = new GradientAlphaKey(0.2f + 0.32f * swell, u);
             }
             ringGrad.SetKeys(ringColor, ringAlpha);
             ring.colorGradient = ringGrad;
             // Two soft waves rolling outward from the feet, one after the other, fading as they spread.
             for (int w = 0; w < ripples.Length; w++)
             {
-                float phase = Mathf.Repeat(time / 1.8f + w * 0.5f, 1f);
-                Lay(ripples[w], c, ringRadius * (0.9f + 0.55f * phase), time, 0.02f);
-                Color rc = RingRed; rc.a = 0.32f * (1f - phase) * Mathf.Clamp01(phase * 6f);
+                float phase = Mathf.Repeat(time / 2.2f + w * 0.5f, 1f);
+                Lay(ripples[w], c, ringRadius * (1f + 0.6f * phase), time, 0.02f);
+                Color rc = RingRed; rc.a = 0.24f * (1f - phase) * Mathf.Clamp01(phase * 5f);
                 ripples[w].startColor = ripples[w].endColor = rc;
-                ripples[w].widthMultiplier = 0.06f + 0.06f * phase;
+                ripples[w].widthMultiplier = 0.04f + 0.05f * phase;
             }
             ShowRing(true);
         }
@@ -120,8 +120,8 @@ namespace WaterRoad
             if (sh == null) sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
             Material mat = sh != null ? new Material(sh) { color = Color.white } : null;
             ring = Line(go.transform, "Ring", mat, 0.09f);
-            ringGlow = Line(go.transform, "Glow", mat, 0.32f);
-            Color g = RingRed; g.a = 0.1f;
+            ringGlow = Line(go.transform, "Glow", mat, 0.26f);
+            Color g = RingRed; g.a = 0.07f;
             ringGlow.startColor = ringGlow.endColor = g;
             for (int w = 0; w < ripples.Length; w++) ripples[w] = Line(go.transform, "Wave", mat, 0.08f);
         }
