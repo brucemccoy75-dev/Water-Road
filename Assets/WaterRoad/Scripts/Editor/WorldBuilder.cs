@@ -276,6 +276,13 @@ namespace WaterRoad.EditorTools
                     float bankMud = (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(12.5f, 16.5f, d))) * (h < WorldLayout.WaterLevel + 2.2f ? 1f : 0.3f);
                     float path = PathWeight(x, z);
                     w[3] = Mathf.Max(Mathf.Max(bankMud * 1.5f, path * 2.5f), bare * 0.8f);
+                    // A worn path's middle is bare: the living layers fade out under it, so their clumps
+                    // only interlock with the earth at the path's edges (the ground shader blends by height).
+                    float worn = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.8f, path));
+                    w[0] *= 1f - worn * 0.92f; w[1] *= 1f - worn * 0.92f; w[2] *= 1f - worn * 0.92f; w[5] *= 1f - worn * 0.92f;
+                    // Plains openings: greener ground (sage) under the short turf.
+                    float opening = PlainsOpening(x, z);
+                    w[5] += w[2] * opening * 1.4f; w[2] *= 1f - opening * 0.8f;
                     float rock = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(26f, 38f, slope));
                     if (WorldLayout.EdgeDistance(x, z) < WorldLayout.MountainBand * 0.55f) rock = Mathf.Max(rock, 0.85f);
                     w[4] = rock * 6f;

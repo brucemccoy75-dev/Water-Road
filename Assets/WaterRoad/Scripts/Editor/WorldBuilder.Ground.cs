@@ -46,12 +46,12 @@ namespace WaterRoad.EditorTools
             float tile = 9f, relief = 0.02f;   // relief: metres of bump for the full height range
             switch (name)
             {
-                case "DryGrass": c = Color.Lerp(color, Hex(0x666A34), 0.62f); tile = 11f; relief = 0.032f; break;
-                case "Sage": c = Color.Lerp(color, Hex(0x5E6A3C), 0.35f); tile = 11f; relief = 0.032f; break;
-                case "Moss": c = Color.Lerp(color, DeepPine, 0.15f); tile = 9f; relief = 0.035f; break;
-                case "PineLitter": tile = 8f; relief = 0.015f; break;
-                case "Earth": c = Color.Lerp(color, Hex(0x67645C), 0.8f); tile = 7f; relief = 0.03f; break;   // greyish: the warm sun and grade turn it a worn brown (the ochre came out orange)
-                case "Slate": tile = 12f; relief = 0.08f; break;
+                case "DryGrass": c = Color.Lerp(color, Hex(0x666A34), 0.62f); tile = 11f; relief = 0.06f; break;
+                case "Sage": c = Color.Lerp(color, Hex(0x5E6A3C), 0.35f); tile = 11f; relief = 0.06f; break;
+                case "Moss": c = Color.Lerp(color, DeepPine, 0.15f); tile = 9f; relief = 0.07f; break;
+                case "PineLitter": tile = 8f; relief = 0.035f; break;
+                case "Earth": c = Color.Lerp(color, Hex(0x67645C), 0.8f); tile = 7f; relief = 0.055f; break;   // greyish: the warm sun and grade turn it a worn brown (the ochre came out orange)
+                case "Slate": tile = 12f; relief = 0.13f; break;
             }
             const int N = 512;
             float mpp = tile / N;   // metres per pixel
@@ -81,7 +81,7 @@ namespace WaterRoad.EditorTools
                 float cell = moss ? 0.35f : 0.22f, radius = moss ? 0.3f : 0.16f;
                 int g = P(cell);
                 float dry = name == "DryGrass" ? 0.7f : name == "Sage" ? 0.2f : 0f;
-                Color warm = new Color(c.r * 1.12f, c.g * 1.04f, c.b * 0.75f), cool = new Color(c.r * 0.85f, c.g * 1.0f, c.b * 1.05f);
+                Color warm = new Color(c.r * 1.18f, c.g * 1.05f, c.b * 0.7f), cool = new Color(c.r * 0.8f, c.g * 0.97f, c.b * 1.08f);
                 Color straw = Hex(0xA89A5C);
                 for (int y = 0; y < N; y++)
                     for (int x = 0; x < N; x++)
@@ -93,7 +93,8 @@ namespace WaterRoad.EditorTools
                         float strand = Noise(u, v, 0.03f, seed + 4);
                         float hue = Noise(u, v, 1.6f, seed + 5), patch = Noise(u, v, 0.9f, seed + 6);
                         int i = y * N + x;
-                        Color col = Color.Lerp(cool, warm, hue) * ((0.66f + clump * 0.38f + (strand - 0.5f) * 0.28f) * (0.85f + patch * 0.3f));
+                        float pv = moss ? 0.68f + patch * 0.55f : 0.85f + patch * 0.3f;
+                        Color col = Color.Lerp(cool, warm, moss ? Mathf.SmoothStep(0f, 1f, hue) : hue) * ((0.66f + clump * 0.38f + (strand - 0.5f) * 0.28f) * pv);
                         if (dry > 0f)
                         {
                             float dm = Mathf.Clamp01((Noise(u, v, 0.6f, seed + 7) - 0.5f) * 3f + dry) * dry;
@@ -164,7 +165,7 @@ namespace WaterRoad.EditorTools
                         }
                         TileWorley(u, v, gs, seed + 12, out float s1, out _, out int sid);
                         float sr = 0.06f + CellHash(sid, seed + 13) * 0.08f;
-                        float st = CellHash(sid, seed + 14) < 0.12f ? Mathf.Clamp01(1f - Sq(s1 * (tile / gs) / sr)) : 0f;
+                        float st = CellHash(sid, seed + 14) < 0.04f ? Mathf.Clamp01(1f - Sq(s1 * (tile / gs) / (sr * 0.6f))) : 0f;
                         if (st > 0f)
                         {
                             col = Color.Lerp(col, stone * (0.8f + CellHash(sid, seed + 15) * 0.35f), Mathf.Clamp01(st * 5f));
@@ -219,7 +220,7 @@ namespace WaterRoad.EditorTools
                     float sx = (ht[y * N + (x + 1) % N] - ht[y * N + (x + N - 1) % N]) * kRel;
                     float sy = (ht[((y + 1) % N) * N + x] - ht[((y + N - 1) % N) * N + x]) * kRel;
                     var nrm = new Vector3(-sx, -sy, 1f).normalized;
-                    float ao = Mathf.Clamp(1f + (ht[y * N + x] - blur[y * N + x]) * 2.2f, 0.45f, 1f);
+                    float ao = Mathf.Clamp(1f + (ht[y * N + x] - blur[y * N + x]) * 3.2f, 0.4f, 1f);
                     rel[y * N + x] = new Color(nrm.x * 0.5f + 0.5f, nrm.y * 0.5f + 0.5f, ao, 1f);
                 }
             var rtex = new Texture2D(N, N, TextureFormat.RGBA32, true, true);
@@ -395,9 +396,18 @@ namespace WaterRoad.EditorTools
             if (p == null)
             {
                 p = ScriptableObject.CreateInstance<GroundProfile>();
-                p.sheenB = new Vector4(0.04f, 0f, 0f, 0f);   // slate: a faint wet glint, nothing else shines
                 AssetDatabase.CreateAsset(p, path);
             }
+            // Written every build, like the rest of the world (tweak here; the inspector is for trying values).
+            p.fray = 0.65f; p.heightBlend = 1.4f; p.heightDepth = 0.07f;
+            p.rimDark = 0.3f; p.rimWidth = 1.6f;
+            p.textureStrength = 0.95f; p.normalStrength = 1.4f;
+            p.cavityTint = Color.white;
+            p.sheenA = Vector4.zero;
+            p.sheenB = new Vector4(0.04f, 0f, 0f, 0f);   // slate: a faint wet glint, nothing else shines
+            p.sheenPower = 40f; p.sparkle = 0f;
+            p.farStart = 45f; p.farEnd = 140f;
+            EditorUtility.SetDirty(p);
             return p;
         }
 
@@ -492,7 +502,7 @@ namespace WaterRoad.EditorTools
                     // foot of rock, twigs on the needle floor under the canopy. Sparse, so it never gets busy.
                     float canopyHere = Wilds.Canopy(x, z);
                     float earthEdge = 4f * wEarth * (1f - wEarth), rockEdge = 4f * wRock * (1f - wRock);
-                    float pebbles = (wEarth * 0.05f + earthEdge * 0.22f + rockEdge * 0.18f) * (slope < 26f ? 1f : 0.3f);
+                    float pebbles = (wEarth * 0.015f + earthEdge * 0.2f + rockEdge * 0.18f) * (slope < 26f ? 1f : 0.3f);
                     float stones = rockEdge * 0.06f + wEarth * 0.006f;
                     float twigs = (wLitter * 0.07f + wMoss * canopyHere * 0.03f) * (1f - wEarth);
                     int pa = Round(pebbles * cellArea), sa = Round(stones * cellArea), ta = Round(twigs * cellArea);
@@ -528,10 +538,10 @@ namespace WaterRoad.EditorTools
                     // (where flowers gather), so the Plains read open and varied instead of one even sheet.
                     float plains = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.85f, 1f, Wilds.Openness(x, z)));
                     float driftPlains = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.36f, 0.56f, Mathf.PerlinNoise(x * 0.02f + 50f, z * 0.02f + 20f)));
-                    float opening = plains * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.6f, 0.72f, Mathf.PerlinNoise(x * 0.035f + 140f, z * 0.035f + 60f)));
+                    float opening = PlainsOpening(x, z);
                     drift = Mathf.Lerp(drift, driftPlains, plains) * (1f - opening);
                     float tall = hillView ? 0f : drift * grassy * allow * sun * 2.2f;
-                    shortG *= (1f - drift * 0.6f) * (1f - opening * 0.75f);
+                    shortG *= (1f - drift * 0.6f) * (1f - opening * 0.9f);
                     lush += opening * allow * sun * 3.5f;
                     // The grass line: lush on the forest floor, tall gold where the ground is grassy.
                     shortG *= 1f + fringe * 0.7f;
@@ -562,6 +572,16 @@ namespace WaterRoad.EditorTools
             terrain.drawTreesAndFoliage = true;
             EditorUtility.SetDirty(td);
             Debug.Log($"[WaterRoad] ground cover: {planted:N0} grass clumps, flowers, reeds and moss tufts in {count} layers");
+        }
+
+        /// <summary>Openings of short green turf out on the Plains (0..1), 30 to 60 m across: the grass
+        /// there is short and lush, the ground under it greener (sage), and flowers gather.</summary>
+        static float PlainsOpening(float x, float z)
+        {
+            float plains = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.85f, 1f, Wilds.Openness(x, z)));
+            if (plains <= 0f) return 0f;
+            float n = Mathf.PerlinNoise(x * 0.022f + 140f, z * 0.022f + 60f) * 0.8f + Mathf.PerlinNoise(x * 0.09f + 7f, z * 0.09f + 3f) * 0.2f;
+            return plains * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.52f, 0.62f, n));
         }
 
         static bool GroundExcluded(float x, float z)
@@ -786,7 +806,8 @@ namespace WaterRoad.EditorTools
                 float rad = Mathf.Lerp(rMin, rMax, R()), squash = 0.45f + R() * 0.25f, stretch = 1f + R() * 0.5f;
                 float rot = R() * Mathf.PI;
                 float shade = 0.72f + R() * 0.4f;
-                Color col = Color.Lerp(StoneGrey, Hex(0x7A6A58), R() * 0.6f) * shade;
+                // Mesh colours skip the sRGB->linear conversion materials get, so convert here (else cream).
+                Color col = (Color.Lerp(StoneGrey, Hex(0x6A5E50), 0.3f + R() * 0.5f) * shade * 0.75f).linear;
                 Vector3 Ring(float a, float scale, float y)
                 {
                     float lx = Mathf.Cos(a) * scale * stretch, lz = Mathf.Sin(a) * scale;
@@ -841,7 +862,7 @@ namespace WaterRoad.EditorTools
                     b.Tri(s0, s1, s2); b.Tri(s0, s2, s3);
                 }
             }
-            Color bark = Color.Lerp(Bark, Color.black, 0.2f);
+            Color bark = Color.Lerp(Bark, Color.black, 0.25f).linear;   // linear: mesh colours are not converted
             int sticks = 3 + (R() < 0.5f ? 1 : 0);
             for (int i = 0; i < sticks; i++)
             {
