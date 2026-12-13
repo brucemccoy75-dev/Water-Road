@@ -26,7 +26,7 @@ namespace WaterRoad.EditorTools
         const string Dir = Root + "/World";
         const int Seed = 1977;
         const int HeightRes = 1025;
-        const int AlphaRes = 1024;
+        const int AlphaRes = GroundAlphaRes;   // 2048: about 1 m by 0.4 m per paint pixel
 
         // Palette (design doc)
         public static readonly Color Moss = Hex(0x4F6B3A), DeepPine = Hex(0x2E4630), Bark = Hex(0x6B4A32), RiverTeal = Hex(0x3E7C7A),
@@ -82,6 +82,7 @@ namespace WaterRoad.EditorTools
             BuildWilds(terrain, kit);
             Scatter(terrain);
             ScatterWoods(terrain, kit);
+            BuildGround(terrain, sun);
             Transform[] spawns = BuildSpawns(terrain);
 
             var cam = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
@@ -233,9 +234,9 @@ namespace WaterRoad.EditorTools
             // Ground layers, all palette colours: moss, pine litter, dry grass, ochre earth, slate.
             var layers = new[]
             {
-                Layer("Moss", Moss, 0.10f), Layer("PineLitter", Color.Lerp(DeepPine, Bark, 0.35f), 0.12f),
-                Layer("DryGrass", DryGrass, 0.09f), Layer("Earth", Color.Lerp(Ochre, StoneGrey, 0.3f), 0.12f), Layer("Slate", Slate, 0.10f),
-                Layer("Sage", Sage, 0.10f),
+                GroundLayer("Moss", Moss, 0.10f), GroundLayer("PineLitter", Color.Lerp(DeepPine, Bark, 0.35f), 0.12f),
+                GroundLayer("DryGrass", DryGrass, 0.09f), GroundLayer("Earth", Color.Lerp(Ochre, StoneGrey, 0.3f), 0.12f), GroundLayer("Slate", Slate, 0.10f),
+                GroundLayer("Sage", Sage, 0.10f),
             };
             td.terrainLayers = layers;
             td.alphamapResolution = AlphaRes;
@@ -283,6 +284,7 @@ namespace WaterRoad.EditorTools
                     for (int i = 0; i < w.Length; i++) alpha[zi, xi, i] = w[i] / sum;
                 }
             }
+            RoughenAlpha(alpha);
             td.SetAlphamaps(0, 0, alpha);
             EditorUtility.SetDirty(td);
 
@@ -293,6 +295,7 @@ namespace WaterRoad.EditorTools
             terrain.basemapDistance = 400f;
             terrain.heightmapPixelError = 4f;
             terrain.drawInstanced = true;
+            GroundMaterial(terrain);   // WaterRoad/Ground: height blends, anti-tiling, colour drift (sets instancing off)
             go.isStatic = true;
             return terrain;
         }

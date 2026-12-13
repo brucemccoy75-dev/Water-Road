@@ -69,6 +69,7 @@ Shader "WaterRoad/Stylized"
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #pragma multi_compile_fragment _ _LIGHT_COOKIES
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             struct A { float4 pos : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -121,7 +122,7 @@ Shader "WaterRoad/Stylized"
                 // Ambient from the sky's gradient (spherical harmonics).
                 half3 color = SampleSH(n) * albedo.rgb * ao;
 
-                Light sun = GetMainLight(TransformWorldToShadowCoord(v.world));
+                Light sun = GetMainLight(TransformWorldToShadowCoord(v.world), v.world, half4(1, 1, 1, 1));   // with the cloud-shadow cookie
                 half ndl = saturate(dot(n, sun.direction));
                 half3 lit = sun.color * (sun.shadowAttenuation * sun.distanceAttenuation);
                 color += albedo.rgb * lit * ndl;
