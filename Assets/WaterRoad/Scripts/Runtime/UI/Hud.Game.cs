@@ -206,6 +206,8 @@ namespace WaterRoad
                     return Pause(0.2f);
                 }
                 case "plates": BotPlates(); return Pause(0.2f);
+                case "floats": BotFloats(); return Pause(0.2f);       // log floating numbers by kind so far
+                case "floatsample": BotFloatSample(); return Pause(0.1f);
                 case "fight": return BotFight(p.Length > 1 ? p[1] : null, p.Length > 2 && float.TryParse(p[2], out float s) ? s : 60f);
                 case "spend":
                     int stat = System.Array.IndexOf(Stats.Names, p.Length > 1 ? p[1].ToUpperInvariant() : "");
@@ -255,5 +257,7 @@ namespace WaterRoad
 
         partial void BotFightTick(Combatant target);
         partial void BotPlates();
+        partial void BotFloats();
+        partial void BotFloatSample();
     }
 }
