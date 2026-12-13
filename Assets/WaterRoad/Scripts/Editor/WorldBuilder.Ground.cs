@@ -51,7 +51,7 @@ namespace WaterRoad.EditorTools
                 case "Moss": c = Color.Lerp(color, DeepPine, 0.15f); tile = 9f; relief = 0.07f; break;
                 case "PineLitter": tile = 8f; relief = 0.035f; break;
                 case "Earth": c = Color.Lerp(color, Hex(0x67645C), 0.8f); tile = 7f; relief = 0.055f; break;   // greyish: the warm sun and grade turn it a worn brown (the ochre came out orange)
-                case "Slate": tile = 12f; relief = 0.13f; break;
+                case "Slate": tile = 16f; relief = 0.1f; break;
             }
             const int N = 512;
             float mpp = tile / N;   // metres per pixel
@@ -178,29 +178,37 @@ namespace WaterRoad.EditorTools
             }
             else if (name == "Slate")
             {
-                // Slabs: wobbly Voronoi plates (~1.1 m), each its own value, dark low joints, fine grain,
-                // lichen spots on the plates, soil gathered in some joints.
-                int g = P(1.1f);
-                Color lichenA = Hex(0xA9B07A), lichenB = Hex(0xC0A070), soil = Hex(0x5A4A3A);
+                // Weathered bedrock, not paving: wobbly strata (~0.45 m and ~1.6 m layers, horizontal on cliffs,
+                // where the shader maps rock from the side), a faceted ridged surface, big fracture blocks whose
+                // joints show only in places, a few fine cracks, broad light/dark blotches, lichen on the highs.
+                int g = P(2.6f), g2 = P(0.7f), pb = P(0.45f), pb2 = P(1.6f);
+                Color lichenA = Hex(0xA9B07A), lichenB = Hex(0xC0A070), warm = Hex(0x7A7268);
                 for (int y = 0; y < N; y++)
                     for (int x = 0; x < N; x++)
                     {
                         float u = x / (float)N, v = y / (float)N;
                         int i = y * N + x;
-                        float wu = u + (Noise(u, v, 1.0f, seed + 3) - 0.5f) * 0.8f / g;
-                        float wv = v + (Noise(u, v, 1.0f, seed + 4) - 0.5f) * 0.8f / g;
-                        TileWorley(wu, wv, g, seed + 5, out float f1, out float f2, out int id);
-                        float joint = Mathf.Pow(Mathf.Clamp01((f2 - f1) * (tile / g) / 0.05f), 0.7f);
-                        float val = 0.82f + CellHash(id, seed + 6) * 0.32f;
-                        float grain = Noise(u, v, 0.02f, seed + 7) * 0.6f + Noise(u, v, 0.08f, seed + 8) * 0.4f;
-                        Color col = px[i] * (val * (0.86f + grain * 0.28f)) * (0.55f + 0.45f * joint);
-                        float sp = Mathf.Clamp01((Noise(u, v, 0.5f, seed + 9) - 0.6f) * 3f) * 0.5f * (1f - joint * 0.5f);
-                        col = Color.Lerp(col, soil * (0.8f + grain * 0.3f), sp);
-                        float li = Mathf.Clamp01((Noise(u, v, 0.09f, seed + 10) - 0.9f) * 8f) * joint;
-                        col = Color.Lerp(col, CellHash(id, seed + 11) > 0.5f ? lichenA : lichenB, li * 0.6f);
+                        float wob = (Noise(u, v, 3f, seed + 3) - 0.5f) * 0.09f + (Noise(u, v, 0.8f, seed + 4) - 0.5f) * 0.02f;
+                        float band = TileNoise(0.37f, (v + wob) * pb, pb, seed + 5);
+                        float band2 = TileNoise(0.71f, (v + wob * 1.5f) * pb2, pb2, seed + 6);
+                        float ridged = 1f - Mathf.Abs(Noise(u, v, 0.35f, seed + 7) * 2f - 1f);
+                        float grain = Noise(u, v, 0.03f, seed + 8) * 0.6f + Noise(u, v, 0.1f, seed + 9) * 0.4f;
+                        float blotch = Noise(u, v, 5f, seed + 10) * 0.6f + Noise(u, v, 1.8f, seed + 11) * 0.4f;
+                        float wu = u + (Noise(u, v, 1.2f, seed + 12) - 0.5f) * 1.1f / g, wv = v + (Noise(u, v, 1.2f, seed + 13) - 0.5f) * 1.1f / g;
+                        TileWorley(wu, wv, g, seed + 14, out float f1, out float f2, out int id);
+                        float joint = Mathf.Clamp01(1f - (f2 - f1) * (tile / g) / 0.035f) * Mathf.Clamp01((Noise(u, v, 1.5f, seed + 15) - 0.42f) * 5f);
+                        TileWorley(u + (Noise(u, v, 0.4f, seed + 16) - 0.5f) * 0.8f / g2, v, g2, seed + 17, out float c1, out float c2, out _);
+                        float fine = Mathf.Clamp01(1f - (c2 - c1) * (tile / g2) / 0.01f) * Mathf.Clamp01((Noise(u, v, 0.9f, seed + 18) - 0.6f) * 5f) * 0.6f;
+                        float crack = Mathf.Max(joint, fine);
+                        float val = (0.78f + blotch * 0.4f) * (0.92f + band * 0.16f) * (0.95f + CellHash(id, seed + 19) * 0.1f) * (0.86f + grain * 0.28f);
+                        Color col = Color.Lerp(px[i], warm, band2 * 0.35f) * val;
+                        col *= 1f - crack * 0.5f;
+                        float h = 0.4f + band * 0.18f + band2 * 0.1f + ridged * 0.22f + grain * 0.1f;
+                        float li = Mathf.Clamp01((Noise(u, v, 0.6f, seed + 20) - 0.68f) * 5f) * Mathf.Clamp01((Noise(u, v, 0.07f, seed + 21) - 0.45f) * 4f) * Mathf.Clamp01(h * 1.6f - 0.6f);
+                        col = Color.Lerp(col, CellHash(id, seed + 22) > 0.5f ? lichenA : lichenB, li * 0.5f);
                         col.a = 1f;
                         px[i] = col;
-                        ht[i] = (0.55f + Mathf.Sqrt(joint) * 0.35f + grain * 0.08f) * (0.15f + 0.85f * joint);
+                        ht[i] = Mathf.Clamp01(h * (1f - crack * 0.75f));
                     }
             }
 
@@ -546,7 +554,7 @@ namespace WaterRoad.EditorTools
                     drift = Mathf.Lerp(drift, driftPlains, plains) * (1f - opening) * (1f - Mathf.Clamp01(margin * 0.25f) * 0.6f);
                     float tall = hillView ? 0f : drift * grassy * allow * sun * 2.2f;
                     shortG *= (1f - drift * 0.6f) * (1f - opening);
-                    float turf = opening * allow * sun * 9f;
+                    float turf = opening * allow * sun * 7.5f;
                     // The grass line: lush on the forest floor, tall gold where the ground is grassy.
                     shortG *= 1f + fringe * 0.7f;
                     lush *= 1f + fringe * 0.7f;
@@ -891,7 +899,7 @@ namespace WaterRoad.EditorTools
         /// <summary>The Plains openings' turf: green root to fresh tip, only a touch of the gold drift.</summary>
         static Material TurfMat()
         {
-            Material m = GrassMat("Turf", 0x3E5C24, 0x9CC055, 0xA9A55A, 0.08f, 0.2f);
+            Material m = GrassMat("Turf", 0x435A2A, 0x8FA458, 0xA9A55A, 0.15f, 0.2f);
             m.SetFloat("_UseMacro", 0.25f);
             EditorUtility.SetDirty(m);
             return m;

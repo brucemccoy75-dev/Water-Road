@@ -6,6 +6,7 @@
 //    grass grows between stones and earth shows between clumps instead of the two cross-fading;
 //  - lights a normal map per layer (rg = normal, b = cavity AO), so stones and joints catch the sun;
 //  - darkens a damp rim where living ground meets bare ground;
+//  - maps rock from the side on slopes (triplanar), so it never stretches down hills;
 //  - breaks tiling by blending each texture with a rotated, rescaled copy of itself in noise patches;
 //  - tints living layers with the large-scale colour drift shared with the grass (Ground.hlsl);
 //  - fades detail and relief to each layer's average colour with distance, so far ground never repeats.
@@ -157,6 +158,27 @@ Shader "WaterRoad/Ground"
                 Layer(TEXTURE2D_ARGS(_L3, sampler_L0), TEXTURE2D_ARGS(_N3, sampler_L0), xz, _TileA.w, mixer, t[3], r[3]);
                 Layer(TEXTURE2D_ARGS(_L4, sampler_L0), TEXTURE2D_ARGS(_N4, sampler_L0), xz, _TileB.x, mixer, t[4], r[4]);
                 Layer(TEXTURE2D_ARGS(_L5, sampler_L0), TEXTURE2D_ARGS(_N5, sampler_L0), xz, _TileB.y, mixer, t[5], r[5]);
+                // Rock (layer 4) on slopes is mapped from the side too (triplanar), so it never stretches down a
+                // hillside and its strata run level on cliffs. Only where there's rock and the ground tilts.
+                float3 nGeo = normalize(v.normal);
+                float3 tx = normalize(float3(1, 0, 0) - nGeo * nGeo.x);
+                float3 bz = cross(tx, nGeo);
+                if (w[4] > 0.01 && nGeo.y < 0.94)
+                {
+                    float3 bw = pow(abs(nGeo), 4);
+                    bw /= (bw.x + bw.y + bw.z);
+                    half4 tX, tZ; half3 rX, rZ;
+                    Layer(TEXTURE2D_ARGS(_L4, sampler_L0), TEXTURE2D_ARGS(_N4, sampler_L0), v.world.zy, _TileB.x, mixer, tX, rX);
+                    Layer(TEXTURE2D_ARGS(_L4, sampler_L0), TEXTURE2D_ARGS(_N4, sampler_L0), v.world.xy, _TileB.x, mixer, tZ, rZ);
+                    // Each projection's slope as a world-space push (u, v axes of that projection), then back onto
+                    // the terrain's own tangent frame.
+                    float3 pTop = tx * r[4].x + bz * r[4].y;
+                    float3 pX = float3(0, rX.y, rX.x);
+                    float3 pZ = float3(rZ.x, rZ.y, 0);
+                    float3 pw = pTop * bw.y + pX * bw.x + pZ * bw.z;
+                    t[4] = t[4] * bw.y + tX * bw.x + tZ * bw.z;
+                    r[4] = half3(dot(pw, tx), dot(pw, bz), r[4].z * bw.y + rX.z * bw.x + rZ.z * bw.z);
+                }
                 half3 avg[6] = { _Avg0.rgb, _Avg1.rgb, _Avg2.rgb, _Avg3.rgb, _Avg4.rgb, _Avg5.rgb };
                 half live[6] = { _LiveA.x, _LiveA.y, _LiveA.z, _LiveA.w, _LiveB.x, _LiveB.y };
                 half sheen[6] = { _SheenA.x, _SheenA.y, _SheenA.z, _SheenA.w, _SheenB.x, _SheenB.y };
@@ -204,9 +226,6 @@ Shader "WaterRoad/Ground"
                 albedo *= 1 - saturate(rim) * _RimDark * (1 - far);
 
                 // Relief: the blended layer normal on the terrain's own normal, fading out with distance.
-                float3 nGeo = normalize(v.normal);
-                float3 tx = normalize(float3(1, 0, 0) - nGeo * nGeo.x);
-                float3 bz = cross(tx, nGeo);
                 half relief = _NormalStrength * (1 - far);
                 slope *= relief;
                 float3 n = normalize(nGeo + tx * slope.x + bz * slope.y);
