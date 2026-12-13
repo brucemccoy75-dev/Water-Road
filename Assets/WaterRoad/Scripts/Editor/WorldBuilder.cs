@@ -311,7 +311,7 @@ namespace WaterRoad.EditorTools
             float lane = 0f;
             if (Mathf.Abs(x - VillageCenter.x) < 3.5f && z > WorldLayout.RiverZ(x) + 22f && z < VillageCenter.z)
                 lane = 1f - Mathf.InverseLerp(1.5f, 3.5f, Mathf.Abs(x - VillageCenter.x));
-            return Mathf.Max(Mathf.Max(along * 0.8f, Mathf.Max(sq, lane)), WildsPath(x, z));
+            return Mathf.Max(Mathf.Max(Mathf.Max(along * 0.8f, Mathf.Max(sq, lane)), WildsPath(x, z)), SettlementPath(x, z));
         }
 
         /// <summary>Tileable value noise: the lattice wraps every <paramref name="period"/> cells.</summary>

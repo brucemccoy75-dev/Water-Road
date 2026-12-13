@@ -43,17 +43,17 @@ namespace WaterRoad.EditorTools
             eel.considerText = "A long dark shape under the surface.";
 
             // Plains (levels 6 to 10)
-            var raider = E(dir, "raider", "raider", "raiders", EnemyShape.Humanoid, 0x8A5A3A, 1f);
+            var raider = E(dir, "raider", "Chosen raider", "raiders", EnemyShape.Humanoid, 0x8A5A3A, 1f);
             raider.healthScale = 1.05f; raider.damageMin = 3; raider.damageMax = 7; raider.attackDelay = 2.6f; raider.armour = 18;
             raider.walkSpeed = 2.2f; raider.runSpeed = 5.6f; raider.behaviour = Tactic.Melee; raider.disposition = Disposition.Hostile;
             raider.aggression = 6; raider.courage = 6; raider.social = 7; raider.cunning = 6; raider.canParry = true;
-            raider.considerText = "Someone who decided early that taking is easier than making.";
+            raider.considerText = "One of Greg's Chosen. Somebody who woke on the bank like you did, and decided that taking is easier than making.";
 
-            var archer = E(dir, "raider_archer", "raider archer", "raiders", EnemyShape.Humanoid, 0x6E6A4A, 1f);
+            var archer = E(dir, "raider_archer", "Chosen archer", "raiders", EnemyShape.Humanoid, 0x6E6A4A, 1f);
             archer.healthScale = 0.85f; archer.damageMin = 3; archer.damageMax = 6; archer.attackDelay = 2.8f; archer.armour = 10;
             archer.walkSpeed = 2.2f; archer.runSpeed = 5.4f; archer.behaviour = Tactic.Ranged; archer.rangedRange = 20f;
             archer.disposition = Disposition.Hostile; archer.aggression = 6; archer.courage = 5; archer.social = 7; archer.cunning = 8;
-            archer.considerText = "Keeps its distance and never seems to run out of arrows.";
+            archer.considerText = "One of Greg's Chosen. Keeps a careful distance and never seems to run out of arrows.";
 
             var stalker = E(dir, "plains_stalker", "plains stalker", "stalkers", EnemyShape.Stalker, 0xB59A5A, 1.1f);
             stalker.healthScale = 1.0f; stalker.damageMin = 3; stalker.damageMax = 8; stalker.attackDelay = 2.2f; stalker.armour = 8;
@@ -66,15 +66,16 @@ namespace WaterRoad.EditorTools
             husk.walkSpeed = 1.6f; husk.runSpeed = 3.6f; husk.behaviour = Tactic.Melee; husk.disposition = Disposition.Hostile;
             husk.aggression = 6; husk.courage = 10; husk.social = 0; husk.cunning = 1; husk.damageType = DamageType.Physical;
             husk.resistNanite = 30; husk.weakTo = DamageType.Shock;
-            husk.considerText = "Half a person. The face has not finished deciding whose it is.";
+            husk.considerText = "A person who woke wrong. The face has not finished deciding whose it is.";
 
-            var warden = E(dir, "warden", "the Warden", "architect", EnemyShape.Warden, 0x2B2D33, 1.8f);
-            warden.healthScale = 10f; warden.damageMin = 2; warden.damageMax = 5; warden.attackDelay = 3.0f; warden.armour = 40;
-            warden.walkSpeed = 1.8f; warden.runSpeed = 3.2f; warden.behaviour = Tactic.Melee; warden.disposition = Disposition.Hostile;
-            warden.aggression = 4; warden.courage = 10; warden.social = 0; warden.cunning = 4; warden.xpScale = 6f;
-            warden.immuneStun = true; warden.immuneRoot = true; warden.immuneSlow = true; warden.immunePoison = true; warden.immuneBleed = true;
-            warden.weakTo = DamageType.Shock; warden.resistNanite = 80; warden.resistFire = 30;
-            warden.considerText = "It is not looking at you. It is measuring you.";
+            // Greg: the MVP's last fight, a man and not a machine (GameServer.Greg.cs). Level 12, a group.
+            var greg = E(dir, "greg", "Greg", "raiders", EnemyShape.Humanoid, 0xC9BFA8, 1.25f);
+            greg.healthScale = 10f; greg.damageMin = 2; greg.damageMax = 5; greg.attackDelay = 3.0f; greg.armour = 40;
+            greg.walkSpeed = 1.8f; greg.runSpeed = 3.6f; greg.behaviour = Tactic.Melee; greg.disposition = Disposition.Hostile;
+            greg.aggression = 4; greg.courage = 10; greg.social = 0; greg.cunning = 4; greg.xpScale = 6f;
+            greg.immuneStun = true; greg.immuneRoot = true; greg.immuneSlow = true; greg.immunePoison = true; greg.immuneBleed = true;
+            greg.weakTo = DamageType.Shock; greg.resistNanite = 0; greg.resistFire = 0; greg.canParry = true;
+            greg.considerText = "He looks at you the way a man looks at weather. He has died more often than you have eaten, and it has taught him one thing.";
 
             // The Drowned Hollow's eel: a group fight in the south woods' pond (5 players).
             var mother = E(dir, "hollow_mother", "the Hollow Mother", "eels", EnemyShape.Eel, 0x1F3F3B, 2.4f);
@@ -84,7 +85,7 @@ namespace WaterRoad.EditorTools
             mother.xpScale = 5f; mother.immuneStun = true; mother.immuneRoot = true;
             mother.considerText = "The pond is not as deep as it is long. Neither is she.";
 
-            return new[] { boar, wolf, eel, raider, archer, stalker, husk, warden, mother };
+            return new[] { boar, wolf, eel, raider, archer, stalker, husk, greg, mother };
         }
     }
 }

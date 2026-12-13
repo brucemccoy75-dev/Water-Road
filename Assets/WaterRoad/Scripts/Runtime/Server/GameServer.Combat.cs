@@ -60,6 +60,7 @@ namespace WaterRoad.Server
             NetworkObject nob = networkManager.GetPooledInstantiated(npcPrefab, pos, Quaternion.Euler(0, Random.Range(0, 360f), 0), true);
             Npc npc = nob.GetComponent<Npc>();
             npc.ServerSetup(def, level, pos, spawner, camp, nameOverride);
+            npc.GetComponent<Vitals>().Floor = 0;
             networkManager.ServerManager.Spawn(nob);
             return npc;
         }

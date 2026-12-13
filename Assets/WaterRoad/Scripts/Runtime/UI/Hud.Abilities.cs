@@ -224,7 +224,7 @@ namespace WaterRoad
                 if (UL.Button(pickingSlot == i ? $"[{i + 1}]" : $"Slot {i + 1}")) pickingSlot = pickingSlot == i ? -1 : i;
             UL.EndHorizontal();
             if (pickingSlot >= 0 && UL.Button($"Clear slot {pickingSlot + 1}")) { PlayerActions.Local?.CmdSetHotbar(pickingSlot, ""); pickingSlot = -1; }
-            UL.Label("<size=13>Ranks are trained in the village: the Builder for Building, the Tinkerer for Electronics. Each level gives one point.</size>");
+            UL.Label("<size=13>Ranks are trained by people: Maud at the Ford for Building (and the first of Electronics), Tomas at the Edge for Electronics. Each level gives one point.</size>");
             if (UL.Button("Close (K)")) Close(Window.Expertise);
             UL.EndArea();
         }

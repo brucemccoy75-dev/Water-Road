@@ -69,12 +69,15 @@ namespace WaterRoad.Combat
         /// <summary>Server: deal damage. Returns the damage actually taken.</summary>
         /// <summary>Server, testing: /god. Nothing hurts.</summary>
         [System.NonSerialized] public bool God;
+        /// <summary>Server: health never drops below this (0 = mortal). Greg, while his stone is his.</summary>
+        [System.NonSerialized] public int Floor;
 
         [Server]
         public int TakeDamage(int amount, GameObject source)
         {
             if (Dead.Value || amount <= 0 || God) return 0;
-            int taken = Mathf.Min(amount, Health.Value);
+            int taken = Mathf.Min(amount, Health.Value - Floor);
+            if (taken <= 0) { MarkCombat(); return 0; }
             Health.Value -= taken;
             MarkCombat();
             if (Sitting.Value) Sitting.Value = false;

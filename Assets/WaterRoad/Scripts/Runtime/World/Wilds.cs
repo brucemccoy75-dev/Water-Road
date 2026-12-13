@@ -37,6 +37,9 @@ namespace WaterRoad.World
 
         public enum Zone { River, Edge, Wood, Deep, Glade, Plains, Hill }
 
+        // The loops are anchored on where people live: the Halo Walk ends and the Bone Tree loop begins
+        // at the Ford (x 500); the Charcoal loop leaves from the back of the Edge, between two huts;
+        // the South Woods trail comes back over the bridge just east of it.
         /// <summary>The bank path's centreline at x.</summary>
         public static Vector2 B(float x) => new Vector2(x, WorldLayout.RiverZ(x) + 24f);
         static Vector2 South(float x, float off) => new Vector2(x, WorldLayout.RiverZ(x) - off);
@@ -77,7 +80,7 @@ namespace WaterRoad.World
         /// <summary>Gaps kept in the tree line so a landmark shows from a clearing: (glade, landmark).</summary>
         public static readonly (int glade, Vector2 at)[] Sightlines =
         {
-            (0, new Vector2(240f, 520f)), (1, new Vector2(500f, 468f)), (2, BoneTree), (3, BoneTree),
+            (0, new Vector2(150f, 484f)), (1, new Vector2(500f, 468f)), (2, BoneTree), (3, BoneTree),
             (4, Mast), (5, Mast), (5, BoneTree), (3, HillTop),
         };
 
@@ -98,7 +101,7 @@ namespace WaterRoad.World
                     B(520f), V(590f, 530f), V(655f, 575f), V(700f, 590f), V(750f, 586f), V(800f, 604f), V(835f, 611f),
                     V(860f, 580f), V(850f, 520f), B(860f)),
                 Make("trail_c", "the Charcoal loop", false,
-                    B(880f), V(930f, 500f), V(985f, 555f), V(1050f, 600f), V(1090f, 560f), V(1110f, 500f), B(1120f)),
+                    V(928f, 478f), V(934f, 508f), V(985f, 555f), V(1050f, 600f), V(1090f, 560f), V(1110f, 500f), B(1120f)),
                 Make("trail_d", "the South Woods", false,
                     B(FordX), South(FordX, 0f), South(FordX, 26f), V(578f, 350f), V(560f, 292f), V(640f, 250f), V(720f, 205f),
                     V(800f, 192f), V(885f, 235f), V(950f, 285f), South(BridgeX, 30f), South(BridgeX, 0f), B(BridgeX)),

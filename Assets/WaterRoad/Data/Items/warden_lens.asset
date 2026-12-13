@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: warden_lens
   m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.ItemDef
   id: warden_lens
-  displayName: Warden's lens
+  displayName: Dark lens
   kind: 1
   slot: 13
   stack: 1
@@ -22,8 +22,8 @@ MonoBehaviour:
   itemLevel: 12
   boss: 1
   crafted: 0
-  description: The Warden's eye, dark now. Sometimes it lights for a moment when
-    you're not looking at it.
+  description: A lens Greg kept on a cord and called the stone's eye. Dark now. Sometimes
+    it lights for a moment when you're not looking at it.
   damageMin: 0
   damageMax: 0
   delay: 2.6

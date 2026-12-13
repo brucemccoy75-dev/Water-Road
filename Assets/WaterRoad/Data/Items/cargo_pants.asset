@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: cargo_pants
   m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.ItemDef
   id: cargo_pants
-  displayName: Cloth pants
+  displayName: Canvas pants
   kind: 1
   slot: 5
   stack: 1

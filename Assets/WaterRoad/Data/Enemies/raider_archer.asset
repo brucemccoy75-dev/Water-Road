@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: raider_archer
   m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EnemyDef
   id: raider_archer
-  displayName: raider archer
+  displayName: Chosen archer
   group: raiders
   shape: 3
   color: {r: 0.43137255, g: 0.41568628, b: 0.2901961, a: 1}
@@ -78,4 +78,5 @@ MonoBehaviour:
     min: 1
     max: 1
     minLevel: 0
-  considerText: Keeps its distance and never seems to run out of arrows.
+  considerText: One of Greg's Chosen. Keeps a careful distance and never seems to
+    run out of arrows.

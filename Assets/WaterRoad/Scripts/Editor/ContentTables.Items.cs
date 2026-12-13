@@ -95,7 +95,7 @@ namespace WaterRoad.EditorTools
             W("bone_glaive", "Bone glaive", 12, 21, 3.0f, 0xDDE3DC, "A long blade of bone on a pole. Nobody you know made it.").range = 3.4f;
             var fang = W("stalker_fang", "Stalker-fang knife", 12, 20, 2.2f, 0xB59A5A, "Quick and quiet. It always seems to find the gap.");
             fang.rare = true; fang.stats = S(dex: 2, luck: 1);
-            var bow = W("hunting_bow", "Short bow", 9, 16, 3.0f, 0x6B4A32, "A raider's bow. Shoots from 25 m.");
+            var bow = W("hunting_bow", "Short bow", 9, 16, 3.0f, 0x6B4A32, "A bow one of the Chosen carried. Shoots from 25 m.");
             bow.ranged = true; bow.range = 25f;
 
             // Off hand
@@ -105,6 +105,10 @@ namespace WaterRoad.EditorTools
             buckler.block = 0.15f;
 
             // Armour
+            // The dawn pile: what a greeter hands every new arrival. Plain cloth, nobody's seen it arrive.
+            Ar("cloth_shirt", "Cloth shirt", EquipSlot.Chest, 4, 0xC9BFA8, "Plain undyed cloth, folded, your size. There is a pile of them by the stone every dawn.");
+            Ar("cloth_pants", "Cloth pants", EquipSlot.Legs, 3, 0xC9BFA8, "Plain undyed cloth with a drawstring. Everybody starts in a pair.");
+            Ar("cloth_wraps", "Cloth wraps", EquipSlot.Feet, 1, 0xC9BFA8, "Strips of cloth to bind round your feet. Better than the stones.");
             Ar("hide_cap", "Hide cap", EquipSlot.Head, 3, 0x7A5A40, "Boar hide, stitched with reed.");
             var mask = Ar("welding_mask", "Welding mask", EquipSlot.Head, 4, 0x3A3F46, "Salvage and smoked glass. Sparks don't scare you.");
             mask.resistShock = 12;
@@ -117,7 +121,7 @@ namespace WaterRoad.EditorTools
             var gaunt = Ar("galvanic_gauntlets", "Coil gloves", EquipSlot.Hands, 3, 0xB87333, "Copper coils over the wrist. Your fingers hum.");
             gaunt.stats = S(intel: 2); gaunt.resistShock = 15;
             Ar("hide_leggings", "Hide leggings", EquipSlot.Legs, 4, 0x7A5A40, "Boar hide, a bit stiff.");
-            Ar("cargo_pants", "Cloth pants", EquipSlot.Legs, 6, 0x5D6673, "So many pockets. All empty.");
+            Ar("cargo_pants", "Canvas pants", EquipSlot.Legs, 6, 0x5D6673, "So many pockets. All empty.");
             Ar("reed_sandals", "Reed sandals", EquipSlot.Feet, 2, 0x8FA07A, "Woven reed soles.");
             Ar("boots", "Leather boots", EquipSlot.Feet, 4, 0x3A3F46, "Real boots, laced, your size. Whose?").stats = S(dex: 1);
             Ar("reed_cloak", "Reed cloak", EquipSlot.Back, 2, 0x8FA07A, "Sheds rain. Not that it ever rains.").stats = S(wis: 1);
@@ -153,7 +157,7 @@ namespace WaterRoad.EditorTools
             ["bark_shield"] = 3, ["raider_buckler"] = 6, ["hide_cap"] = 1, ["welding_mask"] = 6, ["fur_wrap"] = 3,
             ["work_jacket"] = 6, ["stalker_vest"] = 6, ["architect_plate"] = 12, ["bone_bracers"] = 3, ["hide_wraps"] = 1,
             ["work_gloves"] = 6, ["galvanic_gauntlets"] = 6, ["hide_leggings"] = 3, ["cargo_pants"] = 6, ["lattice_greaves"] = 12,
-            ["reed_sandals"] = 1, ["boots"] = 6, ["reed_cloak"] = 1,
+            ["reed_sandals"] = 1, ["boots"] = 6, ["reed_cloak"] = 1, ["cloth_shirt"] = 1, ["cloth_pants"] = 1, ["cloth_wraps"] = 1,
             // Rings, neck, waist, charm
             ["bone_talisman"] = 3, ["dog_tags"] = 6, ["wire_ring"] = 1, ["bone_ring"] = 3, ["rope_belt"] = 6,
             ["warden_lens"] = 12, ["null_band"] = 12,

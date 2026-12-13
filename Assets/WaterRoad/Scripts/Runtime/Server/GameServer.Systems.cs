@@ -35,7 +35,8 @@ namespace WaterRoad.Server
         {
             DawnTick();
             StoryTick();
-            WardenTick();
+            GregTick();
+            ChosenTick();
             CurioTick();
             WildsTick();
         }
@@ -56,6 +57,7 @@ namespace WaterRoad.Server
         bool CommandSystems(Session s, string cmd, string[] p)
         {
             if (DevCommand(s, cmd, p)) return true;
+            if (GregCommand(s, cmd)) return true;
             if (CombatCommand(s, cmd, p)) return true;
             if (AbilityCommand(s, cmd, p)) return true;
             if (ItemCommand(s, cmd, p)) return true;

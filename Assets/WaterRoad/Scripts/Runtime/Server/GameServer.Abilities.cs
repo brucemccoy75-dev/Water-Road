@@ -123,7 +123,12 @@ namespace WaterRoad.Server
 
         // ---- Trainers ----
 
-        Talker TrainerFor(string expertise) => Interactables.All.OfType<Talker>().FirstOrDefault(t => t.trainsExpertise == expertise);
+        /// <summary>The nearest person who teaches a craft (Maud at the Ford teaches Building, and the first
+        /// rank of Electronics; Tomas at the Edge teaches Electronics).</summary>
+        Talker TrainerFor(Session s, string expertise) => Interactables.All.OfType<Talker>().Where(t => t.Teaches(expertise))
+            .OrderBy(t => s.Player != null ? (t.transform.position - s.Player.transform.position).sqrMagnitude : 0f).FirstOrDefault();
+
+        static string TrainerPlace(string expertise) => expertise == "building" ? "Maud at the Ford" : "Tomas at the Edge (Maud at the Ford knows the first of it)";
 
         bool NearTalker(Session s, Talker t) => t != null && s.Player != null &&
             Vector3.Distance(s.Player.transform.position, t.transform.position) <= Talker.TalkRange + 2.5f;
@@ -132,8 +137,8 @@ namespace WaterRoad.Server
         {
             Session s = SessionOf(a);
             if (s == null) return;
-            Talker t = TrainerFor(expertise);
-            if (!NearTalker(s, t)) { Tell(s, $"Only the {(expertise == "building" ? "Builder" : "Tinkerer")} in the village can train you in that."); return; }
+            Talker t = TrainerFor(s, expertise);
+            if (!NearTalker(s, t)) { Tell(s, $"Only {TrainerPlace(expertise)} can train you in that."); return; }
             TrainRank(s, t, expertise);
         }
 
@@ -143,6 +148,7 @@ namespace WaterRoad.Server
             ExpertiseDef ex = data.Expertise(expertise);
             if (rank < 0) { Say(s, t, $"You don't know the first thing about {ex.displayName} yet. Ask me to teach you."); return; }
             if (rank >= MaxRank) { Say(s, t, "There's nothing more I can show you. You're as good as I am. Better, maybe."); return; }
+            if (rank + 1 > t.TopRank(expertise)) { Say(s, t, $"That's all the {ex.displayName} I've got. Tomas has the rest of it, at the Edge, where the trees stop. Follow the river east past the Pine Stone."); return; }
             int cost = RankCost(rank + 1);
             int pts = ExpertisePoints(s);
             if (pts < cost) { Say(s, t, $"Rank {rank + 1} takes {cost} expertise point{(cost > 1 ? "s" : "")} and you have {pts}. Come back when you've lived a little more."); return; }
@@ -178,15 +184,23 @@ namespace WaterRoad.Server
                 if (p < 0 || p >= kv.Value.count || npc.DefId.Value != kv.Value.enemy) continue;
                 s.Character.Flags[LearnKey(kv.Key)] = (p + 1).ToString();
                 Tell(s, $"{(kv.Key == "building" ? "Builder's" : "Tinkerer's")} task: {p + 1}/{kv.Value.count}.", ChatKind.Story);
-                if (p + 1 >= kv.Value.count) Toast(s, $"Return to the {(kv.Key == "building" ? "Builder" : "Tinkerer")} in the village.");
+                if (p + 1 >= kv.Value.count) Toast(s, $"Go back to {(kv.Key == "building" ? "Maud at the Ford" : "Maud at the Ford, or Tomas at the Edge")}.");
                 SendState(s);
             }
         }
 
         bool TalkTrainer(Session s, Talker t, string option)
         {
-            string ex = t.trainsExpertise;
+            string ex = t.Trains().FirstOrDefault();
             if (string.IsNullOrEmpty(ex)) return false;
+            int colon = option.IndexOf(':');
+            if (colon > 0)
+            {
+                string want = option.Substring(colon + 1);
+                if (!t.Teaches(want)) return false;
+                ex = want;
+                option = option.Substring(0, colon);
+            }
             ExpertiseDef def = data.Expertise(ex);
             switch (option)
             {
@@ -230,23 +244,28 @@ namespace WaterRoad.Server
 
         void TalkTrainerOpen(Session s, Talker t, StringBuilder text, List<(string, string)> options)
         {
-            string ex = t.trainsExpertise;
-            ExpertiseDef def = data.Expertise(ex);
-            int rank = RankOf(s, ex);
             int pts = ExpertisePoints(s);
-            if (rank < 0)
+            bool several = t.Trains().Count() > 1;
+            foreach (string ex in t.Trains())
             {
-                int p = LearnProgress(s, ex);
-                options.Add(("learn", p < 0 ? $"Teach me {def.displayName}." : $"About your task ({p}/{LearnTasks[ex].count})."));
+                ExpertiseDef def = data.Expertise(ex);
+                if (def == null) continue;
+                int rank = RankOf(s, ex);
+                if (rank < 0)
+                {
+                    int p = LearnProgress(s, ex);
+                    options.Add(("learn:" + ex, p < 0 ? $"Teach me {def.displayName}." : $"About your {def.displayName} task ({p}/{LearnTasks[ex].count})."));
+                }
+                else if (rank >= MaxRank) text.Append($"\n\nYou've mastered {def.displayName}.");
+                else if (rank + 1 > t.TopRank(ex)) text.Append($"\n\nYou are {def.displayName} rank {rank}. That is as far as {t.displayName} can take you: Tomas, at the Edge, has the rest.");
+                else
+                {
+                    int cost = RankCost(rank + 1);
+                    text.Append($"\n\nYou are {def.displayName} rank {rank}. Rank {rank + 1} costs {cost} point{(cost > 1 ? "s" : "")}; you have {pts}.");
+                    if (pts >= cost) options.Add(("train:" + ex, $"Train {def.displayName} rank {rank + 1}."));
+                }
+                options.Add(("abilities:" + ex, several ? $"What can you teach of {def.displayName}?" : "What can you teach?"));
             }
-            else if (rank < MaxRank)
-            {
-                int cost = RankCost(rank + 1);
-                text.Append($"\n\nYou are {def.displayName} rank {rank}. Rank {rank + 1} costs {cost} point{(cost > 1 ? "s" : "")}; you have {pts}.");
-                if (pts >= cost) options.Add(("train", $"Train {def.displayName} rank {rank + 1}."));
-            }
-            else text.Append($"\n\nYou've mastered {def.displayName}.");
-            options.Add(("abilities", "What can you teach?"));
         }
 
         // ---- Abilities ----
@@ -500,7 +519,7 @@ namespace WaterRoad.Server
         /// <summary>A control effect lands, lands at half duration, or is resisted; immunities first.</summary>
         bool Control(Session s, Combatant me, Combatant target, AbilityDef d, string effect, float seconds, string verb)
         {
-            if (WardenInterrupt(s, target, d)) return true;
+            if (GregInterrupt(s, target, d)) return true;
             EnemyDef def = target.Npc != null ? target.Npc.Def : null;
             bool immune = def != null && (effect == EffectIds.Stun && def.immuneStun || effect == EffectIds.Root && def.immuneRoot || effect == EffectIds.Slow && def.immuneSlow);
             if (immune) { Tell(s, $"{Cap(Det(target))} is immune to being {verb}.", ChatKind.Combat); return false; }
@@ -534,9 +553,10 @@ namespace WaterRoad.Server
         {
             var text = new StringBuilder(Greeting(s, t));
             var options = new List<(string, string)>();
-            if (!string.IsNullOrEmpty(t.trainsExpertise)) TalkTrainerOpen(s, t, text, options);
+            if (t.Trains().Any()) TalkTrainerOpen(s, t, text, options);
             TalkOpenMore(s, t, text, options);
             // The replies anyone can always give.
+            PeopleOpen(s, t, text, options);
             if (t.role == "Waking") options.Add(("ask:calm", "Easy. You're all right. Breathe."));
             else
             {
@@ -554,7 +574,7 @@ namespace WaterRoad.Server
             if (!string.IsNullOrEmpty(g)) return g;
             return t.id switch
             {
-                "builder" => $"{t.displayName} doesn't stop working while she talks. \"Another one off the bank? Sit by the fire later. First: can you lift? Can you dig? Then you can build. Walls keep things out, and out there there's a lot of out.\"",
+                "builder" => $"{t.displayName} doesn't stop working while she talks. \"Another one up from the shore? Sit by the fire later. First: can you lift? Can you dig? Then you can build. Walls keep things out, and out there there's a lot of out.\"",
                 "tinkerer" => $"{t.displayName} has a coil of something copper half wound around one hand. \"You're new. You've got that look, like the sky owes you an explanation. It doesn't. But the eels have current in them, and current is a start.\"",
                 _ => $"{t.displayName} looks at you.",
             };
@@ -570,6 +590,7 @@ namespace WaterRoad.Server
             if (option.StartsWith("ask:")) { Say(s, t, Answer(t, option.Substring(4))); return; }
             if (TalkTrainer(s, t, option)) return;
             if (TalkChoiceMore(s, t, option)) return;
+            if (PeopleChoice(s, t, option)) return;
             TalkTo(s, t);
         }
 
@@ -577,22 +598,9 @@ namespace WaterRoad.Server
         static string Answer(Talker t, string about)
         {
             if (about == "calm")
-                return $"{t.displayName} looks at you properly for the first time. \"Am I? Are you?\" A long breath. \"There's smoke up the bank. People. I'll go when my legs remember how.\"";
-            switch (t.id + ":" + about)
-            {
-                case "builder:who": return "\"Maud Ashby. I laid brick for thirty years, then I woke up here with no bricks. So I'm learning mud and timber. It's the same job. Things fall down unless somebody minds.\"";
-                case "builder:place": return "\"A riverbank with a village on it, because we put one there. Past that, I don't ask. The stone feeds us at dawn and I've stopped wondering who cooks.\"";
-                case "builder:advice": return "\"Gather driftwood on the bank and reeds by the water. Learn to build from me, and put a roof over yourself before you go looking for trouble. The boars in the trees are trouble enough to start with.\"";
-                case "tinkerer:who": return "\"Tomas Reyes. I fixed radios, then phones, then things that didn't have names yet. Here I fix eels.\" He grins. \"It's a living.\"";
-                case "tinkerer:place": return "\"Honestly? Something built. Look at the stones: no tool marks, no weathering, and they hum at a steady pitch. Nature isn't that tidy. But don't quote me by the stones.\"";
-                case "tinkerer:advice": return "\"Catch an eel or two, bring me copper if you find it, and I'll show you how to make a spark do what you want. And bind yourself to the stone before you wander. You wake where you're bound.\"";
-                case "elder:who": return "\"Oru. I was old before your people had a word for old. I have died here more times than I have fingers, and I wake by the same stone each time, and the fire is always this warm.\"";
-                case "elder:place": return "\"The river runs one way and does not end. I walked it for a season. The stones are always the same distance apart. A hunter knows a made thing from a grown thing.\"";
-                case "elder:advice": return "\"Eat what the stone gives at dawn. Learn a craft from the two by the wall. And when you die, listen to what you dream. Then come and tell me.\"";
-                case "dana:who": return "\"Dana Whitfield. Structural engineer. I know what load paths look like and I know what rendering shortcuts look like, and I am telling you this place is full of the second kind.\"";
-                case "dana:place": return "\"Count the tree shapes. There are about nine. Watch the river: the ripples repeat. Somebody built this cheaply and well, which is the worst combination.\"";
-                case "dana:advice": return "\"Keep a log. Write down everything that's wrong. One odd thing is a mistake. Ten odd things are a design.\"";
-            }
+                return $"{t.displayName} looks at you properly for the first time. \"Am I? Are you?\" A long breath. \"The woman by the stone says there are people at the ford. I'll go when my legs remember how.\"";
+            if (about == "long" && IsGreeter(t)) return "\"Since the stone.\"";
+            if (Answers.TryGetValue(t.id + ":" + about, out string said)) return said;
             return about switch
             {
                 "who" => $"\"{t.displayName}. I woke on the bank like everyone else.\"",

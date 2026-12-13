@@ -95,17 +95,20 @@ namespace WaterRoad.Server
                 {
                     new QuestStep { kind = StepKind.Go, target = "waking_shallows", text = "Find water.", hint = "Your throat is raw. The river is right there, past the reeds.",
                         say = "The water is cold and tastes of stone. It's real. Everything is real." },
-                    new QuestStep { kind = StepKind.Go, target = "village_hearth", text = "Follow the crowd.", hint = "People are heading east along the bank, toward smoke.",
-                        say = "A village, of sorts. A fire. Two people at work who act as though they've been here forever." },
-                    new QuestStep { kind = StepKind.Bind, text = "Touch the stone.", hint = "Everyone keeps looking at the tall stone by the water. Someone said to touch it.",
+                    new QuestStep { kind = StepKind.Talk, target = "greeter_1", text = "Find someone who isn't panicking.", hint = "A woman by the tall stone is handing out clothes as if she has done it a thousand times.",
+                        ask = "Where am I? What is this?",
+                        say = "\"I don't know, love. Nobody does, and the ones who say they do don't agree.\" Ruth looks you over. \"What I know is this: the stone brings you back, the stone feeds you at dawn, and the boars don't care about either. Put the clothes on. Then put your hand on it.\"" },
+                    new QuestStep { kind = StepKind.Bind, text = "Touch the stone.", hint = "The tall stone by the water. Ruth said to put your hand on it.",
                         say = "The stone is warm under your hand, and for a second you're sure it noticed you." },
+                    new QuestStep { kind = StepKind.Go, target = "ford_hamlet", text = "Follow the river to the people at the ford.", hint = "Ruth said: there are people at the ford. Follow the river east along the bank path, past the boars, to the second stone.",
+                        say = "A wall, half built, round a handful of roofs and a second stone. Somebody here decided to stay." },
                 },
                 next = "where_threads" },
             new QuestDef { id = "where_threads", title = "Where Are We? Three Threads", source = "Line", xp = 150, next = "where_carvings",
                 steps = new[]
                 {
                     new QuestStep { kind = StepKind.Threads, text = "Find out what this place is. Three threads to pull: the spiral, the hum in the stones, the scorched shard.",
-                        hint = "An old man by the hearth won't stop talking about the stones. A woman by the wall says none of this is real. Wolves den west of the Pine Stone, away from the river, and something glints in the ashes there. And the dead dream." },
+                        hint = "At the Ford they talk about the old ones at the edge of the trees, east past the Pine Stone: an old man who won't stop talking about the stones, and a woman who says none of this is real. Wolves den west of the Pine Stone, away from the river, and something glints in the ashes there. And the dead dream." },
                 } },
             new QuestDef { id = "where_carvings", title = "Where Are We? The Carvings", source = "Line", xp = 400,
                 steps = new[]
@@ -116,9 +119,11 @@ namespace WaterRoad.Server
                         hint = "Rock that looks plain. You need Sight of the Makers, or a lamp that shows hidden things.",
                         say = "Under the spiral, lines of light: a diagram of the valley, the river, the five stones, and a sixth mark at the foot of the mountains where something is broken." },
                     new QuestStep { kind = StepKind.Go, target = "broken_site", text = "Find the broken place at the foot of the mountains.",
-                        hint = "The carving showed a broken mark east of the Far Stone, where the Husks come from." },
-                    new QuestStep { kind = StepKind.Kill, target = "warden", text = "Stop the thing that guards it.",
-                        hint = "It is too big for one person. Gather a group." },
+                        hint = "The carving showed a broken mark east of the Far Stone, under the north mountains. It is where Greg's Chosen walk back from." },
+                    new QuestStep { kind = StepKind.Kill, target = "greg", text = "Break Greg's hold on the broken stone.",
+                        hint = "He wakes at his stone every time he falls. It will take a group, and someone has to strike the stone while he is down." },
+                    new QuestStep { kind = StepKind.Go, target = "broken", text = "Put your hand on the broken stone.",
+                        hint = "Greg thought it was his." },
                 },
                 lore = "Beneath the broken site, a calm voice: \"Sample restored. Error rate acceptable.\" Something made this place, and it is watching." },
 
@@ -137,40 +142,40 @@ namespace WaterRoad.Server
                 lore = "Oru says the stones hum because they were made, not born. Dana says the hum is a carrier tone and this is a simulation. They don't like each other. They agree on the hum.",
                 steps = new[]
                 {
-                    new QuestStep { kind = StepKind.Talk, target = "elder", text = "Listen to Oru.", hint = "The old man by the hearth.", ask = "Tell me about the hum.",
-                        say = "\"Put your ear to the Pine Stone, the third one, east. Not the near ones: they're too loud with all of you touching them. Listen. Then come and tell me it's nothing.\"" },
-                    new QuestStep { kind = StepKind.Go, target = "forest_3", text = "Listen at the Pine Stone.", hint = "The third stone east along the bank.",
+                    new QuestStep { kind = StepKind.Talk, target = "elder", text = "Listen to Oru.", hint = "The old man by the hearth at the Edge, where the trees stop.", ask = "Tell me about the hum.",
+                        say = "\"Put your ear to the Pine Stone, the third one, a short walk west of here. Not the first ones: they're too loud with all of you touching them. Listen. Then come and tell me it's nothing.\"" },
+                    new QuestStep { kind = StepKind.Go, target = "forest_3", text = "Listen at the Pine Stone.", hint = "The third stone along the bank, just west of the Edge.",
                         say = "With your ear to it: a hum, low, and under the hum a faint ticking, regular as a clock." },
-                    new QuestStep { kind = StepKind.Talk, target = "dana", text = "Tell Dana what you heard.", hint = "The woman by the Builder's wall who says none of this is real.", ask = "The stones tick.",
+                    new QuestStep { kind = StepKind.Talk, target = "dana", text = "Tell Dana what you heard.", hint = "The woman by the Edge's watch post who says none of this is real.", ask = "The stones tick.",
                         say = "\"Ticking.\" She goes pale, then nods too fast. \"A clock. A carrier. Things that are made, hum. I told you. I told all of you. We're in something.\"" },
                 } },
             new QuestDef { id = "shard", title = "The Scorched Shard", source = "Item", xp = 120,
                 lore = "The shard is not metal, not stone, not glass. It carries the spiral. Tomas says it was cut by a machine. Oru says it is a piece of a stone that fell.",
                 steps = new[]
                 {
-                    new QuestStep { kind = StepKind.Talk, target = "tinkerer", text = "Show the shard to Tomas.", hint = "The Tinkerer knows metal, if anyone does.", ask = "What is this shard?",
+                    new QuestStep { kind = StepKind.Talk, target = "tinkerer", text = "Show the shard to Tomas.", hint = "The Tinkerer at the Edge knows metal, if anyone does.", ask = "What is this shard?",
                         say = "Tomas turns it under the light for a long time. \"That's not cast. That's not forged. That's cut, to a tolerance I couldn't get with anything I've ever touched. Who makes things like that out here?\"" },
-                    new QuestStep { kind = StepKind.Talk, target = "elder", text = "Show the shard to Oru.", hint = "The old man by the hearth.", ask = "Have you seen this mark?",
+                    new QuestStep { kind = StepKind.Talk, target = "elder", text = "Show the shard to Oru.", hint = "The old man by the Edge's hearth.", ask = "Have you seen this mark?",
                         say = "Oru doesn't touch it. \"The spiral. The old ones cut it into the rock out on the grass, past the stone of the grass. They knew. Go and look, when you're strong enough.\"" },
                 } },
 
             // ---- Memory Threads from flashes ----
             new QuestDef { id = "cake", title = "Taste That Cake", source = "Flash", era = "modern", xp = 100, echo = "recall",
-                lore = "You made something like the cake from boar fat and reeds over the hearth. It tasted of nothing. Then, for a second, of your seventh birthday. Then it hummed.",
+                lore = "You made something like the cake from boar fat and reeds over the fire at the Waking Camp, where you woke. It tasted of nothing. Then, for a second, of your seventh birthday. Then it hummed.",
                 steps = new[]
                 {
                     new QuestStep { kind = StepKind.Collect, item = "boar_hide", count = 2, take = false, text = "Find fat for a cake (feral boars).", hint = "Boars, in the woods by the bank." },
                     new QuestStep { kind = StepKind.Collect, item = "reeds", count = 3, take = false, text = "Find something sweet (the reeds taste faintly of sugar).", hint = "At the water's edge." },
-                    new QuestStep { kind = StepKind.Bring, target = "village_hearth", item = "reeds", count = 3, text = "Bake it at the village hearth.", hint = "The village fire.",
+                    new QuestStep { kind = StepKind.Bring, target = "camp_fire", item = "reeds", count = 3, text = "Bake it at the Waking Camp's fire.", hint = "The one fire on the shore where you woke, by the first stone.",
                         say = "It comes out flat and strange, and when you bite it, it hums. You know the way home from here, the way you knew it as a child." },
                 } },
             new QuestDef { id = "fire", title = "Build That Fire Again", source = "Flash", era = "stone_age", xp = 100, echo = "recall",
-                lore = "You built the fire from the dream at the village hearth and watched it all night. It flickered like any fire. Then, for a breath, it didn't.",
+                lore = "You built the fire from the dream on the shore where you woke, and watched it all night. It flickered like any fire. Then, for a breath, it didn't.",
                 steps = new[]
                 {
                     new QuestStep { kind = StepKind.Collect, item = "wood", count = 3, take = false, text = "Gather wood for the fire.", hint = "Driftwood on the banks." },
                     new QuestStep { kind = StepKind.Collect, item = "stone", count = 2, take = false, text = "Find flint to strike it.", hint = "Grey outcrops in the woods." },
-                    new QuestStep { kind = StepKind.Bring, target = "village_hearth", item = "wood", count = 3, text = "Build it at the village hearth.", hint = "The village fire.",
+                    new QuestStep { kind = StepKind.Bring, target = "camp_fire", item = "wood", count = 3, text = "Build it at the Waking Camp's fire.", hint = "The one fire on the shore where you woke, by the first stone.",
                         say = "It catches. You watch. Just once, the flames stand perfectly still, and you feel the stone you're bound to, far off, pulling at you like a hand." },
                 } },
             new QuestDef { id = "elevator", title = "Three Notes", source = "Flash", era = "modern", xp = 110, echo = "mend",
@@ -179,7 +184,7 @@ namespace WaterRoad.Server
                 {
                     new QuestStep { kind = StepKind.Go, target = "forest_3", text = "Find what hums the three notes.", hint = "Further east. The stones hum; maybe one of them hums those.",
                         say = "The Pine Stone. Three notes, rising, the elevator's chime, under the hum." },
-                    new QuestStep { kind = StepKind.Talk, target = "tinkerer", text = "Ask Tomas about the notes.", hint = "The Tinkerer by his bench.", ask = "Have you heard the stones chime?",
+                    new QuestStep { kind = StepKind.Talk, target = "tinkerer", text = "Ask Tomas about the notes.", hint = "The Tinkerer by his bench, at the Edge.", ask = "Have you heard the stones chime?",
                         say = "\"Three rising?\" He stops winding wire. \"I hear it in the eels when I open them. Same three. Hum it back. Go on.\" You do, and your cuts close." },
                 } },
             new QuestDef { id = "river_song", title = "The River Song", source = "Flash", era = "stone_age", xp = 110, echo = "mend",
@@ -188,23 +193,23 @@ namespace WaterRoad.Server
                 {
                     new QuestStep { kind = StepKind.Go, target = "forest_3", text = "Find the stone that sings the three notes.", hint = "Further east along the bank.",
                         say = "The Pine Stone. Under the hum, your mother's three notes." },
-                    new QuestStep { kind = StepKind.Talk, target = "elder", text = "Tell Oru.", hint = "The old man by the hearth.", ask = "The stone sings my mother's song.",
+                    new QuestStep { kind = StepKind.Talk, target = "elder", text = "Tell Oru.", hint = "The old man by the Edge's hearth.", ask = "The stone sings my mother's song.",
                         say = "\"Then sing it back. Here, to yourself.\" You do. The cut on your arm closes like a mouth." },
                 } },
             new QuestDef { id = "voicemail", title = "The Same Breath", source = "Flash", era = "modern", xp = 300,
-                lore = "The raiders on the Plains say the same words in the same breath, again and again, like your mother's voicemail. People under the roles.",
+                lore = "Greg's Chosen say the same words in the same breath, again and again, like your mother's voicemail: \"Nothing sticks. Take what's given. Greg chose us.\" A creed, or a loop. They are people, and you could not tell which.",
                 steps = new[]
                 {
-                    new QuestStep { kind = StepKind.Kill, target = "raider", count = 3, text = "Find who out on the grass repeats themselves.", hint = "The raiders' camps, on the Plains." },
-                    new QuestStep { kind = StepKind.Talk, target = "dana", text = "Tell Dana.", hint = "Back at the village.", ask = "The raiders loop.",
-                        say = "\"Loops. They're running loops.\" She laughs too loud. \"Like us, you mean. Like us.\"" },
+                    new QuestStep { kind = StepKind.Kill, target = "raider", count = 3, text = "Find who out on the grass repeats themselves.", hint = "The camps of Greg's Chosen, on the Plains." },
+                    new QuestStep { kind = StepKind.Talk, target = "dana", text = "Tell Dana.", hint = "Back at the Edge.", ask = "The Chosen all say the same words.",
+                        say = "\"A creed. Or a loop.\" She laughs too loud. \"How would you tell? How would they? Like us, you mean. Like us.\"" },
                 } },
             new QuestDef { id = "server_room", title = "Lights That Wait", source = "Flash", era = "modern", xp = 300,
                 lore = "The salvage from the mountains' foot has lights in it that blink with your heartbeat, and stop when you hold your breath.",
                 steps = new[]
                 {
                     new QuestStep { kind = StepKind.Collect, item = "salvage", count = 2, take = false, text = "Find machines like the server room.", hint = "Architect wreckage at the far edge of the Plains." },
-                    new QuestStep { kind = StepKind.Talk, target = "tinkerer", text = "Show Tomas.", hint = "The Tinkerer.", ask = "These lights wait for me.",
+                    new QuestStep { kind = StepKind.Talk, target = "tinkerer", text = "Show Tomas.", hint = "The Tinkerer, at the Edge.", ask = "These lights wait for me.",
                         say = "He holds his own breath, watching. The lights wait for him too. He puts it down very gently." },
                 } },
             new QuestDef { id = "painted_cave", title = "The Blue Between", source = "Flash", era = "stone_age", xp = 300,
@@ -212,27 +217,27 @@ namespace WaterRoad.Server
                 steps = new[]
                 {
                     new QuestStep { kind = StepKind.Kill, target = "plains_stalker", count = 3, text = "Find the blue light from the cave.", hint = "Things that hunt in the tall grass." },
-                    new QuestStep { kind = StepKind.Talk, target = "elder", text = "Tell Oru.", hint = "The old man by the hearth.", ask = "The stalkers glow blue inside.",
+                    new QuestStep { kind = StepKind.Talk, target = "elder", text = "Tell Oru.", hint = "The old man by the Edge's hearth.", ask = "The stalkers glow blue inside.",
                         say = "\"Then they are made too. Everything out there is made.\"" },
                 } },
             new QuestDef { id = "long_winter", title = "Snow Falling Up", source = "Flash", era = "stone_age", xp = 300,
-                lore = "The Husks walk against the wind the way the snow fell upward. Half-made people. Oru wept when you told him.",
+                lore = "The Husks walk against the wind the way the snow fell upward. People who woke wrong, and are people still. Oru wept when you told him.",
                 steps = new[]
                 {
                     new QuestStep { kind = StepKind.Kill, target = "husk", count = 2, text = "Find what moves against the wind on the Plains.", hint = "Out past the Grass Stone." },
-                    new QuestStep { kind = StepKind.Talk, target = "elder", text = "Tell Oru.", hint = "The old man by the hearth.", ask = "There are people out there, half made.",
-                        say = "Oru is quiet a long time. \"Then they tried to make us, and some of us didn't come out right.\"" },
+                    new QuestStep { kind = StepKind.Talk, target = "elder", text = "Tell Oru.", hint = "The old man by the Edge's hearth.", ask = "There are people out there who woke wrong.",
+                        say = "Oru is quiet a long time. \"Then the stones can fail. They woke like you and me, and something was left out. Do not call them beasts where I can hear it.\"" },
                 } },
 
             // ---- Curious objects ----
             new QuestDef { id = "bone", title = "The Carved Bone", source = "Item", xp = 140,
-                lore = "The bone carries a map scratched by someone who woke here before you: the river, the stones, and a note in a hand you nearly recognise: 'It resets.'",
+                lore = "The bone carries a map scratched by someone who lived at the Empty Camp before you woke: the river, the stones, and a note in a hand you nearly recognise: 'It resets.' They buried their dead there once. The graves are open.",
                 steps = new[]
                 {
-                    new QuestStep { kind = StepKind.Talk, target = "elder", text = "Ask Oru about the carved bone.", hint = "The old man reads marks.", ask = "Can you read this bone?",
-                        say = "\"Not my marks. Someone who came before. Take it to the first stone, where you all wake. Hold it up.\"" },
-                    new QuestStep { kind = StepKind.Bring, target = "forest_1", item = "carved_bone", count = 1, text = "Hold the bone up at the Waking Stone.", hint = "The first stone, where everyone wakes.",
-                        say = "In the stone's light the scratches line up into a map, and two words: 'It resets.'" },
+                    new QuestStep { kind = StepKind.Talk, target = "elder", text = "Ask Oru about the carved bone.", hint = "The old man at the Edge reads marks.", ask = "Can you read this bone?",
+                        say = "\"Not my marks. Someone who came before us. There is a camp in the deep wood, inside the loop the old trail makes between the Ford and the Pine Stone, where nobody lives now. We do not go there. Take it back to them.\"" },
+                    new QuestStep { kind = StepKind.Bring, target = "curio_empty_camp", item = "carved_bone", count = 1, text = "Take the bone to the empty camp.", hint = "Deep wood inside the Bone Tree loop, between the Ford and the Pine Stone. From the Bone Tree, leave the trail and walk south and a little west.",
+                        say = "Among the open graves the scratches line up with the ground itself: a map, and two words: 'It resets.'" },
                 } },
         };
 
@@ -246,6 +251,12 @@ namespace WaterRoad.Server
             new SlipDef { talker = "elder", minSuspicion = 3, line = "\"Welcome to the river,\" he says, though you've spoken a dozen times. Then, quietly, terrified: \"Help me remember your name. They keep taking the names.\"" },
             new SlipDef { talker = "dana", minSuspicion = 1, line = "\"It's a simulation, it's a sim-\" Her mouth keeps moving after her voice stops, then she blinks. \"What was I saying? Something true, I think.\"" },
             new SlipDef { talker = "dana", minSuspicion = 3, line = "\"I'm supposed to tell you this is a simulation so you'll go and look. Supposed to. Who decides supposed to?\" She looks straight up." },
+            // New slips go at the end: saved characters keep them by index.
+            // Not rolled: logged when you have heard the welcome from two different greeters.
+            new SlipDef { talker = "greeters", minSuspicion = 0, line = "The same words. \"Touch the stone so it knows you. If you die, you wake here. It hurts the first few times.\" Word for word, from a different mouth, at a different stone." },
+            new SlipDef { talker = "greeter_1", minSuspicion = 3, line = "Ruth stops folding. \"How long have I been standing here? Do you know? Nobody ever tells me.\" Then she smiles, and holds out a shirt." },
+            new SlipDef { talker = "greeter_2", minSuspicion = 3, line = "Tak says, in a voice with no accent at all: \"How long have I been standing here? Do you know? Nobody ever tells me.\" He looks as surprised as you are." },
+            new SlipDef { talker = "greeter_3", minSuspicion = 3, line = "\"How long have I been standing here?\" Halloran opens his eyes all the way for the first time. \"Do you know? Nobody ever tells me.\"" },
         };
 
         static Dictionary<string, QuestDef> byId;

@@ -21,10 +21,16 @@ namespace WaterRoad.World
         public const float MountainBand = 140f;    // mountains rise within this many metres of an edge
         public const float WallInset = 95f;        // invisible walls this far in from each edge
 
-        public const float VillageX = 240f;
+        /// <summary>The Edge: the oldest settlement, where the trees stop (a short walk east of the Pine Stone).</summary>
+        public const float VillageX = 930f;
         public const float StartX = 110f;
+        /// <summary>The Waking Camp's fire, on the shore between where you wake and the Waking Stone.</summary>
+        public const float CampX = 134f;
+        /// <summary>The Ford hamlet, just west of the Ford Stone.</summary>
+        public const float FordHamletX = 486f;
 
-        /// <summary>Monoliths along the north bank: 3 in the Forest, 2 in the Plains.</summary>
+        /// <summary>Monoliths along the north bank: 3 in the Forest, 2 in the Plains. (A sixth, broken, stands
+        /// under the north mountains and is held by Greg's Chosen: the world builder places it.)</summary>
         public static readonly float[] MonolithX = { 150f, 500f, 850f, 1250f, 1650f };
         public static readonly string[] MonolithNames =
             { "the Waking Stone", "the Ford Stone", "the Pine Stone", "the Grass Stone", "the Far Stone" };

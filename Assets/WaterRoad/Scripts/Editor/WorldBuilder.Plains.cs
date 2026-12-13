@@ -5,9 +5,9 @@ using WaterRoad.World;
 namespace WaterRoad.EditorTools
 {
     /// <summary>
-    /// Milestone 8: the Plains filled in. Three raider camps, stalker packs in the tall grass, Husks
-    /// drifting out of the east, eels in the wide river, and the broken site at the foot of the
-    /// northern mountains where the Warden waits.
+    /// Milestone 8: the Plains filled in. Three camps of Greg's Chosen, stalker packs in the tall grass,
+    /// Husks drifting out of the east, eels in the wide river, and the broken site at the foot of the
+    /// northern mountains, which the Chosen have walled in round the broken sixth stone.
     /// </summary>
     public static partial class WorldBuilder
     {
@@ -21,13 +21,15 @@ namespace WaterRoad.EditorTools
         {
             for (int i = 0; i < Camps.Length; i++) exclusions.Add((new Vector2(CampSpot(i).x, CampSpot(i).z), 15f));
             exclusions.Add((new Vector2(BrokenSite.x, BrokenSite.z), 34f));
+            SettlementExclusions();
             ArtExclusions();
         }
 
         static partial void MoreFlatten(ref float h, float x, float z)
         {
             for (int i = 0; i < Camps.Length; i++) h = Flatten(h, x, z, CampSpot(i), 10f, 20f, -1f);
-            h = Flatten(h, x, z, BrokenSite, 28f, 46f, -1f);
+            h = Flatten(h, x, z, BrokenSite, 36f, 54f, -1f);
+            SettlementFlatten(ref h, x, z);
         }
 
         static partial void SetPiecesPlains(Terrain terrain)
@@ -65,8 +67,8 @@ namespace WaterRoad.EditorTools
                         .transform.localRotation = Quaternion.Euler((k % 3) * 4f, 0, (k % 2) * 5f);
                 }
                 int lv = 6 + i;
-                Spawner(spawners, terrain, $"Raiders {i + 1}", "raider", Camps[i].x, Camps[i].y, lv, lv + 1, 3, 9, true, $"raiders{i + 1}");
-                Spawner(spawners, terrain, $"Raider Archers {i + 1}", "raider_archer", Camps[i].x + 4, Camps[i].y + 3, lv, lv + 1, i == 0 ? 1 : 2, 8, true, $"raiders{i + 1}");
+                Spawner(spawners, terrain, $"Chosen {i + 1}", "raider", Camps[i].x, Camps[i].y, lv, lv + 1, 3, 9, true, $"raiders{i + 1}");
+                Spawner(spawners, terrain, $"Chosen Archers {i + 1}", "raider_archer", Camps[i].x + 4, Camps[i].y + 3, lv, lv + 1, i == 0 ? 1 : 2, 8, true, $"raiders{i + 1}");
             }
 
             // ---- Stalkers in tall grass ----
@@ -131,16 +133,15 @@ namespace WaterRoad.EditorTools
             {
                 float a = Mathf.PI * 0.25f + k * Mathf.PI * 0.5f;
                 Vector3 pp = new Vector3(Mathf.Cos(a) * 15f, 0, Mathf.Sin(a) * 15f);
-                var pod = new GameObject($"Warden Pod {k + 1}");
+                var pod = new GameObject($"Dead Pod {k + 1}");
                 pod.transform.SetParent(site, false);
                 pod.transform.localPosition = pp;
                 Part(pod.transform, PrimitiveType.Capsule, new Vector3(0, 1.3f, 0), new Vector3(1.4f, 1.3f, 1.4f), Mat("Pod", Color.Lerp(Basalt, SignalCyan, 0.12f), 0.9f));
                 Part(pod.transform, PrimitiveType.Cube, new Vector3(0, 1.3f, 0.66f), new Vector3(0.1f, 1.8f, 0.05f), glow);
-                AddWorldMarker(pod, $"warden_pod_{k + 1}", "a pod", 2f);
             }
             Glyphs(site, new Vector3(0, 4f, 22f), 1.6f, "the spiral again, huge, over the broken dome, and inside it a single word you can almost read");
             AddWorldMarker(site.gameObject, "broken_site", "the broken site", 30f).discoverable = true;
-            Spawner(spawners, terrain, "The Warden", "warden", 1790f, 248f + 6f, 12, 12, 1, 2, true, "warden", null, 1800f);
+            // Greg, his stone and his wall are built with the settlements (WorldBuilder.Settlements.cs).
         }
     }
 }
