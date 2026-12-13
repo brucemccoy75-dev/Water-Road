@@ -251,7 +251,7 @@ namespace WaterRoad.Server
         /// <summary>E on the broken stone while Greg is down: a blow against his hold. True if it was one.</summary>
         bool StrikeStone(Session s, Monolith m)
         {
-            if (!m.held) return false;
+            if (!m.held || m.id != "broken") return false;
             foreach (var kv in gregs)
             {
                 Npc g = kv.Key; GregState st = kv.Value;

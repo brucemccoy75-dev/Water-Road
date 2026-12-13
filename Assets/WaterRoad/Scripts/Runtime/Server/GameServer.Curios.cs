@@ -12,7 +12,11 @@ namespace WaterRoad.Server
     /// </summary>
     public sealed partial class GameServer
     {
-        static readonly (string id, string title, string first, string log)[] Curios =
+        static (string id, string title, string first, string log)[] curios;
+        /// <summary>Every curio: these, and the Reborn bank's (GameServer.Reborn.cs).</summary>
+        static (string id, string title, string first, string log)[] Curios => curios ??= CuriosBase.Concat(CuriosReborn).ToArray();
+
+        static readonly (string id, string title, string first, string log)[] CuriosBase =
         {
             ("curio_cairn", "The phone cairn",
              "A cairn of river stones, and around it, propped up like offerings, a ring of dead phones. A white plastic lawn chair faces the water. Nobody admits to bringing the chair.",

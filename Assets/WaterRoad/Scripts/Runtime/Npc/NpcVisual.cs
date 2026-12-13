@@ -17,7 +17,9 @@ namespace WaterRoad
         static readonly Color Basalt = new Color32(0x2B, 0x2D, 0x33, 255);
         static readonly Color Cyan = new Color32(0x5F, 0xE3, 0xE0, 255);
         static readonly Dictionary<Color, Material> mats = new Dictionary<Color, Material>();
-        static Material glow;
+        static Material glow, redGlow;
+        static readonly Dictionary<int, Mesh> frusta = new Dictionary<int, Mesh>();
+        static readonly Color EyeRed = new Color32(0xE0, 0x40, 0x2A, 255);
 
         Npc npc;
         Transform body;
@@ -48,6 +50,54 @@ namespace WaterRoad
             glow.EnableKeyword("_EMISSION");
             glow.SetColor("_EmissionColor", Cyan * 4.5f);
             return glow;
+        }
+
+        /// <summary>The Reborn's eyes: ember red, bright enough for the bloom to catch in the dark.</summary>
+        static Material RedGlow()
+        {
+            if (redGlow != null) return redGlow;
+            redGlow = WaterRoad.World.Look.Make(EyeRed, 0.4f, WaterRoad.World.Look.Kind.Architect);
+            redGlow.EnableKeyword("_EMISSION");
+            redGlow.SetColor("_EmissionColor", EyeRed * 6f);
+            return redGlow;
+        }
+
+        /// <summary>A tapered tube (r0 at the bottom, r1 at the top, 1 m tall): robes and hoods. Cached by shape.</summary>
+        static Mesh Frustum(float r0, float r1)
+        {
+            int key = Mathf.RoundToInt(r0 * 1000) * 10000 + Mathf.RoundToInt(r1 * 1000);
+            if (frusta.TryGetValue(key, out Mesh m) && m != null) return m;
+            const int n = 10;
+            var v = new List<Vector3>(); var t = new List<int>();
+            for (int i = 0; i < n; i++)
+            {
+                float a = i * Mathf.PI * 2f / n;
+                v.Add(new Vector3(Mathf.Cos(a) * r0, 0f, Mathf.Sin(a) * r0));
+                v.Add(new Vector3(Mathf.Cos(a) * r1, 1f, Mathf.Sin(a) * r1));
+            }
+            for (int i = 0; i < n; i++)
+            {
+                int a = i * 2, b = ((i + 1) % n) * 2;
+                t.AddRange(new[] { a, a + 1, b + 1, a, b + 1, b });
+            }
+            int top = v.Count; v.Add(new Vector3(0, 1f, 0));
+            for (int i = 0; i < n; i++) t.AddRange(new[] { top, ((i + 1) % n) * 2 + 1, i * 2 + 1 });
+            m = new Mesh { name = "Frustum" };
+            m.SetVertices(v); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds();
+            frusta[key] = m;
+            return m;
+        }
+
+        GameObject Tube(Vector3 pos, float r0, float r1, float h, Color c, Vector3 euler = default)
+        {
+            var go = new GameObject("Tube", typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(body, false);
+            go.transform.localPosition = pos;
+            go.transform.localEulerAngles = euler;
+            go.transform.localScale = new Vector3(1f, h, 1f);
+            go.GetComponent<MeshFilter>().sharedMesh = Frustum(r0, r1);
+            go.GetComponent<MeshRenderer>().sharedMaterial = Mat(c);
+            return go;
         }
 
         GameObject Part(PrimitiveType t, Vector3 pos, Vector3 scale, Color c, Vector3 euler = default, Material m = null)
@@ -104,6 +154,54 @@ namespace WaterRoad
                     var eye = Part(PrimitiveType.Cube, new Vector3(0.08f, 1.52f, 0.2f), new Vector3(0.05f, 0.05f, 0.05f), Cyan, default, Glow());
                     flicker = new[] { eye.GetComponent<Renderer>() };
                     break;
+                case EnemyShape.Robed:
+                {
+                    // A purple robe to the ground, sleeves, a deep hood with only the eyes lit inside.
+                    Color robe = c, shadow = Color.Lerp(c, Basalt, 0.6f);
+                    Tube(new Vector3(0, 0.02f, 0), 0.42f, 0.24f, 1.42f, robe);
+                    Part(PrimitiveType.Sphere, new Vector3(0, 1.4f, 0), new Vector3(0.56f, 0.3f, 0.42f), robe);
+                    Part(PrimitiveType.Cube, new Vector3(0, 0.98f, 0.0f), new Vector3(0.5f, 0.07f, 0.36f), shadow);          // cord belt
+                    foreach (float sx in new[] { -1f, 1f })
+                    {
+                        Tube(new Vector3(sx * 0.3f, 1.42f, 0.04f), 0.08f, 0.13f, 0.62f, robe, new Vector3(180f - 12f, 0, sx * 10f));   // sleeve, wider at the cuff
+                        Part(PrimitiveType.Sphere, new Vector3(sx * 0.37f, 0.82f, 0.14f), new Vector3(0.1f, 0.1f, 0.1f), new Color32(0xB0, 0x90, 0x78, 255));
+                    }
+                    Part(PrimitiveType.Sphere, new Vector3(0, 1.66f, 0.02f), new Vector3(0.3f, 0.32f, 0.3f), Basalt);       // the dark in the hood
+                    Tube(new Vector3(0, 1.46f, -0.04f), 0.25f, 0.05f, 0.62f, robe, new Vector3(-12f, 0, 0));                 // hood
+                    Part(PrimitiveType.Cube, new Vector3(-0.065f, 1.67f, 0.155f), new Vector3(0.055f, 0.03f, 0.03f), EyeRed, default, RedGlow());
+                    Part(PrimitiveType.Cube, new Vector3(0.065f, 1.67f, 0.155f), new Vector3(0.055f, 0.03f, 0.03f), EyeRed, default, RedGlow());
+                    if (d.behaviour == Tactic.Ranged)
+                        Part(PrimitiveType.Sphere, new Vector3(0.38f, 0.95f, 0.32f), new Vector3(0.12f, 0.12f, 0.12f), EyeRed, default, RedGlow());   // the heat over its palm
+                    else
+                        Part(PrimitiveType.Cube, new Vector3(0.4f, 0.85f, 0.38f), new Vector3(0.09f, 0.12f, 0.62f), new Color32(0x3E, 0x3B, 0x40, 255), new Vector3(25, 0, 0));   // iron cleaver
+                    flicker = null;
+                    break;
+                }
+                case EnemyShape.Skeleton:
+                {
+                    // Bones and nothing holding them: a skull with red pinpricks, a spine, ribs, thin limbs.
+                    Color bone = c, dim = Color.Lerp(c, Basalt, 0.35f);
+                    Part(PrimitiveType.Sphere, new Vector3(0, 1.62f, 0.02f), new Vector3(0.24f, 0.27f, 0.27f), bone);
+                    Part(PrimitiveType.Cube, new Vector3(0, 1.49f, 0.06f), new Vector3(0.15f, 0.06f, 0.14f), dim);           // jaw
+                    Part(PrimitiveType.Cube, new Vector3(-0.055f, 1.64f, 0.13f), new Vector3(0.06f, 0.05f, 0.03f), Basalt);
+                    Part(PrimitiveType.Cube, new Vector3(0.055f, 1.64f, 0.13f), new Vector3(0.06f, 0.05f, 0.03f), Basalt);
+                    Part(PrimitiveType.Cube, new Vector3(-0.055f, 1.64f, 0.145f), new Vector3(0.022f, 0.022f, 0.01f), EyeRed, default, RedGlow());
+                    Part(PrimitiveType.Cube, new Vector3(0.055f, 1.64f, 0.145f), new Vector3(0.022f, 0.022f, 0.01f), EyeRed, default, RedGlow());
+                    Part(PrimitiveType.Cylinder, new Vector3(0, 1.1f, -0.02f), new Vector3(0.06f, 0.36f, 0.06f), dim);       // spine
+                    for (int i = 0; i < 4; i++)
+                        Part(PrimitiveType.Cube, new Vector3(0, 1.32f - i * 0.1f, 0.02f), new Vector3(0.42f - i * 0.05f, 0.035f, 0.24f), bone);   // ribs
+                    Part(PrimitiveType.Cube, new Vector3(0, 0.78f, 0), new Vector3(0.32f, 0.1f, 0.16f), bone);                // pelvis
+                    Part(PrimitiveType.Cube, new Vector3(0, 1.4f, -0.02f), new Vector3(0.48f, 0.05f, 0.08f), bone);           // collar bones
+                    foreach (float sx in new[] { -1f, 1f })
+                    {
+                        Part(PrimitiveType.Cylinder, new Vector3(sx * 0.11f, 0.58f, 0), new Vector3(0.05f, 0.2f, 0.05f), bone);
+                        Part(PrimitiveType.Cylinder, new Vector3(sx * 0.11f, 0.2f, 0.02f), new Vector3(0.045f, 0.2f, 0.045f), bone);
+                        Part(PrimitiveType.Cube, new Vector3(sx * 0.11f, 0.02f, 0.06f), new Vector3(0.08f, 0.04f, 0.16f), dim);
+                        Part(PrimitiveType.Cylinder, new Vector3(sx * 0.27f, 1.2f, 0.04f), new Vector3(0.04f, 0.18f, 0.04f), bone, new Vector3(-15, 0, sx * 8f));
+                        Part(PrimitiveType.Cylinder, new Vector3(sx * 0.3f, 0.86f, 0.12f), new Vector3(0.035f, 0.17f, 0.035f), bone, new Vector3(-35, 0, sx * 4f));
+                    }
+                    break;
+                }
                 case EnemyShape.Warden:
                     Part(PrimitiveType.Cube, new Vector3(0, 1.6f, 0), new Vector3(1.4f, 1.3f, 1.1f), Basalt);
                     Part(PrimitiveType.Cube, new Vector3(0, 2.45f, 0.15f), new Vector3(0.8f, 0.5f, 0.7f), Basalt);
@@ -127,7 +225,7 @@ namespace WaterRoad
 
             var pg = new GameObject("Nameplate");
             pg.transform.SetParent(transform, false);
-            pg.transform.localPosition = new Vector3(0, (d != null && (d.shape == EnemyShape.Humanoid || d.shape == EnemyShape.Husk || d.shape == EnemyShape.Villager) ? 2.2f : d != null && d.shape == EnemyShape.Warden ? 3.3f : 1.45f) * s, 0);
+            pg.transform.localPosition = new Vector3(0, (d != null && d.UprightShape ? 2.2f : d != null && d.shape == EnemyShape.Warden ? 3.3f : 1.45f) * s, 0);
             plate = pg.AddComponent<TextMesh>();
             plate.anchor = TextAnchor.MiddleCenter;
             plate.alignment = TextAlignment.Center;

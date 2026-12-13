@@ -41,6 +41,12 @@ namespace WaterRoad.EditorTools
             Need("SignalCyan", SignalCyan, 0.4f, 2.2f);
             Need("Plastic", FogWhite, 0.45f);
             Need("Phone", Slate, 0.7f);
+            // The Reborn's iron (Art/Blender/reborn.py).
+            Need("Reborn Iron", Hex(0x3E3B40), 0.45f);
+            Need("Reborn Weld", Hex(0x7A746F), 0.4f);
+            Need("Reborn Rust", Hex(0x6A3F2E), 0.1f);
+            Need("Reborn Purple", Hex(0x4A2A5C), 0.05f);
+            Need("Reborn Ember", Hex(0xE0402A), 0f, 3f);
             // Every palette material onto the stylized shader (opaque ones; glass and water stay as they are).
             foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { $"{Root}/Materials" }))
             {
@@ -52,6 +58,9 @@ namespace WaterRoad.EditorTools
             // Architect tech glows in HDR so the bloom catches it.
             var cyan = AssetDatabase.LoadAssetAtPath<Material>($"{Root}/Materials/SignalCyan.mat");
             if (cyan != null) { cyan.EnableKeyword("_EMISSION"); cyan.SetColor("_EmissionColor", SignalCyan * 4f); EditorUtility.SetDirty(cyan); }
+            // The Reborn's ember stays red when it blooms: little green or blue, or the tonemapper turns it peach.
+            var ember = AssetDatabase.LoadAssetAtPath<Material>($"{Root}/Materials/Reborn Ember.mat");
+            if (ember != null) { ember.EnableKeyword("_EMISSION"); ember.SetColor("_EmissionColor", new Color(1f, 0.1f, 0.04f) * 2.4f); EditorUtility.SetDirty(ember); }
             AssetDatabase.SaveAssets();
             ArtImport.ReimportAll();
         }

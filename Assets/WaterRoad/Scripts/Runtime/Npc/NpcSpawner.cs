@@ -20,6 +20,10 @@ namespace WaterRoad
         public bool linkedCamp;
         public string campId;            // spawners with the same camp id share hate (defaults to this spawner's name)
         public string nameOverride;      // a named one (the Den Mother)
+        [Header("Summon Corpse (the Reborn)")]
+        public string petEnemyId;        // a bound skeleton that follows each one of ours ...
+        [Range(0, 1)] public float petChance;
+        public int petMinLevel = 4;      // ... from the level the Reborn learn Summon Corpse
 
         public static readonly System.Collections.Generic.List<NpcSpawner> All = new System.Collections.Generic.List<NpcSpawner>();
         /// <summary>Testing (/despawn): spawns nothing until /respawn.</summary>
@@ -66,19 +70,38 @@ namespace WaterRoad
                 if (!NavMesh.SamplePosition(p, out NavMeshHit hit, 6f, NavMesh.AllAreas)) { nextCheck = Time.time + 5f; return; }
                 int level = Random.Range(minLevel, maxLevel + 1);
                 // People come back at the stone their faction holds and walk home: Greg's Chosen wake at
-                // the broken stone, so a cleared camp fills again from the north, on foot.
-                World.Monolith stone = filled && def.group == "raiders" && def.id != GameServer.GregId ? GameServer.ChosenStone : null;
+                // the broken stone, so a cleared camp fills again from the north, on foot; the Reborn at
+                // the Quiet Stone in their town.
+                World.Monolith stone = filled && def.id != GameServer.GregId ? GameServer.HeldStoneOf(def.group) : null;
                 Vector3 at = hit.position;
                 if (stone != null && (stone.transform.position - at).sqrMagnitude > 40f * 40f
                     && NavMesh.SamplePosition(stone.RespawnPoint(), out NavMeshHit sh, 6f, NavMesh.AllAreas)) at = sh.position;
                 else stone = null;
                 Npc npc = gs.SpawnNpc(def, level, at, this, linkedCamp ? (string.IsNullOrEmpty(campId) ? name : campId) : null, nameOverride);
                 if (stone != null) npc.WalkHome(hit.position);
+                if (!string.IsNullOrEmpty(petEnemyId) && level >= petMinLevel && Random.value < petChance) Summon(npc);
                 alive++;
                 pending--;
             }
             filled = true;
         }
+
+        /// <summary>Summon Corpse: a bound skeleton climbs out of the ground beside its master.</summary>
+        public Npc Summon(Npc master)
+        {
+            GameServer gs = GameServer.Instance;
+            EnemyDef pd = GameData.Get().Enemy(petEnemyId);
+            if (gs == null || pd == null || master == null) return null;
+            Vector3 p = master.transform.position - master.transform.forward * 1.5f + master.transform.right * 1.2f;
+            if (!NavMesh.SamplePosition(p, out NavMeshHit hit, 3f, NavMesh.AllAreas)) return null;
+            Npc pet = gs.SpawnNpc(pd, Mathf.Max(1, master.Level.Value - 1), hit.position, null, null);   // not ours to count: it lives and dies with its master
+            master.Bind(pet);
+            return pet;
+        }
+
+        /// <summary>A master whose bound skeleton was put down may raise another while it is at peace.</summary>
+        public bool CanResummon(Npc master) => !string.IsNullOrEmpty(petEnemyId) && petChance > 0f && master.Level.Value >= petMinLevel
+            && master.Master == null && master.HadPet;
 
         public void OnDied(Npc npc)
         {

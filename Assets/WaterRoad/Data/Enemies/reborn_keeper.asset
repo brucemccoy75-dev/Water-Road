@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7c948d564b8d2c4ab22b6041ae387dc, type: 3}
+  m_Name: reborn_keeper
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EnemyDef
+  id: reborn_keeper
+  displayName: Reborn keeper
+  group: reborn
+  shape: 8
+  color: {r: 0.2784314, g: 0.14901961, b: 0.36862746, a: 1}
+  size: 1.2
+  healthScale: 2.4
+  damageMin: 4
+  damageMax: 8
+  attackDelay: 2.8
+  damageType: 0
+  armour: 22
+  walkSpeed: 1.9
+  runSpeed: 5
+  canParry: 1
+  xpScale: 2.5
+  behaviour: 0
+  disposition: 0
+  rangedRange: 20
+  aggression: 6
+  courage: 10
+  social: 9
+  cunning: 7
+  immuneStun: 1
+  immuneRoot: 0
+  immuneSlow: 0
+  immunePoison: 0
+  immuneBleed: 0
+  immuneInterrupt: 0
+  waterOnly: 0
+  weakTo: 0
+  resistShock: 0
+  resistFire: 0
+  resistPoison: 0
+  resistNanite: 0
+  loot:
+  - itemId: iron_bracers
+    chance: 0.5
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: purple_robe
+    chance: 0.4
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: iron_cleaver
+    chance: 0.3
+    min: 1
+    max: 1
+    minLevel: 0
+  considerText: It stands at the head of the stairs and has not moved since you arrived.
+    The red in its eyes is brighter than the others', and steadier.

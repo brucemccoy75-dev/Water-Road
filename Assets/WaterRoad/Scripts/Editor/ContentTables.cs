@@ -85,7 +85,8 @@ namespace WaterRoad.EditorTools
             mother.xpScale = 5f; mother.immuneStun = true; mother.immuneRoot = true;
             mother.considerText = "The pond is not as deep as it is long. Neither is she.";
 
-            return new[] { boar, wolf, eel, raider, archer, stalker, husk, greg, mother };
+            return System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(
+                new[] { boar, wolf, eel, raider, archer, stalker, husk, greg, mother }, RebornEnemies(dir)));
         }
     }
 }
