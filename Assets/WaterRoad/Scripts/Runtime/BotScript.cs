@@ -72,8 +72,17 @@ namespace WaterRoad
                     case "walk":
                     {
                         var motor = me.GetComponent<PlayerMotor>();
-                        motor.BotGoal = new Vector3(F(p, 1, 0), 0, F(p, 2, 0));
-                        float until = Time.time + F(p, 3, 60f);
+                        if (p.Length > 1 && p[1] == "target")   // walk target 3: walk to within 3 m of the current target
+                        {
+                            var wt = Hud.TargetObject;
+                            if (wt == null) { Log("walk: no target"); break; }
+                            Vector3 to = wt.transform.position - me.transform.position; to.y = 0f;
+                            float stop = F(p, 2, 3f);
+                            Vector3 goal = to.magnitude > stop ? me.transform.position + to - to.normalized * stop : me.transform.position;
+                            motor.BotGoal = new Vector3(goal.x, 0, goal.z);
+                        }
+                        else motor.BotGoal = new Vector3(F(p, 1, 0), 0, F(p, 2, 0));
+                        float until = Time.time + (p.Length > 1 && p[1] == "target" ? 10f : F(p, 3, 60f));
                         while (motor.BotGoal.HasValue && Time.time < until) yield return null;
                         Log($"walked to ({me.transform.position.x:F1},{me.transform.position.z:F1})");
                         motor.BotGoal = null;
@@ -118,8 +127,16 @@ namespace WaterRoad
                         Log($"fps {1000f / ms:F0} ({ms:F1} ms, worst {worst * 1000f:F0} ms) at ({me.transform.position.x:F0},{me.transform.position.z:F0})");
                         break;
                     }
-                    case "face":   // face 90: turn the character to a compass yaw
-                        me.transform.rotation = Quaternion.Euler(0, F(p, 1, 0f), 0);
+                    case "face":   // face 90: turn the character to a compass yaw; face target: turn toward the current target
+                        if (p.Length > 1 && p[1] == "target")
+                        {
+                            var ft = Hud.TargetObject;
+                            Vector3 d = ft != null ? ft.transform.position - me.transform.position : me.transform.forward;
+                            d.y = 0f;
+                            if (d.sqrMagnitude > 0.01f) me.transform.rotation = Quaternion.LookRotation(d);
+                            Log(ft != null ? $"facing target at {d.magnitude:F1}m" : "face: no target");
+                        }
+                        else me.transform.rotation = Quaternion.Euler(0, F(p, 1, 0f), 0);
                         yield return new WaitForSeconds(0.2f);
                         break;
                     case "client":

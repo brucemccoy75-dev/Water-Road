@@ -65,7 +65,7 @@ namespace WaterRoad
             PlayerActions.Toast -= ShowToast;
             PlayerActions.Died -= OnDied;
             PlayerActions.Flash -= OnDied;
-            if (ring != null) Destroy(ring.gameObject);
+            if (ring != null) Destroy(ring.transform.parent.gameObject);
             if (networkManager == null) return;
             networkManager.ClientManager.OnClientConnectionState -= OnClientState;
             networkManager.ClientManager.UnregisterBroadcast<ChatMessage>(OnChat);
