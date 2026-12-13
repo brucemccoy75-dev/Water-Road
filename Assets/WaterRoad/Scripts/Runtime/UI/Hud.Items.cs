@@ -76,6 +76,8 @@ namespace WaterRoad
                 if (outItem == null) continue;
                 bool can = rec.inputs.All(i => v.Count(i.item) >= i.count);
                 UL.BeginHorizontal();
+                Texture2D pic = Icons.Item(outItem.id);
+                if (pic != null) UL.Pic(pic, 34);
                 UI.enabled = can;
                 if (UL.Button(rec.count > 1 ? $"{outItem.displayName} x{rec.count}" : outItem.displayName, UL.Width(150))) PlayerActions.Local?.CmdCraft(id);
                 UI.enabled = true;

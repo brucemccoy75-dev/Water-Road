@@ -79,6 +79,8 @@
 .hotbar { position: absolute; bottom: 34px; left: 50%; flex-direction: row; translate: -50% 0; padding: 6px; }
 .slot { width: 60px; height: 60px; margin: 0 3px; background-color: rgba(10, 8, 7, 0.7); border-radius: 8px; border-width: 1px; border-color: rgba(244, 234, 216, 0.18); overflow: hidden; }
 .slot:hover { border-color: rgb(255, 210, 122); }
+.slot-icon { position: absolute; left: 1px; right: 1px; top: 1px; bottom: 1px; border-radius: 7px; -unity-background-scale-mode: scale-to-fit; display: none; }
+.slot-icon.poor { opacity: 0.35; }
 .slot-face { position: absolute; left: 0; right: 0; top: 4px; bottom: 14px; font-size: 24px; -unity-text-align: middle-center; -unity-font-style: bold; }
 .slot-name { position: absolute; left: 3px; right: 3px; bottom: 2px; font-size: 14px; color: rgb(244, 234, 216); -unity-text-align: lower-center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .slot-key { position: absolute; left: 4px; top: 2px; font-size: 14px; color: rgb(222, 211, 188); }

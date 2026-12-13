@@ -196,6 +196,15 @@ namespace WaterRoad
         /// <summary>Remember a window's rectangle so mouse look ignores drags over it.</summary>
         void Covers(Rect r) => windowRects.Add(r);
 
+        /// <summary>A painted icon, scaled to fit the rectangle.</summary>
+        static void Pic(Rect r, Texture tex, float alpha)
+        {
+            Color old = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, alpha);
+            GUI.DrawTexture(S(r), tex, ScaleMode.ScaleToFit);
+            GUI.color = old;
+        }
+
         static void Fill(Rect r, Color c)
         {
             Color old = GUI.color;

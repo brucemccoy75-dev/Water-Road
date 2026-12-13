@@ -52,6 +52,7 @@ namespace WaterRoad
         HBar suspicionBar;
         // Hotbar
         readonly List<(VisualElement slot, Label face, Label name, VisualElement cd, Label cdText)> slots = new List<(VisualElement, Label, Label, VisualElement, Label)>();
+        readonly List<VisualElement> slotIcons = new List<VisualElement>();
         VisualElement readyBox; HBar readyBar;
         // Chat
         ScrollView chatScroll;
@@ -198,6 +199,7 @@ namespace WaterRoad
             {
                 int k = i;
                 var s = E(bar, "slot", PickingMode.Position);
+                slotIcons.Add(E(s, "slot-icon"));
                 var face = L(s, "slot-face");
                 var nm = L(s, "slot-name");
                 var cd = E(s, "slot-cd");
@@ -546,8 +548,17 @@ namespace WaterRoad
                 if (d != null) f = string.IsNullOrEmpty(d.iconText) ? Short(d.displayName) : d.iconText;
                 else if (!string.IsNullOrEmpty(id) && HotbarItemFace != null) (name, f) = HotbarItemFace(id);
                 bool affordable = d == null || energy >= Mathf.CeilToInt(maxE * d.cost);
-                s.face.text = f ?? "";
-                s.name.text = name ?? "";
+                Texture2D pic = Icons.Hotbar(id);
+                var iconEl = slotIcons[i];
+                if (iconEl.userData as Texture2D != pic)
+                {
+                    iconEl.userData = pic;
+                    iconEl.style.backgroundImage = pic != null ? new StyleBackground(pic) : new StyleBackground(StyleKeyword.None);
+                    iconEl.style.display = pic != null ? DisplayStyle.Flex : DisplayStyle.None;
+                }
+                iconEl.EnableInClassList("poor", !affordable);
+                s.face.text = pic != null ? "" : f ?? "";
+                s.name.text = pic != null ? "" : name ?? "";
                 Color c = d == null ? KitGold : d.expertise == "electronics" || d.expertise == "echo" ? KitCyan : (Color)new Color32(0xF0, 0xA8, 0x3A, 255);
                 s.face.style.color = c;
                 s.face.EnableInClassList("sys", d != null && d.expertise == "echo");

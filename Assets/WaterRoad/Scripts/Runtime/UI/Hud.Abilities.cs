@@ -154,6 +154,8 @@ namespace WaterRoad
                 else if (!string.IsNullOrEmpty(id) && HotbarItemFace != null) (name, f) = HotbarItemFace(id);
                 bool affordable = d == null || energy >= Mathf.CeilToInt(maxE * d.cost);
                 float cdLeft = d != null ? CooldownLeft(d.id) : 0f;
+                Texture2D pic = Icons.Hotbar(id);
+                if (pic != null) { Pic(new Rect(r.x + 1, r.y + 1, r.width - 2, r.height - 2), pic, affordable ? 1f : 0.35f); f = ""; }
                 if (f != null)
                 {
                     Color c = d == null ? Gold : d.expertise == "electronics" ? new Color(0.37f, 0.75f, 1f) : d.expertise == "echo" ? new Color(0.37f, 0.89f, 0.88f) : new Color(0.89f, 0.66f, 0.3f);
@@ -161,7 +163,7 @@ namespace WaterRoad
                     face.normal.textColor = c;
                     if (cdLeft <= 1.2f) UI.Label(r, f, face);
                     small.normal.textColor = new Color(0.85f, 0.87f, 0.82f);
-                    UI.Label(new Rect(r.x, r.y, r.width, r.height - 1), name, small);
+                    if (pic == null) UI.Label(new Rect(r.x, r.y, r.width, r.height - 1), name, small);
                     float left = d != null ? CooldownLeft(d.id) : 0f;
                     if (left > 0.05f)
                     {

@@ -80,6 +80,12 @@ namespace WaterRoad
             public static GUILayoutOption Width(float w) => GUILayout.Width(w * Z);
             public static GUILayoutOption MinWidth(float w) => GUILayout.MinWidth(w * Z);
             public static GUILayoutOption Height(float h) => GUILayout.Height(h * Z);
+            /// <summary>A painted icon in the layout, size x size (unscaled px).</summary>
+            public static void Pic(Texture tex, float size)
+            {
+                Rect r = GUILayoutUtility.GetRect(size * Z, size * Z, GUILayout.Width(size * Z), GUILayout.Height(size * Z));
+                if (Event.current.type == EventType.Repaint && tex != null) GUI.DrawTexture(r, tex, ScaleMode.ScaleToFit);
+            }
             public static void Space(float px) => GUILayout.Space(px * Z);
             public static void FlexibleSpace() => GUILayout.FlexibleSpace();
             public static void BeginHorizontal(params GUILayoutOption[] o) => GUILayout.BeginHorizontal(Opts(o));

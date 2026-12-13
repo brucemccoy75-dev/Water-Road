@@ -207,6 +207,22 @@ namespace WaterRoad
         /// <summary>An item's face: its colour as a soft tile, two letters, its name beneath if there is room, a count.</summary>
         static void Tile(Rect at, ItemDef d, int count, float alpha)
         {
+            Texture2D icon = Icons.Item(d.id);
+            if (icon != null)
+            {
+                Rect inner = new Rect(at.x + 2, at.y + 2, at.width - 4, at.height - 4);
+                Pic(inner, icon, alpha);
+                if (d.rare) Fill(new Rect(inner.x, inner.y, inner.width, 2), new Color(0.37f, 0.95f, 1f, alpha));
+                if (count > 1)
+                {
+                    var n = new GUIStyle(UI.skin.label) { fontSize = 14, fontStyle = FontStyle.Bold, alignment = TextAnchor.LowerRight };
+                    n.normal.textColor = new Color(0f, 0f, 0f, 0.8f * alpha);
+                    UI.Label(new Rect(at.x + 1, at.y + 1, at.width - 5, at.height - 3), count.ToString(), n);
+                    n.normal.textColor = HudGold;
+                    UI.Label(new Rect(at.x, at.y, at.width - 5, at.height - 3), count.ToString(), n);
+                }
+                return;
+            }
             Color col = d.color; col.a = 0.62f * alpha;
             Fill(new Rect(at.x + 3, at.y + 3, at.width - 6, at.height - 6), col);
             Fill(new Rect(at.x + 3, at.yMax - 3 - (at.height - 6) * 0.45f, at.width - 6, (at.height - 6) * 0.45f), new Color(0f, 0f, 0f, 0.28f * alpha));
@@ -325,14 +341,17 @@ namespace WaterRoad
             st.normal.textColor = BagSand;
             string text = TooltipText(v, gd, c);
             const float w = 360f;
-            float h = UI.CalcHeight(st, text, w - 24f) + 20f;
+            Texture2D icon = Icons.Item(c.def.id);
+            float pad = icon != null ? 70f : 0f;
+            float h = Mathf.Max(UI.CalcHeight(st, text, w - 24f - pad) + 20f, icon != null ? 84f : 0f);
             float x = mouse.x + 18f, y = mouse.y + 14f;
             if (x + w > SW - 6f) x = mouse.x - w - 12f;
             if (y + h > SH - 6f) y = Mathf.Max(6f, SH - 6f - h);
             Rect box = new Rect(x, y, w, h);
             Fill(box, c.def.rare ? new Color(0.37f, 0.95f, 1f, 0.7f) : new Color(1f, 0.82f, 0.48f, 0.55f));
             Fill(new Rect(box.x + 1, box.y + 1, box.width - 2, box.height - 2), new Color(0.07f, 0.055f, 0.05f, 1f));
-            UI.Label(new Rect(box.x + 12, box.y + 10, w - 24f, h - 20f), text, st);
+            if (icon != null) Pic(new Rect(box.xMax - 74f, box.y + 10, 64f, 64f), icon, 1f);
+            UI.Label(new Rect(box.x + 12, box.y + 10, w - 24f - pad, h - 20f), text, st);
         }
     }
 }
