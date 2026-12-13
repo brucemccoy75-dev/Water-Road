@@ -97,19 +97,19 @@ namespace WaterRoad.EditorTools
             ford.position = fc;
             var hearth = Fire(ford, fc, true, "Ford Hearth");
             AddWorldMarker(hearth, "ford_hamlet", "the Ford", 24f);
-            float[] hutAt = { 105f, 165f, 225f };
-            for (int i = 0; i < hutAt.Length; i++)
+            float[] fordHuts = { 105f, 165f, 225f };
+            for (int i = 0; i < fordHuts.Length; i++)
             {
-                Vector3 p = Polar(fc, hutAt[i], 12.5f);
+                Vector3 p = Polar(fc, fordHuts[i], 12.5f);
                 p.y = terrain.SampleHeight(p);
                 var art = ArtPiece(HutsFbx, HutArt[(i + 1) % 3], ford, $"Ford Hut {i + 1}");
                 if (art != null)
                 {
-                    art.transform.SetPositionAndRotation(p - Vector3.up * 0.05f, Quaternion.Euler(0, -hutAt[i] - 90f, 0));
+                    art.transform.SetPositionAndRotation(p - Vector3.up * 0.05f, Quaternion.Euler(0, -fordHuts[i] - 90f, 0));
                     art.AddComponent<MeshCollider>().sharedMesh = art.GetComponent<MeshFilter>().sharedMesh;
                     art.isStatic = true;
                 }
-                else LeanToProp(terrain, ford, p, -hutAt[i] - 90f, wood, thatch, false);
+                else LeanToProp(terrain, ford, p, -fordHuts[i] - 90f, wood, thatch, false);
             }
             // The wall: finished to the west, half height to the north, and after that only posts.
             Palisade(terrain, ford, fc, 20f, 135f, 265f, 2.6f, wood);
