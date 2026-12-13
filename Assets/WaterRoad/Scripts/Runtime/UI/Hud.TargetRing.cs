@@ -37,7 +37,7 @@ namespace WaterRoad
                 {
                     float a = i * Mathf.PI * 2f / RingPoints;
                     var off = new Vector3(Mathf.Cos(a) * ringRadius, 0f, Mathf.Sin(a) * ringRadius);
-                    ringPts[i] = off + Vector3.up * (Floor(c + off, c.y) - c.y + 0.06f);
+                    ringPts[i] = off + Vector3.up * (Floor(c + off, c.y) - c.y + 0.12f);
                 }
             }
             for (int i = 0; i < RingPoints; i++) ring.SetPosition(i, c + ringPts[i]);
@@ -80,7 +80,7 @@ namespace WaterRoad
             lr.useWorldSpace = true;
             lr.loop = true;
             lr.positionCount = RingPoints;
-            lr.widthMultiplier = 0.09f;
+            lr.widthMultiplier = 0.13f;
             lr.numCornerVertices = 2;
             lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             lr.receiveShadows = false;

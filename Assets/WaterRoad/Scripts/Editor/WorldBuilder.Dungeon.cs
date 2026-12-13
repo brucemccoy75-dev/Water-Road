@@ -546,8 +546,12 @@ namespace WaterRoad.EditorTools
             Vector3 into = -Dirs[side];
             float yaw = Quaternion.LookRotation(into).eulerAngles.y;      // KayKit stairs go down toward local +z
             awayYaw = yaw;
-            Kit("stairs_wide", props, wall, yaw, Vector3.one, dStone);
-            Solid(props, "Stairs", wall + into * 2f + Vector3.up * 2.5f, new Vector3(7f, 5f, 4f), yaw);
+            // The box keeps everyone off the steps; sight goes by the steps' real shape (low at the front).
+            GameObject steps = Kit("stairs_wide", props, wall, yaw, Vector3.one, dStone);
+            if (steps != null)
+                foreach (MeshFilter mf in steps.GetComponentsInChildren<MeshFilter>())
+                    if (mf.sharedMesh != null && mf.GetComponent<Collider>() == null) mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+            Solid(props, "Stairs", wall + into * 2f + Vector3.up * 2.5f, new Vector3(7f, 5f, 4f), yaw).AddComponent<WaterRoad.Combat.SightThrough>();
             Vector3 foot = wall + into * 5f;
             var go = new GameObject("Stairs " + id);
             go.transform.SetParent(fr, false);

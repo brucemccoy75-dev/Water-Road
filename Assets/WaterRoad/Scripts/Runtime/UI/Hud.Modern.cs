@@ -91,6 +91,22 @@ namespace WaterRoad
 
         static readonly RaycastHit[] sightHits = new RaycastHit[24];
 
+        /// <summary>Bot: log every nameplate near the camera, whether it is shown and why.</summary>
+        partial void BotPlates()
+        {
+            Camera cam = Camera.main;
+            foreach (var kv in plates)
+            {
+                if (kv.Key == null || cam == null) continue;
+                Plate pl = kv.Value;
+                float d = Vector3.Distance(cam.transform.position, kv.Key.transform.position);
+                if (d > 45f) continue;
+                bool tgt = pl.net != null && Hud.TargetObject == pl.net;
+                Debug.Log($"[WaterRoad] bot: plate '{kv.Key.text}' {d:F1} m seen {pl.seen} fade {pl.fade:F2} shown {pl.box.style.display.value == DisplayStyle.Flex} target {tgt}");
+            }
+            Debug.Log($"[WaterRoad] bot: ring {(ring != null && ring.enabled ? "on " + (ringFor != null ? ringFor.name : "?") + $" r {ringRadius:F2}" : "off")} shader {(ring != null && ring.sharedMaterial != null ? ring.sharedMaterial.shader.name : "none")}");
+        }
+
         /// <summary>True when nothing solid but people and creatures lies between the camera and the point.</summary>
         static bool ClearSight(Vector3 eye, Vector3 to, Transform owner)
         {
@@ -104,6 +120,7 @@ namespace WaterRoad
                 if (c == null) continue;
                 if (owner != null && c.transform.IsChildOf(owner)) continue;
                 if (c.GetComponentInParent<Combatant>() != null) continue; // people and creatures never hide a plate
+                if (c.GetComponent<SightThrough>() != null) continue;     // a movement-only blocker box
                 return false;
             }
             return true;

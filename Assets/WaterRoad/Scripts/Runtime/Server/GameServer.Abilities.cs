@@ -343,13 +343,16 @@ namespace WaterRoad.Server
                 {
                     var hit = new List<Combatant> { target };
                     Vector3 from = target.transform.position;
+                    Combatant prev = target;
                     foreach (Npc npc in Npc.All.OrderBy(n => (n.transform.position - from).sqrMagnitude))
                     {
                         if (hit.Count >= 3) break;
                         if (npc.Combatant == target || !npc.Combatant.Alive || npc.Def.disposition == Disposition.Friendly) continue;
                         if ((npc.transform.position - from).sqrMagnitude > d.radius * d.radius) break;
+                        if (!Combatant.Sees(prev, npc.Combatant)) continue;   // the arc doesn't jump through walls
                         hit.Add(npc.Combatant);
                         from = npc.transform.position;
+                        prev = npc.Combatant;
                     }
                     for (int i = 0; i < hit.Count; i++)
                     {

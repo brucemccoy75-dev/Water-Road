@@ -107,7 +107,7 @@ namespace WaterRoad.Combat
             for (int i = 0; i < n; i++)
             {
                 Collider c = sightHits[i].collider;
-                if (c == null || c.GetComponentInParent<Combatant>() != null) continue;
+                if (c == null || c.GetComponentInParent<Combatant>() != null || c.GetComponent<SightThrough>() != null) continue;
                 return false;
             }
             return true;
