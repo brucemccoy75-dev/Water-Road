@@ -662,7 +662,10 @@ namespace WaterRoad.EditorTools
                     DSpawnAt(root, f, 15, 3, "Cellar Dead", "bone_minion", 6, 6, 2, 2.5f, "d0_cellar");
                     DSpawnAt(root, f, 25, 3, "Cistern Shade", "pale_shade", 6, 7, 1, 2f);
                     DSpawnAt(root, f, 4, 11, "Ossuary Dead", "bone_minion", 6, 7, 2, 2.5f, "d0_ossuary");
-                    DSpawnAt(root, f, 13, 11, "Sleepers", "reborn_surgeon", 7, 7, 2, 2.5f, "d0_bunks");
+                    // Two singles on cots in the bunk room's far corners, off the north-south way through it:
+                    // as one pair by the door they followed a player into the cellar room next door (4 on you).
+                    DSpawnAt(root, f, 10, 12, "Sleeper", "reborn_surgeon", 7, 7, 1, 1f);
+                    DSpawnAt(root, f, 16, 12, "Sleeper by the Wall", "reborn_surgeon", 7, 7, 1, 1f);
                     DSpawnAt(root, f, 22, 11, "Grate Shade", "pale_shade", 7, 7, 1, 1.5f);
                     DSpawnAt(root, f, 28, 10, "East Rat", "cellar_rat", 6, 6, 1, 1.5f);
                     DSpawnAt(root, f, 23, 16, "Stair Guard", "bone_guard", 7, 7, 1, 1.5f, "d0_stair");

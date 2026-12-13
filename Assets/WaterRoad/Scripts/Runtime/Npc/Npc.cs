@@ -302,7 +302,9 @@ namespace WaterRoad
             if (Time.time >= nextWander)
             {
                 nextWander = Time.time + UnityEngine.Random.Range(6f, 14f);
-                Vector2 r = UnityEngine.Random.insideUnitCircle * 9f;
+                // Underground they keep to their room (3 m): the dungeon's 16 m spacing only holds if a
+                // wander cannot carry one into the hall a player is walking down (Bruce 12-13).
+                Vector2 r = UnityEngine.Random.insideUnitCircle * (DungeonLayout.Inside(Home) ? 3f : 9f);
                 Vector3 p = Home + new Vector3(r.x, 0, r.y);
                 if (NavMesh.SamplePosition(p, out NavMeshHit hit, 4f, NavMesh.AllAreas) && !Monolith.InSafeZone(hit.position) && (!Def.waterOnly || InRiver(hit.position, 0f)))
                     agent.SetDestination(hit.position);

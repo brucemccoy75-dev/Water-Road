@@ -21,7 +21,7 @@ namespace WaterRoad.World
         static readonly Color Fog = new Color(0.05f, 0.065f, 0.063f);
         static readonly Color AmbSky = new Color(0.36f, 0.40f, 0.42f), AmbEq = new Color(0.27f, 0.30f, 0.30f), AmbGround = new Color(0.14f, 0.15f, 0.14f);
         const float FogDensity = 0.022f;
-        static readonly Color AmbientAdd = new Color(0.2f, 0.2f, 0.19f);   // working light: people get things done down here (Bruce 12-13)
+        static readonly Color AmbientAdd = new Color(0.27f, 0.27f, 0.255f);   // working light: people get things done down here (Bruce 12-13)
         static readonly int AmbientAddId = Shader.PropertyToID("_WRAmbientAdd");
 
         /// <summary>0 outside, 1 below (smoothed).</summary>

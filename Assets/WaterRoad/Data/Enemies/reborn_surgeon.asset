@@ -31,9 +31,9 @@ MonoBehaviour:
   behaviour: 0
   disposition: 0
   rangedRange: 20
-  aggression: 6
+  aggression: 4
   courage: 7
-  social: 7
+  social: 3
   cunning: 6
   immuneStun: 0
   immuneRoot: 0

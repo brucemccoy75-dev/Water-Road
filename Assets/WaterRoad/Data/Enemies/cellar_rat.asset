@@ -28,12 +28,12 @@ MonoBehaviour:
   runSpeed: 5.2
   canParry: 0
   xpScale: 0.5
-  behaviour: 2
+  behaviour: 0
   disposition: 0
   rangedRange: 20
-  aggression: 6
+  aggression: 3
   courage: 4
-  social: 9
+  social: 2
   cunning: 5
   immuneStun: 0
   immuneRoot: 0
