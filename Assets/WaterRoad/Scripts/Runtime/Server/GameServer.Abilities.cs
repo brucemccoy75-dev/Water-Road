@@ -520,6 +520,7 @@ namespace WaterRoad.Server
         bool Control(Session s, Combatant me, Combatant target, AbilityDef d, string effect, float seconds, string verb)
         {
             if (GregInterrupt(s, target, d)) return true;
+            if (DungeonInterrupt(s, target, d)) return true;
             EnemyDef def = target.Npc != null ? target.Npc.Def : null;
             bool immune = def != null && (effect == EffectIds.Stun && def.immuneStun || effect == EffectIds.Root && def.immuneRoot || effect == EffectIds.Slow && def.immuneSlow);
             if (immune) { Tell(s, $"{Cap(Det(target))} is immune to being {verb}.", ChatKind.Combat); return false; }
@@ -551,6 +552,7 @@ namespace WaterRoad.Server
 
         public void TalkTo(Session s, Talker t)
         {
+            if (DungeonTalk(s, t)) return;
             var text = new StringBuilder(Greeting(s, t));
             var options = new List<(string, string)>();
             if (t.Trains().Any()) TalkTrainerOpen(s, t, text, options);
@@ -585,9 +587,11 @@ namespace WaterRoad.Server
         {
             Session s = SessionOf(a);
             if (s == null) return;
+            if (NpcChoice(s, talker, option)) return;
             Talker t = Talker.Find(talker);
             if (t == null || !NearTalker(s, t)) return;
             if (option == "bye") return;
+            if (DungeonChoice(s, t, option)) return;
             if (option.StartsWith("ask:")) { Say(s, t, Answer(t, option.Substring(4))); return; }
             if (TalkTrainer(s, t, option)) return;
             if (TalkChoiceMore(s, t, option)) return;

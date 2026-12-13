@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 1
   itemLevel: 8
   boss: 0
+  ultra: 0
   crafted: 0
   description: Quick and quiet. It always seems to find the gap.
   damageMin: 12

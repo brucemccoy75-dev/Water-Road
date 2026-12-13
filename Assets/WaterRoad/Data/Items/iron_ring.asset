@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 4
   boss: 0
+  ultra: 0
   crafted: 0
   description: 'A plain band of dark iron. Not cast, not forged: just a ring.'
   damageMin: 0

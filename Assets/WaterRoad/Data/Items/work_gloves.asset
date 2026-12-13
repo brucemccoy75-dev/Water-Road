@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 6
   boss: 0
+  ultra: 0
   crafted: 0
   description: Leather gloves, worn soft.
   damageMin: 0

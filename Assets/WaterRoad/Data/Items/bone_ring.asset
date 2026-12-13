@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 3
   boss: 0
+  ultra: 0
   crafted: 0
   description: Cut from a single knuckle.
   damageMin: 0

@@ -310,13 +310,17 @@ namespace WaterRoad.Server
 
         // ---- The finale ----
 
-        static readonly string[] GregLoot = { "sampling_arm", "architect_plate", "warden_lens", "null_band", "lattice_greaves" };
+        static readonly string[] GregLoot = { "sampling_arm", "architect_plate", "warden_lens", "null_band", "lattice_greaves", "chosen_banner", "creed_helm", "takers_fists" };
+        static readonly string[] GregUltras = { "the_splinter", "gregs_tally" };
+        const float GregUltraChance = 0.1f;
 
         /// <summary>2 or 3 drops, rolled need or greed: need if you can wear it and it beats what you have on.</summary>
         void GregRewards(List<Session> members)
         {
             int count = Random.Range(2, 4);
-            foreach (string id in GregLoot.OrderBy(_ => Random.value).Take(count))
+            var drops = GregLoot.OrderBy(_ => Random.value).Take(count).ToList();
+            if (Random.value < GregUltraChance) drops.Add(GregUltras[Random.Range(0, GregUltras.Length)]);
+            foreach (string id in drops)
             {
                 ItemDef d = data.Item(id);
                 if (d == null) continue;
@@ -325,6 +329,7 @@ namespace WaterRoad.Server
                 foreach (Session m in members)
                     Tell(m, $"{d.displayName}: " + string.Join(", ", rolls.Select(r => $"{r.m.Name} {(r.need ? "need" : "greed")} {r.roll}")) + $". {winner.m.Name} wins it.", ChatKind.Loot);
                 AddItem(winner.m, id, 1);
+                if (d.ultra) TellAll($"{winner.m.Name} has found {AOrAn(d.displayName)}, an ultra rare!", ChatKind.Loot);
                 Log($"greg loot {id} -> {winner.m.Name} ({(winner.need ? "need" : "greed")} {winner.roll})");
             }
         }

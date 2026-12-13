@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 4
   boss: 0
+  ultra: 0
   crafted: 0
   description: A deep hood. Pull it forward and the world narrows to a lit circle.
   damageMin: 0

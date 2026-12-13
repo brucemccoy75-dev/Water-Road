@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 0
   boss: 0
+  ultra: 0
   crafted: 0
   description: A plain book for discovery and research. Its pages fill with what
     you find, in a tongue you read easily. (L opens your Discovery Log.)

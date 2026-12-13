@@ -58,6 +58,11 @@ MonoBehaviour:
     min: 1
     max: 1
     minLevel: 0
+  - itemId: purple_cloth
+    chance: 0.2
+    min: 1
+    max: 1
+    minLevel: 0
   - itemId: purple_robe
     chance: 0.06
     min: 1
@@ -65,6 +70,21 @@ MonoBehaviour:
     minLevel: 0
   - itemId: purple_hood
     chance: 0.07
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: purple_trousers
+    chance: 0.06
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: felt_boots
+    chance: 0.06
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: iron_knife
+    chance: 0.05
     min: 1
     max: 1
     minLevel: 0
@@ -88,5 +108,8 @@ MonoBehaviour:
     min: 1
     max: 1
     minLevel: 0
+  model: 
+  talkForms: 
+  risesFromFloor: 0
   considerText: A purple robe, a hood, and under it a face like anyone's, except
     for the eyes. They glow a dull red, and they do not blink as often as they should.

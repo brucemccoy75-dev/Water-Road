@@ -63,5 +63,23 @@ MonoBehaviour:
     min: 1
     max: 1
     minLevel: 0
+  - itemId: keepers_key
+    chance: 0.15
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: sealed_box
+    chance: 0.25
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: dark_iron
+    chance: 0.6
+    min: 1
+    max: 3
+    minLevel: 0
+  model: 
+  talkForms: 
+  risesFromFloor: 0
   considerText: It stands at the head of the stairs and has not moved since you arrived.
     The red in its eyes is brighter than the others', and steadier.

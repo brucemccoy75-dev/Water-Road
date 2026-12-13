@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 0
   boss: 0
+  ultra: 0
   crafted: 0
   description: Long reeds from the river's edge. Good for cord, mats and thatch.
   damageMin: 0

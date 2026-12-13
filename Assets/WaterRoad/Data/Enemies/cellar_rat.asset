@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7c948d564b8d2c4ab22b6041ae387dc, type: 3}
+  m_Name: cellar_rat
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EnemyDef
+  id: cellar_rat
+  displayName: cellar rat
+  group: rats
+  shape: 1
+  color: {r: 0.2901961, g: 0.27058825, b: 0.2509804, a: 1}
+  size: 1.3
+  healthScale: 0.45
+  damageMin: 1
+  damageMax: 4
+  attackDelay: 1.8
+  damageType: 0
+  armour: 0
+  walkSpeed: 1.8
+  runSpeed: 5.2
+  canParry: 0
+  xpScale: 0.5
+  behaviour: 0
+  disposition: 0
+  rangedRange: 20
+  aggression: 3
+  courage: 4
+  social: 2
+  cunning: 5
+  immuneStun: 0
+  immuneRoot: 0
+  immuneSlow: 0
+  immunePoison: 0
+  immuneBleed: 0
+  immuneInterrupt: 0
+  waterOnly: 0
+  weakTo: 0
+  resistShock: 0
+  resistFire: 0
+  resistPoison: 0
+  resistNanite: 0
+  loot:
+  - itemId: bone
+    chance: 0.2
+    min: 1
+    max: 1
+    minLevel: 0
+  model: rat
+  talkForms: 
+  risesFromFloor: 0
+  considerText: Fat and bold, and not afraid of the dark or of you. They eat well
+    down here. Better not to think about what.

@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 4
   boss: 0
+  ultra: 0
   crafted: 0
   description: Someone, somewhere, made this on purpose.
   damageMin: 8

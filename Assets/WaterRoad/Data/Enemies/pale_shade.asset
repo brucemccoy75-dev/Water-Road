@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7c948d564b8d2c4ab22b6041ae387dc, type: 3}
+  m_Name: pale_shade
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EnemyDef
+  id: pale_shade
+  displayName: pale shade
+  group: shades
+  shape: 3
+  color: {r: 0.72156864, g: 0.78431374, b: 0.8392157, a: 1}
+  size: 1
+  healthScale: 0.8
+  damageMin: 3
+  damageMax: 7
+  attackDelay: 2.4
+  damageType: 4
+  armour: 0
+  walkSpeed: 1.3
+  runSpeed: 4.6
+  canParry: 0
+  xpScale: 1
+  behaviour: 0
+  disposition: 0
+  rangedRange: 20
+  aggression: 4
+  courage: 10
+  social: 0
+  cunning: 3
+  immuneStun: 0
+  immuneRoot: 1
+  immuneSlow: 1
+  immunePoison: 1
+  immuneBleed: 1
+  immuneInterrupt: 0
+  waterOnly: 0
+  weakTo: 1
+  resistShock: 0
+  resistFire: 0
+  resistPoison: 0
+  resistNanite: 40
+  loot:
+  - itemId: hint_book_lab
+    chance: 0.04
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: grey_cloak
+    chance: 0.06
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: long_room_bell
+    chance: 0.01
+    min: 1
+    max: 1
+    minLevel: 0
+  model: shade
+  talkForms: 
+  risesFromFloor: 0
+  considerText: Someone caught halfway between dying and waking. You can see the
+    wall through them. They can see you, and they want to be somewhere.

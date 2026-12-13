@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 1
   itemLevel: 12
   boss: 1
+  ultra: 0
   crafted: 0
   description: A lens Greg kept on a cord and called the stone's eye. Dark now. Sometimes
     it lights for a moment when you're not looking at it.

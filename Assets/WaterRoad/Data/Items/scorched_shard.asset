@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 0
   boss: 0
+  ultra: 0
   crafted: 0
   description: 'A thumb-sized shard, black and glassy, warm. Cut into one face, so
     finely it looks printed: a spiral.'

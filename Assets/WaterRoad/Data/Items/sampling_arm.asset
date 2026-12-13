@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 1
   itemLevel: 12
   boss: 1
+  ultra: 0
   crafted: 0
   description: 'Greg''s weapon: a jointed arm of architect metal prised out of the
     broken stone''s wreck. It still twitches toward living things.'
