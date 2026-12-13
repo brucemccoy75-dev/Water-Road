@@ -128,7 +128,7 @@
 .plate.tgt .plate-name { color: rgb(255, 210, 122); }
 
 /* ---- Floating numbers ---- */
-.float { position: absolute; font-size: 22px; -unity-font-style: bold; text-shadow: 0 2px 2px rgba(0,0,0,0.9); translate: -50% -50%; }
+.float { position: absolute; font-size: 22px; -unity-font-style: bold; text-shadow: 0 2px 3px rgba(0,0,0,0.9); -unity-text-outline-width: 1px; -unity-text-outline-color: rgba(0,0,0,0.85); translate: -50% -50%; }
 
 /* ---- The architect's glitch ---- */
 .glitch { translate: 3px -1px; }

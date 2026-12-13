@@ -61,6 +61,7 @@ namespace WaterRoad
 
         private void OnDestroy()
         {
+            UnhookFloats();
             PlayerActions.Toast -= ShowToast;
             PlayerActions.Died -= OnDied;
             PlayerActions.Flash -= OnDied;

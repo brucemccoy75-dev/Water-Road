@@ -36,6 +36,14 @@ namespace WaterRoad.Combat
         /// <summary>Server: raised on every hit taken. Args: amount, source.</summary>
         public event Action<int, GameObject> OnDamaged;
 
+        /// <summary>Client: a hit or a heal on this body, for floating combat text. Args: who, change (negative = damage), source (may be null).</summary>
+        public static event Action<Vitals, int, NetworkObject> ClientHealthPop;
+
+        /// <summary>Server to clients: one hit or heal, with who did it, so each client can colour the number for itself.
+        /// Regeneration ticks don't send one.</summary>
+        [ObserversRpc]
+        void RpcHealthPop(int change, NetworkObject source) => ClientHealthPop?.Invoke(this, change, source);
+
         float healthCarry, energyCarry;
         float lastCombatTime = -999f;
 
@@ -82,6 +90,7 @@ namespace WaterRoad.Combat
             MarkCombat();
             if (Sitting.Value) Sitting.Value = false;
             OnDamaged?.Invoke(taken, source);
+            if (IsServerInitialized) RpcHealthPop(-taken, source != null ? source.GetComponentInParent<NetworkObject>() : null);
             if (Health.Value <= 0) Die(source);
             return taken;
         }
@@ -92,6 +101,8 @@ namespace WaterRoad.Combat
             if (Dead.Value || amount <= 0) return 0;
             int healed = Mathf.Min(amount, MaxHealth.Value - Health.Value);
             Health.Value += healed;
+            // Full refills (respawn, dev /heal, a leashing NPC resetting) are not healing anyone saw.
+            if (healed > 0 && amount < 99999 && IsServerInitialized) RpcHealthPop(healed, null);
             return healed;
         }
 
