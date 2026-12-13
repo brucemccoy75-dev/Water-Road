@@ -30,7 +30,7 @@ namespace WaterRoad.Server
              "The Reborn wake here when they die, like anyone does at any stone. They come back with their eyes already lit. You can bind to it. They will be standing round you when you wake."),
             ("curio_reborn_stair", "The stairs in the hill",
              "At the back of the town, where the ground rises, plain stone steps go down into the foot of the hill under a low iron lintel. Cold air comes up them, and a sound like a great many people working, very far down.",
-             "Robed workers go down these stairs and come up hours later with nothing in their hands. Whatever the Reborn are building, it is under the hill. The door at the bottom does not open for you. Not yet."),
+             "Robed workers go down these stairs and come up hours later with nothing in their hands. Whatever the Reborn are building, it is under the hill. The iron door at the bottom is not locked. The Reborn do not seem to think it needs to be."),
             ("curio_reborn_cages", "The cages",
              "Iron cages hang from posts behind the hall, each big enough for a person. One door swings open. In the nearest, bones lie in a neat heap, sorted by size.",
              "Between dying and waking at a stone there is a little while when a body is only a body. The Reborn, people say, have learned what to do with it. The skeletons walking this bank came from somewhere."),

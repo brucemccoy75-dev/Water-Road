@@ -59,6 +59,11 @@ namespace WaterRoad.Data
         [Header("Loot")]
         public LootEntry[] loot = Array.Empty<LootEntry>();
 
+        [Header("Dungeon")]
+        public string model;                 // Resources/Dungeon/<model> (an animated body), or "shade", "rat", "reborn_robe"
+        public string talkForms;             // forms in which you can talk to it (E), comma separated, "default" for none
+        public bool risesFromFloor;          // climbs up out of the floor when it spawns (the basement's waves)
+
         [TextArea] public string considerText;
 
         /// <summary>Stands on two legs (collider height, nameplate height).</summary>

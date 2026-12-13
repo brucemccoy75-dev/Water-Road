@@ -131,13 +131,19 @@ namespace WaterRoad.Combat
             }
             nextSwing = Time.time + SwingDelay();
             CombatRules.Swing(this, t);
-            if (IsPlayer) RpcSwung(Gear.Ranged ? 2 : Gear.Parry ? 1 : 0);
+            RpcSwung(Gear.Ranged ? 2 : Gear.Parry ? 1 : 0);
         }
 
         /// <summary>Every client: a player swung (0 bare hands, 1 a weapon, 2 a bow), for the body to show it.</summary>
         [ObserversRpc]
         void RpcSwung(int kind)
         {
+            if (Npc != null)
+            {
+                NpcVisual nv = Npc.GetComponent<NpcVisual>();
+                if (nv != null) nv.Act(kind == 2 ? "shoot" : "swing");
+                return;
+            }
             PersonBody pb = Pc != null ? Pc.Person : null;
             if (pb != null) pb.Act(kind == 2 ? "shoot" : kind == 1 ? "swing" : "punch");
         }

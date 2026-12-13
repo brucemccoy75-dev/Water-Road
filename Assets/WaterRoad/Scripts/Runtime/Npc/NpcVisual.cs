@@ -27,6 +27,12 @@ namespace WaterRoad
         Vector3 lastPos;
         float bob;
         Renderer[] flicker;
+        string builtForm;
+        float plateHeight = -1f;
+        Animation anim;
+        AnimationState aIdle, aWalk, aRun, aSwing, aShoot, aDie, aWake;
+        float actUntil;
+        bool wasDead;
 
         public static void Build(Npc npc)
         {
@@ -121,7 +127,13 @@ namespace WaterRoad
             body.localScale = Vector3.one * s;
             Color c = d != null ? d.color : Color.gray;
             Color dark = Color.Lerp(c, Basalt, 0.45f);
-            switch (d != null ? d.shape : EnemyShape.Humanoid)
+            builtForm = npc.Form.Value ?? "";
+            plateHeight = -1f;
+            flicker = null;
+            anim = null;
+            if (builtForm.Length > 0 && MakeForm(builtForm, c, dark)) { }
+            else if (d != null && !string.IsNullOrEmpty(d.model) && MakeModel(d.model, c, dark)) { }
+            else switch (d != null ? d.shape : EnemyShape.Humanoid)
             {
                 case EnemyShape.Boar:
                     Part(PrimitiveType.Capsule, new Vector3(0, 0.55f, 0), new Vector3(0.7f, 0.6f, 0.75f), c, new Vector3(90, 0, 0));
@@ -223,9 +235,11 @@ namespace WaterRoad
                     break;
             }
 
+            float plateY = plateHeight > 0f ? plateHeight : (d != null && d.UprightShape ? 2.2f : d != null && d.shape == EnemyShape.Warden ? 3.3f : 1.45f) * s;
+            if (plate != null) { plate.transform.localPosition = new Vector3(0, plateY, 0); lastPos = transform.position; return; }
             var pg = new GameObject("Nameplate");
             pg.transform.SetParent(transform, false);
-            pg.transform.localPosition = new Vector3(0, (d != null && d.UprightShape ? 2.2f : d != null && d.shape == EnemyShape.Warden ? 3.3f : 1.45f) * s, 0);
+            pg.transform.localPosition = new Vector3(0, plateY, 0);
             plate = pg.AddComponent<TextMesh>();
             plate.anchor = TextAnchor.MiddleCenter;
             plate.alignment = TextAlignment.Center;
@@ -258,10 +272,12 @@ namespace WaterRoad
         private void LateUpdate()
         {
             if (npc == null || body == null) return;
+            if ((npc.Form.Value ?? "") != builtForm) Reshape();
             Vitals v = npc.Vitals;
             bool dead = v != null && v.Dead.Value;
             float speed = (transform.position - lastPos).magnitude / Mathf.Max(Time.deltaTime, 0.001f);
             lastPos = transform.position;
+            if (anim != null) { Animate(dead, speed); return; }
             if (!dead && speed > 0.3f) bob += Time.deltaTime * Mathf.Clamp(speed * 2.2f, 4f, 16f);
             float y = dead ? 0f : Mathf.Abs(Mathf.Sin(bob)) * 0.06f;
             body.localPosition = new Vector3(0, y, 0);
@@ -270,7 +286,11 @@ namespace WaterRoad
 
             if (flicker != null)
                 foreach (Renderer r in flicker) r.enabled = Random.value > 0.06f;
+            Plate(dead);
+        }
 
+        void Plate(bool dead)
+        {
             if (plate != null)
             {
                 plate.gameObject.SetActive(!dead);
@@ -278,11 +298,242 @@ namespace WaterRoad
                 Con con = me != null ? CombatRules.Consider(me.Level.Value, npc.Level.Value) : Con.White;
                 bool targeted = me != null && Hud.TargetObject == npc.NetworkObject;
                 plate.text = (targeted ? "> " : "") + npc.DisplayName + (targeted ? " <" : "") + $"\n<size=32>level {npc.Level.Value}</size>";
-                plate.color = npc.Def != null && (npc.Def.disposition == Disposition.Hostile || npc.Def.disposition == Disposition.Wary)
+                plate.color = npc.Def != null && !NpcTalk.Talks(npc) && (npc.Def.disposition == Disposition.Hostile || npc.Def.disposition == Disposition.Wary)
                     ? Color.Lerp(DangerRed, CombatRules.ConColor(con), 0.25f) : FogWhite;
                 Camera cam = Camera.main;
                 if (cam != null) plate.transform.rotation = Quaternion.LookRotation(plate.transform.position - cam.transform.position);
             }
+        }
+        // ---- The dungeon: models, forms that change mid-fight, animation ----
+
+        static readonly Color RobePurple = new Color32(0x3B, 0x22, 0x4A, 255);
+        static readonly Color StoneGrey = new Color32(0x6E, 0x6B, 0x66, 255);
+        static readonly Color MossGreen = new Color32(0x3F, 0x5A, 0x2E, 255);
+        static readonly Dictionary<string, GameObject> models = new Dictionary<string, GameObject>();
+        static Material catEyes, shadeMat;
+
+        static Material Emit(Color c, float k)
+        {
+            var m = WaterRoad.World.Look.Make(c, 0.4f, WaterRoad.World.Look.Kind.Architect);
+            m.EnableKeyword("_EMISSION");
+            m.SetColor("_EmissionColor", c * k);
+            return m;
+        }
+
+        static Material EyeGlow() => RedGlow();   // the same ember red as the town's Reborn
+        static Material CatEyes() => catEyes != null ? catEyes : (catEyes = Emit(new Color32(0xC8, 0xE0, 0x5A, 255), 1.6f));
+
+        /// <summary>A pale see-through stuff for the shades (URP Lit, transparent).</summary>
+        static Material ShadeMat()
+        {
+            if (shadeMat != null) return shadeMat;
+            // Built by WorldBuilder.Dungeon so the transparent variant survives shader stripping.
+            shadeMat = Resources.Load<Material>("Dungeon/Shade");
+            if (shadeMat != null) return shadeMat;
+            var m = WaterRoad.World.Look.Make(new Color(0.72f, 0.82f, 0.9f, 0.38f), 0.2f, WaterRoad.World.Look.Kind.Person);
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            m.SetColor("_BaseColor", new Color(0.72f, 0.82f, 0.9f, 0.38f));
+            m.EnableKeyword("_EMISSION");
+            m.SetColor("_EmissionColor", new Color(0.25f, 0.35f, 0.45f));
+            return shadeMat = m;
+        }
+
+        /// <summary>The body changed (Ezra): throw the old one away and build the new one in place.</summary>
+        void Reshape()
+        {
+            if (body != null) Destroy(body.gameObject);
+            Make();
+        }
+
+        bool MakeForm(string form, Color c, Color dark)
+        {
+            body.localScale = Vector3.one;
+            switch (form)
+            {
+                case "cat":
+                {
+                    Color fur = new Color32(0x5E, 0x5C, 0x58, 255), deep = new Color32(0x3A, 0x38, 0x36, 255);
+                    Part(PrimitiveType.Capsule, new Vector3(0, 0.26f, 0), new Vector3(0.2f, 0.22f, 0.24f), fur, new Vector3(90, 0, 0));
+                    Part(PrimitiveType.Sphere, new Vector3(0, 0.42f, 0.24f), new Vector3(0.18f, 0.16f, 0.17f), fur);
+                    Part(PrimitiveType.Cube, new Vector3(0.055f, 0.52f, 0.24f), new Vector3(0.04f, 0.07f, 0.03f), deep, new Vector3(0, 0, -12));
+                    Part(PrimitiveType.Cube, new Vector3(-0.055f, 0.52f, 0.24f), new Vector3(0.04f, 0.07f, 0.03f), deep, new Vector3(0, 0, 12));
+                    Part(PrimitiveType.Sphere, new Vector3(0.04f, 0.44f, 0.32f), new Vector3(0.03f, 0.025f, 0.02f), Color.white, default, CatEyes());
+                    Part(PrimitiveType.Sphere, new Vector3(-0.04f, 0.44f, 0.32f), new Vector3(0.03f, 0.025f, 0.02f), Color.white, default, CatEyes());
+                    Part(PrimitiveType.Cube, new Vector3(0, 0.36f, -0.3f), new Vector3(0.035f, 0.035f, 0.32f), deep, new Vector3(-55, 0, 0));
+                    foreach (float x in new[] { -0.06f, 0.06f })
+                        foreach (float z in new[] { -0.12f, 0.13f })
+                            Part(PrimitiveType.Cube, new Vector3(x, 0.08f, z), new Vector3(0.04f, 0.16f, 0.04f), deep);
+                    plateHeight = 0.85f;
+                    return true;
+                }
+                case "robe":
+                    Robe(RobePurple);
+                    plateHeight = 2.75f;
+                    return true;
+                case "golem":
+                {
+                    Part(PrimitiveType.Cube, new Vector3(0, 1.0f, 0), new Vector3(0.55f, 1.1f, 0.55f), StoneGrey);
+                    Part(PrimitiveType.Cube, new Vector3(-0.35f, 1.0f, 0), new Vector3(0.5f, 1.1f, 0.55f), StoneGrey);
+                    Part(PrimitiveType.Cube, new Vector3(0.35f, 1.0f, 0), new Vector3(0.5f, 1.1f, 0.55f), StoneGrey);
+                    var chest = Part(PrimitiveType.Cube, new Vector3(0, 2.15f, 0.05f), new Vector3(1.7f, 1.25f, 1.05f), StoneGrey, new Vector3(6, 0, 2));
+                    Part(PrimitiveType.Cube, new Vector3(0.2f, 2.65f, -0.2f), new Vector3(0.9f, 0.35f, 0.7f), MossGreen, new Vector3(0, 20, 4));
+                    Part(PrimitiveType.Cube, new Vector3(0, 3.0f, 0.2f), new Vector3(0.62f, 0.5f, 0.55f), Color.Lerp(StoneGrey, Basalt, 0.3f));
+                    Part(PrimitiveType.Cube, new Vector3(0.13f, 3.02f, 0.48f), new Vector3(0.14f, 0.05f, 0.02f), EyeRed, default, EyeGlow());
+                    Part(PrimitiveType.Cube, new Vector3(-0.13f, 3.02f, 0.48f), new Vector3(0.14f, 0.05f, 0.02f), EyeRed, default, EyeGlow());
+                    foreach (float x in new[] { -1.15f, 1.15f })
+                    {
+                        Part(PrimitiveType.Cube, new Vector3(x, 2.3f, 0.05f), new Vector3(0.6f, 0.7f, 0.6f), StoneGrey, new Vector3(0, 0, x * 8));
+                        Part(PrimitiveType.Cube, new Vector3(x * 1.05f, 1.45f, 0.15f), new Vector3(0.5f, 1.0f, 0.5f), StoneGrey, new Vector3(-10, 0, 0));
+                        Part(PrimitiveType.Cube, new Vector3(x * 1.08f, 0.75f, 0.3f), new Vector3(0.75f, 0.6f, 0.7f), Color.Lerp(StoneGrey, Basalt, 0.25f));
+                        Part(PrimitiveType.Cube, new Vector3(x * 0.9f, 2.55f, -0.1f), new Vector3(0.4f, 0.15f, 0.35f), MossGreen);
+                    }
+                    Part(PrimitiveType.Cube, new Vector3(0, 0.25f, 0), new Vector3(1.3f, 0.5f, 0.8f), Color.Lerp(StoneGrey, Basalt, 0.2f));
+                    plateHeight = 3.75f;
+                    return true;
+                }
+                case "woman":
+                {
+                    // Someone small and ordinary, in grey, barefoot on the stone. A person body when the
+                    // people models are here (the same rig as the players), else blocked out.
+                    PersonBody pb = null;
+                    for (int i = 0; i < 16 && pb == null; i++)
+                        if ((PersonBody.Hash("ezra" + i) & 1) == 1) pb = PersonBody.Attach(body, "ezra" + i);
+                    if (pb == null) Humanoid(new Color32(0x9A, 0x96, 0x8E, 255), new Color32(0x4A, 0x40, 0x3A, 255), 0f);
+                    plateHeight = 2.15f;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>A hooded robe standing up with nobody in it: only the two eyes, low in the dark of the hood.</summary>
+        void Robe(Color cloth)
+        {
+            Color deep = Color.Lerp(cloth, Basalt, 0.5f);
+            Part(PrimitiveType.Cylinder, new Vector3(0, 0.35f, 0), new Vector3(0.95f, 0.35f, 0.95f), deep);
+            Part(PrimitiveType.Cylinder, new Vector3(0, 0.95f, 0), new Vector3(0.78f, 0.3f, 0.78f), cloth);
+            Part(PrimitiveType.Cylinder, new Vector3(0, 1.5f, 0), new Vector3(0.62f, 0.28f, 0.6f), cloth);
+            Part(PrimitiveType.Capsule, new Vector3(0, 1.95f, 0), new Vector3(0.74f, 0.35f, 0.55f), deep);
+            Part(PrimitiveType.Sphere, new Vector3(0, 2.28f, -0.02f), new Vector3(0.5f, 0.56f, 0.52f), cloth);
+            Part(PrimitiveType.Sphere, new Vector3(0, 2.24f, 0.12f), new Vector3(0.36f, 0.42f, 0.34f), new Color(0.02f, 0.02f, 0.03f));
+            var l = Part(PrimitiveType.Sphere, new Vector3(0.08f, 2.26f, 0.29f), new Vector3(0.07f, 0.035f, 0.02f), EyeRed, default, EyeGlow());
+            var r = Part(PrimitiveType.Sphere, new Vector3(-0.08f, 2.26f, 0.29f), new Vector3(0.07f, 0.035f, 0.02f), EyeRed, default, EyeGlow());
+            foreach (float x in new[] { -0.42f, 0.42f })
+                Part(PrimitiveType.Cylinder, new Vector3(x, 1.55f, 0.12f), new Vector3(0.2f, 0.42f, 0.2f), cloth, new Vector3(-18, 0, x * 25));
+            var light = new GameObject("Eyes").AddComponent<Light>();
+            light.transform.SetParent(body, false);
+            light.transform.localPosition = new Vector3(0, 2.26f, 0.5f);
+            light.type = LightType.Point; light.range = 4f; light.intensity = 1.2f; light.color = EyeRed;
+            flicker = new[] { l.GetComponent<Renderer>(), r.GetComponent<Renderer>() };
+        }
+
+        /// <summary>A model from Resources/Dungeon (a skeleton with its animations), or one of the
+        /// blocked-out dungeon things ("shade", "rat", "reborn_robe").</summary>
+        bool MakeModel(string model, Color c, Color dark)
+        {
+            switch (model)
+            {
+                case "shade":
+                {
+                    Humanoid(c, dark, 8f);
+                    var parts = new List<Renderer>();
+                    foreach (Renderer r in body.GetComponentsInChildren<Renderer>()) { r.sharedMaterial = ShadeMat(); parts.Add(r); }
+                    flicker = parts.ToArray();
+                    return true;
+                }
+                case "rat":
+                    Part(PrimitiveType.Capsule, new Vector3(0, 0.2f, 0), new Vector3(0.22f, 0.25f, 0.22f), c, new Vector3(90, 0, 0));
+                    Part(PrimitiveType.Sphere, new Vector3(0, 0.22f, 0.3f), new Vector3(0.16f, 0.14f, 0.2f), c);
+                    Part(PrimitiveType.Sphere, new Vector3(0.05f, 0.27f, 0.38f), new Vector3(0.03f, 0.03f, 0.02f), EyeRed, default, EyeGlow());
+                    Part(PrimitiveType.Sphere, new Vector3(-0.05f, 0.27f, 0.38f), new Vector3(0.03f, 0.03f, 0.02f), EyeRed, default, EyeGlow());
+                    Part(PrimitiveType.Cube, new Vector3(0, 0.15f, -0.45f), new Vector3(0.03f, 0.03f, 0.45f), dark, new Vector3(-8, 0, 0));
+                    Legs(0.08f, 0.12f, 0.12f, dark);
+                    plateHeight = 0.8f * body.localScale.y;
+                    return true;
+                case "reborn_robe":
+                    Robe(c);
+                    plateHeight = 2.75f * body.localScale.y;
+                    return true;
+            }
+            if (!models.TryGetValue(model, out GameObject prefab))
+            {
+                prefab = Resources.Load<GameObject>("Dungeon/" + model);
+                models[model] = prefab;
+            }
+            if (prefab == null) return false;
+            GameObject go = Instantiate(prefab, body, false);
+            go.name = model;
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = Quaternion.identity;
+            foreach (Collider col in go.GetComponentsInChildren<Collider>()) Destroy(col);
+            anim = go.GetComponentInChildren<Animation>();
+            if (anim != null)
+            {
+                foreach (AnimationState st in anim)
+                {
+                    string n = st.name;
+                    if (n.EndsWith("Idle_Combat") || (aIdle == null && n.EndsWith("Idle"))) aIdle = st;
+                    else if (n.EndsWith("Walking_D_Skeletons")) aWalk = st;
+                    else if (n.EndsWith("Running_A")) aRun = st;
+                    else if (n.EndsWith("1H_Melee_Attack_Chop") || n.EndsWith("2H_Melee_Attack_Chop")) aSwing = st;
+                    else if (n.EndsWith("Ranged_Shoot") || n.EndsWith("Spellcast_Shoot")) aShoot = st;
+                    else if (n.EndsWith("Death_C_Skeletons")) aDie = st;
+                    else if (n.EndsWith("Skeletons_Awaken_Floor")) aWake = st;
+                }
+                foreach (AnimationState st in new[] { aIdle, aWalk, aRun })
+                    if (st != null) st.wrapMode = WrapMode.Loop;
+                foreach (AnimationState st in new[] { aSwing, aShoot, aWake })
+                    if (st != null) { st.wrapMode = WrapMode.Once; st.layer = 1; }
+                if (aDie != null) { aDie.wrapMode = WrapMode.ClampForever; aDie.layer = 2; }
+                if (aShoot == null) aShoot = aSwing;
+                // Just risen from the floor (the basement's waves): climb up first.
+                if (aWake != null && npc.Form.Value == null && Time.timeSinceLevelLoad > 5f && npc.Def != null && npc.Def.risesFromFloor)
+                {
+                    anim.Play(aWake.name);
+                    actUntil = Time.time + aWake.length;
+                }
+                else if (aIdle != null) anim.Play(aIdle.name);
+            }
+            plateHeight = 2.35f * body.localScale.y;
+            return true;
+        }
+
+        void Animate(bool dead, float speed)
+        {
+            if (dead)
+            {
+                if (!wasDead && aDie != null) anim.CrossFade(aDie.name, 0.1f);
+                wasDead = true;
+                Plate(true);
+                return;
+            }
+            if (wasDead) { wasDead = false; if (aDie != null) anim.Stop(aDie.name); }
+            if (Time.time >= actUntil)
+            {
+                AnimationState loop = speed > 3.2f && aRun != null ? aRun : speed > 0.3f && aWalk != null ? aWalk : aIdle;
+                if (loop != null && !anim.IsPlaying(loop.name)) anim.CrossFade(loop.name, 0.2f);
+            }
+            if (flicker != null)
+                foreach (Renderer r in flicker) r.enabled = Random.value > 0.06f;
+            Plate(false);
+        }
+
+        /// <summary>A swing or a shot from the server (every client): play it once over the walk.</summary>
+        public void Act(string what)
+        {
+            if (anim == null) return;
+            AnimationState st = what == "shoot" ? aShoot : aSwing;
+            if (st == null) return;
+            anim.Stop(st.name);
+            anim.CrossFade(st.name, 0.08f);
+            actUntil = Time.time + st.length * 0.8f;
         }
     }
 }

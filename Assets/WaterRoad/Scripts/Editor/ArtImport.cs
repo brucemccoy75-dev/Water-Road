@@ -14,11 +14,26 @@ namespace WaterRoad.EditorTools
         public const string MaterialDir = "Assets/WaterRoad/Materials/";
         // The third-party nature pack keeps its own materials (WorldBuilder.Nature rebuilds them).
         public const string NatureDir = "Assets/WaterRoad/Art/Nature/";
+        // KayKit's CC0 dungeon kit and skeletons (Kay Lousberg): no materials of their own (WorldBuilder.Dungeon
+        // gives them the dungeon's), readable meshes for colliders, and the skeletons' clips as legacy animation.
+        public const string KayKitDir = "Assets/WaterRoad/Art/KayKit/";
 
-        bool Ours => assetPath.StartsWith(ArtDir) && !assetPath.StartsWith(NatureDir);
+        bool Ours => assetPath.StartsWith(ArtDir) && !assetPath.StartsWith(NatureDir) && !assetPath.StartsWith(KayKitDir);
 
         void OnPreprocessModel()
         {
+            if (assetPath.StartsWith(KayKitDir))
+            {
+                var kk = (ModelImporter)assetImporter;
+                kk.materialImportMode = ModelImporterMaterialImportMode.None;
+                kk.importCameras = false;
+                kk.importLights = false;
+                kk.isReadable = true;
+                bool rigged = assetPath.Contains("/Skeletons/Skeleton_") && System.Array.IndexOf(KayKitBodies, System.IO.Path.GetFileNameWithoutExtension(assetPath)) >= 0;
+                kk.animationType = rigged ? ModelImporterAnimationType.Legacy : ModelImporterAnimationType.None;
+                kk.importAnimation = rigged;
+                return;
+            }
             if (!Ours) return;
             var imp = (ModelImporter)assetImporter;
             imp.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
@@ -28,6 +43,8 @@ namespace WaterRoad.EditorTools
             imp.importLights = false;
             imp.isReadable = false;
         }
+
+        public static readonly string[] KayKitBodies = { "Skeleton_Minion", "Skeleton_Warrior", "Skeleton_Rogue", "Skeleton_Mage" };
 
         void OnPostprocessModel(GameObject root)
         {
@@ -55,7 +72,7 @@ namespace WaterRoad.EditorTools
             foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { ArtDir.TrimEnd('/') }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
-                if (!path.StartsWith(NatureDir)) AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+                if (!path.StartsWith(NatureDir) && !path.StartsWith(KayKitDir)) AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
             }
         }
 

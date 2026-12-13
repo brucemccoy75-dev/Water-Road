@@ -234,7 +234,7 @@ namespace WaterRoad.EditorTools
                         new LootEntry("work_gloves", 0.06f), new LootEntry("boots", 0.06f), new LootEntry("dog_tags", 0.015f) },
                     "plains_stalker" => new[] { new LootEntry("stalker_hide", 0.6f), new LootEntry("bone", 0.5f), new LootEntry("stalker_fang", 0.03f) },
                     "husk" => new[] { new LootEntry("salvage", 0.5f, 1, 2), new LootEntry("welding_mask", 0.04f), new LootEntry("copper_ore", 0.2f) },
-                    _ => e.loot,
+                    _ => DungeonLoot(e.id) ?? e.loot,
                 };
                 RebornLoot(e);
             }

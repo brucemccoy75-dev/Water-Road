@@ -24,6 +24,8 @@ namespace WaterRoad
         public readonly SyncVar<string> DefId = new SyncVar<string>();
         public readonly SyncVar<int> Level = new SyncVar<int>(1);
         public readonly SyncVar<string> NameOverride = new SyncVar<string>();
+        /// <summary>A body other than its def's (Ezra: "cat", "robe", "golem", "woman"); null for the usual one.</summary>
+        public readonly SyncVar<string> Form = new SyncVar<string>();
 
         public const float LeashDistance = 60f;
         public const float LeashSeconds = 8f;
@@ -81,6 +83,8 @@ namespace WaterRoad
             DefId.Value = d.id;
             Level.Value = level;
             NameOverride.Value = nameOverride;
+            Form.Value = null;
+            Brain = null;
             Home = home;
             walkingHome = false;
             Spawner = spawner;
@@ -127,6 +131,7 @@ namespace WaterRoad
             agent.angularSpeed = 540f;
             agent.acceleration = 20f;
             nextWander = Time.time + UnityEngine.Random.Range(2f, 8f);
+            NpcTalk.Attach(this);
         }
 
         public override void OnStopServer()
@@ -141,6 +146,7 @@ namespace WaterRoad
             if (NetworkBootstrap.IsHeadless) return;
             if (!IsServerInitialized && agent != null) agent.enabled = false;
             NpcVisual.Build(this);
+            NpcTalk.Attach(this);
         }
 
         // ---- Hate ----

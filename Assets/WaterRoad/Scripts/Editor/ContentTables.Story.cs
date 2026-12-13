@@ -23,6 +23,7 @@ namespace WaterRoad.EditorTools
                 "A note folded small and sealed. Your name is on the outside. Use it to read it.");
             ItemsPlains();
             ItemsReborn();
+            ItemsDungeon();
         }
 
         static partial void ItemsPlains();
