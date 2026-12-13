@@ -329,11 +329,11 @@ namespace WaterRoad.EditorTools
             }
             // A torch, if the dark has gone on long enough.
             Vector3 torchAt = face - dir * 0.05f + Vector3.up * 2.4f;
-            if (piece != "wall_pillar" && !LightNear(torchAt, f.index == 2 ? 12f : 10f) && R() < 0.7f)
+            if (piece != "wall_pillar" && !LightNear(torchAt, f.index == 2 ? 9f : 8f) && R() < 0.9f)
             {
                 GameObject t = Kit("torch_mounted", props, torchAt, yaw, Vector3.one * 1.1f, dWood);
                 Block("Flame", props, torchAt + Vector3.up * 0.75f - dir * 0.45f, new Vector3(0.16f, 0.26f, 0.16f), dFlame, 0f, PrimitiveType.Sphere);
-                PointLight(lights, torchAt + Vector3.up * 0.8f - dir * 0.9f, new Color(1f, 0.58f, 0.3f), 12f, 6f, true);
+                PointLight(lights, torchAt + Vector3.up * 0.8f - dir * 0.9f, new Color(1f, 0.62f, 0.34f), 15f, 9f, true);
             }
         }
 
@@ -344,7 +344,7 @@ namespace WaterRoad.EditorTools
             if (LightNear(at, 9f) || R() > 0.4f) return;
             Kit("candle_triple", props, at, yaw, Vector3.one, dWood);
             Block("Flame", props, at + Vector3.up * 0.85f, new Vector3(0.07f, 0.12f, 0.07f), dFlame, 0f, PrimitiveType.Sphere);
-            PointLight(lights, at + Vector3.up * 1f - dir * 0.4f, new Color(1f, 0.72f, 0.42f), 8f, 3.5f, true);
+            PointLight(lights, at + Vector3.up * 1f - dir * 0.4f, new Color(1f, 0.72f, 0.42f), 10f, 5f, true);
         }
 
         static void CellContent(DungeonLayout.Floor f, int x, int y, char c, Vector3 cc, Transform props, Transform lights, Transform fr)
@@ -396,7 +396,7 @@ namespace WaterRoad.EditorTools
                     Block("Flame", props, cc + new Vector3(0.6f, 1.85f, 0.2f), new Vector3(0.07f, 0.12f, 0.07f), dFlame, 0f, PrimitiveType.Sphere);
                     for (int i = 0; i < 5; i++)
                         Block("Book", props, cc + new Vector3(R() * 1.6f - 0.9f, 1.05f + i * 0.07f, R() * 0.8f - 0.4f), new Vector3(0.4f, 0.07f, 0.55f), i % 2 == 0 ? dRust : dWood, R() * 40f);
-                    PointLight(lights, cc + new Vector3(0.6f, 2.4f, 0.2f), new Color(1f, 0.72f, 0.42f), 9f, 3.5f, true);
+                    PointLight(lights, cc + new Vector3(0.6f, 2.4f, 0.2f), new Color(1f, 0.72f, 0.42f), 11f, 5f, true);
                     break;
                 }
                 case 'W':
@@ -608,7 +608,7 @@ namespace WaterRoad.EditorTools
                     }
                 }
             Vector3 bottom = b.center + downDir * 1.6f + Vector3.down * depth;
-            PointLight(lights, bottom + Vector3.up * 2f, new Color(1f, 0.58f, 0.3f), 9f, 3f, true);
+            PointLight(lights, bottom + Vector3.up * 2f, new Color(1f, 0.62f, 0.34f), 12f, 6f, true);
             var go = new GameObject("Stairs down_" + f.index);
             go.transform.SetParent(fr, false);
             go.transform.position = bottom;
@@ -634,38 +634,59 @@ namespace WaterRoad.EditorTools
             s.linkedCamp = camp != null; s.campId = camp; s.nameOverride = nameOverride; s.respawnSeconds = respawn;
         }
 
+        /// <summary>A spawner on a given cell (x across, y down the map).</summary>
+        static void DSpawnAt(Transform root, DungeonLayout.Floor f, int cx, int cy, string name, string enemy, int minL, int maxL, int count, float radius,
+            string camp = null, string nameOverride = null, float respawn = 600f)
+        {
+            char c = f.At(cx, cy);
+            if (c == '#' || c == 'L' || c == 'X') { Debug.LogWarning($"[WaterRoad] dungeon {f.id}: {name} at ({cx},{cy}) is in rock"); return; }
+            var go = new GameObject(name);
+            go.transform.SetParent(root, false);
+            go.transform.position = f.CellCenter(cx, cy) + Vector3.up * 0.2f;
+            var s = go.AddComponent<NpcSpawner>();
+            s.enemyId = enemy; s.minLevel = minL; s.maxLevel = maxL; s.count = count; s.radius = radius;
+            s.linkedCamp = camp != null; s.campId = camp; s.nameOverride = nameOverride; s.respawnSeconds = respawn;
+        }
+
+        /// <summary>Who lives where. Bruce 12-13: no crowd control in the game yet, so never more than
+        /// about two on you at once. Every spot holds one or two, spots sit 16 m+ apart (more than the
+        /// 12 m the dead notice you from), the landing rooms are empty, and the dungeon's dead and
+        /// Reborn are not social enough to call the next room (ContentTables.Dungeon: social 2-3).</summary>
         static void Spawns(DungeonLayout.Floor f, Transform fr)
         {
             var root = new GameObject("Spawners").transform;
             root.SetParent(fr, false);
             switch (f.index)
             {
-                case 0:
-                    DSpawner(root, f, '1', "Hall Rats", "cellar_rat", 6, 6, 4, 4f, "d0_rats");
-                    DSpawner(root, f, '2', "Cistern Shades", "pale_shade", 6, 7, 2, 5f);
-                    DSpawner(root, f, '3', "Cellar Dead", "bone_minion", 6, 6, 3, 4f);
-                    DSpawner(root, f, '4', "Ossuary Dead", "bone_minion", 6, 7, 3, 5f, "d0_ossuary");
-                    DSpawner(root, f, '5', "Sleepers", "reborn_surgeon", 7, 7, 2, 4f, "d0_bunks");
-                    DSpawner(root, f, '6', "Stair Guards", "bone_guard", 7, 7, 2, 4f, "d0_stair");
-                    DSpawner(root, f, '6', "Stair Archer", "bone_archer", 7, 7, 1, 4f, "d0_stair");
-                    DSpawner(root, f, '7', "Grate Shade", "pale_shade", 7, 7, 1, 2f, "d0_grate");
-                    DSpawner(root, f, '7', "Grate Rats", "cellar_rat", 6, 6, 3, 3f, "d0_grate");
-                    DSpawner(root, f, '8', "South Hall Dead", "bone_minion", 7, 7, 2, 5f, "d0_south");
-                    DSpawner(root, f, '8', "South Hall Archer", "bone_archer", 7, 7, 1, 5f, "d0_south");
+                case 0:   // the Cellars, 6-7
+                    DSpawnAt(root, f, 15, 3, "Cellar Dead", "bone_minion", 6, 6, 2, 2.5f, "d0_cellar");
+                    DSpawnAt(root, f, 25, 3, "Cistern Shade", "pale_shade", 6, 7, 1, 2f);
+                    DSpawnAt(root, f, 4, 11, "Ossuary Dead", "bone_minion", 6, 7, 2, 2.5f, "d0_ossuary");
+                    DSpawnAt(root, f, 13, 11, "Sleepers", "reborn_surgeon", 7, 7, 2, 2.5f, "d0_bunks");
+                    DSpawnAt(root, f, 22, 11, "Grate Shade", "pale_shade", 7, 7, 1, 1.5f);
+                    DSpawnAt(root, f, 28, 10, "East Rat", "cellar_rat", 6, 6, 1, 1.5f);
+                    DSpawnAt(root, f, 23, 16, "Stair Guard", "bone_guard", 7, 7, 1, 1.5f, "d0_stair");
+                    DSpawnAt(root, f, 23, 16, "Stair Archer", "bone_archer", 7, 7, 1, 2.5f, "d0_stair");
+                    DSpawnAt(root, f, 8, 18, "South Hall Dead", "bone_minion", 7, 7, 1, 1.5f);
+                    DSpawnAt(root, f, 15, 17, "South Hall Rat", "cellar_rat", 6, 6, 1, 1.5f);
                     break;
-                case 1:
-                    DSpawner(root, f, '2', "Readers", "bone_reader", 7, 8, 4, 7f, "d1_stacks");
-                    DSpawner(root, f, 'B', "The Librarian", "librarian", 9, 9, 1, 1.5f, "d1_stacks", "the Librarian", 1200f);
-                    DSpawner(root, f, '3', "Hall Shades", "pale_shade", 8, 8, 2, 5f);
-                    DSpawner(root, f, '4', "Reading Room Mages", "bone_mage", 8, 8, 2, 4f, "d1_reading");
-                    DSpawner(root, f, '4', "Reading Room Guard", "bone_guard", 8, 8, 1, 4f, "d1_reading");
-                    DSpawner(root, f, '5', "West Guards", "bone_guard", 7, 8, 2, 4f, "d1_west");
-                    DSpawner(root, f, '6', "Middle Rats", "cellar_rat", 7, 7, 4, 4f, "d1_rats");
-                    DSpawner(root, f, '7', "Surgeons", "reborn_surgeon", 8, 8, 3, 4f, "d1_lab");
+                case 1:   // the Stacks, 7-8
+                    DSpawnAt(root, f, 24, 3, "Readers", "bone_reader", 7, 8, 2, 2f, "d1_readers");
+                    DSpawnAt(root, f, 12, 10, "Reader", "bone_reader", 7, 8, 1, 1.5f);
+                    DSpawnAt(root, f, 25, 10, "Reader by the Wall", "bone_reader", 7, 8, 1, 1.5f);
+                    DSpawner(root, f, 'B', "The Librarian", "librarian", 9, 9, 1, 1.5f, null, "the Librarian", 1200f);
+                    DSpawnAt(root, f, 6, 12, "Hall Shade", "pale_shade", 8, 8, 1, 1.5f);
+                    DSpawnAt(root, f, 3, 16, "Reading Room", "bone_guard", 7, 8, 1, 1.5f, "d1_reading");
+                    DSpawnAt(root, f, 3, 16, "Reading Room Mage", "bone_mage", 8, 8, 1, 2.5f, "d1_reading");
+                    DSpawnAt(root, f, 16, 16, "Study", "bone_guard", 8, 8, 1, 1.5f, "d1_study");
+                    DSpawnAt(root, f, 16, 16, "Study Mage", "bone_mage", 8, 8, 1, 2.5f, "d1_study");
+                    DSpawnAt(root, f, 20, 13, "Hall Guard", "bone_guard", 7, 8, 1, 1.5f);
+                    DSpawnAt(root, f, 28, 13, "Hall Rat", "cellar_rat", 7, 7, 1, 1.5f);
+                    DSpawner(root, f, '7', "Surgeons", "reborn_surgeon", 8, 8, 2, 2.5f, "d1_lab");
                     break;
-                case 2:
-                    DSpawner(root, f, '1', "Basement Gate", "bone_guard", 8, 8, 2, 3f, "d2_gate");
-                    DSpawner(root, f, '1', "Basement Gate Mage", "bone_mage", 8, 8, 1, 3f, "d2_gate");
+                case 2:   // the Basement gate, 8
+                    DSpawner(root, f, '1', "Basement Gate", "bone_guard", 8, 8, 1, 1.5f, "d2_gate");
+                    DSpawner(root, f, '1', "Basement Gate Mage", "bone_mage", 8, 8, 1, 2.5f, "d2_gate");
                     break;
             }
         }

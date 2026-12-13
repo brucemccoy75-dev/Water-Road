@@ -175,8 +175,11 @@ namespace WaterRoad.Server
                 if (t < st.windupEnds) return true;
                 st.reciting = false;
                 l.Fx.Remove(EffectIds.WindupBeam);
-                RaiseDead(l, st.adds, 2, "bone_reader", l.Level.Value - 1, 5f);
-                DungeonSay(l.transform.position, "The Librarian finishes the line. Under the reading desks, two of the dead put down what they were holding and stand up.", 40f);
+                // At most one reader on you beside him (Bruce 12-13: no hordes, no crowd control yet).
+                if (RaiseDead(l, st.adds, 1, "bone_reader", l.Level.Value - 1, 5f) > 0)
+                    DungeonSay(l.transform.position, "The Librarian finishes the line. Under the reading desks, one of the dead puts down what it was holding and stands up.", 40f);
+                else
+                    DungeonSay(l.transform.position, "The Librarian finishes the line, and frowns: the reader he called is already standing.", 40f);
                 l.Combatant.Attacking.Value = true;
                 return false;
             }
@@ -226,7 +229,7 @@ namespace WaterRoad.Server
                 case Basement.Waves:
                     if (Abandoned(b, here)) return;
                     if (b.adds.Count > 0 || t < b.nextWave) return;
-                    if (b.wave >= 3)
+                    if (b.wave >= BasementWaves)
                     {
                         SpawnCat(b);
                         return;
@@ -284,6 +287,8 @@ namespace WaterRoad.Server
             Log("basement resets");
         }
 
+        const int BasementWaves = 4;
+
         void SpawnWave(EzraState b, List<Session> here)
         {
             DungeonLayout.Floor f = DungeonLayout.Floors[2];
@@ -292,7 +297,9 @@ namespace WaterRoad.Server
                 for (int x = 0; x < f.Width; x++)
                     if (f.At(x, y) == 'W') points.Add(f.CellCenter(x, y));
             if (points.Count == 0) return;
-            int count = 3 + 2 * b.wave;
+            // Bruce 12-13: no crowd control yet, so never a horde. One or two more than there are of
+            // you (2 for a pair or less, at most 4), and the next wave only once this one is down.
+            int count = Mathf.Clamp(here.Count + 1, 2, 4);
             string[] kinds = b.wave == 1 ? new[] { "bone_minion" } : b.wave == 2 ? new[] { "bone_minion", "bone_archer" } : new[] { "bone_minion", "bone_guard", "bone_archer" };
             for (int i = 0; i < count; i++)
             {
@@ -395,8 +402,9 @@ namespace WaterRoad.Server
                     if (t >= b.nextRaise)
                     {
                         b.nextRaise = t + 18f;
-                        RaiseDead(e, b.adds, 2, "bone_minion", 8, 7f);
-                        DungeonSay(e.transform.position, "Ezra lifts one empty sleeve. Two of the dead stand up out of the floor behind her.", 60f);
+                        // Tops up to two risen at a time, never more.
+                        int up = RaiseDead(e, b.adds, 2, "bone_minion", 8, 7f);
+                        if (up > 0) DungeonSay(e.transform.position, up == 1 ? "Ezra lifts one empty sleeve. One of the dead stands up out of the floor behind her." : "Ezra lifts one empty sleeve. Two of the dead stand up out of the floor behind her.", 60f);
                     }
                     return false;
                 case 1:
@@ -579,10 +587,14 @@ namespace WaterRoad.Server
             Log("ezra is caught");
         }
 
-        void RaiseDead(Npc caster, List<Npc> into, int count, string id, int level, float radius)
+        /// <summary>Raises the dead until <paramref name="cap"/> of the caster's risen are up; returns how many rose.</summary>
+        int RaiseDead(Npc caster, List<Npc> into, int cap, string id, int level, float radius)
         {
             EnemyDef def = data.Enemy(id);
-            if (def == null) return;
+            if (def == null) return 0;
+            into.RemoveAll(a => a == null || a.Mind == Npc.State.Dead);
+            int count = cap - into.Count;
+            if (count <= 0) return 0;
             var players = caster.Hate.Keys.Where(c => c != null && c.Alive && c.IsPlayer).ToList();
             for (int i = 0; i < count; i++)
             {
@@ -594,6 +606,7 @@ namespace WaterRoad.Server
                 into.Add(a);
                 if (players.Count > 0) a.AddHate(players[Random.Range(0, players.Count)], 3f, false);
             }
+            return count;
         }
 
         void ClearList(List<Npc> list)
@@ -814,11 +827,11 @@ namespace WaterRoad.Server
                     return true;
                 case "waves":
                     ClearList(basement.adds);
-                    basement.stage = Basement.Waves; basement.wave = 3; basement.nextWave = 0;
+                    basement.stage = Basement.Waves; basement.wave = BasementWaves; basement.nextWave = 0;
                     return true;
                 case "cat":
                     ResetBasement(basement, 0f);
-                    basement.stage = Basement.Waves; basement.wave = 3; basement.nextWave = 0;
+                    basement.stage = Basement.Waves; basement.wave = BasementWaves; basement.nextWave = 0;
                     return true;
                 case "phase":
                 {

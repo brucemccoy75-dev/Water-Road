@@ -15,7 +15,7 @@ namespace WaterRoad.EditorTools
             var e = E(dir, id, name, "skeletons", EnemyShape.Humanoid, color, 1f);
             e.model = model; e.talkForms = null; e.risesFromFloor = false;
             e.immunePoison = true; e.immuneBleed = true; e.resistPoison = 0; e.resistShock = 0; e.resistFire = 0; e.resistNanite = 0;
-            e.disposition = Disposition.Hostile; e.aggression = 7; e.courage = 10; e.social = 6; e.cunning = 2;
+            e.disposition = Disposition.Hostile; e.aggression = 4; e.courage = 10; e.social = 2; e.cunning = 2;   // notice you at 12 m; only a neighbour joins
             e.walkSpeed = 1.5f; e.runSpeed = 4.4f; e.canParry = false; e.xpScale = 1f; e.weakTo = DamageType.Physical;
             return e;
         }
@@ -51,22 +51,22 @@ namespace WaterRoad.EditorTools
             shade.model = "shade"; shade.talkForms = null; shade.risesFromFloor = false;
             shade.healthScale = 0.8f; shade.damageMin = 3; shade.damageMax = 7; shade.attackDelay = 2.4f; shade.armour = 0;
             shade.damageType = DamageType.Nanite; shade.walkSpeed = 1.3f; shade.runSpeed = 4.6f; shade.behaviour = Tactic.Melee;
-            shade.disposition = Disposition.Hostile; shade.aggression = 5; shade.courage = 10; shade.social = 0; shade.cunning = 3;
+            shade.disposition = Disposition.Hostile; shade.aggression = 4; shade.courage = 10; shade.social = 0; shade.cunning = 3;
             shade.immuneRoot = true; shade.immuneSlow = true; shade.immunePoison = true; shade.immuneBleed = true; shade.resistNanite = 40; shade.weakTo = DamageType.Shock;
             shade.considerText = "Someone caught halfway between dying and waking. You can see the wall through them. They can see you, and they want to be somewhere.";
 
             var rat = E(dir, "cellar_rat", "cellar rat", "rats", EnemyShape.Wolf, 0x4A4540, 1.3f);
             rat.model = "rat"; rat.talkForms = null; rat.risesFromFloor = false;
             rat.healthScale = 0.45f; rat.damageMin = 1; rat.damageMax = 4; rat.attackDelay = 1.8f; rat.armour = 0; rat.xpScale = 0.5f;
-            rat.walkSpeed = 1.8f; rat.runSpeed = 5.2f; rat.behaviour = Tactic.Pack; rat.disposition = Disposition.Hostile;
-            rat.aggression = 6; rat.courage = 4; rat.social = 9; rat.cunning = 5;
+            rat.walkSpeed = 1.8f; rat.runSpeed = 5.2f; rat.behaviour = Tactic.Melee; rat.disposition = Disposition.Hostile;
+            rat.aggression = 3; rat.courage = 4; rat.social = 2; rat.cunning = 5;
             rat.considerText = "Fat and bold, and not afraid of the dark or of you. They eat well down here. Better not to think about what.";
 
             var surgeon = E(dir, "reborn_surgeon", "Reborn surgeon", "reborn", EnemyShape.Robed, 0x4A2E5C, 1f);
             surgeon.model = null; surgeon.talkForms = null; surgeon.risesFromFloor = false;
             surgeon.healthScale = 1.1f; surgeon.damageMin = 3; surgeon.damageMax = 7; surgeon.attackDelay = 2.6f; surgeon.armour = 14;
             surgeon.walkSpeed = 2.0f; surgeon.runSpeed = 5.2f; surgeon.behaviour = Tactic.Melee; surgeon.disposition = Disposition.Hostile;
-            surgeon.aggression = 6; surgeon.courage = 7; surgeon.social = 7; surgeon.cunning = 6; surgeon.canParry = true;
+            surgeon.aggression = 4; surgeon.courage = 7; surgeon.social = 3; surgeon.cunning = 6; surgeon.canParry = true;
             surgeon.considerText = "One of the Reborn, sleeves rolled to the elbow, red eyes calm. Somebody who woke on the bank like you did, and found work down here that needs steady hands.";
 
             // The Librarian: a man, Reborn, who keeps the stacks (GameServer.Dungeon.cs). Level 9, a small group.

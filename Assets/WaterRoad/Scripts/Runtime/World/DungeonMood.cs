@@ -20,8 +20,8 @@ namespace WaterRoad.World
         // cut (ambient 0.07, fog 0.048) drew a black screen with a few orange dots in the built client.
         static readonly Color Fog = new Color(0.05f, 0.065f, 0.063f);
         static readonly Color AmbSky = new Color(0.36f, 0.40f, 0.42f), AmbEq = new Color(0.27f, 0.30f, 0.30f), AmbGround = new Color(0.14f, 0.15f, 0.14f);
-        const float FogDensity = 0.034f;
-        static readonly Color AmbientAdd = new Color(0.085f, 0.1f, 0.1f);
+        const float FogDensity = 0.022f;
+        static readonly Color AmbientAdd = new Color(0.2f, 0.2f, 0.19f);   // working light: people get things done down here (Bruce 12-13)
         static readonly int AmbientAddId = Shader.PropertyToID("_WRAmbientAdd");
 
         /// <summary>0 outside, 1 below (smoothed).</summary>
@@ -65,7 +65,7 @@ namespace WaterRoad.World
             var lg = new GameObject("Dungeon Lantern");
             lg.transform.SetParent(transform, false);
             lantern = lg.AddComponent<Light>();
-            lantern.type = LightType.Point; lantern.color = new Color(1f, 0.8f, 0.6f); lantern.range = 11f;
+            lantern.type = LightType.Point; lantern.color = new Color(1f, 0.8f, 0.6f); lantern.range = 14f;
             lantern.intensity = 0f; lantern.shadows = LightShadows.None; lantern.enabled = false;
 
             dripClips = new[] { Drip(1500f, 0.18f), Drip(1150f, 0.22f), Drip(1900f, 0.14f), Drip(900f, 0.25f) };
@@ -130,7 +130,7 @@ namespace WaterRoad.World
 
             drips.transform.position = p + Vector3.up * 4.6f;
             lantern.enabled = true;
-            lantern.intensity = 3.2f * k;
+            lantern.intensity = 4f * k;
             lantern.transform.position = p + Vector3.up * 2.2f;
             float t = Time.time;
             if (below && t >= nextDrip)
