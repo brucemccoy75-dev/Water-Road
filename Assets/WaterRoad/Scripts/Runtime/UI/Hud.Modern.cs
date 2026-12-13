@@ -223,7 +223,8 @@ namespace WaterRoad
                 var cd = E(s, "slot-cd");
                 var cdt = L(s, "slot-cdtext");
                 L(s, "slot-key", (i + 1).ToString());
-                s.RegisterCallback<ClickEvent>(_ => { if (pickingSlot >= 0) pickingSlot = k; else PlayerActions.Local?.CmdUseSlot(k); });
+                s.RegisterCallback<ClickEvent>(_ => { if (ConsumeDragClick()) return; if (pickingSlot >= 0) pickingSlot = k; else PlayerActions.Local?.CmdUseSlot(k); });
+                WireModernSlot(root, bar, s, k);   // tooltip and drag to rearrange (Hud.Hotbar.cs)
                 slots.Add((s, face, nm, cd, cdt));
             }
             readyBox = E(root, "readying glass");
@@ -630,6 +631,7 @@ namespace WaterRoad
                 else { s.cd.style.display = DisplayStyle.None; s.cdText.text = ""; }
             }
 
+            UpdateModernTip();
             if (readyName != null)
             {
                 float frac = Mathf.Clamp01((Time.time - readyStart) / Mathf.Max(0.01f, readyEnd - readyStart));

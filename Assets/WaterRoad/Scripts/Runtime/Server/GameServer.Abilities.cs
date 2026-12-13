@@ -331,6 +331,11 @@ namespace WaterRoad.Server
                     Tell(s, $"You fortify {(n > 1 ? $"yourself and {n - 1} other{(n > 2 ? "s" : "")}" : "yourself")}.", ChatKind.Combat);
                     break;
                 }
+                case "kick":
+                    SpellDamage(s, me, target, d, "Your kick");
+                    if (target.Alive) target.Npc?.AddHate(me, d.hate * level, false);
+                    if (!me.Attacking.Value && target.Alive) me.Engage(target);
+                    break;
                 case "spark":
                     SpellDamage(s, me, target, d, "Spark");
                     if (!me.Attacking.Value && target.Alive) me.Engage(target);
@@ -374,10 +379,11 @@ namespace WaterRoad.Server
             }
         }
 
-        /// <summary>Damage from an ability: base roll scaled by level and INT, through resists, can crit.</summary>
+        /// <summary>Damage from an ability: base roll scaled by level and INT (STR for a physical skill like Kick, WIS for Echoes), through armour or resists, can crit.</summary>
         int SpellDamage(Session s, Combatant me, Combatant target, AbilityDef d, string what, bool echo = false)
         {
-            float dmg = Random.Range(d.damageMin, d.damageMax + 1) * CombatRules.PlayerDamageScale(me.Level, echo ? me.Stats.WIS : me.Stats.INT);
+            int stat = echo ? me.Stats.WIS : d.damageType == DamageType.Physical ? me.Stats.STR : me.Stats.INT;
+            float dmg = Random.Range(d.damageMin, d.damageMax + 1) * CombatRules.PlayerDamageScale(me.Level, stat);
             if (me.Fx.Has(EffectIds.Warcry)) dmg *= 1.3f;
             bool crit = Random.value < CombatRules.CritChance(me);
             if (crit) dmg *= 2f;

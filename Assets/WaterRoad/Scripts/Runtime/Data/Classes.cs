@@ -24,6 +24,7 @@ namespace WaterRoad.Data
             switch (d.id)
             {
                 case "taunt": return 1;
+                case "kick": return 1;
                 case "brace": return 2;
                 case "warcry": return 3;
                 case "quick_wall": return 5;

@@ -28,7 +28,7 @@ $tests = @{
   )
   'm5' = @(
     @('kit', 'erin:river345', 'Kit:stone_age:building',
-      "wait 2; view; say /skills; say /tp 322 486; wait 3; fightwith feral_boar 70 taunt; say /level 3; view; say /skills; say /tp 484 500; wait 2; talk builder; choose job:builder; wait 1; shot $logs\m5-kit-builder.png; choose bye; say /tp 330 490; wait 2; say /spawn feral_boar 3; wait 1; fightwith feral_boar 60 taunt,brace,warcry; say /level 7; say /skills; client; quit"),
+      "wait 2; view; say /skills; say /tp 322 486; wait 3; fightwith feral_boar 70 taunt,kick; say /level 3; view; say /skills; say /tp 484 500; wait 2; talk builder; choose job:builder; wait 1; shot $logs\m5-kit-builder.png; choose bye; say /tp 330 490; wait 2; say /spawn feral_boar 3; wait 1; fightwith feral_boar 60 taunt,brace,warcry; say /level 7; say /skills; client; quit"),
     @('lux', 'fran:river678', 'Lux:modern:electronics',
       "wait 3; view; say /tp 326 490; wait 3; fightwith feral_boar 70 spark,galvanic_snare; say /level 6; view; say /skills; say /tp 640 520; wait 2; say /spawn grey_wolf 3; say /spawn grey_wolf 3; say /spawn grey_wolf 3; wait 2; use lamp_of_clarity; wait 3; say /energy; target grey_wolf; use arc_chain; wait 3; shot $logs\m5-lux-arc.png; fightwith grey_wolf 60 spark,galvanic_snare,arc_chain; client; say /status; quit")
   )
@@ -36,7 +36,7 @@ $tests = @{
     @('cora', 'cora:river515', 'Cora:stone_age',
       "waitintro; say /skills; view; say /tpm 1; wait 1; interact; wait 2; shot $logs\classes-stone.png; choose class:electronics; wait 2; say /skills; say /bag; view; say /level 4; wait 1; say /skills; view; window Expertise; wait 1; shot $logs\classes-skills.png; window Expertise; say /tp 484 500; wait 2; talk builder; wait 1; choose job:builder; wait 1; say /log; quit"),
     @('dex', 'dex:river516', 'Dex:modern',
-      "waitintro; wait 2; say /tpm 1; wait 1; interact; wait 2; choose class:building; wait 2; say /skills; say /level 7; wait 1; say /skills; view; say /tp 322 486; wait 3; fightwith feral_boar 60 taunt,brace,warcry,quick_wall,fortify; say /tp 934 463; wait 2; talk tinkerer; wait 1; choose job:tinkerer; wait 1; say /log; quit")
+      "waitintro; wait 2; say /tpm 1; wait 1; interact; wait 2; choose class:building; wait 2; say /skills; view; hover hot2; wait 1; shot $logs\classes-tooltip.png; hover; hotbar 1 kick; wait 1; view; say /level 7; wait 1; say /skills; view; say /tp 322 486; wait 3; fightwith feral_boar 60 kick,taunt,brace,warcry,quick_wall,fortify; say /tp 934 463; wait 2; talk tinkerer; wait 1; choose job:tinkerer; wait 1; say /log; quit")
   )
   'm6' = @(
     @('ash6', 'gina:river111', 'Hale:stone_age:building',

@@ -146,6 +146,7 @@ namespace WaterRoad
             for (int i = 0; i < 6; i++)
             {
                 Rect r = new Rect(x0 + i * (size + gap), y, size, size);
+                hotbarRects[i] = r;
                 Fill(r, new Color(0.08f, 0.09f, 0.1f, 0.75f));
                 string id = v.hotbar != null && i < v.hotbar.Length ? v.hotbar[i] : "";
                 AbilityDef d = string.IsNullOrEmpty(id) ? null : GameData.Get().Ability(id);
@@ -174,12 +175,8 @@ namespace WaterRoad
                     }
                 }
                 UI.Label(new Rect(r.x + 3, r.y + 1, 20, 14), (i + 1).ToString(), key);
-                if (GUI.Button(S(r), GUIContent.none, GUIStyle.none))
-                {
-                    if (pickingSlot >= 0) pickingSlot = i;
-                    else PlayerActions.Local?.CmdUseSlot(i);
-                }
             }
+            HotbarMouse(me);   // click to use, drag to rearrange, hover for the tooltip (Hud.Hotbar.cs)
         }
 
         void DrawReadying()
