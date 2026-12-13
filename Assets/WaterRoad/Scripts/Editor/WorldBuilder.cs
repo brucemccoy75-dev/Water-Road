@@ -873,8 +873,9 @@ namespace WaterRoad.EditorTools
                 Vector3 p = c + new Vector3(Mathf.Cos(a) * 4.5f, 0, Mathf.Sin(a) * 4.5f);
                 p.y = terrain.SampleHeight(p) + 1.1f;
                 t.position = p;
-                // Face the river: the first thing anyone sees is the water.
-                t.rotation = Quaternion.LookRotation(new Vector3(0, 0, WorldLayout.RiverZ(p.x) - p.z));
+                // Face the Waking Stone and Ruth's fire beside it: the first thing anyone sees is the camp.
+                Vector3 camp = (MonolithSpot(0) + CampFire) * 0.5f;
+                t.rotation = Quaternion.LookRotation(new Vector3(camp.x - p.x, 0, camp.z - p.z));
                 spawns[i] = t;
             }
             return spawns;

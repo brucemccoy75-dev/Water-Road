@@ -18,12 +18,13 @@ namespace WaterRoad.EditorTools
             Person(terrain, root, "elder", "Oru", "Elder", null, c + new Vector3(-2.5f, 0, -3.2f), 30f, Hex(0x7A5A3A), Hex(0x5A4030));
             Person(terrain, root, "dana", "Dana Whitfield", "", null, c + new Vector3(30f, 0, 3f), 250f, Hex(0x5D6673), Hex(0x2B2D33));
 
-            // Strangers from both Eras, waking on the bank around the start.
+            // Strangers from both Eras, waking on the bank around the start: on the water side of it,
+            // clear of the Waking Stone (north-east) and Ruth's fire (north-west).
             string[] names = { "a man in a business suit", "a woman in furs", "a soaked boy", "a hunter with no spear", "a nurse in scrubs" };
             Color[] shirts = { Hex(0x2B2D33), Hex(0x8A6A4A), Hex(0x6E8FA0), Hex(0x6B4A32), Hex(0x6FA3A0) };
             for (int i = 0; i < names.Length; i++)
             {
-                float a = i * 1.3f;
+                float a = 0.4f - i * 0.75f;
                 Vector3 p = StartSpot + new Vector3(Mathf.Cos(a) * (7f + i), 0, Mathf.Sin(a) * (5f + i) + 3f);
                 var t = Person(terrain, root, "waker" + (i + 1), names[i], "Waking", null, p, i * 70f, shirts[i], Hex(0x3A3A3A));
                 t.displayName = char.ToUpper(names[i][0]) + names[i].Substring(1);
