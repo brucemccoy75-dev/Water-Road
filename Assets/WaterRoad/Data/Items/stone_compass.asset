@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 0
   boss: 0
+  ultra: 0
   crafted: 0
   description: 'A compass, of sorts: a smooth stone disc with a needle under something
     that isn''t quite glass. It doesn''t point north. It points where people are.

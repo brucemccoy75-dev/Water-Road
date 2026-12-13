@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 1
   itemLevel: 10
   boss: 1
+  ultra: 0
   crafted: 0
   description: The hood of the empty robe. Inside it is darker than it should be.
   damageMin: 0

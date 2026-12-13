@@ -93,6 +93,56 @@ MonoBehaviour:
     min: 1
     max: 1
     minLevel: 0
+  - itemId: riveted_bracers
+    chance: 0.05
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: chain_hood
+    chance: 0.05
+    min: 1
+    max: 1
+    minLevel: 8
+  - itemId: padded_gloves
+    chance: 0.05
+    min: 1
+    max: 1
+    minLevel: 8
+  - itemId: spiked_club
+    chance: 0.05
+    min: 1
+    max: 1
+    minLevel: 8
+  - itemId: wide_belt
+    chance: 0.04
+    min: 1
+    max: 1
+    minLevel: 8
+  - itemId: scrap_vest
+    chance: 0.04
+    min: 1
+    max: 1
+    minLevel: 9
+  - itemId: plated_trousers
+    chance: 0.04
+    min: 1
+    max: 1
+    minLevel: 9
+  - itemId: steel_toe_boots
+    chance: 0.04
+    min: 1
+    max: 1
+    minLevel: 9
+  - itemId: door_shield
+    chance: 0.04
+    min: 1
+    max: 1
+    minLevel: 9
+  - itemId: nut_ring
+    chance: 0.03
+    min: 1
+    max: 1
+    minLevel: 9
   - itemId: bone_glaive
     chance: 0.03
     min: 1

@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 2
   boss: 0
+  ultra: 0
   crafted: 0
   description: A length of iron, pitted with rust. Iron? Here?
   damageMin: 5

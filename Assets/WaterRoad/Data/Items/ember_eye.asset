@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 1
   itemLevel: 7
   boss: 0
+  ultra: 0
   crafted: 0
   description: A bead of red glass on an iron chain. Wear it and the dark gets thinner
     at the edges, the way it must for them.

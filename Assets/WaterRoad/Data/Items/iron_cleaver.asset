@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 4
   boss: 0
+  ultra: 0
   crafted: 0
   description: A heavy square blade of the Reborn's iron. There is a weld bead down
     the spine that holds nothing together.

@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 1
   boss: 0
+  ultra: 0
   crafted: 1
   description: Boar hide, stitched with reed.
   damageMin: 0

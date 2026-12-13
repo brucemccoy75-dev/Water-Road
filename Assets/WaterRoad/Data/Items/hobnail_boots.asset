@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 7
   boss: 0
+  ultra: 0
   crafted: 0
   description: Boots with iron nails in the soles. Loud on stone.
   damageMin: 0

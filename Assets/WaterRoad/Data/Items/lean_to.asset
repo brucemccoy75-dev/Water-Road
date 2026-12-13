@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 0
   boss: 0
+  ultra: 0
   crafted: 1
   description: Put up a lean-to for 10 minutes. Sitting under it heals and restores
     like a monolith (but nothing stops enemies coming in).

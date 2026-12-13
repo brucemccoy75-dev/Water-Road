@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 8
   boss: 0
+  ultra: 0
   crafted: 0
   description: Iron shin plates on leather straps.
   damageMin: 0

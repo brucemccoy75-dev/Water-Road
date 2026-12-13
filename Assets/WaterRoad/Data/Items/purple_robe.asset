@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 4
   boss: 0
+  ultra: 0
   crafted: 0
   description: Heavy purple cloth, well made, with no seam you can find. It smells
     faintly of hot iron.

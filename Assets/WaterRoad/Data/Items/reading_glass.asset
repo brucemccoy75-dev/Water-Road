@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 1
   itemLevel: 9
   boss: 1
+  ultra: 0
   crafted: 0
   description: The Librarian's lens, on a cord. Through it the damp pages are almost
     dry.

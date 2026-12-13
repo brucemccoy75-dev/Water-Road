@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 0
   boss: 0
+  ultra: 0
   crafted: 0
   description: A rare moss that glows faintly after dark. It only grows in one glade
     in the south woods.

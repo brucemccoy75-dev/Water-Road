@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 0
   boss: 0
+  ultra: 0
   crafted: 0
   description: A Reborn's diary. "The prophet keeps a cat. Nobody has seen the prophet
     and the cat in one room. Brother Aul swears he saw the cat in the basement and

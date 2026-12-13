@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 1
   itemLevel: 10
   boss: 1
+  ultra: 0
   crafted: 0
   description: A long black needle she dropped when she stopped being stone. It is
     not metal and not glass, and it is always the temperature of your hand.

@@ -73,6 +73,21 @@ MonoBehaviour:
     min: 1
     max: 1
     minLevel: 0
+  - itemId: heavy_crossbow
+    chance: 0.05
+    min: 1
+    max: 1
+    minLevel: 9
+  - itemId: chain_hood
+    chance: 0.04
+    min: 1
+    max: 1
+    minLevel: 8
+  - itemId: nut_ring
+    chance: 0.03
+    min: 1
+    max: 1
+    minLevel: 9
   - itemId: dog_tags
     chance: 0.015
     min: 1

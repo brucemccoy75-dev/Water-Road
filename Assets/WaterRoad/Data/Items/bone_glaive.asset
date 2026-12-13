@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 7
   boss: 0
+  ultra: 0
   crafted: 0
   description: A long blade of bone on a pole. Nobody you know made it.
   damageMin: 12

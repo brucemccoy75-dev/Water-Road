@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 1
   itemLevel: 12
   boss: 1
+  ultra: 0
   crafted: 0
   description: A curved panel from the wreck round the broken stone, which Greg wore
     strapped to his chest. Seamless. Warm.

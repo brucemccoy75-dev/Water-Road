@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 1
   boss: 0
+  ultra: 0
   crafted: 0
   description: Plain undyed cloth, folded, your size. There is a pile of them by
     the stone every dawn.

@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 1
   itemLevel: 6
   boss: 0
+  ultra: 0
   crafted: 0
   description: The Den Mother's teeth set in heavy wood. It feels hungry.
   damageMin: 12

@@ -53,6 +53,11 @@ MonoBehaviour:
     min: 1
     max: 1
     minLevel: 0
+  - itemId: dark_iron
+    chance: 0.2
+    min: 1
+    max: 1
+    minLevel: 0
   - itemId: iron_cap
     chance: 0.04
     min: 1
@@ -65,6 +70,26 @@ MonoBehaviour:
     minLevel: 0
   - itemId: hobnail_boots
     chance: 0.05
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: tool_belt
+    chance: 0.05
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: bone_saw
+    chance: 0.05
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: bitter_tea
+    chance: 0.05
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: auls_lancet
+    chance: 0.01
     min: 1
     max: 1
     minLevel: 0

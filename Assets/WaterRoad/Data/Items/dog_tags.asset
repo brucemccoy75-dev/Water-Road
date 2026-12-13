@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 1
   itemLevel: 6
   boss: 0
+  ultra: 0
   crafted: 0
   description: Stamped with a name that is almost yours.
   damageMin: 0

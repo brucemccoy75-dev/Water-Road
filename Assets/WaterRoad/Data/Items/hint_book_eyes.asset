@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 0
   boss: 0
+  ultra: 0
   crafted: 0
   description: A Reborn prayer book, thin. "The gift of night sight is the first
     gift. It glows; do not be ashamed. We are not to look into each other's eyes

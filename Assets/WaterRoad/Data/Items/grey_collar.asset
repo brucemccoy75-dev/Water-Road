@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 1
   itemLevel: 10
   boss: 1
+  ultra: 0
   crafted: 0
   description: A cat's collar, grey felt, with a bell that does not ring. It fits
     you.

@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 1
   itemLevel: 9
   boss: 1
+  ultra: 0
   crafted: 0
   description: Purple once, grey now, padded at the elbows from years of leaning
     on desks. There are pockets inside the pockets.

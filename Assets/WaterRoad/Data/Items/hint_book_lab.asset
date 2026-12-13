@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 0
   boss: 0
+  ultra: 0
   crafted: 0
   description: 'Lab notes. "Between dying and waking there are some seconds when
     a person is nowhere. If you are quick, you can catch them there, and they do

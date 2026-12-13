@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 7
   boss: 0
+  ultra: 0
   crafted: 0
   description: A plain iron cap, dented, with a leather lining that someone has replaced
     more than once.

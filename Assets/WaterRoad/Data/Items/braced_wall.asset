@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 0
   boss: 0
+  ultra: 0
   crafted: 1
   description: A wall section braced with copper. Stands for 45 seconds; enemies
     must go around.

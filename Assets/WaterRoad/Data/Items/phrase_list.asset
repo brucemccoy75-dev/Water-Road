@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 0
   boss: 0
+  ultra: 0
   crafted: 0
   description: 'A sheet of good paper in the Librarian''s small, careful hand, headed
     DOORS. Most lines are crossed out. What is left:

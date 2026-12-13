@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 0
   itemLevel: 8
   boss: 0
+  ultra: 0
   crafted: 0
   description: A flanged iron mace, rusted brown. Still heavy where it counts.
   damageMin: 11

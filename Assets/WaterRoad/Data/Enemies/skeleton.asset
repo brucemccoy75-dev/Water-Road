@@ -73,6 +73,16 @@ MonoBehaviour:
     min: 1
     max: 1
     minLevel: 0
+  - itemId: bone_bow
+    chance: 0.05
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: iron_knife
+    chance: 0.03
+    min: 1
+    max: 1
+    minLevel: 0
   - itemId: rusty_sword
     chance: 0.04
     min: 1

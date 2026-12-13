@@ -21,6 +21,7 @@ MonoBehaviour:
   rare: 1
   itemLevel: 12
   boss: 1
+  ultra: 0
   crafted: 0
   description: Leg plates woven from architect wire. They flex with you, a little
     ahead of you.
