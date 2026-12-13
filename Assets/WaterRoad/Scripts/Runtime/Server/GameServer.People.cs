@@ -200,7 +200,8 @@ namespace WaterRoad.Server
             if (g == null)
             {
                 Monolith m = Monolith.Find(s.Character.BoundMonolith);
-                if (m != null && m.held) Tell(s, $"You wake at {m.displayName}, inside the Chosen's wall. Heads turn.", ChatKind.Story);
+                if (m != null && m.held && m.id == RebornStoneId) Tell(s, $"You wake at {m.displayName}, on warm iron plates. Hoods turn toward you, and under them, a ring of red eyes.", ChatKind.Story);
+                else if (m != null && m.held) Tell(s, $"You wake at {m.displayName}, inside the Chosen's wall. Heads turn.", ChatKind.Story);
                 else if (m != null && m.biome == "plains") Tell(s, "You wake by a cold fire. Nobody is here to say anything.", ChatKind.Story);
                 return;
             }
@@ -228,6 +229,15 @@ namespace WaterRoad.Server
         }
 
         /// <summary>The stone the Chosen hold, where their dead wake (null on a world without it).</summary>
-        public static Monolith ChosenStone => Monolith.All.FirstOrDefault(m => m.held);
+        public static Monolith ChosenStone => Monolith.All.FirstOrDefault(m => m.held && m.id == "broken");
+        public static Monolith RebornStone => Monolith.All.FirstOrDefault(m => m.held && m.id == RebornStoneId);
+
+        /// <summary>The stone a faction holds, where its dead wake (raiders: the broken stone; the Reborn: the Quiet Stone).</summary>
+        public static Monolith HeldStoneOf(string group) => group switch
+        {
+            "raiders" => ChosenStone,
+            "reborn" => RebornStone,
+            _ => null,
+        };
     }
 }

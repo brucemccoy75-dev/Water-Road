@@ -23,6 +23,7 @@ namespace WaterRoad.EditorTools
             exclusions.Add((new Vector2(BrokenSite.x, BrokenSite.z), 34f));
             SettlementExclusions();
             ArtExclusions();
+            RebornExclusions();
         }
 
         static partial void MoreFlatten(ref float h, float x, float z)
@@ -30,6 +31,7 @@ namespace WaterRoad.EditorTools
             for (int i = 0; i < Camps.Length; i++) h = Flatten(h, x, z, CampSpot(i), 10f, 20f, -1f);
             h = Flatten(h, x, z, BrokenSite, 36f, 54f, -1f);
             SettlementFlatten(ref h, x, z);
+            RebornFlatten(ref h, x, z);
         }
 
         static partial void SetPiecesPlains(Terrain terrain)
@@ -142,6 +144,9 @@ namespace WaterRoad.EditorTools
             Glyphs(site, new Vector3(0, 4f, 22f), 1.6f, "the spiral again, huge, over the broken dome, and inside it a single word you can almost read");
             AddWorldMarker(site.gameObject, "broken_site", "the broken site", 30f).discoverable = true;
             // Greg, his stone and his wall are built with the settlements (WorldBuilder.Settlements.cs).
+
+            // ---- Across the river: the Reborn town (WorldBuilder.Reborn.cs) ----
+            BuildRebornTown(terrain);
         }
     }
 }

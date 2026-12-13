@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace WaterRoad.Data
 {
-    public enum EnemyShape { Boar, Wolf, Eel, Humanoid, Stalker, Husk, Warden, Villager }
+    public enum EnemyShape { Boar, Wolf, Eel, Humanoid, Stalker, Husk, Warden, Villager, Robed, Skeleton }
     public enum Tactic { Melee, Ranged, Pack }
     public enum Disposition { Hostile, Wary, Neutral, Friendly, Fearful }
     public enum DamageType { Physical, Shock, Fire, Poison, Nanite }
@@ -60,6 +60,10 @@ namespace WaterRoad.Data
         public LootEntry[] loot = Array.Empty<LootEntry>();
 
         [TextArea] public string considerText;
+
+        /// <summary>Stands on two legs (collider height, nameplate height).</summary>
+        public bool UprightShape => shape == EnemyShape.Humanoid || shape == EnemyShape.Husk || shape == EnemyShape.Villager
+            || shape == EnemyShape.Robed || shape == EnemyShape.Skeleton;
 
         public int Resist(DamageType t) => t switch
         {

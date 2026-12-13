@@ -46,6 +46,11 @@ namespace WaterRoad
         public Vector3 Home;
         public NpcSpawner Spawner;
         public string Camp;
+        /// <summary>Summon Corpse: the Reborn's bound skeleton follows its master, fights beside it (same camp),
+        /// and falls apart when the master dies. Null for everyone else.</summary>
+        public Npc Master, Pet;
+        /// <summary>This one learned Summon Corpse (it was given a pet once), so it raises another when its pet falls.</summary>
+        public bool HadPet { get; private set; }
         /// <summary>A custom brain (the Warden) runs before the normal one; return true to skip it.</summary>
         public Func<Npc, bool> Brain;
         /// <summary>"The grey wolf", but "Greg": a named person takes no article.</summary>
@@ -80,6 +85,9 @@ namespace WaterRoad
             walkingHome = false;
             Spawner = spawner;
             Camp = camp;
+            Master = Pet = null;
+            HadPet = false;
+            nextSummon = 0f;
         }
 
         public override void OnStartNetwork()
@@ -90,7 +98,7 @@ namespace WaterRoad
             {
                 float s = Def.size;
                 cap.radius = 0.45f * s;
-                cap.height = Def.shape == EnemyShape.Humanoid || Def.shape == EnemyShape.Husk || Def.shape == EnemyShape.Villager ? 1.8f * s : 1.1f * s;
+                cap.height = Def.UprightShape ? 1.8f * s : 1.1f * s;
                 cap.center = new Vector3(0, cap.height / 2f, 0);
             }
         }
@@ -102,7 +110,8 @@ namespace WaterRoad
             EnemyDef d = Def;
             Combatant.Gear = new CombatGear
             {
-                WeaponName = d.behaviour == Tactic.Ranged ? "bow" : d.shape == EnemyShape.Humanoid ? "blade" : d.shape == EnemyShape.Husk ? "hands" : "claws",
+                WeaponName = d.behaviour == Tactic.Ranged ? (d.shape == EnemyShape.Robed ? "ember" : "bow") : d.shape == EnemyShape.Humanoid || d.shape == EnemyShape.Robed ? "blade"
+                    : d.shape == EnemyShape.Husk || d.shape == EnemyShape.Skeleton ? "hands" : "claws",
                 Min = d.damageMin, Max = d.damageMax, Delay = d.attackDelay,
                 Range = d.behaviour == Tactic.Ranged ? d.rangedRange + 5f : 2.6f + 0.3f * d.size,
                 Ranged = d.behaviour == Tactic.Ranged, Type = d.damageType,
@@ -265,6 +274,17 @@ namespace WaterRoad
                     return;
                 }
             }
+            if (Master != null)
+            {
+                FollowMaster();
+                return;
+            }
+            if (Pet == null && Spawner != null && Spawner.CanResummon(this) && Time.time >= nextSummon)
+            {
+                // Its bound dead was put down: it calls another up out of the ground.
+                nextSummon = Time.time + 45f;
+                Spawner.Summon(this);
+            }
             if (walkingHome)
             {
                 // Still idle, so they notice you on the way; but they are going somewhere.
@@ -288,6 +308,7 @@ namespace WaterRoad
             EnemyShape.Boar => "snorts",
             EnemyShape.Wolf or EnemyShape.Stalker => "growls",
             EnemyShape.Humanoid => "shouts",
+            EnemyShape.Skeleton => "rattles",
             _ => "hisses",
         };
 
@@ -524,6 +545,32 @@ namespace WaterRoad
             walkingHome = true;
         }
         bool walkingHome;
+        float nextSummon;
+
+        /// <summary>A bound skeleton keeps a step behind its master's shoulder, and goes home with it.</summary>
+        void FollowMaster()
+        {
+            if (Master == null || Master.Mind == State.Dead) return;
+            Home = Master.Home;
+            Vector3 mp = Master.transform.position;
+            Vector3 spot = mp - Master.transform.forward * 1.6f + Master.transform.right * 1.2f;
+            if ((transform.position - spot).sqrMagnitude > 2.5f * 2.5f)
+            {
+                agent.speed = Mathf.Max(Def.walkSpeed, Master.agent != null ? Master.agent.speed : Def.walkSpeed) * 1.15f;
+                if (NavMesh.SamplePosition(spot, out NavMeshHit h, 2f, NavMesh.AllAreas)) agent.SetDestination(h.position);
+            }
+        }
+
+        /// <summary>Server: a fresh pet for this master (Summon Corpse), on the same camp so they share hate.</summary>
+        public void Bind(Npc pet)
+        {
+            if (string.IsNullOrEmpty(Camp)) Camp = "bound:" + GetInstanceID();
+            pet.Camp = Camp;
+            pet.Master = this;
+            pet.Home = Home;
+            Pet = pet;
+            HadPet = true;
+        }
 
         public void ResetCamp(string why)
         {
@@ -559,7 +606,19 @@ namespace WaterRoad
             if (agent.enabled && agent.isOnNavMesh) { agent.isStopped = true; agent.ResetPath(); }
             Combatant killer = killerGo != null ? killerGo.GetComponent<Combatant>() : null;
             Killed?.Invoke(this, killer);
-            if (Spawner != null) Spawner.OnDied(this);
+            if (Spawner != null && Master == null) Spawner.OnDied(this);
+            if (Master != null) { if (Master.Pet == this) Master.Pet = null; Master.nextSummon = Time.time + 45f; Master = null; }
+            if (Pet != null)
+            {
+                Npc pet = Pet;
+                Pet = null;
+                pet.Master = null;
+                if (pet.Mind != State.Dead)
+                {
+                    foreach (Combatant c in hate.Keys) if (c != null) CombatEvents.Tell?.Invoke(c, $"With its master dead, the {pet.DisplayName} falls apart.");
+                    pet.Vitals.Die(null);
+                }
+            }
             Invoke(nameof(Remove), 8f);
         }
 

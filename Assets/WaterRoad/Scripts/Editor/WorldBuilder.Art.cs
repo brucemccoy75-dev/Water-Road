@@ -41,6 +41,12 @@ namespace WaterRoad.EditorTools
             Need("SignalCyan", SignalCyan, 0.4f, 2.2f);
             Need("Plastic", FogWhite, 0.45f);
             Need("Phone", Slate, 0.7f);
+            // The Reborn's iron (Art/Blender/reborn.py).
+            Need("Reborn Iron", Hex(0x3E3B40), 0.45f);
+            Need("Reborn Weld", Hex(0x7A746F), 0.4f);
+            Need("Reborn Rust", Hex(0x6A3F2E), 0.1f);
+            Need("Reborn Purple", Hex(0x4A2A5C), 0.05f);
+            Need("Reborn Ember", Hex(0xE0402A), 0f, 3f);
             // Every palette material onto the stylized shader (opaque ones; glass and water stay as they are).
             foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { $"{Root}/Materials" }))
             {

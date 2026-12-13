@@ -4,7 +4,7 @@
 import bpy, bmesh, math, os, random
 from mathutils import Vector, Matrix
 
-ART = r"C:\Users\bruce\water-road\Assets\WaterRoad\Art"
+ART = os.environ.get("WR_ART", r"C:\Users\bruce\water-road\Assets\WaterRoad\Art")
 
 PALETTE = {
     # name in Unity      hex        roughness  emission
@@ -25,6 +25,12 @@ PALETTE = {
     "Plastic":     ("#DDE3DC", 0.5, 0),   # fog white: lawn chairs, cheap things
     "Phone":       ("#5D6673", 0.3, 0),   # mountain slate: dead screens
     "Metal":       ("#9CA3A8", 0.35, 0),
+    # The Reborn: dark seamless iron, bright weld beads, ember-red light, purple cloth.
+    "Reborn Iron":   ("#3E3B40", 0.45, 0),
+    "Reborn Weld":   ("#7A746F", 0.4, 0),
+    "Reborn Rust":   ("#6A3F2E", 0.8, 0),
+    "Reborn Ember":  ("#E0402A", 0.5, 3),
+    "Reborn Purple": ("#4A2A5C", 0.9, 0),
 }
 
 def _lin(c):

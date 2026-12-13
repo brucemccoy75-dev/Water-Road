@@ -126,6 +126,21 @@ This replaces the start of "Where Are We?" and the Waking Camp's layout. Code: `
 - **"Where Are We?"** now runs: talk to Ruth, touch the stone, collect 3 boar hides, follow the compass to the Ford.
 - Test: `Tools\test-play.ps1 -Test opening`.
 
+## The Reborn bank: the town across the river
+
+The south side of the river past the Ford (levels 3 to 7) belongs to the Reborn. Code: `Editor/WorldBuilder.Reborn.cs` (the town), `Editor/ContentTables.Reborn.cs` (enemies, items, loot), `Server/GameServer.Reborn.cs` (curios, the Stair Keeper's drop). Art: `Art/Blender/reborn.py` exports `Assets/WaterRoad/Art/Reborn.fbx` (16 pieces, about 6,300 triangles; `reborn_render.py` makes `Art/Renders/reborn.png`). Both run headless too: `WR_ART=<dir> python run.py reborn.py reborn_render.py` with the `bpy` module.
+
+- **Where:** across from the Waking Stone is open sea, so the way over is the Ford (x 590). The South Woods trail now runs from the Ford past the Drowned Hollow to the town's great gate (x 770, z 266), then round the outside of the fence to the Moss Lantern Glade.
+- **The town** (x 706 to 834, z 160 to 266, under the southern mountains): a fence of seamless iron plates with spiked tops. One huge plate gate faces the Ford, standing open a body's width, with an ember eye over it; a small back gate opens east. Inside are twelve one-piece iron houses with red slit windows facing an iron-plated square, the longhall, two watch towers, banners, braziers, cages behind the hall, and the architect mast, which they built round.
+- **The Quiet Stone** (`Monolith` id `quiet`, held by the Reborn) stands in the square. Its glyphs are red. You can bind there, and you wake among them. Reborn who die wake there and walk home, the same rule as Greg's Chosen (`NpcSpawner` uses `GameServer.HeldStoneOf(group)`). `ChosenStone` is now found by id `broken`, and `/tpm n` counts only the free stones (`/tpm quiet` goes to a held one).
+- **The stairs in the hill:** at the back of the town the ground rises into a hill, and plain stone steps go down into its foot under a low iron lintel to a shut door (an empty transform "Reborn Stair Door", for the dungeon later). The terrain is carved under the stairs, and the stairs' broad stone banks hide the cut.
+- **Who walks there:** Reborn acolytes (levels 3 to 5), adepts (ranged fire, 4 to 5) and wardens (5 to 6) on the road, at the gates and in the houses and the square. **The Stair Keeper** (level 7, named, about a 2.4x enemy) guards the top step with two wardens. Skeletons (3 to 5) wander the whole bank on their own, thicker toward the town. Looks: purple robes and deep hoods with glowing red eyes, and skeletons with red pinpricks (`NpcVisual`: `EnemyShape.Robed`, `EnemyShape.Skeleton`).
+- **Summon Corpse:** a Reborn of level 4 or higher may have a **bound skeleton** at its heel (`NpcSpawner.petEnemyId`/`petChance`). The pet follows its master, shares its camp (and so its fights), falls apart when the master dies, and is raised again about 45 s after it is put down if the master is at peace.
+- **Loot** (all within budget; `Check Balance`): purple robe and hood, iron bracers, iron ring, iron cleaver, iron staff; rares from the Stair Keeper (Grave hook, Ember eye); bones and the old bone and iron commons from skeletons; and **stamped tin**, the one thing the Reborn write down.
+- **Curios:** the Reborn gate, seamless iron (the fence), the Quiet Stone, the stairs in the hill, the cages.
+- **Mood:** a local post-processing volume over the town makes it darker, colder and a little red.
+- Test: `Tools\test-play.ps1 -Test reborn` (screenshots `reborn-*.png`).
+
 ## Milestone 8: the Plains, the Warden, and the end of the MVP
 
 - **The Plains filled in** (levels 6 to 10): three raider camps with tents, a fire and a palisade (raiders and raider archers, sharing hate per camp), five stalker packs hunting from patches of tall grass, Husks drifting out of the east, eels in the wide river. Copper at the mountains' foot and architect salvage at the far edge were already there.

@@ -22,8 +22,10 @@ namespace WaterRoad.EditorTools
             I("sealed_note", "Sealed note", ItemKind.Quest, EquipSlot.None, 0xDDD2B0,
                 "A note folded small and sealed. Your name is on the outside. Use it to read it.");
             ItemsPlains();
+            ItemsReborn();
         }
 
         static partial void ItemsPlains();
+        static partial void ItemsReborn();
     }
 }

@@ -103,8 +103,10 @@ namespace WaterRoad.World
                 Make("trail_c", "the Charcoal loop", false,
                     V(928f, 478f), V(934f, 508f), V(985f, 555f), V(1050f, 600f), V(1090f, 560f), V(1110f, 500f), B(1120f)),
                 Make("trail_d", "the South Woods", false,
-                    B(FordX), South(FordX, 0f), South(FordX, 26f), V(578f, 350f), V(560f, 292f), V(640f, 250f), V(720f, 205f),
-                    V(800f, 192f), V(885f, 235f), V(950f, 285f), South(BridgeX, 30f), South(BridgeX, 0f), B(BridgeX)),
+                    // Past the Drowned Hollow, the trail runs up to the Reborn town's great gate (x 770, z 266) and on
+                    // round the outside of their fence to the Moss Lantern Glade.
+                    B(FordX), South(FordX, 0f), South(FordX, 26f), V(578f, 350f), V(560f, 292f), V(640f, 250f), V(700f, 290f),
+                    V(770f, 300f), V(842f, 288f), V(885f, 235f), V(950f, 285f), South(BridgeX, 30f), South(BridgeX, 0f), B(BridgeX)),
                 HillTrail(),
             };
             trails = list.ToArray();

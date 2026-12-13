@@ -166,7 +166,7 @@ namespace WaterRoad.EditorTools
         static void SetItemLevels()
         {
             foreach (ItemDef i in items)
-                if (i.Equippable && ItemLevels.TryGetValue(i.id, out int lv)) i.itemLevel = lv;
+                if (i.Equippable && (ItemLevels.TryGetValue(i.id, out int lv) || RebornItemLevels.TryGetValue(i.id, out lv))) i.itemLevel = lv;
         }
 
         static readonly List<RecipeDef> recipes = new List<RecipeDef>();
@@ -236,6 +236,7 @@ namespace WaterRoad.EditorTools
                     "husk" => new[] { new LootEntry("salvage", 0.5f, 1, 2), new LootEntry("welding_mask", 0.04f), new LootEntry("copper_ore", 0.2f) },
                     _ => e.loot,
                 };
+                RebornLoot(e);
             }
         }
     }
