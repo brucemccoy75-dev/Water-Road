@@ -78,7 +78,12 @@ namespace WaterRoad.Server
         }
 
         static string Count(ItemDef d, int n) => n == 1 ? (d.Stackable ? "1 " + d.displayName.ToLower() : AOrAn(d.displayName)) : $"{n} {d.displayName.ToLower()}";
-        static string AOrAn(string name) => ("aeiouAEIOU".IndexOf(name[0]) >= 0 ? "an " : "a ") + name.ToLower();
+        static string AOrAn(string name)
+        {
+            // Named things keep their name: "The Splinter", "Greg's Tally", not "a the splinter".
+            if (name.StartsWith("The ") || name.Contains("'s ")) return name;
+            return ("aeiouAEIOU".IndexOf(name[0]) >= 0 ? "an " : "a ") + name.ToLower();
+        }
 
         /// <summary>Take items out of the bag (smallest stacks first). False, and nothing taken, if there are not enough.</summary>
         public bool RemoveItem(Session s, string item, int count)

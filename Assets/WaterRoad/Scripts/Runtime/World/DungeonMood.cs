@@ -25,7 +25,7 @@ namespace WaterRoad.World
         static readonly Color AmbientAdd = new Color(0.27f, 0.27f, 0.255f);   // working light: people get things done down here (Bruce 12-13)
         static readonly int AmbientAddId = Shader.PropertyToID("_WRAmbientAdd");
         // Bitter tea's night sight (the Reborn's first gift): a dim, faintly red light on everything, anywhere.
-        static readonly Color NightAdd = new Color(0.17f, 0.13f, 0.12f);
+        static readonly Color NightAdd = new Color(0.34f, 0.25f, 0.23f);
         float night;
 
         /// <summary>0 outside, 1 below (smoothed).</summary>
