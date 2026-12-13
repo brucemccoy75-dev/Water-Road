@@ -56,7 +56,7 @@ Shader "WaterRoad/Grass"
             float2 away = origin.xz - _WR_Pusher.xz;
             float dl = length(away);
             float k = (1 - smoothstep(_WR_Pusher.w * 0.4, _WR_Pusher.w, dl)) * step(abs(origin.y - _WR_Pusher.y), 2);
-            push += (away / max(dl, 0.01)) * k * 0.45 * bend;
+            push += (away / max(dl, 0.01)) * k * 0.45 * bend * step(0.001, _WindStrength);   // props (no wind) stay put
         }
         w.xz += push;
         w.y -= dot(push, push) * 0.35 * h;   // bending shortens the blade a little
