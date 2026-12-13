@@ -456,7 +456,7 @@ namespace WaterRoad.EditorTools
                 Proto("Stone", PebbleMesh(1, 0f, 0.1f, 0.16f, 67), PropMat("Stone"), 0.7f, 1.8f),
                 Proto("Twigs", TwigMesh(71), PropMat("Twigs"), 0.8f, 1.3f),
                 // Short green turf for the Plains openings: ankle-high, keeps its own green (little gold drift).
-                Proto("Turf", ClumpMesh(11, 0.2f, 0.05f, 0.22f, 73, Color.white), TurfMat(), 0.8f, 1.3f),
+                Proto("Turf", ClumpMesh(12, 0.26f, 0.05f, 0.22f, 73, Color.white), TurfMat(), 0.8f, 1.3f),
             };
             td.detailPrototypes = protos.ToArray();
             td.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);
@@ -542,10 +542,11 @@ namespace WaterRoad.EditorTools
                     float plains = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.85f, 1f, Wilds.Openness(x, z)));
                     float driftPlains = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.36f, 0.56f, Mathf.PerlinNoise(x * 0.02f + 50f, z * 0.02f + 20f)));
                     float opening = PlainsOpening(x, z);
-                    drift = Mathf.Lerp(drift, driftPlains, plains) * (1f - opening);
+                    float margin = PlainsOpening(x + 6f, z) + PlainsOpening(x - 6f, z) + PlainsOpening(x, z + 6f) + PlainsOpening(x, z - 6f);
+                    drift = Mathf.Lerp(drift, driftPlains, plains) * (1f - opening) * (1f - Mathf.Clamp01(margin * 0.25f) * 0.6f);
                     float tall = hillView ? 0f : drift * grassy * allow * sun * 2.2f;
                     shortG *= (1f - drift * 0.6f) * (1f - opening);
-                    float turf = opening * allow * sun * 7f;
+                    float turf = opening * allow * sun * 9f;
                     // The grass line: lush on the forest floor, tall gold where the ground is grassy.
                     shortG *= 1f + fringe * 0.7f;
                     lush *= 1f + fringe * 0.7f;
@@ -580,14 +581,14 @@ namespace WaterRoad.EditorTools
             Debug.Log($"[WaterRoad] ground cover: {planted:N0} grass clumps, flowers, reeds and moss tufts in {count} layers");
         }
 
-        /// <summary>Openings of short green turf out on the Plains (0..1), 30 to 60 m across: the grass
+        /// <summary>Openings of short green turf out on the Plains (0..1), 40 to 90 m across, about 40% of the Plains: the grass
         /// there is short and lush, the ground under it greener (sage), and flowers gather.</summary>
         static float PlainsOpening(float x, float z)
         {
             float plains = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.85f, 1f, Wilds.Openness(x, z)));
             if (plains <= 0f) return 0f;
-            float n = Mathf.PerlinNoise(x * 0.022f + 140f, z * 0.022f + 60f) * 0.8f + Mathf.PerlinNoise(x * 0.09f + 7f, z * 0.09f + 3f) * 0.2f;
-            return plains * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.47f, 0.57f, n));
+            float n = Mathf.PerlinNoise(x * 0.015f + 140f, z * 0.015f + 60f) * 0.82f + Mathf.PerlinNoise(x * 0.07f + 7f, z * 0.07f + 3f) * 0.18f;
+            return plains * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.43f, 0.51f, n));
         }
 
         static bool GroundExcluded(float x, float z)
@@ -890,7 +891,7 @@ namespace WaterRoad.EditorTools
         /// <summary>The Plains openings' turf: green root to fresh tip, only a touch of the gold drift.</summary>
         static Material TurfMat()
         {
-            Material m = GrassMat("Turf", 0x3E5A26, 0x8DB04E, 0xA9A55A, 0.1f, 0.2f);
+            Material m = GrassMat("Turf", 0x3E5C24, 0x9CC055, 0xA9A55A, 0.08f, 0.2f);
             m.SetFloat("_UseMacro", 0.25f);
             EditorUtility.SetDirty(m);
             return m;
