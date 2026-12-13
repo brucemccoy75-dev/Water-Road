@@ -68,6 +68,14 @@ namespace WaterRoad.Tests
         }
 
         [Test]
+        public void RebirthSicknessLastsLevelPlusTenSeconds()
+        {
+            Assert.AreEqual(11f, Rules.RebirthSeconds(1), 0.001f);
+            Assert.AreEqual(20f, Rules.RebirthSeconds(10), 0.001f);
+            Assert.AreEqual(60f, Rules.RebirthSeconds(50), 0.001f);
+        }
+
+        [Test]
         public void LevelsOneToTenKeepTheirXp()
         {
             for (int L = 1; L <= 10; L++) Assert.AreEqual(10f * L, Balance.KillXpBase(L), 0.001f);

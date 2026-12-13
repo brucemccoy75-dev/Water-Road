@@ -55,7 +55,7 @@ outcomes (damage, XP, loot, death rolls) will be server-side, per the design doc
 - **Monoliths**: E to bind (one bind point; binding again moves it). 30 m safe zone with fast regeneration.
 - **Health and energy** (Grit or Charge by expertise), slow regen in combat, faster out of it, x3 while sitting (X).
 - **Death**: the screen fades white, you wake by your bound monolith (or the riverbank if unbound) with nothing lost,
-  and **Rebirth Sickness** takes 20% off every stat for 3 minutes (40% after a second death inside that window).
+  and **Rebirth Sickness** takes 20% off every stat for level + 10 seconds (11 s at level 1, 60 s at 50) (40% after a second death inside that window).
   Hard landings hurt. Deaths are recorded in the save file (zone, time, flash rolled) for the clue flash rules.
 - **Chat**: Enter. `/help`, `/who`, `/where`, `/status`, `/sit`. A server started with `-dev` (or the editor)
   also takes test commands: `/hurt n`, `/die`, `/heal`, `/tp x z`, `/tpm n` (to monolith n).

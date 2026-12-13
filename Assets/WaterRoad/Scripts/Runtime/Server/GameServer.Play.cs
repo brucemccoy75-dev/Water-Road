@@ -15,7 +15,6 @@ namespace WaterRoad.Server
     /// </summary>
     public sealed partial class GameServer
     {
-        public const float RebirthSeconds = 180f;
         public const float RespawnDelay = 1.6f;   // the white fade on the client covers this
 
         // ---- Spawn / logout hooks ----
@@ -137,7 +136,7 @@ namespace WaterRoad.Server
             (string flashTitle, string flashText) = RollFlash(s, zone);
             db.RecordDeath(s.Character.Id, zone, flashText != null);
 
-            // Rebirth Sickness: -20% to all stats for 3 minutes, -40% if already sick.
+            // Rebirth Sickness: -20% to all stats for level + 10 seconds, -40% if already sick.
             float sick = s.Effects.Has(EffectIds.Rebirth) ? 0.4f : 0.2f;
             Log($"{s.Name} died in {zone} to {cause}; flash: {(flashTitle ?? "none")}; sickness {sick:P0}");
             s.Actions.TargetDied(s.Conn, flashTitle ?? "", flashText ?? "");
@@ -151,7 +150,7 @@ namespace WaterRoad.Server
             if (s.Player == null) yield break;
             // Combat effects go; rations and the sickness stay.
             s.Effects.ClearAll(e => e.Id == EffectIds.Rebirth || e.Id.StartsWith("ration_"));
-            s.Effects.Add(EffectIds.Rebirth, sickness, RebirthSeconds);
+            s.Effects.Add(EffectIds.Rebirth, sickness, WaterRoad.Data.Rules.RebirthSeconds(s.Character.Level));
             s.Pc.Recompute(true);
             s.Vitals.Revive(1f);
             Vector3 p = RespawnPoint(s);

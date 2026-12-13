@@ -37,6 +37,9 @@ namespace WaterRoad.Data
         public const int MaxLevel = 10;
         /// <summary>XP from this level to the next: 100 x level squared (design doc).</summary>
         public static int XpToNext(int level) => 100 * level * level;
+
+        /// <summary>Rebirth Sickness lasts level + 10 seconds: 11 s at level 1, 60 s at 50.</summary>
+        public static float RebirthSeconds(int level) => Mathf.Max(1, level) + 10f;
         /// <summary>Expertise points a character of this level has earned (1 per level after 1).</summary>
         public static int ExpertisePoints(int level) => Mathf.Max(0, level - 1);
         /// <summary>Stat points a character of this level has earned (+1 stat per level after 1).</summary>
