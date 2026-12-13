@@ -53,7 +53,12 @@ namespace WaterRoad.EditorTools
             RenderSettings.fog = false;
             var rt = new RenderTexture(w, h, 24);
             cam.targetTexture = rt;
+            // Compile shaders before drawing: after a shader was reimported in the same build, async
+            // compilation drew the trees as placeholders and the map came out with red canopies.
+            bool asyncShaders = ShaderUtil.allowAsyncCompilation;
+            ShaderUtil.allowAsyncCompilation = false;
             cam.Render();
+            ShaderUtil.allowAsyncCompilation = asyncShaders;
             RenderTexture.active = rt;
             var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
             tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
