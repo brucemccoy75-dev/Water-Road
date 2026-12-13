@@ -132,7 +132,9 @@ Shader "WaterRoad/Grass"
                 #endif
                 half3 color = SampleSH(n) * albedo * ao;
                 Light sun = GetMainLight(TransformWorldToShadowCoord(v.world), v.world, half4(1, 1, 1, 1));
-                half3 lit = sun.color * (sun.shadowAttenuation * sun.distanceAttenuation);
+                // Shadow only: the main light's distanceAttenuation is unity_LightData.z, a per-draw value
+                // that instanced terrain details never get (it reads 0), so it blacked out every blade.
+                half3 lit = sun.color * sun.shadowAttenuation;
                 half ndl = saturate(dot(n, sun.direction) * 0.7 + 0.3);   // wrapped, blades are thin
                 color += albedo * lit * ndl;
                 // Back-light: tips glow when you look toward the sun through them.
