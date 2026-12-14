@@ -16,15 +16,15 @@ namespace WaterRoad
     /// </summary>
     public sealed partial class Hud
     {
-        const string HelpLine = "Tab target  Q attack  1-6 hotbar  E use  X sit  I gear  C stats  K skills  L log  O interface  Enter chat  F11 full screen";
+        const string HelpLine = "Tab target  Q attack  1-6 hotbar  E use  X sit  I gear  C stats  K skills  O options  L log  Enter chat  F11 full screen";
 
         public enum Window { Character, Bag, Expertise, Log, Craft, Dialog, Options }
         static readonly List<Window> open = new List<Window>();
         static Hud instance;
 
         // The character sheet (12-14) is one window (Window.Bag) with tabs: Gear, Stats, Skills.
-        // Character (C) and Expertise (K) are its Stats and Skills tabs; I opens it on Gear.
-        static SheetTab? SheetTabOf(Window w) => w == Window.Character ? SheetTab.Stats : w == Window.Expertise ? SheetTab.Skills : (SheetTab?)null;
+        // Character (C), Expertise (K) and Options (O) are its Stats, Skills and Options tabs; I opens it on Gear.
+        static SheetTab? SheetTabOf(Window w) => w == Window.Character ? SheetTab.Stats : w == Window.Expertise ? SheetTab.Skills : w == Window.Options ? SheetTab.Options : (SheetTab?)null;
 
         public static bool IsOpen(Window w) => SheetTabOf(w) is SheetTab t ? open.Contains(Window.Bag) && sheetTab == t : open.Contains(w);
         public static void Toggle(Window w)
@@ -151,7 +151,6 @@ namespace WaterRoad
         void DrawGame(PlayerCharacter me)
         {
             if (!Modern) DrawTarget(me);
-            if (IsOpen(Window.Options)) DrawOptions();
             DrawMore(me);
         }
 
@@ -197,7 +196,7 @@ namespace WaterRoad
                     for (int i = Mathf.Max(0, chat.Count - n); i < chat.Count; i++) Debug.Log($"[WaterRoad] bot: chat {chat[i].kind} {chat[i].text}");
                     return Pause(0.2f);
                 }
-                case "sheet":   // sheet <Gear|Stats|Skills> [Skills|Abilities|Special|Actions]: open the character sheet there
+                case "sheet":   // sheet <Gear|Stats|Skills|Options> [Skills|Abilities|Special|Actions]: open the character sheet there
                     Show(Window.Bag);
                     if (p.Length > 1 && System.Enum.TryParse(p[1], true, out SheetTab st)) sheetTab = st;
                     if (p.Length > 2 && System.Enum.TryParse(p[2], true, out SkillTab kt)) skillTab = kt;

@@ -7,13 +7,13 @@ using WaterRoad.Data;
 namespace WaterRoad
 {
     /// <summary>The character sheet's tabs.</summary>
-    public enum SheetTab { Gear, Stats, Skills }
+    public enum SheetTab { Gear, Stats, Skills, Options }
 
     /// <summary>The Skills tab's own tabs.</summary>
     public enum SkillTab { Skills, Abilities, Special, Actions }
 
     /// <summary>
-    /// The character sheet (12-14): one window with three tabs. Gear (I) is the paper doll and bag
+    /// The character sheet (12-14): one window with four tabs; Options (O) is the old Interface window (Hud.Layout.cs). Gear (I) is the paper doll and bag
     /// (Hud.Bag.cs), Stats (C) the old character window, Skills (K) everything the character can do,
     /// in four tabs:
     ///   Skills    what you know how to do outside a fight: gathering, making things.
@@ -58,9 +58,9 @@ namespace WaterRoad
         void SheetHeader(PlayerCharacter me, Rect r, GUIStyle title)
         {
             PlayerView v = PlayerView.Current;
-            string[] names = { "Gear", "Stats", "Skills" };
-            string[] keys = { "I", "C", "K" };
-            const float tw = 92f, gap = 4f;
+            string[] names = { "Gear", "Stats", "Skills", "Options" };
+            string[] keys = { "I", "C", "K", "O" };
+            const float tw = 96f, gap = 4f;
             float tabsX = r.xMax - 92f - names.Length * (tw + gap);
             string extra = sheetTab == SheetTab.Gear ? $"   bag {v.bag.Count}/24" : "";
             UI.Label(new Rect(r.x + 12, r.y + 3, Mathf.Max(60f, tabsX - r.x - 16), 28),
@@ -91,6 +91,7 @@ namespace WaterRoad
         {
             Rect body = new Rect(r.x + 12, r.y + 36, r.width - 24, r.height - 46);
             if (sheetTab == SheetTab.Stats) DrawStatsTab(me, body);
+            else if (sheetTab == SheetTab.Options) DrawOptionsTab(body);
             else DrawSkillsTab(me, body);
         }
 

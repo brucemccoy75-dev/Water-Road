@@ -125,11 +125,11 @@ namespace WaterRoad
             return n;
         }
 
-        void DrawOptions()
+        /// <summary>The character sheet's Options tab (O): sizes, opacity, chat box, floating text.</summary>
+        void DrawOptionsTab(Rect r)
         {
-            Rect r = Win(Window.Options, new Rect(SW / 2f - 210, 90, 420, 560));
-            UL.BeginArea(r, UI.skin.box);
-            UL.Label("<b><color=#FFD27A>Interface</color></b>   <size=13>drag a window by its top edge, resize from its corner</size>");
+            UL.BeginArea(r);
+            UL.Label("<size=13>Drag a window by its top edge, resize it from its corner.</size>");
             UL.Space(4);
             optionsScroll = UL.BeginScrollView(optionsScroll);
             float a = hudScale, b = hudAlpha, c = winScale, d = winAlpha, f = chatW, g = chatH;
@@ -145,8 +145,8 @@ namespace WaterRoad
             UL.EndScrollView();
             UL.Space(4);
             UL.BeginHorizontal();
-            if (UL.Button("Reset everything")) ResetLayout();
-            if (UL.Button("Close (O)")) Close(Window.Options);
+            if (UL.Button("Reset everything", UL.Width(180))) ResetLayout();
+            UL.FlexibleSpace();
             UL.EndHorizontal();
             UL.EndArea();
         }
