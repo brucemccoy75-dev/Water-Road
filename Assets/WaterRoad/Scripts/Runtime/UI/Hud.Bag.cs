@@ -69,7 +69,12 @@ namespace WaterRoad
             small.normal.textColor = Muted;
             ItemDef wpn = gd.Item(v.equipped.FirstOrDefault(x => x.slot == "eq:MainHand").item);
             int armour = v.equipped.Sum(x => gd.Item(x.item) != null ? gd.Item(x.item).armour : 0);
-            UI.Label(new Rect(fig.x, fig.yMax - 36, fig.width, 34), $"Armour {armour}\n{(wpn != null ? $"{wpn.Dps:0.0} dps" : "bare hands")}", small);
+            // Between the figure's feet and the row of sockets below, on a dark band so the legs don't cover it.
+            Rect cap = new Rect(fig.x, fig.yMax - 46, fig.width, 44);
+            Fill(new Rect(cap.x + cap.width * 0.15f, cap.y + 4, cap.width * 0.7f, cap.height - 4), new Color(0.05f, 0.04f, 0.04f, 0.85f));
+            small.alignment = TextAnchor.MiddleCenter;
+            small.normal.textColor = BagSand;
+            UI.Label(new Rect(cap.x, cap.y + 4, cap.width, cap.height - 4), $"Armour {armour}\n{(wpn != null ? $"{wpn.Dps:0.0} dps" : "bare hands")}", small);
 
             // ---- The bag: 4 by 6 ----
             const int cols = 4, rows = 6;

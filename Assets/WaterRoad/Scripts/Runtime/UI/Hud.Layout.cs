@@ -94,7 +94,10 @@ namespace WaterRoad
             winRects[w] = r;
 
             Covers(r);
-            Fill(r, PanelColor);
+            // The character sheet is always solid, so nothing in the world (prompts, nameplates) shows through it.
+            Color pc = PanelColor;
+            if (w == Window.Bag) pc.a = 1f;
+            Fill(r, pc);
             if (e.type == EventType.Repaint)
             {
                 Color g = new Color(1f, 0.82f, 0.48f, grip.Contains(MouseP) || sizing == w ? 0.95f : 0.45f);

@@ -216,7 +216,8 @@ namespace WaterRoad
             for (int i = 0; i < floatShow.Length; i++)
             {
                 Color old = GUI.contentColor;
-                GUI.contentColor = FloatColors[i];   // each line in its own colour
+                // Each line in its own colour; the red one lifted towards pink so it reads on the dark window.
+                GUI.contentColor = i == (int)FloatKind.Taken ? Color.Lerp(FloatColors[i], Color.white, 0.45f) : FloatColors[i];
                 bool b = UL.Toggle(floatShow[i], " " + FloatKindNames[i]);
                 GUI.contentColor = old;
                 if (b != floatShow[i]) { floatShow[i] = b; toggled = true; }
