@@ -235,6 +235,10 @@ namespace WaterRoad
                     if (p.Length > 1 && System.Enum.TryParse(p[1], true, out Window w)) Show(w);
                     e = Pause(0.4f);
                     return;
+                case "close":   // close Log: shut a window (the log opens itself for an unread note)
+                    if (p.Length > 1 && System.Enum.TryParse(p[1], true, out Window cw)) Close(cw);
+                    e = Pause(0.2f);
+                    return;
             }
             BotItemsHook(cmd, p, ref e);
         }

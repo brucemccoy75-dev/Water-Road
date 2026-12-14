@@ -250,7 +250,7 @@ namespace WaterRoad
             while (Time.time < until && c != null && !c.Vitals.Dead.Value && !me.Vitals.Dead.Value)
             {
                 float d = Vector3.Distance(c.transform.position, me.transform.position);
-                motor.BotGoal = d > 2.2f && readyName == null ? c.transform.position : (Vector3?)null;
+                motor.BotGoal = d > 2.2f && readyName == null ? BotStepToward(me.transform.position, c.transform.position) : (Vector3?)null;
                 if (!LocalCombatant.Attacking.Value && Random.value < 0.05f) PlayerActions.Local.CmdAutoAttack(true);
                 BotFightTick(c);
                 yield return null;
@@ -259,6 +259,32 @@ namespace WaterRoad
             string result = me.Vitals.Dead.Value ? "died" : c == null || c.Vitals.Dead.Value ? "won" : "timed out";
             Debug.Log($"[WaterRoad] bot: fight {result} in {Time.time - start:F1}s, hp {me.Vitals.Health.Value}/{me.Vitals.MaxHealth.Value}");
             yield return new WaitForSeconds(1f);
+        }
+
+        readonly UnityEngine.AI.NavMeshPath botPath = new UnityEngine.AI.NavMeshPath();
+        float botPathAt = -1f;
+        Vector3 botPathTo;
+
+        /// <summary>Bots: the next corner on the NavMesh toward a goal, so a fight under the hill goes round
+        /// the walls instead of walking into them (the scene's baked NavMesh ships in the client too).
+        /// Falls back to the straight line when there is no path.</summary>
+        Vector3 BotStepToward(Vector3 from, Vector3 to)
+        {
+            if (Time.time - botPathAt > 0.4f || (to - botPathTo).sqrMagnitude > 4f)
+            {
+                botPathAt = Time.time; botPathTo = to;
+                if (!UnityEngine.AI.NavMesh.SamplePosition(from, out var a, 3f, UnityEngine.AI.NavMesh.AllAreas)
+                    || !UnityEngine.AI.NavMesh.SamplePosition(to, out var b, 3f, UnityEngine.AI.NavMesh.AllAreas)
+                    || !UnityEngine.AI.NavMesh.CalculatePath(a.position, b.position, UnityEngine.AI.NavMesh.AllAreas, botPath))
+                    botPath.ClearCorners();
+            }
+            Vector3[] corners = botPath.corners;
+            for (int i = 1; i < corners.Length; i++)
+            {
+                Vector3 f = corners[i] - from; f.y = 0;
+                if (f.magnitude > 1.6f) return i == corners.Length - 1 ? to : corners[i];
+            }
+            return to;
         }
 
         partial void BotFightTick(Combatant target);

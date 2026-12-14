@@ -154,4 +154,5 @@
 .crawl-head { flex-direction: row; justify-content: space-between; }
 .crawl-title { font-size: 15px; color: rgb(255, 154, 74); letter-spacing: 2px; -unity-font: resource("Fonts/BarlowCondensed-SemiBold"); -unity-font-style: bold; }
 .crawl-time { font-size: 15px; color: rgb(222, 211, 188); -unity-font: resource("Fonts/BarlowCondensed-SemiBold"); }
+.target.under-crawl { top: 142px; }
 .fill-crawl { background-color: rgb(196, 98, 48); }
