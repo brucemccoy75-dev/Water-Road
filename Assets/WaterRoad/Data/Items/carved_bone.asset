@@ -49,3 +49,4 @@ MonoBehaviour:
   useSeconds: 0
   special: 
   startsQuest: bone
+  light: 0

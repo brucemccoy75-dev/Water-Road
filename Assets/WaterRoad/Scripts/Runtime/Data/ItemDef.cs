@@ -5,7 +5,7 @@ namespace WaterRoad.Data
 {
     public enum ItemKind { Weapon, Armour, Material, Ration, Battery, Placeable, Curious, Quest }
 
-    public enum EquipSlot { None, Head, Chest, Arms, Hands, Legs, Feet, Back, MainHand, OffHand, Neck, Ring, Waist, Charm, Implant }
+    public enum EquipSlot { None, Head, Chest, Arms, Hands, Legs, Feet, Back, MainHand, OffHand, Neck, Ring, Waist, Charm, Implant, Light }
 
     /// <summary>
     /// One item. Every item is unique with fixed stats: a Rusty Bar is always a Rusty Bar. Rarity
@@ -47,6 +47,9 @@ namespace WaterRoad.Data
         public string special;            // a rare's small special effect id (code)
         public string startsQuest;        // curious objects: the quest it opens when examined
 
+        [Header("Light (the Light slot)")]
+        [Range(0, 3)] public int light;   // 1 a dim candle, 2 a torch, 3 an orb: carried, it lights the dark round you
+
         public bool Stackable => stack > 1;
         public bool Equippable => slot != EquipSlot.None;
         public float Dps => damageMax > 0 ? (damageMin + damageMax) * 0.5f / Mathf.Max(0.5f, delay) : 0f;
@@ -56,6 +59,7 @@ namespace WaterRoad.Data
             var sb = new System.Text.StringBuilder();
             if (damageMax > 0) sb.Append($"{damageMin}-{damageMax} {(damageType == DamageType.Physical ? "" : damageType.ToString().ToLower() + " ")}damage, {delay:0.0} s{(ranged ? $", {range:0} m" : "")}. ");
             if (armour > 0) sb.Append($"Armour {armour}. ");
+            if (light > 0) sb.Append($"Light +{light}. ");
             if (block > 0) sb.Append($"Block {block:P0}. ");
             if (resistShock > 0) sb.Append($"Shock resist {resistShock}. ");
             if (resistFire > 0) sb.Append($"Fire resist {resistFire}. ");

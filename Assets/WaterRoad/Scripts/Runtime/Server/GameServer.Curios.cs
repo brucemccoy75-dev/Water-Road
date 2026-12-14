@@ -14,7 +14,21 @@ namespace WaterRoad.Server
     {
         static (string id, string title, string first, string log)[] curios;
         /// <summary>Every curio: these, and the Reborn bank's (GameServer.Reborn.cs).</summary>
-        static (string id, string title, string first, string log)[] Curios => curios ??= CuriosBase.Concat(CuriosReborn).ToArray();
+        static (string id, string title, string first, string log)[] Curios => curios ??= CuriosBase.Concat(CuriosReborn).Concat(CuriosBandits).ToArray();
+
+        /// <summary>Greg's town on the rock (12-14).</summary>
+        static readonly (string id, string title, string first, string log)[] CuriosBandits =
+        {
+            ("curio_gregs_bridge", "Greg's bridge",
+             "A bridge of sawn planks and rope from the top of Watch Hill to a rock nobody could climb, high over the plunge pool. Sawn. Nobody else on the river has a saw that cuts like that.",
+             "Greg's people built it, and they keep it. It is the only way onto the rock, and every bandit who dies walks back over it from the broken stone, the long way round."),
+            ("curio_greg_stores", "Greg's stores",
+             "Tins with no labels, biscuits in sealed paper, flasks of coffee. Real coffee. Nothing on the river grows coffee.",
+             "Greg feeds his people better than anyone on the river feeds anyone, and nobody knows from where. His bandits say he just knows where to look. They say it the same way every time."),
+            ("curio_greg_crane", "The crane over the edge",
+             "A wooden crane at the rock's south rim, its cable running down over the edge into the haze. The drum is worn bright.",
+             "Something comes up this cable often enough to wear the drum. Nobody has seen what. At the bottom of the rock there is only grass."),
+        };
 
         static readonly (string id, string title, string first, string log)[] CuriosBase =
         {
@@ -53,7 +67,7 @@ namespace WaterRoad.Server
              "An earlier group lived here, all gone now. They buried their dead the first time, and found them back at the stone the next morning. After that they stopped digging. The settlers at the Ford and the Edge know the place and do not talk about it."),
             ("curio_note_grass", "The note at the Grass Stone",
              "A cold fire ring at the foot of the Grass Stone, and nobody keeping it. Under a rock is a note in three different hands.",
-             "\"They take the dawn pile. Don't be here at first light.\"\n\"Greg's people. Kill one and he's back by dark.\"\n\"If you bind here, bind knowing.\"\nNo greeter stands at this stone. The Chosen drove them off."),
+             "\"They take the dawn pile. Don't be here at first light.\"\n\"Greg's people. Kill one and he's back by dark.\"\n\"If you bind here, bind knowing.\"\nNo greeter stands at this stone. Greg's bandits drove them off."),
             ("curio_note_far", "The note at the Far Stone",
              "Another cold fire, another rock, another note. You know what it says before you unfold it.",
              "It is the same note. Not a copy: the same three hands, the same smudge on the second line, the same torn corner. \"They take the dawn pile. Don't be here at first light.\" Four hundred metres from the first one."),

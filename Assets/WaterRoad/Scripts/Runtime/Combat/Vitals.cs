@@ -159,7 +159,7 @@ namespace WaterRoad.Combat
             if (fx == null) fx = GetComponent<StatusEffects>();
             if (fx != null)
             {
-                float rec = fx.Magnitude(EffectIds.RationRecovery);   // Recovery ration: +50% health and energy regen
+                float rec = fx.Magnitude(EffectIds.RationRecovery) + fx.Magnitude(EffectIds.FoodRecovery);   // Recovery ration: +50% health and energy regen; small beer +20%
                 hRate *= 1f + rec; eRate *= 1f + rec;
                 eRate *= 1f + fx.Magnitude(EffectIds.Lamp);           // Lamp of Clarity
             }

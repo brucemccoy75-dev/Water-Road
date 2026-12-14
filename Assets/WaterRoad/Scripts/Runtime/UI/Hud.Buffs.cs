@@ -38,6 +38,10 @@ namespace WaterRoad
             EffectIds.Taunted => "Something has your attention: you must attack it.",
             EffectIds.Returning => "Folding the world back to your stone.",
             EffectIds.NightSight => "You see better in the dark.",
+            EffectIds.FoodAttack => "You hit a little harder (+8%).",
+            EffectIds.FoodDefence => "Your armour counts for a little more (+10%).",
+            EffectIds.FoodSpeed => "You move a little faster (+8%).",
+            EffectIds.FoodRecovery => "Health and energy come back a little faster (+20%).",
             _ => null,
         };
 

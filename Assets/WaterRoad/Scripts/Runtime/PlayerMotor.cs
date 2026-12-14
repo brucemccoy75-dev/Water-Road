@@ -197,6 +197,7 @@ namespace WaterRoad
             if (fx != null)
             {
                 speed *= 1f + fx.Magnitude(EffectIds.RationSpeed);
+                speed *= 1f + fx.Magnitude(EffectIds.FoodSpeed);
                 speed *= 1f - Mathf.Clamp01(fx.Magnitude(EffectIds.Slow));
             }
             if (character != null) speed *= 1f + 0.005f * (character.Effective().DEX - 10);

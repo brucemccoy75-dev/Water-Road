@@ -42,6 +42,8 @@ namespace WaterRoad.Data
         public int armour;
         public float walkSpeed = 2.2f, runSpeed = 5.5f;
         public bool canParry;
+        [Tooltip("Extra damage from behind the target: 0.8 = +80%. Backstabbers also work their way round behind you.")]
+        public float backstab;
         public float xpScale = 1f;
 
         [Header("Behaviour")]

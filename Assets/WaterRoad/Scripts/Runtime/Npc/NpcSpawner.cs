@@ -21,6 +21,8 @@ namespace WaterRoad
         public string campId;            // spawners with the same camp id share hate (defaults to this spawner's name)
         public string nameOverride;      // a named one (the Den Mother)
         public bool calm;                // newcomers' ground: what spawns here fights alone and never flees
+        [Tooltip("How far they wander from where they stand, in metres: -1 the default (9, 3 underground), 0 stands its ground.")]
+        public float wander = -1f;
         [Header("Summon Corpse (the Reborn)")]
         public string petEnemyId;        // a bound skeleton that follows each one of ours ...
         [Range(0, 1)] public float petChance;
@@ -78,8 +80,9 @@ namespace WaterRoad
                 // the Quiet Stone in their town.
                 World.Monolith stone = filled && def.id != GameServer.GregId ? GameServer.HeldStoneOf(def.group) : null;
                 Vector3 at = hit.position;
+                // Only if there is a way home on foot (Greg's town is a long walk: down off the hill and over his bridge).
                 if (stone != null && (stone.transform.position - at).sqrMagnitude > 40f * 40f
-                    && NavMesh.SamplePosition(stone.RespawnPoint(), out NavMeshHit sh, 6f, NavMesh.AllAreas)) at = sh.position;
+                    && NavMesh.SamplePosition(stone.RespawnPoint(), out NavMeshHit sh, 6f, NavMesh.AllAreas) && WalkableBetween(sh.position, at)) at = sh.position;
                 else stone = null;
                 Npc npc = gs.SpawnNpc(def, level, at, this, linkedCamp ? (string.IsNullOrEmpty(campId) ? name : campId) : null, nameOverride);
                 if (stone != null) npc.WalkHome(hit.position);
@@ -88,6 +91,13 @@ namespace WaterRoad
                 pending--;
             }
             filled = true;
+        }
+
+        static NavMeshPath walkPath;
+        static bool WalkableBetween(Vector3 from, Vector3 to)
+        {
+            walkPath ??= new NavMeshPath();
+            return NavMesh.CalculatePath(from, to, World.Water.LandMask, walkPath) && walkPath.status == NavMeshPathStatus.PathComplete;
         }
 
         /// <summary>Summon Corpse: a bound skeleton climbs out of the ground beside its master.</summary>

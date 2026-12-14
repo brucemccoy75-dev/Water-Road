@@ -19,7 +19,7 @@ namespace WaterRoad.EditorTools
             greaves.rare = true; greaves.boss = true; greaves.stats = S(con: 2, dex: 2);
 
             // Greg's own, added 12-13: warrior gear, and two ultra rares (GameServer.Greg.cs rolls them).
-            var banner = Ar("chosen_banner", "Chosen Banner", EquipSlot.Back, 4, 0x8A5A3A, "The rag Greg's Chosen rally to, worn as a cloak. Every one of them has bled on it, and every one of them came back.");
+            var banner = Ar("chosen_banner", "Chosen Banner", EquipSlot.Back, 4, 0x8A5A3A, "The rag Greg's bandits rally to, worn as a cloak. Every one of them has bled on it, and every one of them came back.");
             banner.itemLevel = 12; banner.rare = true; banner.boss = true; banner.stats = S(str: 2, con: 2);
             var helm = Ar("creed_helm", "Creed Helm", EquipSlot.Head, 9, 0x5D6673, "A pot helm beaten out of salvage, with the creed scratched round the brim: TAKE. KEEP. COME BACK.");
             helm.itemLevel = 12; helm.rare = true; helm.boss = true; helm.stats = S(str: 2, con: 2);
@@ -51,7 +51,7 @@ namespace WaterRoad.EditorTools
             xbow.itemLevel = 9; xbow.ranged = true; xbow.range = 25f;
             var wbelt = I("wide_belt", "Wide belt", ItemKind.Armour, EquipSlot.Waist, 0x6B4A32, "A wide leather belt, the kind lifters wear.");
             wbelt.itemLevel = 8; wbelt.stats = S(str: 1, con: 1);
-            var nut = I("nut_ring", "Nut ring", ItemKind.Armour, EquipSlot.Ring, 0x8C8A82, "A big steel nut, worn as a ring. Half the Chosen wear one.");
+            var nut = I("nut_ring", "Nut ring", ItemKind.Armour, EquipSlot.Ring, 0x8C8A82, "A big steel nut, worn as a ring. Half of Greg's bandits wear one.");
             nut.itemLevel = 9; nut.stats = S(str: 1, con: 1);
         }
     }

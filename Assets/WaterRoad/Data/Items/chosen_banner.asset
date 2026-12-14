@@ -23,7 +23,7 @@ MonoBehaviour:
   boss: 1
   ultra: 0
   crafted: 0
-  description: The rag Greg's Chosen rally to, worn as a cloak. Every one of them
+  description: The rag Greg's bandits rally to, worn as a cloak. Every one of them
     has bled on it, and every one of them came back.
   damageMin: 0
   damageMax: 0
@@ -49,3 +49,4 @@ MonoBehaviour:
   useSeconds: 0
   special: 
   startsQuest: 
+  light: 0

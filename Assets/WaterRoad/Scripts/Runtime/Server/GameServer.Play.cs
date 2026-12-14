@@ -75,7 +75,6 @@ namespace WaterRoad.Server
 
         void UseMonolith(Session s, Monolith m)
         {
-            if (StrikeStone(s, m)) return;
             if (s.Character.BoundMonolith == m.id)
             {
                 if (Flag(s, "kit") == null || !HasClass(s)) { GiveWelcomeKit(s, m); return; }
@@ -140,6 +139,7 @@ namespace WaterRoad.Server
             // Rebirth Sickness: -20% to all stats for level + 10 seconds, -40% if already sick.
             float sick = s.Effects.Has(EffectIds.Rebirth) ? 0.4f : 0.2f;
             Log($"{s.Name} died in {zone} to {cause}; flash: {(flashTitle ?? "none")}; sickness {sick:P0}");
+            foreach (Npc g in gregs.Keys) if (g != null && g.Vitals != null && !g.Vitals.Dead.Value) Log($"  {g.DisplayName} stands at {g.Vitals.Health.Value}/{g.Vitals.MaxHealth.Value}");
             s.Actions.TargetDied(s.Conn, flashTitle ?? "", flashText ?? "");
             Tell(s, $"You were killed by {cause}.", ChatKind.Combat);
             StartCoroutine(Respawn(s, sick));

@@ -49,10 +49,10 @@ namespace WaterRoad
             ItemDef held = dragging && pressSlot != null ? Find(v, gd, pressSlot).def : null;
 
             // ---- The paper doll: two columns of sockets either side of a figure, a row beneath ----
-            float s = Mathf.Clamp(Mathf.Min(doll.width / 5.4f, doll.height / 6.5f), 30f, 78f);
+            float s = Mathf.Clamp(Mathf.Min(doll.width / 6.4f, doll.height / 6.5f), 30f, 78f);   // six sockets fit across under the figure
             float gap = Mathf.Max(4f, (doll.height - s * 6f) / 6f);
             string[] left = { "Head", "Neck", "Back", "Chest", "Arms" }, right = { "Hands", "Waist", "Legs", "Feet", "Charm" };
-            string[] under = { "MainHand", "OffHand", "Ring1", "Ring2", "Implant" };
+            string[] under = { "MainHand", "OffHand", "Light", "Ring1", "Ring2", "Implant" };
             Rect fig = new Rect(doll.x + s + 10, doll.y, doll.width - 2 * s - 20, 5 * s + 4 * gap);
             Figure(fig);
             for (int i = 0; i < 5; i++)
@@ -60,8 +60,8 @@ namespace WaterRoad
                 Socket(v, gd, new Rect(doll.x, doll.y + i * (s + gap), s, s), left[i], held);
                 Socket(v, gd, new Rect(doll.xMax - s, doll.y + i * (s + gap), s, s), right[i], held);
             }
-            float ux = doll.x + (doll.width - (5 * s + 4 * 6f)) / 2f;
-            for (int i = 0; i < 5; i++) Socket(v, gd, new Rect(ux + i * (s + 6f), doll.y + 5 * (s + gap), s, s), under[i], held);
+            float ux = doll.x + (doll.width - (under.Length * s + (under.Length - 1) * 6f)) / 2f;
+            for (int i = 0; i < under.Length; i++) Socket(v, gd, new Rect(ux + i * (s + 6f), doll.y + 5 * (s + gap), s, s), under[i], held);
 
             // Totals under the figure's feet
             Combatant mine = LocalCombatant;
