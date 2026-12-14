@@ -19,15 +19,15 @@ MonoBehaviour:
   color: {r: 0.3529412, g: 0.16470589, b: 0.14117648, a: 1}
   size: 1.1
   healthScale: 3.2
-  damageMin: 6
-  damageMax: 11
+  damageMin: 5
+  damageMax: 9
   attackDelay: 2.2
   damageType: 0
   armour: 26
   walkSpeed: 2.2
   runSpeed: 6
   canParry: 1
-  backstab: 2.2
+  backstab: 1.6
   xpScale: 2.5
   behaviour: 0
   disposition: 0

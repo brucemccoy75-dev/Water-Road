@@ -231,6 +231,7 @@ namespace WaterRoad.Server
             if (!devMode || cmd != "fell") return false;
             foreach (Npc g in gregs.Keys.Where(k => k != null && k.Mind != Npc.State.Dead).ToList())
             {
+                Log($"/fell: {g.DisplayName} at {g.Vitals.Health.Value}/{g.Vitals.MaxHealth.Value} ({100f * g.Vitals.Health.Value / Mathf.Max(1, g.Vitals.MaxHealth.Value):0}%)");
                 g.AddHate(CombatantOf(s), 5f);
                 g.Vitals.TakeDamage(9999999, s.Player.gameObject);
             }

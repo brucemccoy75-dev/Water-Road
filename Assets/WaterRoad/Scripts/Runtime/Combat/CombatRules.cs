@@ -88,6 +88,8 @@ namespace WaterRoad.Combat
             else dmg = ResistedDamage(a, d, dmg, a.Gear.Type, false);
             int taken = d.ReceiveDamage(a, Mathf.Max(1, Mathf.RoundToInt(dmg)), a.Gear.Type);
             if (backstab && taken > 0 && d.IsPlayer) CombatEvents.Tell?.Invoke(d, $"{a.Npc.TheName} gets behind you and stabs you in the back!");
+            if (taken > 0 && d.IsPlayer && a.Npc != null)   // for the play tests: who hurt whom, and how hard
+                Debug.Log($"[WaterRoad] hit {a.DisplayName} -> {d.DisplayName} {taken}{(crit ? " crit" : "")}{(backstab ? " BACKSTAB" : "")}, {d.Vitals.Health.Value}/{d.Vitals.MaxHealth.Value} left");
             Report(a, d, crit ? "crit" : "hit", taken);
         }
 
