@@ -192,24 +192,49 @@ namespace WaterRoad.EditorTools
                     Kill(stages);
                 }
 
-                // (d) blade and shield, refitted to the hands, at the gameplay level.
+                // (d) blade and shield on their mounts at the gameplay level: idle, run and swing, each sex,
+                // from the front, the side and above.
                 {
-                    var armed = new List<Fig> { QuatLod(V("Q_Ranger_M"), 1), QuatLod(V("Q_Ranger_M"), 1), QuatLod(V("Q_Ranger_F"), 1), QuatLod(V("Q_Ranger_F"), 1) };
-                    PlaceRow(armed, 1.3f, origin);
+                    Mounts.Clear();
+                    var armed = new List<Fig>();
+                    foreach (string n in new[] { "Q_Ranger_M", "Q_Ranger_F" })
+                        for (int i = 0; i < 3; i++) armed.Add(QuatLod(V(n), 1));
+                    string[] act = { "idle", "run", "swing" };
+                    for (int i = 0; i < armed.Count; i++) armed[i].label = (armed[i].female ? "F " : "M ") + act[i % 3];
+                    PlaceRow(armed, 1.25f, origin);
                     Pose(armed, 0f, null, false, 1.0f);
-                    foreach (Fig f in armed) Arm(f);
-                    Pose(new[] { armed[1], armed[3] }, 0f, "Swing", false, 0.78f, 0.3f);
-                    Frame(cam, origin, armed.Count * 1.3f + 0.4f, 1.0f, 1.25f, 30f, 1600, 900);
-                    armed[0].label = "M idle"; armed[1].label = "M swing"; armed[2].label = "F idle"; armed[3].label = "F swing";
-                    foreach (Fig f in armed) Label(f, cam, -1f, 0.018f);
+                    foreach (Fig f in armed) { string l = Arm(f.mh, f.female); if (l.Length > 0) log.Append("mount " + l + "\n"); }
+                    Pose(armed.Where((f, i) => i % 3 == 1), 4.6f, null, false, 0.42f);
+                    Pose(armed.Where((f, i) => i % 3 == 2), 0f, "Swing", false, 0.78f, 0.3f);
+                    Frame(cam, origin, armed.Count * 1.25f + 0.4f, 1.0f, 1.25f, 30f, 1600, 900);
+                    foreach (Fig f in armed) Label(f, cam, -1f, 0.016f);
                     Snap(cam, "d_weapon_shield.png", 1600, 900);
-                    // And from the side, where the angle shows.
-                    Vector3 c = origin;
-                    Vector3 sp = c + side * 6.5f + facing * 1.2f; sp.y = c.y + 1.3f;
-                    cam.fieldOfView = 30f;
-                    cam.transform.SetPositionAndRotation(sp, Quaternion.LookRotation(c + Vector3.up * 1.0f - sp));
                     ClearLabels();
+                    // Side (from the figures' left, where the shield is) and top.
+                    Vector3 c = origin;
+                    Vector3 sp = c - side * 9.5f + facing * 1.5f; sp.y = c.y + 1.2f;
+                    cam.fieldOfView = 34f;
+                    cam.transform.SetPositionAndRotation(sp, Quaternion.LookRotation(c + Vector3.up * 1.0f - sp));
                     Snap(cam, "d_weapon_shield_side.png", 1600, 900);
+                    Vector3 tp = c + facing * 1.2f + Vector3.up * 8.5f;
+                    cam.fieldOfView = 50f;
+                    cam.transform.SetPositionAndRotation(tp, Quaternion.LookRotation(c + Vector3.up * 1.0f - tp, -facing));
+                    Snap(cam, "d_weapon_shield_top.png", 1600, 900);
+                    // Close on one idle figure of each sex, front and side.
+                    for (int s = 0; s < 2; s++)
+                    {
+                        Fig f = armed[s * 3];
+                        Vector3 p = f.go.transform.position;
+                        foreach (var (dir, tag) in new[] { (facing, "front"), (-side, "blade_side"), (side, "shield_side") })
+                        {
+                            Vector3 cp = p + dir * 2.6f + Vector3.up * 1.2f;
+                            cam.fieldOfView = 32f;
+                            cam.transform.SetPositionAndRotation(cp, Quaternion.LookRotation(p + Vector3.up * 0.95f - cp));
+                            foreach (Fig o in armed) o.go.SetActive(o == f);
+                            Snap(cam, $"d_close_{(f.female ? "F" : "M")}_{tag}.png", 1200, 900);
+                        }
+                        foreach (Fig o in armed) o.go.SetActive(true);
+                    }
                     Kill(armed);
                 }
 

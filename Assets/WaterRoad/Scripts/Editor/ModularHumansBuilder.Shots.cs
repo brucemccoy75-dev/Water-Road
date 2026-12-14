@@ -241,52 +241,143 @@ namespace WaterRoad.EditorTools
             return w;
         }
 
-        /// <summary>Blade in the right hand, shield on the left forearm, set against the current pose and
-        /// then carried by the bones. The blade runs through the fist along the knuckle line (pinky to index,
-        /// so it comes out on the thumb side, the way a hilt sits in a closed hand), centred in the palm; the
-        /// shield is strapped to the outside of the forearm, its face turned out from the back of the arm.
-        /// Both are scaled to a set size (KayKit made them for its chunky skeletons). An earlier cut aimed
-        /// them in the character's frame instead of the hand's: the blade stuck out sideways and the shield
-        /// floated off the hand at twice the size.</summary>
-        public static void Arm(ModularHuman mh, float blade = 0.78f, float shieldSize = 0.46f)
+        /// <summary>A weapon model wrapped in a holder at the origin, with its bounds in the holder's frame.</summary>
+        static (Transform holder, Bounds b) Held(string fbx, Color c)
         {
-            Transform root = mh.transform;
-            Vector3 chest = (mh.Bone("spine_03") ?? mh.Bone("spine_02") ?? root).position;
-
-            Transform h = mh.Bone("hand_r"), mid = mh.Bone("middle_01_r"), idx = mh.Bone("index_01_r"), pky = mh.Bone("pinky_01_r");
-            Vector3 knuckles = (idx.position - pky.position).normalized;
-            Vector3 along = (mid.position - h.position);
-            // Palm side: away from the back of the hand. The back of a hanging right hand faces out from the body.
-            Vector3 back = Vector3.Cross(along.normalized, knuckles).normalized;
-            if (Vector3.Dot(back, h.position - chest) < 0) back = -back;
-            var gr = new GameObject("Grip r").transform;
-            gr.SetParent(h, false);
-            gr.position = h.position + along * 0.85f - back * 0.025f;
-            GameObject b = Weapon("Skeleton_Blade", new Color32(0x9A, 0x98, 0x90, 255));
-            // Tipped 25 degrees down the fingers, so a hanging hand carries it point-low rather than levelled.
-            Fit(b, longest: true, towards: (knuckles * Mathf.Cos(25f * Mathf.Deg2Rad) + along.normalized * Mathf.Sin(25f * Mathf.Deg2Rad)).normalized, size: blade, handleAtOrigin: true);
-            b.transform.SetParent(gr, true);
-            b.transform.position = gr.position;
-
-            Transform la = mh.Bone("lowerarm_l"), hl = mh.Bone("hand_l"), midl = mh.Bone("middle_01_l"), idxl = mh.Bone("index_01_l"), pkyl = mh.Bone("pinky_01_l");
-            Vector3 fore = (hl.position - la.position).normalized;
-            Vector3 kl = (idxl.position - pkyl.position).normalized;
-            Vector3 out_ = Vector3.Cross(fore, kl).normalized;
-            if (Vector3.Dot(out_, hl.position - chest) < 0) out_ = -out_;
-            var gl = new GameObject("Strap l").transform;
-            gl.SetParent(la, false);
-            gl.position = Vector3.Lerp(la.position, hl.position, 0.55f);
-            GameObject sh = Weapon("Skeleton_Shield_Small_A", new Color32(0x7A, 0x52, 0x30, 255));
-            Fit(sh, longest: false, towards: out_, size: shieldSize, handleAtOrigin: false);
-            // Centre the shield on the strap point, then stand it off the sleeve.
-            Bounds sb = default; bool any = false;
-            foreach (Renderer r in sh.GetComponentsInChildren<Renderer>()) { if (!any) { sb = r.bounds; any = true; } else sb.Encapsulate(r.bounds); }
-            Vector3 centreOffset = sb.center - sh.transform.position;
-            sh.transform.SetParent(gl, true);
-            sh.transform.position = gl.position - centreOffset + out_ * (0.03f + Vector3.Dot(sb.extents, new Vector3(Mathf.Abs(out_.x), Mathf.Abs(out_.y), Mathf.Abs(out_.z))));
+            GameObject w = Weapon(fbx, c);
+            var holder = new GameObject(fbx + " holder").transform;
+            w.transform.SetParent(holder, true);
+            Bounds b = default; bool any = false;
+            foreach (Renderer r in w.GetComponentsInChildren<Renderer>()) { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
+            return (holder, b);
         }
 
-        static void Arm(Fig f) => Arm(f.mh);
+        static int Axis(Vector3 v, bool longest)
+        {
+            int a = 0;
+            for (int i = 1; i < 3; i++) if (longest ? v[i] > v[a] : v[i] < v[a]) a = i;
+            return a;
+        }
+
+        static Vector3 Unit(int axis, float sign) { Vector3 d = Vector3.zero; d[axis] = sign; return d; }
+
+        /// <summary>Where each weapon sits, per sex, in its bone's local frame: measured once from the idle pose
+        /// (MeasureMounts logs it) and kept here so the attach point is fixed, not re-derived from the pose.
+        /// Blade: on hand_r, the grip centre in the fist, +Z the tip, +Y the back of the hand.
+        /// Shield: on lowerarm_l, mid-forearm on the outside, +Z the face (boss) direction, +Y towards the hand.</summary>
+        public struct Mount { public Vector3 pos; public Quaternion rot; }
+        public static readonly Dictionary<(bool female, bool shield), Mount> Mounts = new Dictionary<(bool, bool), Mount>();
+
+        /// <summary>Total blade length, the share that is blade, the thinning of the KayKit blade's chunky cross
+        /// section, and the shield's diameter.</summary>
+        public const float BladeLength = 0.85f, BladeThin = 0.62f, ShieldSize = 0.44f;
+
+        /// <summary>Measure the mounts on `mh` as it stands (idle): the fist from the hand bones, the forearm's
+        /// outer surface from the skinned sleeve, so the shield's back touches it.</summary>
+        public static (Mount blade, Mount shield, string log) MeasureMounts(ModularHuman mh)
+        {
+            Transform root = mh.transform;
+            Vector3 chest = (mh.Bone("spine_03") ?? root).position;
+            // Blade.
+            Transform h = mh.Bone("hand_r"), mid = mh.Bone("middle_01_r"), idx = mh.Bone("index_01_r"), pky = mh.Bone("pinky_01_r");
+            Vector3 knuckles = (idx.position - pky.position).normalized;
+            Vector3 along = mid.position - h.position;
+            Vector3 back = Vector3.Cross(along.normalized, knuckles).normalized;
+            if (Vector3.Dot(back, h.position - chest) < 0) back = -back;
+            // A closed fist: the grip runs across the palm just below the knuckles, tipped 20 degrees down the fingers.
+            Vector3 tip = (knuckles * Mathf.Cos(20f * Mathf.Deg2Rad) + along.normalized * Mathf.Sin(20f * Mathf.Deg2Rad)).normalized;
+            Vector3 grip = h.position + along * 0.95f - back * 0.03f;
+            Vector3 up = Vector3.ProjectOnPlane(back, tip).normalized;
+            var blade = new Mount { pos = h.InverseTransformPoint(grip), rot = Quaternion.Inverse(h.rotation) * Quaternion.LookRotation(tip, up) };
+
+            // Shield.
+            Transform la = mh.Bone("lowerarm_l"), hl = mh.Bone("hand_l"), idxl = mh.Bone("index_01_l"), pkyl = mh.Bone("pinky_01_l");
+            Vector3 fore = (hl.position - la.position).normalized;
+            Vector3 kl = (idxl.position - pkyl.position).normalized;
+            Vector3 outward = Vector3.Cross(fore, kl).normalized;
+            if (Vector3.Dot(outward, hl.position - chest) < 0) outward = -outward;
+            outward = Vector3.ProjectOnPlane(outward, fore).normalized;
+            Vector3 centre = Vector3.Lerp(la.position, hl.position, 0.5f);
+            // The sleeve's outer surface there: the furthest skinned vertex along `outward` within 4 cm of the
+            // centre along the forearm (sleeve, bracer and bare forearm alike).
+            float surface = 0.04f;
+            var baked = new Mesh();
+            foreach (var r in mh.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (!r.enabled || r.sharedMesh == null) continue;
+                string n = r.name.Split('@')[0];
+                if (n != "Arms" && n != "Bracers" && n != "Hands") continue;
+                if (r.name.Contains("@") ? r.name != n + "@1" : mh.Lods != null) continue;   // the game level only
+                r.BakeMesh(baked, true);
+                foreach (Vector3 lv in baked.vertices)
+                {
+                    Vector3 v = r.transform.TransformPoint(lv) - centre;
+                    if (Mathf.Abs(Vector3.Dot(v, fore)) > 0.04f) continue;
+                    Vector3 radial = Vector3.ProjectOnPlane(v, fore);
+                    if (radial.magnitude > 0.15f || Vector3.Dot(radial.normalized, outward) < 0.5f) continue;
+                    surface = Mathf.Max(surface, Vector3.Dot(v, outward));
+                }
+            }
+            Object.DestroyImmediate(baked);
+            var shield = new Mount { pos = la.InverseTransformPoint(centre + outward * surface), rot = Quaternion.Inverse(la.rotation) * Quaternion.LookRotation(outward, fore) };
+            string log = $"blade pos {blade.pos.ToString("F3")} rot {blade.rot.eulerAngles.ToString("F1")}; shield pos {shield.pos.ToString("F3")} rot {shield.rot.eulerAngles.ToString("F1")} (sleeve surface {surface:F3} m out)";
+            return (blade, shield, log);
+        }
+
+        /// <summary>Blade in the right fist and shield on the left forearm, on child mounts of the bones at the
+        /// fixed per-sex offsets (Mounts; measured on this figure when a sex has none yet).</summary>
+        public static string Arm(ModularHuman mh, bool female)
+        {
+            string log = "";
+            if (!Mounts.ContainsKey((female, false)))
+            {
+                var m = MeasureMounts(mh);
+                Mounts[(female, false)] = m.blade; Mounts[(female, true)] = m.shield;
+                log = (female ? "F " : "M ") + m.log;
+            }
+            Mount bm = Mounts[(female, false)], sm = Mounts[(female, true)];
+
+            // Blade: its long axis (+ towards the tip, which lies away from the file's origin at the guard) on
+            // the mount's +Z, the wide axis of the guard across the fist (mount X), scaled to BladeLength with the
+            // cross section thinned; the guard sits ahead of the fist by half the handle, so the grip is in the hand.
+            Transform hb = mh.Bone("hand_r");
+            var bladeMount = new GameObject("Mount Blade").transform;
+            bladeMount.SetParent(hb, false);
+            bladeMount.localPosition = bm.pos; bladeMount.localRotation = bm.rot;
+            var (bh, bb) = Held("Skeleton_Blade", new Color32(0x9A, 0x98, 0x90, 255));
+            int la = Axis(bb.extents, true);
+            float tipSign = bb.center[la] >= 0 ? 1 : -1;
+            int wa = Axis(Vector3.Scale(bb.extents, Vector3.one - Unit(la, 1)) + Unit(la, -1e6f), true);   // widest other axis
+            float length = bb.size[la];
+            float handle = tipSign > 0 ? -bb.min[la] : bb.max[la];          // origin to the pommel
+            float k = BladeLength / length;
+            Vector3 sc = Vector3.one * (BladeThin * k); sc[la] = k;          // in the holder's own axes
+            bh.localScale = sc;
+            bh.SetParent(bladeMount, false);
+            bh.localRotation = Quaternion.Inverse(Quaternion.LookRotation(Unit(la, tipSign), Vector3.Cross(Unit(la, tipSign), Unit(wa, 1))));
+            bh.localPosition = Vector3.forward * (handle * k * 0.5f);
+
+            // Shield: its thinnest axis is the face normal, the boss on the side the bounds' centre leans to;
+            // the face goes on the mount's +Z and the back face on the mount point, touching the sleeve.
+            Transform lb = mh.Bone("lowerarm_l");
+            var shieldMount = new GameObject("Mount Shield").transform;
+            shieldMount.SetParent(lb, false);
+            shieldMount.localPosition = sm.pos; shieldMount.localRotation = sm.rot;
+            var (sh, sb) = Held("Skeleton_Shield_Small_A", new Color32(0x7A, 0x52, 0x30, 255));
+            int fa = Axis(sb.extents, false);
+            float faceSign = sb.center[fa] >= 0 ? 1 : -1;
+            int ua = (fa + 1) % 3;
+            float ks = ShieldSize / Mathf.Max(sb.size[(fa + 1) % 3], sb.size[(fa + 2) % 3]);
+            float backDist = faceSign > 0 ? -sb.min[fa] : sb.max[fa];       // origin to the back face
+            Vector3 lateral = sb.center; lateral[fa] = 0;                    // centre the disc on the mount
+            sh.localScale = Vector3.one * ks;
+            sh.SetParent(shieldMount, false);
+            sh.localRotation = Quaternion.Inverse(Quaternion.LookRotation(Unit(fa, faceSign), Unit(ua, 1)));
+            sh.localPosition = sh.localRotation * (-lateral * ks) + Vector3.forward * (backDist * ks + 0.004f);
+            return log;
+        }
+
+        static void Arm(Fig f) => Arm(f.mh, f.female);
 
         /// <summary>Turn `w` so its longest axis (or its thinnest, for a shield's face) points `towards`, and
         /// scale it so its largest extent is `size` metres.</summary>

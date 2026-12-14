@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1001 &80076187
+--- !u!1001 &297093096
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -176,10 +176,10 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: df194d7f83def784e9d485bf94c7e20c, type: 3}
---- !u!114 &80076188 stripped
+--- !u!114 &297093097 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6937993559913085815, guid: df194d7f83def784e9d485bf94c7e20c, type: 3}
-  m_PrefabInstance: {fileID: 80076187}
+  m_PrefabInstance: {fileID: 297093096}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
@@ -187,143 +187,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ab8f446e66cc334b97ee71bd1c95f23, type: 3}
   m_Name: 
   m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.ModularHuman
---- !u!1001 &217892535
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 978617574646377421, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0.6
-      objectReference: {fileID: 0}
-    - target: {fileID: 978617574646377421, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 978617574646377421, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 978617574646377421, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.00000004371139
-      objectReference: {fileID: 0}
-    - target: {fileID: 978617574646377421, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 978617574646377421, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 978617574646377421, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 978617574646377421, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 978617574646377421, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 978617574646377421, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6417445354263395653, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
-      propertyPath: m_Name
-      value: Q_Peasant_F
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
---- !u!114 &217892536 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 9179347628712069674, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
-  m_PrefabInstance: {fileID: 217892535}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3ab8f446e66cc334b97ee71bd1c95f23, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.ModularHuman
---- !u!1001 &242433033
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 426666055016249111, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -0.6
-      objectReference: {fileID: 0}
-    - target: {fileID: 426666055016249111, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 426666055016249111, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 426666055016249111, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.00000004371139
-      objectReference: {fileID: 0}
-    - target: {fileID: 426666055016249111, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 426666055016249111, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 426666055016249111, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 426666055016249111, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 426666055016249111, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 426666055016249111, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7768977796784170471, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
-      propertyPath: m_Name
-      value: Q_Scout_M
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
---- !u!114 &242433034 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5268179394543242820, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
-  m_PrefabInstance: {fileID: 242433033}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3ab8f446e66cc334b97ee71bd1c95f23, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.ModularHuman
---- !u!1001 &378540222
+--- !u!1001 &308252990
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -380,10 +244,10 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: cdf997683a7664044a6125dc17b15c06, type: 3}
---- !u!114 &378540223 stripped
+--- !u!114 &308252991 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3462137494809888665, guid: cdf997683a7664044a6125dc17b15c06, type: 3}
-  m_PrefabInstance: {fileID: 378540222}
+  m_PrefabInstance: {fileID: 308252990}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
@@ -391,99 +255,119 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ab8f446e66cc334b97ee71bd1c95f23, type: 3}
   m_Name: 
   m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.ModularHuman
---- !u!1 &543249377
-GameObject:
+--- !u!21 &565464145
+Material:
+  serializedVersion: 8
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 543249380}
-  - component: {fileID: 543249379}
-  - component: {fileID: 543249378}
-  m_Layer: 0
-  m_Name: Main Camera
-  m_TagString: MainCamera
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!81 &543249378
-AudioListener:
+  m_Name: WaterRoad/Stylized
+  m_Shader: {fileID: 4800000, guid: d024f058dfbe2e841b6a4ab33a3a4ea3, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Cull: 2
+    - _Cutoff: 0
+    - _GradeDark: 0.22
+    - _GradeHeight: 3
+    - _RimPower: 3.5
+    - _RimStrength: 0.15
+    - _Smoothness: 0.05
+    - _Sway: 0
+    - _SwaySpeed: 1.3
+    m_Colors:
+    - _BaseColor: {r: 0.43137255, g: 0.47843137, b: 0.30588236, a: 1}
+    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _RimColor: {r: 1, g: 0.88, b: 0.7, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!1001 &697312000
+PrefabInstance:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 543249377}
-  m_Enabled: 1
---- !u!20 &543249379
-Camera:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 543249377}
-  m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
-  m_projectionMatrixMode: 1
-  m_GateFitMode: 2
-  m_FOVAxisMode: 0
-  m_Iso: 200
-  m_ShutterSpeed: 0.005
-  m_Aperture: 16
-  m_FocusDistance: 10
-  m_FocalLength: 50
-  m_BladeCount: 5
-  m_Curvature: {x: 2, y: 11}
-  m_BarrelClipping: 0.25
-  m_Anamorphism: 0
-  m_SensorSize: {x: 36, y: 24}
-  m_LensShift: {x: 0, y: 0}
-  m_NormalizedViewPortRect:
-    serializedVersion: 2
-    x: 0
-    y: 0
-    width: 1
-    height: 1
-  near clip plane: 0.3
-  far clip plane: 1000
-  field of view: 60
-  orthographic: 0
-  orthographic size: 5
-  m_Depth: -1
-  m_CullingMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_RenderingPath: -1
-  m_TargetTexture: {fileID: 0}
-  m_TargetDisplay: 0
-  m_TargetEye: 3
-  m_HDR: 1
-  m_AllowMSAA: 1
-  m_AllowDynamicResolution: 0
-  m_ForceIntoRT: 0
-  m_OcclusionCulling: 1
-  m_StereoConvergence: 10
-  m_StereoSeparation: 0.022
---- !u!4 &543249380
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 426666055016249111, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 426666055016249111, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 426666055016249111, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 426666055016249111, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: 426666055016249111, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 426666055016249111, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 426666055016249111, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 426666055016249111, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 426666055016249111, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 426666055016249111, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7768977796784170471, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
+      propertyPath: m_Name
+      value: Q_Scout_M
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
+--- !u!114 &697312001 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5268179394543242820, guid: fcfab5f23729b6c43a2affd28a1502d1, type: 3}
+  m_PrefabInstance: {fileID: 697312000}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 543249377}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0.034899496, y: 0, z: 0, w: 0.99939084}
-  m_LocalPosition: {x: 0, y: 1.3, z: -6.5}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &1016282866
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ab8f446e66cc334b97ee71bd1c95f23, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.ModularHuman
+--- !u!1001 &703467162
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -540,10 +424,10 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 1fe77e1772e30634c9e220e0cd6eba75, type: 3}
---- !u!114 &1016282867 stripped
+--- !u!114 &703467163 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8805640359345251124, guid: 1fe77e1772e30634c9e220e0cd6eba75, type: 3}
-  m_PrefabInstance: {fileID: 1016282866}
+  m_PrefabInstance: {fileID: 703467162}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
@@ -551,7 +435,143 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ab8f446e66cc334b97ee71bd1c95f23, type: 3}
   m_Name: 
   m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.ModularHuman
---- !u!1 &1102344962
+--- !u!1001 &1067328092
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 978617574646377421, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 978617574646377421, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 978617574646377421, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 978617574646377421, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: 978617574646377421, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 978617574646377421, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 978617574646377421, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 978617574646377421, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 978617574646377421, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 978617574646377421, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6417445354263395653, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
+      propertyPath: m_Name
+      value: Q_Peasant_F
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
+--- !u!114 &1067328093 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9179347628712069674, guid: 9aa93cb5c3194cd4fbd25dcd3004d1d2, type: 3}
+  m_PrefabInstance: {fileID: 1067328092}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ab8f446e66cc334b97ee71bd1c95f23, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.ModularHuman
+--- !u!1001 &1320069983
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1434473063834450484, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1434473063834450484, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1434473063834450484, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1434473063834450484, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: 1434473063834450484, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1434473063834450484, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1434473063834450484, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1434473063834450484, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1434473063834450484, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1434473063834450484, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7537830973718883729, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
+      propertyPath: m_Name
+      value: Q_Mixed_F
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
+--- !u!114 &1320069984 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6979814448462915639, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
+  m_PrefabInstance: {fileID: 1320069983}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ab8f446e66cc334b97ee71bd1c95f23, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.ModularHuman
+--- !u!1 &1326248687
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -559,10 +579,10 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1102344966}
-  - component: {fileID: 1102344965}
-  - component: {fileID: 1102344964}
-  - component: {fileID: 1102344963}
+  - component: {fileID: 1326248691}
+  - component: {fileID: 1326248690}
+  - component: {fileID: 1326248689}
+  - component: {fileID: 1326248688}
   m_Layer: 0
   m_Name: Ground
   m_TagString: Untagged
@@ -570,13 +590,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!23 &1102344963
+--- !u!23 &1326248688
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1102344962}
+  m_GameObject: {fileID: 1326248687}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -595,7 +615,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1463258730}
+  - {fileID: 565464145}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -619,13 +639,13 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!64 &1102344964
+--- !u!64 &1326248689
 MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1102344962}
+  m_GameObject: {fileID: 1326248687}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -641,21 +661,21 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
---- !u!33 &1102344965
+--- !u!33 &1326248690
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1102344962}
+  m_GameObject: {fileID: 1326248687}
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
---- !u!4 &1102344966
+--- !u!4 &1326248691
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1102344962}
+  m_GameObject: {fileID: 1326248687}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -664,7 +684,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1454411433
+--- !u!1 &1739347257
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -672,8 +692,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1454411435}
-  - component: {fileID: 1454411434}
+  - component: {fileID: 1739347259}
+  - component: {fileID: 1739347258}
   m_Layer: 0
   m_Name: Modular Human Demo
   m_TagString: Untagged
@@ -681,19 +701,19 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1454411434
+--- !u!114 &1739347258
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1454411433}
+  m_GameObject: {fileID: 1739347257}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4a169f77e3fe7b44888d0e01e34ffb1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.ModularHumanDemo
-  target: {fileID: 1016282867}
+  target: {fileID: 703467163}
   steps:
   - label: 1 peasant
     pieces:
@@ -1789,20 +1809,20 @@ MonoBehaviour:
       material: {fileID: 0}
       remove: 1
   people:
-  - {fileID: 378540223}
-  - {fileID: 1016282867}
-  - {fileID: 242433034}
-  - {fileID: 217892536}
-  - {fileID: 80076188}
-  - {fileID: 1838067376}
+  - {fileID: 308252991}
+  - {fileID: 703467163}
+  - {fileID: 697312001}
+  - {fileID: 1067328093}
+  - {fileID: 297093097}
+  - {fileID: 1320069984}
   every: 3
---- !u!4 &1454411435
+--- !u!4 &1739347259
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1454411433}
+  m_GameObject: {fileID: 1739347257}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -1811,119 +1831,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!21 &1463258730
-Material:
-  serializedVersion: 8
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: WaterRoad/Stylized
-  m_Shader: {fileID: 4800000, guid: d024f058dfbe2e841b6a4ab33a3a4ea3, type: 3}
-  m_Parent: {fileID: 0}
-  m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
-  m_InvalidKeywords: []
-  m_LightmapFlags: 4
-  m_EnableInstancingVariants: 1
-  m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
-  m_LockedProperties: 
-  m_SavedProperties:
-    serializedVersion: 3
-    m_TexEnvs:
-    - _BaseMap:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    m_Ints: []
-    m_Floats:
-    - _Cull: 2
-    - _Cutoff: 0
-    - _GradeDark: 0.22
-    - _GradeHeight: 3
-    - _RimPower: 3.5
-    - _RimStrength: 0.15
-    - _Smoothness: 0.05
-    - _Sway: 0
-    - _SwaySpeed: 1.3
-    m_Colors:
-    - _BaseColor: {r: 0.43137255, g: 0.47843137, b: 0.30588236, a: 1}
-    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _RimColor: {r: 1, g: 0.88, b: 0.7, a: 1}
-  m_BuildTextureStacks: []
-  m_AllowLocking: 1
---- !u!1001 &1838067375
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 1434473063834450484, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 1434473063834450484, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1434473063834450484, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1434473063834450484, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: -0.00000004371139
-      objectReference: {fileID: 0}
-    - target: {fileID: 1434473063834450484, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1434473063834450484, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1434473063834450484, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1434473063834450484, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1434473063834450484, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1434473063834450484, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7537830973718883729, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
-      propertyPath: m_Name
-      value: Q_Mixed_F
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
---- !u!114 &1838067376 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6979814448462915639, guid: e0f13a23d62d59045a7d5a35e9e464f9, type: 3}
-  m_PrefabInstance: {fileID: 1838067375}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3ab8f446e66cc334b97ee71bd1c95f23, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.ModularHuman
---- !u!1 &1928748752
+--- !u!1 &2029456419
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1931,8 +1839,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1928748754}
-  - component: {fileID: 1928748753}
+  - component: {fileID: 2029456421}
+  - component: {fileID: 2029456420}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -1940,13 +1848,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!108 &1928748753
+--- !u!108 &2029456420
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1928748752}
+  m_GameObject: {fileID: 2029456419}
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 1
@@ -2005,13 +1913,13 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!4 &1928748754
+--- !u!4 &2029456421
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1928748752}
+  m_GameObject: {fileID: 2029456419}
   serializedVersion: 2
   m_LocalRotation: {x: 0.40821788, y: -0.23456968, z: 0.10938163, w: 0.8754261}
   m_LocalPosition: {x: 0, y: 3, z: 0}
@@ -2020,17 +1928,109 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
+--- !u!1 &2113375129
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2113375132}
+  - component: {fileID: 2113375131}
+  - component: {fileID: 2113375130}
+  m_Layer: 0
+  m_Name: Main Camera
+  m_TagString: MainCamera
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!81 &2113375130
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2113375129}
+  m_Enabled: 1
+--- !u!20 &2113375131
+Camera:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2113375129}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_ClearFlags: 1
+  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_projectionMatrixMode: 1
+  m_GateFitMode: 2
+  m_FOVAxisMode: 0
+  m_Iso: 200
+  m_ShutterSpeed: 0.005
+  m_Aperture: 16
+  m_FocusDistance: 10
+  m_FocalLength: 50
+  m_BladeCount: 5
+  m_Curvature: {x: 2, y: 11}
+  m_BarrelClipping: 0.25
+  m_Anamorphism: 0
+  m_SensorSize: {x: 36, y: 24}
+  m_LensShift: {x: 0, y: 0}
+  m_NormalizedViewPortRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  near clip plane: 0.3
+  far clip plane: 1000
+  field of view: 60
+  orthographic: 0
+  orthographic size: 5
+  m_Depth: -1
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingPath: -1
+  m_TargetTexture: {fileID: 0}
+  m_TargetDisplay: 0
+  m_TargetEye: 3
+  m_HDR: 1
+  m_AllowMSAA: 1
+  m_AllowDynamicResolution: 0
+  m_ForceIntoRT: 0
+  m_OcclusionCulling: 1
+  m_StereoConvergence: 10
+  m_StereoSeparation: 0.022
+--- !u!4 &2113375132
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2113375129}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.034899496, y: 0, z: 0, w: 0.99939084}
+  m_LocalPosition: {x: 0, y: 1.3, z: -6.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 543249380}
-  - {fileID: 1928748754}
-  - {fileID: 1102344966}
-  - {fileID: 378540222}
-  - {fileID: 1016282866}
-  - {fileID: 242433033}
-  - {fileID: 217892535}
-  - {fileID: 80076187}
-  - {fileID: 1838067375}
-  - {fileID: 1454411435}
+  - {fileID: 2113375132}
+  - {fileID: 2029456421}
+  - {fileID: 1326248691}
+  - {fileID: 308252990}
+  - {fileID: 703467162}
+  - {fileID: 697312000}
+  - {fileID: 1067328092}
+  - {fileID: 297093096}
+  - {fileID: 1320069983}
+  - {fileID: 1739347259}
