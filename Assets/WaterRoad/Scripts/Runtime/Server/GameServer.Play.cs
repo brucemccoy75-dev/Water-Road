@@ -205,6 +205,8 @@ namespace WaterRoad.Server
                 if (f.Length != 3) continue;
                 if (!float.TryParse(f[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float mag)) continue;
                 if (!float.TryParse(f[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float secs)) continue;
+                // Sickness saved under an older, longer rule never outlasts what a death gives now.
+                if (f[0] == EffectIds.Rebirth) secs = Mathf.Min(secs, WaterRoad.Data.Rules.RebirthSeconds(s.Character.Level));
                 if (secs > 1f) s.Effects.Add(f[0], mag, secs);
             }
         }
