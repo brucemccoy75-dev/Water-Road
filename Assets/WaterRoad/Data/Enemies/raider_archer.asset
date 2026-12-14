@@ -13,27 +13,28 @@ MonoBehaviour:
   m_Name: raider_archer
   m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EnemyDef
   id: raider_archer
-  displayName: Chosen archer
+  displayName: bandit skirmisher
   group: raiders
   shape: 3
   color: {r: 0.43137255, g: 0.41568628, b: 0.2901961, a: 1}
   size: 1
-  healthScale: 0.85
-  damageMin: 3
-  damageMax: 6
+  healthScale: 0.6
+  damageMin: 4
+  damageMax: 8
   attackDelay: 2.8
   damageType: 0
-  armour: 10
-  walkSpeed: 2.2
-  runSpeed: 5.4
+  armour: 8
+  walkSpeed: 2.3
+  runSpeed: 5.8
   canParry: 0
+  backstab: 0
   xpScale: 1
   behaviour: 1
   disposition: 0
-  rangedRange: 20
+  rangedRange: 18
   aggression: 6
-  courage: 5
-  social: 7
+  courage: 7
+  social: 3
   cunning: 8
   immuneStun: 0
   immuneRoot: 0
@@ -96,8 +97,43 @@ MonoBehaviour:
     min: 1
     max: 1
     minLevel: 0
+  - itemId: tinned_meat
+    chance: 0.1
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: hard_biscuit
+    chance: 0.1
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: black_coffee
+    chance: 0.08
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: small_beer
+    chance: 0.1
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: torch
+    chance: 0.05
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: short_spear
+    chance: 0.05
+    min: 1
+    max: 1
+    minLevel: 8
+  - itemId: bandit_sash
+    chance: 0.03
+    min: 1
+    max: 1
+    minLevel: 8
   model: 
   talkForms: 
   risesFromFloor: 0
-  considerText: One of Greg's Chosen. Keeps a careful distance and never seems to
-    run out of arrows.
+  considerText: One of Greg's bandits, with a bundle of short throwing spears over
+    one shoulder and a knife for when they run out.

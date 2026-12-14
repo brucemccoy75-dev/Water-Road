@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e64edd48f1c01c24fbc30889705e412d, type: 3}
+  m_Name: small_beer
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.ItemDef
+  id: small_beer
+  displayName: Small beer
+  kind: 3
+  slot: 0
+  stack: 5
+  color: {r: 0.7882353, g: 0.627451, b: 0.2509804, a: 1}
+  rare: 0
+  itemLevel: 0
+  boss: 0
+  ultra: 0
+  crafted: 0
+  description: 'A clay bottle of thin beer. Drinking it: health and energy come back
+    20% faster for 10 minutes.'
+  damageMin: 0
+  damageMax: 0
+  delay: 2.6
+  range: 2.8
+  ranged: 0
+  damageType: 0
+  armour: 0
+  block: 0
+  resistShock: 0
+  resistFire: 0
+  resistPoison: 0
+  resistNanite: 0
+  stats:
+    STR: 0
+    CON: 0
+    DEX: 0
+    INT: 0
+    WIS: 0
+    LUCK: 0
+  useEffect: food_recovery
+  useMagnitude: 0.2
+  useSeconds: 600
+  special: 
+  startsQuest: 
+  light: 0

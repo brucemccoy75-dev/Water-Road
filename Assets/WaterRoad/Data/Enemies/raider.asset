@@ -13,28 +13,29 @@ MonoBehaviour:
   m_Name: raider
   m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EnemyDef
   id: raider
-  displayName: Chosen raider
+  displayName: bandit
   group: raiders
   shape: 3
   color: {r: 0.5411765, g: 0.3529412, b: 0.22745098, a: 1}
   size: 1
-  healthScale: 1.05
-  damageMin: 3
-  damageMax: 7
-  attackDelay: 2.6
+  healthScale: 0.7
+  damageMin: 4
+  damageMax: 8
+  attackDelay: 2.2
   damageType: 0
-  armour: 18
-  walkSpeed: 2.2
-  runSpeed: 5.6
-  canParry: 1
+  armour: 10
+  walkSpeed: 2.3
+  runSpeed: 6
+  canParry: 0
+  backstab: 0.8
   xpScale: 1
   behaviour: 0
   disposition: 0
   rangedRange: 20
   aggression: 6
-  courage: 6
-  social: 7
-  cunning: 6
+  courage: 8
+  social: 3
+  cunning: 8
   immuneStun: 0
   immuneRoot: 0
   immuneSlow: 0
@@ -156,8 +157,53 @@ MonoBehaviour:
     min: 1
     max: 1
     minLevel: 0
+  - itemId: tinned_meat
+    chance: 0.1
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: hard_biscuit
+    chance: 0.1
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: black_coffee
+    chance: 0.08
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: small_beer
+    chance: 0.1
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: torch
+    chance: 0.05
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: long_knife
+    chance: 0.05
+    min: 1
+    max: 1
+    minLevel: 7
+  - itemId: short_spear
+    chance: 0.04
+    min: 1
+    max: 1
+    minLevel: 8
+  - itemId: bandit_hood
+    chance: 0.04
+    min: 1
+    max: 1
+    minLevel: 7
+  - itemId: bandit_sash
+    chance: 0.03
+    min: 1
+    max: 1
+    minLevel: 8
   model: 
   talkForms: 
   risesFromFloor: 0
-  considerText: One of Greg's Chosen. Somebody who woke on the bank like you did,
-    and decided that taking is easier than making.
+  considerText: 'One of Greg''s bandits: a knife, a spear, a red sash, and no wasted
+    movement. Well fed. Keep it where you can see it.'

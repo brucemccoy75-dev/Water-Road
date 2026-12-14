@@ -27,6 +27,7 @@ MonoBehaviour:
   walkSpeed: 2
   runSpeed: 5.2
   canParry: 0
+  backstab: 0
   xpScale: 1
   behaviour: 1
   disposition: 0
@@ -98,6 +99,11 @@ MonoBehaviour:
     minLevel: 0
   - itemId: stamped_tin
     chance: 0.06
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: glass_orb
+    chance: 0.04
     min: 1
     max: 1
     minLevel: 0

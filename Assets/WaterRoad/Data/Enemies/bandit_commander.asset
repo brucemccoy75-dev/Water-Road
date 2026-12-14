@@ -1,0 +1,114 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7c948d564b8d2c4ab22b6041ae387dc, type: 3}
+  m_Name: bandit_commander
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EnemyDef
+  id: bandit_commander
+  displayName: bandit commander
+  group: raiders
+  shape: 3
+  color: {r: 0.3529412, g: 0.16470589, b: 0.14117648, a: 1}
+  size: 1.1
+  healthScale: 3.2
+  damageMin: 6
+  damageMax: 11
+  attackDelay: 2.2
+  damageType: 0
+  armour: 26
+  walkSpeed: 2.2
+  runSpeed: 6
+  canParry: 1
+  backstab: 2.2
+  xpScale: 2.5
+  behaviour: 0
+  disposition: 0
+  rangedRange: 20
+  aggression: 5
+  courage: 10
+  social: 0
+  cunning: 9
+  immuneStun: 0
+  immuneRoot: 0
+  immuneSlow: 0
+  immunePoison: 0
+  immuneBleed: 0
+  immuneInterrupt: 0
+  waterOnly: 0
+  weakTo: 0
+  resistShock: 0
+  resistFire: 0
+  resistPoison: 0
+  resistNanite: 0
+  animal: 0
+  huntsAnimals: 0
+  howl: 0
+  loot:
+  - itemId: tinned_meat
+    chance: 0.5
+    min: 1
+    max: 2
+    minLevel: 0
+  - itemId: black_coffee
+    chance: 0.4
+    min: 1
+    max: 2
+    minLevel: 0
+  - itemId: small_beer
+    chance: 0.4
+    min: 1
+    max: 2
+    minLevel: 0
+  - itemId: hard_biscuit
+    chance: 0.4
+    min: 1
+    max: 2
+    minLevel: 0
+  - itemId: torch
+    chance: 0.3
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: long_knife
+    chance: 0.2
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: short_spear
+    chance: 0.2
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: bandit_sash
+    chance: 0.15
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: scrap_vest
+    chance: 0.1
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: plated_trousers
+    chance: 0.1
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: steel_toe_boots
+    chance: 0.1
+    min: 1
+    max: 1
+    minLevel: 0
+  model: 
+  talkForms: 
+  risesFromFloor: 0
+  considerText: One of Greg's two Commanders. Quiet, patient, and always drifting
+    toward your back. Do not let it get there.
