@@ -27,6 +27,7 @@ MonoBehaviour:
   walkSpeed: 1.9
   runSpeed: 5
   canParry: 1
+  backstab: 0
   xpScale: 2.5
   behaviour: 0
   disposition: 0
@@ -80,6 +81,11 @@ MonoBehaviour:
     chance: 0.6
     min: 1
     max: 3
+    minLevel: 0
+  - itemId: glass_orb
+    chance: 0.25
+    min: 1
+    max: 1
     minLevel: 0
   model: 
   talkForms: 

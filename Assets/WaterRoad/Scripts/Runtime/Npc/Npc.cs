@@ -63,7 +63,7 @@ namespace WaterRoad
         /// <summary>A custom brain (the Warden) runs before the normal one; return true to skip it.</summary>
         public Func<Npc, bool> Brain;
         /// <summary>"The grey wolf", but "Greg": a named person takes no article.</summary>
-        string TheName => !string.IsNullOrEmpty(NameOverride.Value) ? DisplayName : "The " + DisplayName;
+        public string TheName => !string.IsNullOrEmpty(NameOverride.Value) ? DisplayName : "The " + DisplayName;
 
         readonly Dictionary<Combatant, float> hate = new Dictionary<Combatant, float>();
         NavMeshAgent agent;
@@ -318,7 +318,14 @@ namespace WaterRoad
                 nextWander = Time.time + UnityEngine.Random.Range(6f, 14f);
                 // Underground they keep to their room (3 m): the dungeon's 16 m spacing only holds if a
                 // wander cannot carry one into the hall a player is walking down (Bruce 12-13).
-                Vector2 r = UnityEngine.Random.insideUnitCircle * (DungeonLayout.Inside(Home) ? 3f : 9f);
+                float roam = Spawner != null && Spawner.wander >= 0f ? Spawner.wander : DungeonLayout.Inside(Home) ? 3f : 9f;
+                if (roam < 0.5f)
+                {
+                    // A post they keep (Greg's town, the Reborn's guards): back to it, and stand.
+                    if ((transform.position - Home).sqrMagnitude > 2.25f && NavMesh.SamplePosition(Home, out NavMeshHit back, 3f, Mask)) agent.SetDestination(back.position);
+                    return;
+                }
+                Vector2 r = UnityEngine.Random.insideUnitCircle * roam;
                 Vector3 p = Home + new Vector3(r.x, 0, r.y);
                 if (NavMesh.SamplePosition(p, out NavMeshHit hit, 4f, Mask) && !Monolith.InSafeZone(hit.position) && (!Def.waterOnly || InRiver(hit.position, 0f)))
                     agent.SetDestination(hit.position);
@@ -543,6 +550,18 @@ namespace WaterRoad
                     if (slot >= 3) ang = 180f;
                     Vector3 fwd = target.transform.forward; fwd.y = 0;
                     goal = tp + Quaternion.Euler(0, ang, 0) * fwd.normalized * 1.8f;
+                }
+            }
+            if (Def.backstab > 0f && target.IsPlayer)
+            {
+                // Backstabbers (Greg's bandits) work round behind you, but only while you are busy with someone
+                // else: face the one you fight and it stays in front (m8 tuning 12-14: Commanders that never
+                // stopped circling killed a level-10 tank in about 6 s).
+                bool watched = target.TargetCombatant == Combatant;
+                if (!watched)
+                {
+                    Vector3 fwd = target.transform.forward; fwd.y = 0;
+                    if (fwd.sqrMagnitude > 0.01f) goal = tp - fwd.normalized * 1.7f;
                 }
             }
             if (inReach && (goal - tp).sqrMagnitude < 0.01f) { agent.ResetPath(); return; }

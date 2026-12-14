@@ -49,6 +49,7 @@ namespace WaterRoad.Combat
             {
                 if (d.Fx.Has(EffectIds.Fortify)) a *= 1.25f;
                 if (d.Fx.Has(EffectIds.Warcry)) a *= 0.8f;
+                a *= 1f + d.Fx.Magnitude(EffectIds.FoodDefence);
             }
             return Mathf.RoundToInt(a);
         }
@@ -76,13 +77,40 @@ namespace WaterRoad.Combat
             float scale = a.IsPlayer ? PlayerDamageScale(a.Level, a.Gear.Type == DamageType.Physical ? a.Stats.STR : a.Stats.INT) : NpcDamageScale(a.Level);
             if (a.Fx != null && a.Fx.Has(EffectIds.Warcry)) scale *= 1.3f;
             if (a.Fx != null) scale *= 1f + a.Fx.Magnitude(EffectIds.Howl);   // Pack Howl: +20 % while it lasts
+            if (a.Fx != null) scale *= 1f + a.Fx.Magnitude(EffectIds.FoodAttack);
+            // Backstab (Greg's bandits): from behind, a knife finds the gaps.
+            bool backstab = Backstab(a, d) > 0f;
+            if (backstab) scale *= 1f + Backstab(a, d);
             float dmg = roll * scale;
-            bool crit = Random.value < CritChance(a);
+            bool crit = !backstab && Random.value < CritChance(a);   // a backstab is its own big hit: it never crits too
             if (crit) dmg *= 2f;
             if (a.Gear.Type == DamageType.Physical) dmg *= 1f - Mitigation(EffectiveArmour(d), a.Level);
             else dmg = ResistedDamage(a, d, dmg, a.Gear.Type, false);
             int taken = d.ReceiveDamage(a, Mathf.Max(1, Mathf.RoundToInt(dmg)), a.Gear.Type);
+            if (backstab && taken > 0 && d.IsPlayer) CombatEvents.Tell?.Invoke(d, $"{a.Npc.TheName} gets behind you and stabs you in the back!");
+            if (LogHits && taken > 0 && d.IsPlayer && a.Npc != null)   // for the play tests (dev servers only): who hurt whom, and how hard
+                Debug.Log($"[WaterRoad] hit {a.DisplayName} -> {d.DisplayName} {taken}{(crit ? " crit" : "")}{(backstab ? " BACKSTAB" : "")}, {d.Vitals.Health.Value}/{d.Vitals.MaxHealth.Value} left");
             Report(a, d, crit ? "crit" : "hit", taken);
+        }
+
+        /// <summary>Dev servers log every NPC hit on a player (the play tests read them). Set by GameServer.</summary>
+        public static bool LogHits;
+
+        /// <summary>How much a backstabber adds from where it stands: its bonus when it is behind the
+        /// defender (in its back third, IsBehind), else 0.</summary>
+        public static float Backstab(Combatant a, Combatant d)
+        {
+            if (a.Npc == null || a.Npc.Def == null || a.Npc.Def.backstab <= 0f || a.Gear.Ranged) return 0f;
+            return IsBehind(a.transform.position, d.transform) ? a.Npc.Def.backstab : 0f;
+        }
+
+        /// <summary>Is a point behind someone (more than 120 degrees off the way they face: the back third)?</summary>
+        public static bool IsBehind(Vector3 p, Transform who)
+        {
+            Vector3 to = p - who.position; to.y = 0f;
+            Vector3 fwd = who.forward; fwd.y = 0f;
+            if (to.sqrMagnitude < 0.01f || fwd.sqrMagnitude < 0.01f) return false;
+            return Vector3.Dot(to.normalized, fwd.normalized) < -0.5f;
         }
 
         static void Report(Combatant a, Combatant d, string outcome, int dmg)

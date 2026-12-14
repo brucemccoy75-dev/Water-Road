@@ -12,7 +12,7 @@ namespace WaterRoad.EditorTools
     ///   The Empty Camp, in the deep wood inside the Bone Tree loop: fallen shelters, open graves.
     ///   The Edge, where the trees stop (WorldBuilder.BuildVillage): the oldest arrivals, and a watch
     ///     post facing the grass.
-    ///   Greg's stone: the broken sixth stone under the north mountains, walled in by his Chosen.
+    ///   Greg's stone: the broken sixth stone under the north mountains, walled in by his bandits (who wake there).
     /// Greeters keep the three forest stones. The two Plains stones have a cold fire and a note.
     /// </summary>
     public static partial class WorldBuilder
@@ -270,8 +270,9 @@ namespace WaterRoad.EditorTools
             Fire(hold, cfire, true, "Chosen Fire");
 
             float off = BrokenSite.z - WorldLayout.RiverZ(BrokenSite.x);
-            Spawner(spawners, terrain, "Greg", "greg", BrokenSite.x, off + 5f, 12, 12, 1, 2, true, "greg", "Greg", 1800f);
-            Spawner(spawners, terrain, "Chosen Guard", "raider", BrokenSite.x + 3f, off - 9f, 9, 9, 2, 5, true, "greg", null, 600f);
+            // Greg moved to his tent in the town over the bridge (WorldBuilder.Bandits.cs, 12-14). Two bandits keep
+            // the stone where their dead wake.
+            Spawner(spawners, terrain, "Stone Guard", "raider", BrokenSite.x + 3f, off - 9f, 9, 9, 2, 2f, true, "stone_guard", null, 600f).wander = 0f;
         }
 
         /// <summary>A ring of stones and a fire (or cold ash) in the middle. Returns the fire's object.</summary>

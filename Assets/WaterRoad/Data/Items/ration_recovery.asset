@@ -49,3 +49,4 @@ MonoBehaviour:
   useSeconds: 1800
   special: 
   startsQuest: 
+  light: 0

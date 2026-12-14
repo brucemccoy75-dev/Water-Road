@@ -389,6 +389,7 @@ namespace WaterRoad.Server
             int stat = echo ? me.Stats.WIS : d.damageType == DamageType.Physical ? me.Stats.STR : me.Stats.INT;
             float dmg = Random.Range(d.damageMin, d.damageMax + 1) * CombatRules.PlayerDamageScale(me.Level, stat);
             if (me.Fx.Has(EffectIds.Warcry)) dmg *= 1.3f;
+            dmg *= 1f + me.Fx.Magnitude(EffectIds.FoodAttack);
             bool crit = Random.value < CombatRules.CritChance(me);
             if (crit) dmg *= 2f;
             float before = dmg;

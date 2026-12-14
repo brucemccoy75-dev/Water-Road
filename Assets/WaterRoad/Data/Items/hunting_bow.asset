@@ -23,7 +23,7 @@ MonoBehaviour:
   boss: 0
   ultra: 0
   crafted: 0
-  description: A bow one of the Chosen carried. Shoots from 25 m.
+  description: A bow one of Greg's people carried. Shoots from 25 m.
   damageMin: 9
   damageMax: 16
   delay: 3
@@ -48,3 +48,4 @@ MonoBehaviour:
   useSeconds: 0
   special: 
   startsQuest: 
+  light: 0

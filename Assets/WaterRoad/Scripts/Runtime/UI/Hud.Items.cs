@@ -13,7 +13,7 @@ namespace WaterRoad
         static readonly string[] EquipOrder =
         {
             "Head", "Neck", "Chest", "Back", "Arms", "Hands", "Waist", "Legs", "Feet",
-            "MainHand", "OffHand", "Ring1", "Ring2", "Charm", "Implant",
+            "MainHand", "OffHand", "Ring1", "Ring2", "Charm", "Implant", "Light",
         };
         string selectedSlot;
         Vector2 craftScroll;

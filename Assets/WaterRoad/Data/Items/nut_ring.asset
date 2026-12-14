@@ -23,7 +23,7 @@ MonoBehaviour:
   boss: 0
   ultra: 0
   crafted: 0
-  description: A big steel nut, worn as a ring. Half the Chosen wear one.
+  description: A big steel nut, worn as a ring. Half of Greg's bandits wear one.
   damageMin: 0
   damageMax: 0
   delay: 2.6
@@ -48,3 +48,4 @@ MonoBehaviour:
   useSeconds: 0
   special: 
   startsQuest: 
+  light: 0

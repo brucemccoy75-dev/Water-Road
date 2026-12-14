@@ -153,6 +153,11 @@ namespace WaterRoad.Combat
         public const string Readying = "readying";
         public const string WindupBeam = "windup_beam";
         public const string WindupRecall = "windup_recall";
+        // Greg's stores (bandit loot, 12-14): small buffs for ten minutes, one of each kind at a time.
+        public const string FoodAttack = "food_attack";
+        public const string FoodDefence = "food_defence";
+        public const string FoodSpeed = "food_speed";
+        public const string FoodRecovery = "food_recovery";
 
         public static string Name(string id) => id switch
         {
@@ -175,6 +180,10 @@ namespace WaterRoad.Combat
             NightSight => "Night sight",
             WindupBeam => "READYING THE CREED",
             WindupRecall => "DOWN: STRIKE HIS STONE",
+            FoodAttack => "Well fed",
+            FoodDefence => "Hard biscuit",
+            FoodSpeed => "Coffee",
+            FoodRecovery => "Small beer",
             _ => id,
         };
 

@@ -27,6 +27,7 @@ MonoBehaviour:
   walkSpeed: 1.5
   runSpeed: 4.4
   canParry: 1
+  backstab: 0
   xpScale: 1
   behaviour: 0
   disposition: 0

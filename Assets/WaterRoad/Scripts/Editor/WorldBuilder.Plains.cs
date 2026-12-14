@@ -24,6 +24,7 @@ namespace WaterRoad.EditorTools
             SettlementExclusions();
             ArtExclusions();
             RebornExclusions();
+            BanditExclusions();
         }
 
         static partial void MoreFlatten(ref float h, float x, float z)
@@ -40,12 +41,12 @@ namespace WaterRoad.EditorTools
             var spawners = GameObject.Find("Spawners")?.transform ?? root;
             var rng = new System.Random(Seed + 800);
 
-            // ---- Raider camps ----
+            // ---- Bandit camps (Greg's people; ids "raider" for the saves) ----
             Material hide = Mat("Tent Hide", Color.Lerp(Ochre, Bark, 0.4f), 0.05f), pole = Mat("Bark", Bark, 0.1f);
             for (int i = 0; i < Camps.Length; i++)
             {
                 Vector3 c = CampSpot(i); c.y = terrain.SampleHeight(c);
-                var camp = new GameObject($"Raider Camp {i + 1}").transform;
+                var camp = new GameObject($"Bandit Camp {i + 1}").transform;
                 camp.SetParent(root);
                 camp.position = c;
                 for (int k = 0; k < 3; k++)
@@ -68,9 +69,13 @@ namespace WaterRoad.EditorTools
                     Part(camp, PrimitiveType.Cylinder, new Vector3(Mathf.Cos(a) * 12f, 1.2f, Mathf.Sin(a) * 12f), new Vector3(0.25f, 1.2f, 0.25f), pole)
                         .transform.localRotation = Quaternion.Euler((k % 3) * 4f, 0, (k % 2) * 5f);
                 }
+                // No hordes (Bruce 12-14): two at the fire, and one more on watch at each end of the camp, 16 m
+                // out, standing their ground. Pull them one spot at a time.
                 int lv = 6 + i;
-                Spawner(spawners, terrain, $"Chosen {i + 1}", "raider", Camps[i].x, Camps[i].y, lv, lv + 1, 3, 9, true, $"raiders{i + 1}");
-                Spawner(spawners, terrain, $"Chosen Archers {i + 1}", "raider_archer", Camps[i].x + 4, Camps[i].y + 3, lv, lv + 1, i == 0 ? 1 : 2, 8, true, $"raiders{i + 1}");
+                Spawner(spawners, terrain, $"Bandits {i + 1}", "raider", Camps[i].x, Camps[i].y, lv, lv + 1, 2, 2f, true, $"raiders{i + 1}").wander = 0f;
+                Vector3 w1 = camp.position + camp.right * 16f, w2 = camp.position - camp.right * 16f;
+                Spawner(spawners, terrain, $"Bandit Watch {i + 1}", "raider_archer", w1.x, w1.z - WorldLayout.RiverZ(w1.x), lv, lv + 1, 1, 0.8f).wander = 0f;
+                if (i > 0) Spawner(spawners, terrain, $"Bandit Lookout {i + 1}", "raider", w2.x, w2.z - WorldLayout.RiverZ(w2.x), lv, lv + 1, 1, 0.8f).wander = 0f;
             }
 
             // ---- Stalkers in tall grass ----
@@ -97,7 +102,7 @@ namespace WaterRoad.EditorTools
             }
 
             // ---- Husks drifting out of the east, and eels in the wide river ----
-            Spawner(spawners, terrain, "Husks A", "husk", 1600f, 205f, 8, 9, 2, 14);
+            Spawner(spawners, terrain, "Husks A", "husk", 1680f, 170f, 8, 9, 2, 14);   // moved off Greg's rock (12-14)
             Spawner(spawners, terrain, "Husks B", "husk", 1720f, 140f, 9, 10, 3, 16);
             Spawner(spawners, terrain, "Husks C", "husk", 1745f, 205f, 10, 10, 2, 10);
             Spawner(spawners, terrain, "Eels Plains A", "river_eel", 1300f, 0f, 6, 7, 3, 10);
@@ -143,7 +148,9 @@ namespace WaterRoad.EditorTools
             }
             Glyphs(site, new Vector3(0, 4f, 22f), 1.6f, "the spiral again, huge, over the broken dome, and inside it a single word you can almost read");
             AddWorldMarker(site.gameObject, "broken_site", "the broken site", 30f).discoverable = true;
-            // Greg, his stone and his wall are built with the settlements (WorldBuilder.Settlements.cs).
+            // Greg's stone and its wall are built with the settlements (WorldBuilder.Settlements.cs); Greg himself
+            // waits in his tent in the town on the rock east of Watch Hill (WorldBuilder.Bandits.cs).
+            BuildGregsTown(terrain, root);
 
             // ---- Across the river: the Reborn town (WorldBuilder.Reborn.cs) ----
             BuildRebornTown(terrain);

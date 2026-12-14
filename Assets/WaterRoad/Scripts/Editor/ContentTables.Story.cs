@@ -24,9 +24,11 @@ namespace WaterRoad.EditorTools
             ItemsPlains();
             ItemsReborn();
             ItemsDungeon();
+            ItemsBandits();
         }
 
         static partial void ItemsPlains();
         static partial void ItemsReborn();
+        static partial void ItemsBandits();
     }
 }

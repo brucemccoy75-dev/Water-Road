@@ -66,6 +66,9 @@ namespace WaterRoad
             GameData gd = GameData.Get();
             ItemDef main = ids.Length > 0 ? gd.Item(ids[0]) : null, off = ids.Length > 1 ? gd.Item(ids[1]) : null;
             ItemDef head = ids.Length > 2 ? gd.Item(ids[2]) : null, chest = ids.Length > 3 ? gd.Item(ids[3]) : null;
+            int lightAt = System.Array.IndexOf(HumanBodies.AppearanceSlots, EquipSlot.Light);
+            ItemDef light = lightAt >= 0 && ids.Length > lightAt ? gd.Item(ids[lightAt]) : null;
+            CarryLight(light);
             PersonBody body = GetComponent<PlayerCharacter>()?.Person;
             if (body != null && body.Human != null)
             {
@@ -86,6 +89,80 @@ namespace WaterRoad
             if (off != null) Part(PrimitiveType.Cylinder, new Vector3(-0.45f, 1.0f, 0.15f), new Vector3(0.55f, 0.04f, 0.55f), off.color, new Vector3(0, 0, 90));
             if (head != null) Part(PrimitiveType.Sphere, new Vector3(0, 1.72f, 0), new Vector3(0.48f, 0.26f, 0.48f), head.color);
             if (chest != null) Part(PrimitiveType.Cube, new Vector3(0, 1.22f, 0), new Vector3(0.66f, 0.5f, 0.5f), chest.color);
+        }
+
+        /// <summary>
+        /// The Light slot (12-14): what you carry lights the dark round you. A small glowing thing at your
+        /// hip (a candle in a tin cup, a torch, a glass orb) and a light over your shoulder whose reach
+        /// grows with its strength. Candles and torches flicker; an orb does not. Everyone sees everyone's.
+        /// </summary>
+        void CarryLight(ItemDef light)
+        {
+            if (light == null || light.light <= 0) return;
+            int k = Mathf.Clamp(light.light, 1, 3);
+            bool orb = k >= 3;
+            Color glow = orb ? new Color(0.78f, 0.72f, 1f) : k == 2 ? new Color(1f, 0.66f, 0.36f) : new Color(1f, 0.84f, 0.6f);
+            var holder = new GameObject("Gear Light").transform;
+            holder.SetParent(root, false);
+            holder.localPosition = new Vector3(-0.3f, 0.98f, 0.12f);
+            Transform keep = root;
+            root = holder;
+            if (k == 1)
+            {
+                Part(PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.12f, 0.04f, 0.12f), new Color(0.55f, 0.55f, 0.52f));
+                Part(PrimitiveType.Cylinder, new Vector3(0, 0.07f, 0), new Vector3(0.05f, 0.05f, 0.05f), light.color);
+                Glow(new Vector3(0, 0.15f, 0), new Vector3(0.035f, 0.05f, 0.035f), glow);
+            }
+            else if (k == 2)
+            {
+                Part(PrimitiveType.Cylinder, new Vector3(0, 0.05f, 0), new Vector3(0.05f, 0.28f, 0.05f), new Color(0.36f, 0.25f, 0.17f));
+                Glow(new Vector3(0, 0.38f, 0), new Vector3(0.1f, 0.14f, 0.1f), glow);
+            }
+            else Glow(new Vector3(0, 0.08f, 0), new Vector3(0.15f, 0.15f, 0.15f), glow, PrimitiveType.Sphere);
+            root = keep;
+
+            var lg = new GameObject("Carried Light");
+            lg.transform.SetParent(root, false);
+            lg.transform.localPosition = new Vector3(-0.25f, 2.0f, 0.35f);
+            var l = lg.AddComponent<Light>();
+            l.type = LightType.Point; l.color = glow; l.shadows = LightShadows.None;
+            l.range = k == 1 ? 6f : k == 2 ? 9.5f : 13f;
+            l.intensity = k == 1 ? 1.1f : k == 2 ? 1.8f : 2.4f;
+            if (!orb) lg.AddComponent<Flicker>().baseIntensity = l.intensity;
+        }
+
+        void Glow(Vector3 pos, Vector3 scale, Color c, PrimitiveType t = PrimitiveType.Cube)
+        {
+            var go = GameObject.CreatePrimitive(t);
+            Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = pos;
+            go.transform.localScale = scale;
+            if (!glowMats.TryGetValue(c, out Material m) || m == null)
+            {
+                m = WaterRoad.World.Look.Make(c, 0.1f, WaterRoad.World.Look.Kind.Prop);
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", c * 2.6f);
+                glowMats[c] = m;
+            }
+            go.GetComponent<Renderer>().sharedMaterial = m;
+        }
+
+        static readonly Dictionary<Color, Material> glowMats = new Dictionary<Color, Material>();
+
+        /// <summary>A flame's unsteady light.</summary>
+        sealed class Flicker : MonoBehaviour
+        {
+            public float baseIntensity = 1f;
+            Light l;
+            float seed;
+            void Start() { l = GetComponent<Light>(); seed = Random.value * 100f; }
+            void Update()
+            {
+                if (l == null) return;
+                float t = Time.time * 7f + seed;
+                l.intensity = baseIntensity * (0.86f + 0.1f * Mathf.PerlinNoise(t, seed) + 0.06f * Mathf.Sin(t * 2.3f));
+            }
         }
 
         /// <summary>Gear on the animated body: weapons in the hands (the rig's hand-prop bones hold a

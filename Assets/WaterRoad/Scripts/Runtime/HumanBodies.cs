@@ -19,6 +19,7 @@ namespace WaterRoad
         {
             EquipSlot.MainHand, EquipSlot.OffHand, EquipSlot.Head, EquipSlot.Chest, EquipSlot.Arms,
             EquipSlot.Hands, EquipSlot.Legs, EquipSlot.Feet, EquipSlot.Back, EquipSlot.Waist,
+            EquipSlot.Light,   // not worn: GearVisual.CarryLight shows it at the hip
         };
 
         /// <summary>The clothing slots a body can wear; Dress puts on or takes off each of these.</summary>
