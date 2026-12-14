@@ -475,3 +475,31 @@ style prompt: `Tools/icons/gen_icons.py`, `manifest.json`, `picks.json` (the bes
 in `Resources/Icons/{Items,Skills,Faces}`; raw paintings go to the git-ignored `IconsRaw/`. The HUD draws icons by
 id in the bag, tooltips, hotbars and crafting; the talk window shows the painted face if there is one, the live
 portrait otherwise. Test: `Tools\test-icons.ps1`.
+
+## Stamina, swimming, the river and bridges, and the camera (12-14)
+
+- **Stamina** (PlayerMotor.Swim.cs, Hud.Stamina.cs): one pool for anything that takes breath. Size and refill
+  come from STR and DEX (`Rules.MaxStamina`: 100 at 10/10, +2 a STR point, +3 a DEX point; `Rules.StaminaRegen`:
+  12/s at 10/10). Shift running costs 10/s; walking or standing refills it after 0.8 s. Run it dry and you are
+  winded (no running until it is back to 30%). A small bar under your character shows only while it is in use
+  or filling. Scripted bots run free on land unless their script says `tire on`.
+- **Swimming**: past waist deep (1.1 m, `Water.SwimDepth`) you swim with head and shoulders out; Space rises,
+  Ctrl dives. Treading water costs 1.5/s, swimming 3.5/s, Shift swimming 8/s, diving 2/s more. At zero you swim
+  at half speed and **drown**: the server takes 10% of max health a second (dead in ~10 s, cause "the river")
+  while you really are in deep water (GameServer.Swim.cs). Under the surface the fog goes murky teal.
+- **The river** is deep in the middle now: a 2.4 m channel (`WorldLayout.RiverBed` 6.6, `ChannelCut`) with the
+  old wading shelf along the banks. In the channel the current (`Water.Current`) carries you east and throws you
+  back at your own bank faster than anyone swims, so it can't be swum across. It is a few lines of arithmetic on
+  the swimmer, no simulation, so it costs no frame time.
+- **Bridges**: the Ford's gravel bar is gone; the Ford has a railed plank bridge (the road to the Reborn town),
+  and two more cross to the Plains' far side at x 1335 and 1765 (`Wilds.PlankBridgeX`, WorldBuilder.Bridges.cs),
+  plus the old log bridge by the Edge.
+- **NavMesh**: deep water is its own area, "Water" (index 3, `Water.NavArea`): land animals and people keep out
+  of it (and give up on a swimmer), eels still swim it.
+- **Camera** (PlayerMotor.Camera.cs, World/CameraFade.cs): walls, cliffs and the ground pull the camera in at once
+  and it eases back out; trees, bushes, posts and small props (capsule colliders, small footprints, or none) do
+  not move it but fade with a 4x4 screen-door dither while they stand between you and the camera
+  (`_DitherFade` in Shaders/Stylized.shader, set per object; shadows stay).
+- Test: `Tools\test-play.ps1 -Test swim` (sprint drain and refill, pushed back by the current, dive, drowning,
+  the four bridges, fps by the river, camera in the woods and the dungeon). Bot commands: `stamina`, `tire on|off`,
+  `dive <s>`.

@@ -134,6 +134,8 @@ namespace WaterRoad
             agent.stoppingDistance = 0.4f;
             agent.angularSpeed = 540f;
             agent.acceleration = 20f;
+            // Deep water is its own NavMesh area (World/Water.cs): eels live in it, everyone else keeps out.
+            agent.areaMask = d.waterOnly ? NavMesh.AllAreas : Water.LandMask;
             nextWander = Time.time + UnityEngine.Random.Range(2f, 8f);
             NpcTalk.Attach(this);
         }
@@ -313,7 +315,7 @@ namespace WaterRoad
                 // wander cannot carry one into the hall a player is walking down (Bruce 12-13).
                 Vector2 r = UnityEngine.Random.insideUnitCircle * (DungeonLayout.Inside(Home) ? 3f : 9f);
                 Vector3 p = Home + new Vector3(r.x, 0, r.y);
-                if (NavMesh.SamplePosition(p, out NavMeshHit hit, 4f, NavMesh.AllAreas) && !Monolith.InSafeZone(hit.position) && (!Def.waterOnly || InRiver(hit.position, 0f)))
+                if (NavMesh.SamplePosition(p, out NavMeshHit hit, 4f, Mask) && !Monolith.InSafeZone(hit.position) && (!Def.waterOnly || InRiver(hit.position, 0f)))
                     agent.SetDestination(hit.position);
             }
         }
@@ -425,7 +427,7 @@ namespace WaterRoad
             if (!unreachable && !inReach && Def.behaviour != Tactic.Ranged)
             {
                 var path = new NavMeshPath();
-                if (!NavMesh.SamplePosition(target.transform.position, out NavMeshHit th, 2.5f, NavMesh.AllAreas) ||
+                if (!NavMesh.SamplePosition(target.transform.position, out NavMeshHit th, 2.5f, Mask) ||
                     !agent.CalculatePath(th.position, path) || path.status != NavMeshPathStatus.PathComplete)
                     unreachable = true;
             }
@@ -476,7 +478,7 @@ namespace WaterRoad
                     // Step back to regain range when it can; fight in melee if cornered.
                     Vector3 away = (transform.position - tp); away.y = 0;
                     Vector3 p = transform.position + away.normalized * 6f;
-                    if (NavMesh.SamplePosition(p, out NavMeshHit h, 3f, NavMesh.AllAreas) && !Monolith.InSafeZone(h.position) &&
+                    if (NavMesh.SamplePosition(p, out NavMeshHit h, 3f, Mask) && !Monolith.InSafeZone(h.position) &&
                         (h.position - Home).magnitude < LeashDistance - 5f)
                     {
                         agent.SetDestination(h.position);
@@ -510,11 +512,12 @@ namespace WaterRoad
                 }
             }
             if (inReach && (goal - tp).sqrMagnitude < 0.01f) { agent.ResetPath(); return; }
-            if (NavMesh.SamplePosition(goal, out NavMeshHit gh, 2.5f, NavMesh.AllAreas) && !Monolith.InSafeZone(gh.position) && (!Def.waterOnly || InRiver(gh.position, 0f)))
+            if (NavMesh.SamplePosition(goal, out NavMeshHit gh, 2.5f, Mask) && !Monolith.InSafeZone(gh.position) && (!Def.waterOnly || InRiver(gh.position, 0f)))
                 agent.SetDestination(gh.position);
         }
 
         /// <summary>Inside the river channel (eels never leave it); margin widens it for reaching onto the bank.</summary>
+        int Mask => agent != null ? agent.areaMask : NavMesh.AllAreas;
         static bool InRiver(Vector3 p, float margin) => Mathf.Abs(p.z - WorldLayout.RiverZ(p.x)) < 12.5f + margin || Wilds.InPond(p, margin);
 
         /// <summary>Fleeing pace: a share of the run speed, capped (m/s).</summary>
@@ -551,7 +554,7 @@ namespace WaterRoad
         {
             Vector3 away = transform.position - threat; away.y = 0;
             Vector3 p = transform.position + away.normalized * 10f;
-            if (NavMesh.SamplePosition(p, out NavMeshHit h, 5f, NavMesh.AllAreas) && !Monolith.InSafeZone(h.position)) agent.SetDestination(h.position);
+            if (NavMesh.SamplePosition(p, out NavMeshHit h, 5f, Mask) && !Monolith.InSafeZone(h.position)) agent.SetDestination(h.position);
         }
 
         Npc NearestKin(float r)
@@ -595,7 +598,7 @@ namespace WaterRoad
             if ((transform.position - spot).sqrMagnitude > 2.5f * 2.5f)
             {
                 agent.speed = Mathf.Max(Def.walkSpeed, Master.agent != null ? Master.agent.speed : Def.walkSpeed) * 1.15f;
-                if (NavMesh.SamplePosition(spot, out NavMeshHit h, 2f, NavMesh.AllAreas)) agent.SetDestination(h.position);
+                if (NavMesh.SamplePosition(spot, out NavMeshHit h, 2f, Mask)) agent.SetDestination(h.position);
             }
         }
 

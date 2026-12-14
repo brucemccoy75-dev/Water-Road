@@ -83,6 +83,12 @@ namespace WaterRoad.World
                 RenderSettings.ambientEquatorColor *= dim;
                 if (sun != null) sun.intensity *= 1f - c * 0.25f;
             }
+            // Under the water (PlayerMotor.Camera.cs): close, murky teal.
+            if (PlayerMotor.CameraUnderwater)
+            {
+                RenderSettings.fogColor = new Color(0.14f, 0.28f, 0.29f);
+                RenderSettings.fogDensity = 0.16f;
+            }
             if (sky != null)
             {
                 sky.SetColor("_Top", Color.Lerp(a.top, b.top, t));

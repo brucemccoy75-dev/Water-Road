@@ -50,6 +50,12 @@ namespace WaterRoad.Data
         /// <summary>Energy pool (Grit or Charge): 100, +8 a level, +2 per WIS point (design call).</summary>
         public static int MaxEnergy(int level, int wis) => Mathf.Max(40, 100 + 8 * (level - 1) + 2 * (wis - 10));
 
+        /// <summary>Stamina (sprinting, swimming; later climbing): 100 at STR and DEX 10, +2 a STR point,
+        /// +3 a DEX point, 60 to 260 (Bruce 12-14: "base it on dex and str").</summary>
+        public static float MaxStamina(int str, int dex) => Mathf.Clamp(100f + 2f * (str - 10) + 3f * (dex - 10), 60f, 260f);
+        /// <summary>Stamina back per second while walking or standing: 12 at 10/10, faster with DEX, a little with STR.</summary>
+        public static float StaminaRegen(int str, int dex) => Mathf.Clamp(12f + 0.2f * (str - 10) + 0.35f * (dex - 10), 7f, 30f);
+
         /// <summary>Stats scaled by a fraction (Rebirth Sickness), rounded, never below 1.</summary>
         public static Stats Scale(Stats s, float factor)
         {

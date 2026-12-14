@@ -118,6 +118,26 @@ namespace WaterRoad
                         Log($"jump height {peak - y0:F2} m");
                         break;
                     }
+                    case "stamina":   // log stamina, swimming, drowning, water depth and the camera's state
+                    {
+                        Vector3 sp = me.transform.position;
+                        var sm = me.GetComponent<PlayerMotor>();
+                        Log($"stamina {PlayerMotor.Stamina:F0}/{PlayerMotor.MaxStamina:F0}{(PlayerMotor.Winded ? " winded" : "")}{(PlayerMotor.Swimming ? " swimming" : "")}{(PlayerMotor.Drowning ? " DROWNING" : "")}" +
+                            $" depth {WaterRoad.World.Water.Depth(sp):F1} at ({sp.x:F1},{sp.y:F1},{sp.z:F1}) hp {me.Vitals.Health.Value}/{me.Vitals.MaxHealth.Value}{(me.Vitals.Dead.Value ? " dead" : "")}" +
+                            $" camera {sm.CameraDistanceNow:F1} m, fading {WaterRoad.World.CameraFade.Faded} of {WaterRoad.World.CameraFade.Eligible}{(PlayerMotor.CameraUnderwater ? ", underwater" : "")}");
+                        break;
+                    }
+                    case "tire":   // tire on: running on land costs this bot stamina too (off by default for old tests)
+                        PlayerMotor.BotTires = p.Length > 1 && p[1] == "on";
+                        break;
+                    case "dive":   // dive 2: hold Ctrl that many seconds
+                    {
+                        PlayerMotor.BotDive = true;
+                        yield return new WaitForSeconds(F(p, 1, 1f));
+                        PlayerMotor.BotDive = false;
+                        Log($"dived to y {me.transform.position.y:F2}");
+                        break;
+                    }
                     case "fps":   // fps 5: average frame time over that many seconds
                     {
                         float secs = F(p, 1, 5f), t0 = Time.realtimeSinceStartup, worst = 0f;

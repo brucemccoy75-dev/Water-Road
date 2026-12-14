@@ -1,4 +1,5 @@
 using UnityEngine;
+using WaterRoad.World;
 using WaterRoad.Combat;
 
 namespace WaterRoad
@@ -183,7 +184,9 @@ namespace WaterRoad
             speed = Mathf.Lerp(speed, flat, 1f - Mathf.Exp(-dt * 10f));
             vy = Mathf.Lerp(vy, d.y / dt, 1f - Mathf.Exp(-dt * 12f));
 
-            bool onGround = Physics.Raycast(owner.position + Vector3.up * 0.3f, Vector3.down, 0.55f, ~0, QueryTriggerInteraction.Ignore);
+            // Swimming (World/Water.cs) counts as footing: the legs tread instead of the fall pose.
+            bool swimming = Water.Swimming(owner.position);
+            bool onGround = swimming || Physics.Raycast(owner.position + Vector3.up * 0.3f, Vector3.down, 0.55f, ~0, QueryTriggerInteraction.Ignore);
             // A real jump (rising fast) counts as airborne at once; a bump in the ground has to last.
             airTime = onGround && vy < 2f ? 0f : vy > 3f ? Mathf.Max(airTime + dt, 0.2f) : airTime + dt;
             Anim.SetFloat("VSpeed", vy);
@@ -197,6 +200,8 @@ namespace WaterRoad
             if (gatherUntil > 0f && Time.time > gatherUntil) { gatherUntil = 0f; Anim.SetBool("Gathering", false); }
             bool gathering = Anim.GetBool("Gathering") && speed < 1f;
             Quaternion want = gathering && gatherFace.HasValue ? Quaternion.LookRotation(gatherFace.Value) : owner.rotation;
+            // A swimmer leans into the stroke.
+            if (swimming && !dead) want *= Quaternion.Euler(Mathf.Clamp(speed * 9f, 0f, 30f), 0f, 0f);
             transform.rotation = Quaternion.Slerp(transform.rotation, want, 1f - Mathf.Exp(-dt * 10f));
 
             if (vitals != null)
