@@ -83,7 +83,18 @@ namespace WaterRoad
                         }
                         else motor.BotGoal = new Vector3(F(p, 1, 0), 0, F(p, 2, 0));
                         float until = Time.time + (p.Length > 1 && p[1] == "target" ? 10f : F(p, 3, 60f));
-                        while (motor.BotGoal.HasValue && Time.time < until) yield return null;
+                        // Log drowning as it starts and stops, and how long it took to kill (swim test).
+                        bool wasDrowning = false; float drownT0 = 0f;
+                        while (motor.BotGoal.HasValue && Time.time < until)
+                        {
+                            if (PlayerMotor.Drowning != wasDrowning)
+                            {
+                                wasDrowning = PlayerMotor.Drowning;
+                                if (wasDrowning) drownT0 = Time.time;
+                                Log(wasDrowning ? $"DROWNING starts, hp {me.Vitals.Health.Value}" : $"drowning stops after {Time.time - drownT0:F1} s, hp {me.Vitals.Health.Value}{(me.Vitals.Dead.Value ? " dead" : "")}");
+                            }
+                            yield return null;
+                        }
                         Log($"walked to ({me.transform.position.x:F1},{me.transform.position.z:F1})");
                         motor.BotGoal = null;
                         break;
