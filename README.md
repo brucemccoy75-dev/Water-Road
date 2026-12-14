@@ -545,6 +545,7 @@ portrait otherwise. Test: `Tools\test-icons.ps1`.
   out of `/tpm n` and place names.
 - Code: GameServer.Crawl.cs. Dev: `/crawl [start|end|kill n]`, `/tpm cellar_stone`. Test: `Tools\test-play.ps1 -Test crawl`
   (needs Build World: the stone is new scenery).
+
 ## Stamina, swimming, the river and bridges, and the camera (12-14)
 
 - **Stamina** (PlayerMotor.Swim.cs, Hud.Stamina.cs): one pool for anything that takes breath. Size and refill
