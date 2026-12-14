@@ -4,8 +4,9 @@
 # Each bot logs in (making its account and character if needed) and runs a BotScript
 # (see Assets/WaterRoad/Scripts/Runtime/BotScript.cs). The server's [WaterRoad] lines and
 # the bots' own lines are printed at the end; screenshots land in Builds\Logs.
-param([string]$Test = 'm3', [switch]$Keep, [int]$Width = 960, [int]$Height = 540, [int]$QuitAfter = 240, [int]$Port = 7771, [string]$Builds = '')
+param([string]$Test = 'm3', [switch]$Keep, [int]$Width = 960, [int]$Height = 540, [int]$QuitAfter = 240, [int]$Port = 7771, [string]$Builds = '', [string]$ServerDir = '', [string]$ClientDir = '')
 # -Builds Test runs Builds\ServerTest and Builds\ClientTest (WaterRoadBuilds.BuildAllTest) instead of the launcher's builds.
+# -ServerDir / -ClientDir run builds from any other folder (e.g. a worktree's builds copied somewhere Windows lets them run).
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $logs = Join-Path $root 'Builds\Logs'
@@ -117,12 +118,14 @@ $tests = @{
 
 $bots = $tests[$Test]
 if (-not $bots) { throw "no test named $Test" }
-$server = Start-Process (Join-Path $root "Builds\Server$Builds\WaterRoadServer.exe") -PassThru -WindowStyle Hidden `
+if (-not $ServerDir) { $ServerDir = Join-Path $root "Builds\Server$Builds" }
+if (-not $ClientDir) { $ClientDir = Join-Path $root "Builds\Client$Builds" }
+$server = Start-Process (Join-Path $ServerDir "WaterRoadServer.exe") -PassThru -WindowStyle Hidden `
     -ArgumentList @('-batchmode', '-nographics', '-dev', '-port', "$Port", "-db=$db", '-logFile', "$logs\$Test-server.log")
 Start-Sleep 4
 $procs = @()
 foreach ($b in $bots) {
-  $procs += Start-Process (Join-Path $root "Builds\Client$Builds\WaterRoad.exe") -PassThru -ArgumentList @(
+  $procs += Start-Process (Join-Path $ClientDir "WaterRoad.exe") -PassThru -ArgumentList @(
     '-screen-fullscreen', '0', '-screen-width', "$Width", '-screen-height', "$Height", '-connect', '127.0.0.1', '-port', "$Port",
     '-login', $b[1], '-character', $b[2], '-script', "`"$($b[3])`"", '-quitafter', "$QuitAfter", '-logFile', "$logs\$Test-$($b[0]).log")
   Start-Sleep 1
