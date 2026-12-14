@@ -2,6 +2,12 @@
 
 Unity 6000.4.9f1 (URP) + FishNet 4.7.4. Design: the "Water Road MVP core mechanics" doc.
 
+This file grew milestone by milestone, so later sections change earlier ones. Where a section has been
+replaced it says so at the top. In short, as of 12-14: classes are Warrior and Inventor with skills by level
+(no trainers); Greg replaces the Warden; the game opens with Ruth at the Waking Stone; the Reborn town and its
+dungeon sit across the river. Other docs: `docs/PLAYTEST.md` (hosting a session), `docs/BALANCE.md` (the power
+curve and item budget), `docs/REBORN.md` (the Reborn and Ezra, including what players are never told).
+
 ## Milestone 1: network skeleton
 
 - **Water Road > Build Test Plane** rebuilds `Assets/WaterRoad/Scenes/TestPlane.unity` and the player prefab from code.
@@ -72,11 +78,11 @@ over 14 m/s; a respawn restores full health and energy; rations and Rebirth Sick
 
 ## Milestone 4: combat and XP
 
-- **Enemies** are `EnemyDef` assets (Build Game Data writes them from `Editor/ContentTables.cs`): feral boar, grey wolf and river eel for the Forest; raider, raider archer, plains stalker, Husk and the Warden are defined for milestone 8. Each has stats, disposition, temperament (aggression, courage, social, cunning), immunities, resists and a consider line.
+- **Enemies** are `EnemyDef` assets (Build Game Data writes them from `Editor/ContentTables*.cs`): feral boar, grey wolf and river eel for the Forest; raider, raider archer, plains stalker and Husk for the Plains (the Warden was replaced by Greg; see the story build). Later sections add the Reborn, the dungeon's dead and the other animals. Each has stats, disposition, temperament (aggression, courage, social, cunning), immunities, resists and a consider line.
 - **One NPC prefab** (`Npc`) with a server-run mind: notice range 6 + 1.5 x aggression; Wary animals warn first (boars snort) and attack at half range; grey-con players are ignored. Hate list with the doc's +10% (melee) / +30% (ranged) switch rule, Taunt forcing, cunning enemies sometimes picking the weakest. Leash at 60 m from home or 8 s without reaching the target; resets heal to full and are immune while walking home; camps (wolf packs, the den) share hate and reset together. Never enters a monolith safe zone; an unreachable target resets it in 3 s. Packs call kin at 50% health, wolves flank (sides, then the back), cowards flee to kin and come back with them. Eels never leave the river.
 - **Combat** (`CombatRules`): auto-attack on the weapon delay; miss, dodge, parry, block, hit, crit in that order; armour mitigation capped at 60%; con colours from level difference. Bodies are blocked out from primitives per shape until the art pass.
 - **XP**: 10 x level x con multiplier; a group splits it by level with +10% per extra member, members must be alive and within 100 m. Level up refills, gives a stat point (spend with + in the C window). Groups: `/invite Name`, `/join`, `/leave`, `/group`.
-- **Spawns** in the Forest: seven boar spawners levels 1-5 rising eastward, three wolf packs levels 3-5, the wolf den (level 5 pack and the Den Mother, level 6) under the north slope at x 760, eels in the river.
+- **Spawns** in the Forest (levels since changed: boars 1-3, wolves 2-5; see "Animals"): seven boar spawners rising eastward, three wolf packs levels 3-5, the wolf den (level 5 pack and the Den Mother, level 6) under the north slope at x 760, eels in the river.
 - **HUD**: target frame with con colour, Tab cycles the nearest enemies in front, click to target, Q toggles auto-attack, Esc drops the target, C character window.
 - Dev commands: `/xp n`, `/level n`, `/spawn id level`, `/kill`, `/npcs`.
 
@@ -85,6 +91,10 @@ Design calls where the doc was silent: bare hands hit 3-7 every 2.4 s (everyone 
 Test: `Tools\test-play.ps1 -Test m4` - two bots group up, fight boars (XP split 6/6 for a shared kill), level up, spend stats, one fights a wolf and wins at 25/90, the other gets surrounded by a wolf pack and dies.
 
 ## Milestone 5: expertise, abilities and trainers
+
+> **Replaced 12-13** by "Login, eras and classes" above: Building is now the Warrior and Electronics the Inventor,
+> skills come with levels, and there are no ranks, points or trainers. The ability mechanics below (cooldowns,
+> readying, resists, Quick Wall, the Lamp) still hold.
 
 - **Abilities** are `AbilityDef` assets with the design doc's table (cost as a share of the pool, readying, cooldown): Building has Taunt, Brace (rank 1), Warcry, Quick Wall (rank 2), Fortify (rank 3); Electronics has Spark, Galvanic Snare (rank 1), Lamp of Clarity (rank 2), Arc Chain (rank 3). The server does each one (`GameServer.Abilities.cs`): the 1.2 s global cooldown, cooldowns, readying with a CON interrupt check when hit, resist checks and immunities on control effects (full, half duration, resisted), hate bursts, Snare breaking on damage after 2 s. Quick Wall puts down a barricade that carves the navmesh for 10 s; the Lamp is a placed light that doubles energy regen and adds shock resist within 8 m for 15 s.
 - **Ranks**: one expertise point per level. Ranks 1, 2, 3 cost 1, 2, 3 points and are trained at the trainer of that expertise. A level 10 character has 10 points: master one expertise (6) and reach rank 2 in the other (3), with one to spare.
@@ -115,6 +125,9 @@ Test: `Tools\test-play.ps1 -Test m6` - a Builder gathers wood, reeds and flint, 
 
 ## Milestone 7: the story layer
 
+> Parts of this were changed by the story build and the opening below: the village became three settlements,
+> Maud and Tomas no longer train, and "Where Are We?" now starts with Ruth.
+
 - **The Earth-death intro**: a new character sees how they died, by Era (a phone glance on the highway home; the ice on the big river), then white, then the hum, then wakes on the riverbank among panicking strangers from both Eras who shout at anyone near. Space skips it.
 - **Clue flashes**: 5 per Era (3 Forest, 2 Plains), played in tier order. Each death rolls 10% + 1% per LUCK over 10; after 6 deaths without one the next is a flash. A flash is a short text dream with a nod to the machine (the quilt's spiral pulses, the cake hums, the fire never flickers) and opens a Memory Thread.
 - **"Where Are We?"**: find water, follow the crowd, touch the stone; then three Forest threads in any order (the Spiral from the first dream, the Hum in the Stones from Elder Oru and Dana Whitfield, the Scorched Shard from the wolf den); then the carvings on the Plains, read with Sight of the Makers. The last two steps (the broken site and the Warden) land in milestone 8.
@@ -134,7 +147,7 @@ Test: `Tools\test-play.ps1 -Test m7` - a Modern Builder watches the intro, walks
 This replaces parts of Milestones 5, 7 and 8 below (the village trainers, "follow the crowd", the raiders and the Warden). The design is in the doc "Water Road: how the new world explains itself".
 
 - **Three settlements instead of one village.** The **Waking Camp** on the shore by the Waking Stone (lean-tos, one fire, no shops, no trainers); the **Ford** at the Ford Stone (Maud Ashby teaches all of Building and rank 1 of Electronics, Brother Amos preaches "we were given another go", Sela the fisher barters, the wall is half built); the **Edge** at x 930, where the trees stop (Oru, Dana, Tomas Reyes for the rest of Electronics, Nkem the trader, Ilse on the watch post facing the grass). The **Empty Camp** in the deep wood inside the Bone Tree loop (800, 555) has open graves and nobody; the carved bone goes there now. Built in `Editor/WorldBuilder.Settlements.cs`; the people's lines and the barter table are in `Server/GameServer.People.cs`.
-- **Greeters** keep the three forest stones (Ruth, Tak, Halloran; `Talker.role == "Greeter"`). They hand a new character the dawn pile once (cloth shirt, pants, wraps, a ration), give one rule each visit, and meet you when you die at their stone ("Back already? It gets easier. It shouldn't, but it does."). Their welcome is the same words at every stone; hearing it from a second greeter logs a slip (Suspicion). Asked how long they have been there, each says "Since the stone." The Plains stones have no greeter: a cold fire and the same note at both.
+- **Greeters** keep the three forest stones (Ruth, Tak, Halloran; `Talker.role == "Greeter"`). Ruth at the Waking Stone runs the opening (next section); Tak and Halloran hand a new character the dawn pile once (cloth shirt, pants, wraps, a ration), give one rule each visit, and meet you when you die at their stone ("Back already? It gets easier. It shouldn't, but it does."). Their welcome is the same words at every stone; hearing it from a second greeter logs a slip (Suspicion). Asked how long they have been there, each says "Since the stone." The Plains stones have no greeter: a cold fire and the same note at both.
 - **The first fifteen minutes**: find water, talk to Ruth, touch the stone, follow the river to the Ford. "Three Threads" then points east to the Edge, the Pine Stone and the wolf den.
 - **Greg's Chosen** are the old raiders, renamed, same stats. They are people. They say one creed when they fight, word for word. A Chosen that dies comes back at the **Broken Stone** (a sixth monolith under the north mountains, id `broken`, `held` by them) and walks home to its camp (`NpcSpawner`, `Npc.WalkHome`). A held stone has no safe ring; anyone can still bind there and will wake inside the Chosen's wall.
 - **Greg** (level 12, a group; `Server/GameServer.Greg.cs`) replaces the Warden at the broken site, now walled in. Phase 1: every 20 s he Readies the Creed for 4 s; an Electronics snare or stun breaks it, otherwise he and every Chosen near him hit faster and harder for 15 s. Phase 2 (under 60%): every 35 s a Chosen and a Husk wake at the stone and run in, unless a player is standing in the stone's ring (6 m). Phase 3: Greg cannot die while the stone is his (`Vitals.Floor`). At 1 health he falls for 10 s; press E on the Broken Stone three times while he is down to break his hold (strikes carry over between falls), or he wakes at the stone with 40% health back. With the hold broken he gets up once more and can be finished. Then put your hand on the stone for the last flash. He is back in 30 minutes.
@@ -157,7 +170,7 @@ The south side of the river past the Ford (levels 3 to 7) belongs to the Reborn.
 - **Where:** across from the Waking Stone is open sea, so the way over is the Ford (x 590). The South Woods trail now runs from the Ford past the Drowned Hollow to the town's great gate (x 770, z 266), then round the outside of the fence to the Moss Lantern Glade.
 - **The town** (x 706 to 834, z 160 to 266, under the southern mountains): a fence of seamless iron plates with spiked tops. One huge plate gate faces the Ford, standing open a body's width, with an ember eye over it; a small back gate opens east. Inside are twelve one-piece iron houses with red slit windows facing an iron-plated square, the longhall, two watch towers, banners, braziers, cages behind the hall, and the architect mast, which they built round.
 - **The Quiet Stone** (`Monolith` id `quiet`, held by the Reborn) stands in the square. Its glyphs are red. You can bind there, and you wake among them. Reborn who die wake there and walk home, the same rule as Greg's Chosen (`NpcSpawner` uses `GameServer.HeldStoneOf(group)`). `ChosenStone` is now found by id `broken`, and `/tpm n` counts only the free stones (`/tpm quiet` goes to a held one).
-- **The stairs in the hill:** at the back of the town the ground rises into a hill, and plain stone steps go down into its foot under a low iron lintel to a shut door (an empty transform "Reborn Stair Door", for the dungeon later). The terrain is carved under the stairs, and the stairs' broad stone banks hide the cut.
+- **The stairs in the hill:** at the back of the town the ground rises into a hill, and plain stone steps go down into its foot under a low iron lintel to a door that leads down into the dungeon (next section). The terrain is carved under the stairs, and the stairs' broad stone banks hide the cut.
 - **Who walks there:** Reborn acolytes (levels 3 to 5), adepts (ranged fire, 4 to 5) and wardens (5 to 6) on the road, at the gates and in the houses and the square. **The Stair Keeper** (level 7, named, about a 2.4x enemy) guards the top step with two wardens. Skeletons (3 to 5) wander the whole bank on their own, thicker toward the town. Looks: purple robes and deep hoods with glowing red eyes, and skeletons with red pinpricks (`NpcVisual`: `EnemyShape.Robed`, `EnemyShape.Skeleton`).
 - **Summon Corpse:** a Reborn of level 4 or higher may have a **bound skeleton** at its heel (`NpcSpawner.petEnemyId`/`petChance`). The pet follows its master, shares its camp (and so its fights), falls apart when the master dies, and is raised again about 45 s after it is put down if the master is at peace.
 - **Loot** (all within budget; `Check Balance`): purple robe and hood, iron bracers, iron ring, iron cleaver, iron staff; rares from the Stair Keeper (Grave hook, Ember eye); bones and the old bone and iron commons from skeletons; and **stamped tin**, the one thing the Reborn write down.
@@ -165,7 +178,37 @@ The south side of the river past the Ford (levels 3 to 7) belongs to the Reborn.
 - **Mood:** a local post-processing volume over the town makes it darker, colder and a little red.
 - Test: `Tools\test-play.ps1 -Test reborn` (screenshots `reborn-*.png`).
 
+## The Reborn dungeon: under the hill, and Ezra
+
+The stairs behind the Reborn town go down into three floors (levels 6 to 10). Code: `Runtime/World/DungeonLayout.cs`
+(the maps; built off the map south of the valley), `Editor/WorldBuilder.Dungeon.cs` (the build), `Editor/ContentTables.Dungeon.cs`
+(enemies and loot), `Server/GameServer.Dungeon.cs` (the Librarian, the lab door, the basement and Ezra).
+
+- **The floors**: the Cellars (6-7), the Stacks (7-8, the Librarian 9) and the Basement (8-9, Ezra 10). Damp stone
+  and iron halls wide enough for a group of five, built from KayKit's CC0 dungeon kit (fetched on the PC by
+  `Tools/fetch-kaykit.ps1`). E on a stairway takes you up or down. The zone label reads the floor's name.
+- **Light**: torches, candles and a working light (`DungeonMood`), with a lantern light round the player. Bitter tea
+  (a Reborn ration) gives ten minutes of night sight.
+- **No hordes**: there is no crowd control in the game yet, so enemies stand one or two to a spot, 16 m apart, and only
+  a neighbour joins a fight.
+- **Who is down there**: risen skeletons, skeleton guards, archers and mages, bound readers, pale shades, and Reborn.
+- **The Librarian** (the Stacks) Readies a Recital that raises one reader to help him; an Inventor stun or snare
+  breaks it. He drops hint books and the phrase list.
+- **The lab door** answers "..." when you touch it. Answer "Open up" and it opens, but only once you know the words
+  (the phrase list, or flag `phrase:open_up`).
+- **The basement**: waves of the dead (one or two more than your group, at most four, the next only when this one is
+  down), then a grey cat washing itself. Talk to it, or hurt it, and it becomes **Ezra**: a hooded robe with only
+  eyes in it (100-66%, the dead rise to help), a stone golem (66-33%, armour at the cap, half damage taken, a two-fist
+  slam on everyone within 5 m every 12 s: step out), the robe again casting (33-5%, a bolt every 4 s and the
+  Unmaking every 20 s, which an Inventor stun or snare breaks), and at 5% a woman saying "Stop. Stop." She cannot
+  go lower: that is the capture. The group gets the kill, and each player may ask her to teach Life, Death or Pain.
+  Only the choice is recorded for now (flag `magic`). The basement wakes again about 30 minutes later.
+- Dev: `/dng 0|1|2|hill|out|lab|ezra|words|forget|waves|cat|phase n|reset`. Test: `Tools\test-play.ps1 -Test dungeon`.
+
 ## Milestone 8: the Plains, the Warden, and the end of the MVP
+
+> **The Warden is gone.** Greg (see the story build) fights at the broken site instead, the raiders are Greg's
+> Chosen, and the Warden's drops became Greg's. The Plains layout below still stands.
 
 - **The Plains filled in** (levels 6 to 10): three raider camps with tents, a fire and a palisade (raiders and raider archers, sharing hate per camp), five stalker packs hunting from patches of tall grass, Husks drifting out of the east, eels in the wide river. Copper at the mountains' foot and architect salvage at the far edge were already there.
 - **The broken site** at the foot of the northern mountains, east of the Far Stone: a ring of pylons (some snapped), a collapsed dome, four pods, and a huge hidden spiral over it all.
@@ -202,6 +245,8 @@ Everything here needs a server started with `-dev` (or the editor). The desktop 
 **Companion bots.** `/bots add 3` (or the panel's **Add a group of 3**) starts three bots: a tank, a striker and an archer. Each is the game client run again without a window (`-batchmode -nographics -companion <you> -role <role>`), logged in as its own character, so they play through the real network, combat and item code. They take about 10 s to arrive, match your level, gear up, accept your invite (sent for you), then follow in a fan beside you, fight what you fight or whatever attacks the group, use their abilities by rule, sit to recover when you stop, and come back after dying (teleporting if they fall far behind or get stuck). They quit when you do. Orders: `/bots follow | stay | attack | passive | aggressive | come | rest | status | setup | dismiss`, or `/bot Ada stay` for one. Logs: `Builds/Logs/bot-<name>.log`.
 
 Their behaviour lives in `StreamingAssets/DevTools/bots.json`: names, follow distance and positions, assist and chase ranges, when to rest, and four roles (tank, striker, archer, support). A role has an era and expertise, a fighting range, a targeting style (`assist`: the leader's target; `peel`: whatever is attacking someone else; `weakest`), a setup script (the bot-script commands, with `{level}` and `{rank}`; `gear a,b` gives and equips, `spendall CON,STR` spends stat points), and rules read top to bottom, first one that passes fires: `"taunt if fighting and not targetOnMe"`. Rule words: `always, fighting, healthBelow/Above x, energyBelow/Above x, leaderHealthBelow x, groupHealthBelow x, targetHealthAbove/Below x, targetOnMe, targetWindup, enemyOnMe, enemyOnLeader, enemiesNear n, enemiesOnGroup n, chance x`, any of them with `not` in front. New words go in `Companion.CheckWord`. Edits to the roles reach running bots on their next rule check; setup changes on `/bots setup`.
+
+`Tools/test-play.ps1` runs the game's own builds by default; `-Builds Test` uses `Builds\ServerTest` and `Builds\ClientTest` (made by `WaterRoadBuilds.BuildAllTest`), and `-ServerDir`/`-ClientDir` point it at any folder, so tests don't overwrite the copy Bruce plays.
 
 `Tools/test-play.ps1 -Test bots` runs it unattended: a leader adds three bots, walks, fights boars and wolves with them, tries the orders, clears and refills the world, flies, and dismisses them.
 
@@ -353,3 +398,80 @@ All code, seed 1977, rebuilt by **Water Road > Build World**. The shared data is
 - Every equippable item has an item level (`ItemLevels` in `ContentTables.Items.cs`). Commons have plain names.
 - **Water Road > Check Balance** reports every item against its budget; the EditMode tests in
   `Assets/WaterRoad/Tests/Editor` fail if the curve or an item drifts. `Tools\test-balance.ps1` runs them in batch mode.
+
+## Items: the Reborn, the dungeon, Greg's camp, and ultra rares
+
+- **Reborn town and dungeon gear** leans Inventor (INT and WIS, iron, purple cloth); **Greg's Chosen** drop gear
+  that leans Warrior. Commons keep plain names; the named rares come from bosses and named enemies (the Stair
+  Keeper, the Librarian, Greg, Ezra) and, rarely, their followers.
+- **Ultra rares** (`ItemDef.ultra`): a third tier above rare, with an orange name and tile frame and a world
+  announcement. Budget x1.5 and 2 stat points over the rare budget (docs/BALANCE.md). One roll per boss kill,
+  shared by the group like rares: The Index (Librarian, 5%), the Catching Rod and the First Eye (Ezra, 8%),
+  The Splinter and Greg's Tally (Greg, 10%).
+- Named items keep their name in loot messages.
+
+## Seeing: nameplates, the target ring and line of sight
+
+- **Nameplates**, bars and damage numbers hide behind walls and terrain. Your own target keeps its plate.
+- **Target ring** (`Hud.TargetRing.cs`): a see-through coral ring under your target that breathes, with swells
+  running round it and soft ripples rolling out. It is sized from the body, not the weapon, and reads through grass.
+- **Line of sight** for spells and ranged attacks, players and enemies alike: walls, buildings and terrain block;
+  people and creatures don't. "You can't see your target." Ranged enemies without a clear shot move in. Arc Chain
+  only jumps between enemies that can see each other.
+- Dev: `/spawnhidden enemy [lv]`, `/sees` (names what blocks the view). Tests: `-Test plates`, `-Test ring`.
+
+## Floating combat text
+
+- Numbers are bigger, slower, outlined, fan out, and start clear of the nameplate (`Hud.Floats.cs`).
+- Colour by who hit whom: **yellow** damage you deal, **red** damage you take, **green** healing, **white** your
+  group's or anyone's damage on an enemy you are fighting. Regen ticks don't pop.
+- Interface window (O): number size, number speed, a toggle per kind, and a sample button. Test: `-Test floats`.
+
+## Dialog: questions already asked
+
+Replies you have already picked come back below the new ones in gray italics with an ASKED tag, still pickable.
+Remembered per character (flag `asked:<talker>/<option>`). Only plain questions with fixed answers are marked.
+Test: `-Test asked`.
+
+## A gentler start
+
+- **Rebirth Sickness** lasts level + 10 seconds (`Rules.RebirthSeconds`).
+- **Calm spawners** (`NpcSpawner.calm`): the level 1-2 boars, rabbits and deer between the Waking Stone and the Ford
+  fight alone (no kin joining, no call for help) and never flee. Wolves leave calm ground alone.
+
+## Animals and ambient critters
+
+- **New animals**: rabbits (1-2, fearful) and deer (2-4, neutral, some stags) on the boar fields; brown bears (6-7,
+  wary) in the far woods by the Plains. Boars are now levels 1-3, wolves 2-5 (the Den Mother stays 6).
+- **Wolves hunt** any other animal within 24 m, and both fight to the death; wolves rest 1-2 minutes after a kill.
+  **Pack Howl**: once a fight, a wolf howls and wolves within 18 m deal 20% more damage for 15 s.
+- **Ambient critters** (client only, `World/Critters.cs`): fish in the water, crabs on the shore, butterflies over
+  the fields, scorpions and snails on the Plains. Never fought, a handful near the player.
+- Bodies come from the paid Animal pack deluxe, kept out of git: `python Tools/import_store_assets.py animals`,
+  then **Water Road > Build Animals**. Without it, blocked-out bodies are used. Test: `-Test animals`.
+
+## The skeleton model
+
+Skeletons use a free CGTrader model that may be used but **not redistributed, so it is never committed**
+(`Assets/ThirdParty/Skeleton` is git-ignored). `python Tools/import_store_assets.py skeleton` copies it from
+`C:\Users\bruce\water-road-skeleton-src`; Build World makes the dungeon's skeletons and the bank's from it, each
+holding only what it can drop (mace, shield, bow, staff, rusty sword; the bound fight bare-handed), and their
+hits say so ("clubs", "slashes", "shoots", "sears", "claws"). Without the model, the dungeon uses KayKit's
+skeletons and the bank's skeletons are blocked out. Test: `-Test skeleton`.
+
+## Ground and grass
+
+`Editor/WorldBuilder.Ground.cs`, run by Build World: structured ground textures with real height and relief, a
+noise-roughened paint map so edges wander, the `WaterRoad/Ground` terrain shader (frayed edges, damp rims at living
+edges, anti-tiling, fade with distance), tuned by a `GroundProfile` per biome. Knee-high grass and ground cover as
+GPU-instanced terrain details placed by zone (short turf openings in tall Plains grass, lush glades, flower drifts,
+reeds, moss), small props (pebbles, stones, twigs), weathered bedrock on slopes, and cloud shadows. `GroundLife`
+and `AmbientLife` run the wind and the critters. Test: `Tools\test-ground.ps1 -Tag <name>`.
+
+## Painted icons and face plates
+
+Item and skill icons and NPC face plates are painted on Bruce's PC with ComfyUI (Juggernaut XL v9) from a locked
+style prompt: `Tools/icons/gen_icons.py`, `manifest.json`, `picks.json` (the best of three per id). The results live
+in `Resources/Icons/{Items,Skills,Faces}`; raw paintings go to the git-ignored `IconsRaw/`. The HUD draws icons by
+id in the bag, tooltips, hotbars and crafting; the talk window shows the painted face if there is one, the live
+portrait otherwise. Test: `Tools\test-icons.ps1`.

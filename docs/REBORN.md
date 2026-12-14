@@ -26,12 +26,14 @@ the dungeon, clues).
 - Ezra can appear in any form and move between bodies, so it is never clear where she is.
 - **Capturing Ezra** unlocks some "magic" and clues for the player.
 
-## Gameplay (later)
+## In the game (built 12-13)
 
-- The far side is a **level 3 to 7 area**: guards and others walking around make that whole bank unsafe,
-  and skeletons roam it.
-- A Reborn's kit at level 4 includes **Summon Corpse**: it brings a skeleton pet to life to fight for and
-  with them.
-- **The main town**: harsh, metal, fairly large, with a **cave at the back that is the entrance to the
-  first dungeon crawl**. The Reborn are busy working inside an underground structure they have built
-  there. Dungeon design still to be talked through with Bruce.
+- The far side is a **level 3 to 7 area**: acolytes, adepts and wardens on the road, at the gates and in the
+  houses, and skeletons roaming the whole bank. A Reborn of level 4 or more may have a **bound skeleton** at its
+  heel (Summon Corpse).
+- **The town** is welded iron under the southern mountains, with the Quiet Stone (a held stone) in its square and
+  the Stair Keeper guarding the stairs into the hill at the back.
+- **The dungeon** under the hill has three floors (levels 6 to 10): the Cellars, the Stacks with the Librarian and
+  the lab door, and the Basement, where the cat turns into Ezra. Capturing her at 5% lets each player choose Life,
+  Death or Pain. Only the choice is recorded so far; the magic itself is still to be designed.
+- Details and code paths: the README sections "The Reborn bank" and "The Reborn dungeon".
