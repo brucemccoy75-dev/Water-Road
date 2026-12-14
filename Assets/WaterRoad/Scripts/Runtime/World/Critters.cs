@@ -16,9 +16,9 @@ namespace WaterRoad.World
 
         sealed class Kind
         {
-            public string body; public Where where; public int max; public float speed, height;
-            public Kind(string body, Where where, int max, float speed, float height = 0f)
-            { this.body = body; this.where = where; this.max = max; this.speed = speed; this.height = height; }
+            public string body; public Where where; public int max; public float speed, height, scale;
+            public Kind(string body, Where where, int max, float speed, float height = 0f, float scale = 1f)
+            { this.body = body; this.where = where; this.max = max; this.speed = speed; this.height = height; this.scale = scale; }
         }
 
         sealed class Critter
@@ -27,19 +27,21 @@ namespace WaterRoad.World
             public Vector3 goal; public float rest, bob;
         }
 
-        // How many of each can be near you at once: enough to notice, never a swarm.
+        // How many of each can be near you at once: enough to notice, never a swarm. Scale is over the
+        // pack's real size (12-14: a real butterfly or perch is too small to see from a game camera).
         static readonly Kind[] Kinds =
         {
-            new Kind("Pike", Where.Water, 1, 0.9f),
-            new Kind("Perch", Where.Water, 2, 0.7f),
-            new Kind("Salmon", Where.Water, 1, 1.2f),
-            new Kind("Crab", Where.Shore, 2, 0.5f),
-            new Kind("Butterfly", Where.Field, 3, 1.3f, 1.1f),
-            new Kind("Scorpion", Where.Plains, 1, 0.6f),
-            new Kind("Snail", Where.Plains, 2, 0.06f),
+            new Kind("Pike", Where.Water, 1, 0.9f, 0f, 1.1f),
+            new Kind("Perch", Where.Water, 2, 0.7f, 0f, 1.6f),
+            new Kind("Salmon", Where.Water, 1, 1.2f, 0f, 1.2f),
+            new Kind("Crab", Where.Shore, 2, 0.5f, 0f, 1.8f),
+            new Kind("Butterfly", Where.Field, 3, 1.3f, 1.2f, 2.6f),
+            new Kind("Scorpion", Where.Plains, 1, 0.6f, 0f, 1.4f),
+            new Kind("Snail", Where.Plains, 2, 0.06f, 0f, 2f),
         };
 
-        const float Range = 38f, Forget = 55f;
+        const float Near = 8f, Range = 30f, Forget = 50f;
+        int nextKind, logged;
         readonly List<Critter> live = new List<Critter>();
         readonly Dictionary<string, GameObject> prefabs = new Dictionary<string, GameObject>();
         float nextFill;
@@ -66,11 +68,17 @@ namespace WaterRoad.World
             }
             if (below || Time.time < nextFill) return;
             nextFill = Time.time + 1.5f;
-            foreach (Kind k in Kinds)
+            // One new one at most per check, so they drift in rather than pop in. Each check starts at the
+            // next kind, and a kind with no fitting ground here (fish, away from water) no longer blocks
+            // the rest: before 12-14 the pike came first, found no water in the woods, and nothing spawned.
+            for (int n = 0; n < Kinds.Length; n++)
             {
+                Kind k = Kinds[(nextKind + n) % Kinds.Length];
                 if (prefabs[k.body] == null || Count(k) >= k.max) continue;
-                if (Spot(k, terrain, me, out Vector3 p)) Spawn(k, p);
-                break;   // one new one at most per check, so they drift in rather than pop in
+                if (!Spot(k, terrain, me, out Vector3 p)) continue;
+                Spawn(k, p);
+                nextKind = (nextKind + n + 1) % Kinds.Length;
+                break;
             }
         }
 
@@ -91,8 +99,8 @@ namespace WaterRoad.World
             switch (w)
             {
                 case Where.Water:
-                    y = WorldLayout.WaterLevel - 0.55f;
-                    return h < WorldLayout.WaterLevel - 1.2f;
+                    y = WorldLayout.WaterLevel - 0.35f;   // near the top, where you can see them
+                    return h < WorldLayout.WaterLevel - 1.0f;
                 case Where.Shore:
                     return h > WorldLayout.WaterLevel + 0.05f && h < WorldLayout.WaterLevel + 1.1f;
                 case Where.Field:
@@ -106,7 +114,7 @@ namespace WaterRoad.World
         {
             for (int tries = 0; tries < 10; tries++)
             {
-                Vector2 r = Random.insideUnitCircle.normalized * Random.Range(12f, Range);
+                Vector2 r = Random.insideUnitCircle.normalized * Random.Range(Near, Range);
                 p = me + new Vector3(r.x, 0, r.y);
                 if (Fits(k.where, terrain, p, out float y)) { p.y = y + k.height; return true; }
             }
@@ -118,6 +126,8 @@ namespace WaterRoad.World
         {
             GameObject go = Instantiate(prefabs[k.body], p, Quaternion.Euler(0, Random.Range(0f, 360f), 0), transform);
             go.name = k.body;
+            go.transform.localScale *= k.scale;
+            if (logged++ < 12) Debug.Log($"[WaterRoad] critter {k.body} at {p.x:F0},{p.z:F0}");
             var c = new Critter { kind = k, t = go.transform, anim = go.GetComponentInChildren<Animator>(), goal = p, rest = Time.time + Random.Range(0f, 3f), bob = Random.value * 10f };
             live.Add(c);
             Play(c, "still");

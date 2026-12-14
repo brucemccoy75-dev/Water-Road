@@ -65,6 +65,7 @@ namespace WaterRoad
             GameObject prefab = Beast(name);
             if (prefab == null && name == "DeerStag") prefab = Beast("Deer");
             float k = d.size / BuiltSize(d.shape);
+            if (d.shape == EnemyShape.Rabbit) k *= 1.4f;   // Bruce 12-14: rabbits were too small to see
             if (prefab == null)
             {
                 if (d.shape == EnemyShape.Boar || d.shape == EnemyShape.Wolf) return false;
