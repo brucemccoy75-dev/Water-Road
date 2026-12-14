@@ -241,34 +241,52 @@ namespace WaterRoad.EditorTools
             return w;
         }
 
-        /// <summary>Blade in the right hand, shield on the left, set against the idle pose and then carried by
-        /// the hand bones. The blade points ahead and a little up from the hanging hand (as the dungeon skeletons hold theirs),
-        /// the shield faces out from the forearm; both are scaled to a set size (KayKit made them for its
-        /// chunky skeletons).</summary>
-        static void Arm(Fig f)
+        /// <summary>Blade in the right hand, shield on the left forearm, set against the current pose and
+        /// then carried by the bones. The blade runs through the fist along the knuckle line (pinky to index,
+        /// so it comes out on the thumb side, the way a hilt sits in a closed hand), centred in the palm; the
+        /// shield is strapped to the outside of the forearm, its face turned out from the back of the arm.
+        /// Both are scaled to a set size (KayKit made them for its chunky skeletons). An earlier cut aimed
+        /// them in the character's frame instead of the hand's: the blade stuck out sideways and the shield
+        /// floated off the hand at twice the size.</summary>
+        public static void Arm(ModularHuman mh, float blade = 0.78f, float shieldSize = 0.46f)
         {
-            Transform Grip(string side)
-            {
-                Transform h = f.mh.Bone("hand_" + side), m = f.mh.Bone("middle_01_" + side);
-                var s = new GameObject("Grip " + side).transform;
-                s.SetParent(h, false);
-                s.position = Vector3.Lerp(h.position, m.position, 0.75f);
-                return s;
-            }
+            Transform root = mh.transform;
+            Vector3 chest = (mh.Bone("spine_03") ?? mh.Bone("spine_02") ?? root).position;
 
-            Transform gr = Grip("r");
-            GameObject blade = Weapon("Skeleton_Blade", new Color32(0x9A, 0x98, 0x90, 255));
-            Fit(blade, longest: true, towards: (f.go.transform.forward + Vector3.up * 0.35f).normalized, size: 0.9f, handleAtOrigin: true);
-            blade.transform.SetParent(gr, true);
-            blade.transform.position = gr.position;
+            Transform h = mh.Bone("hand_r"), mid = mh.Bone("middle_01_r"), idx = mh.Bone("index_01_r"), pky = mh.Bone("pinky_01_r");
+            Vector3 knuckles = (idx.position - pky.position).normalized;
+            Vector3 along = (mid.position - h.position);
+            // Palm side: away from the back of the hand. The back of a hanging right hand faces out from the body.
+            Vector3 back = Vector3.Cross(along.normalized, knuckles).normalized;
+            if (Vector3.Dot(back, h.position - chest) < 0) back = -back;
+            var gr = new GameObject("Grip r").transform;
+            gr.SetParent(h, false);
+            gr.position = h.position + along * 0.85f - back * 0.025f;
+            GameObject b = Weapon("Skeleton_Blade", new Color32(0x9A, 0x98, 0x90, 255));
+            // Tipped 25 degrees down the fingers, so a hanging hand carries it point-low rather than levelled.
+            Fit(b, longest: true, towards: (knuckles * Mathf.Cos(25f * Mathf.Deg2Rad) + along.normalized * Mathf.Sin(25f * Mathf.Deg2Rad)).normalized, size: blade, handleAtOrigin: true);
+            b.transform.SetParent(gr, true);
+            b.transform.position = gr.position;
 
-            Transform gl = Grip("l");
-            GameObject shield = Weapon("Skeleton_Shield_Small_A", new Color32(0x7A, 0x52, 0x30, 255));
-            Vector3 outward = (-f.go.transform.right * 0.8f + f.go.transform.forward * 0.6f).normalized;
-            Fit(shield, longest: false, towards: outward, size: 0.6f, handleAtOrigin: false);
-            shield.transform.SetParent(gl, true);
-            shield.transform.position = gl.position + outward * 0.06f;
+            Transform la = mh.Bone("lowerarm_l"), hl = mh.Bone("hand_l"), midl = mh.Bone("middle_01_l"), idxl = mh.Bone("index_01_l"), pkyl = mh.Bone("pinky_01_l");
+            Vector3 fore = (hl.position - la.position).normalized;
+            Vector3 kl = (idxl.position - pkyl.position).normalized;
+            Vector3 out_ = Vector3.Cross(fore, kl).normalized;
+            if (Vector3.Dot(out_, hl.position - chest) < 0) out_ = -out_;
+            var gl = new GameObject("Strap l").transform;
+            gl.SetParent(la, false);
+            gl.position = Vector3.Lerp(la.position, hl.position, 0.55f);
+            GameObject sh = Weapon("Skeleton_Shield_Small_A", new Color32(0x7A, 0x52, 0x30, 255));
+            Fit(sh, longest: false, towards: out_, size: shieldSize, handleAtOrigin: false);
+            // Centre the shield on the strap point, then stand it off the sleeve.
+            Bounds sb = default; bool any = false;
+            foreach (Renderer r in sh.GetComponentsInChildren<Renderer>()) { if (!any) { sb = r.bounds; any = true; } else sb.Encapsulate(r.bounds); }
+            Vector3 centreOffset = sb.center - sh.transform.position;
+            sh.transform.SetParent(gl, true);
+            sh.transform.position = gl.position - centreOffset + out_ * (0.03f + Vector3.Dot(sb.extents, new Vector3(Mathf.Abs(out_.x), Mathf.Abs(out_.y), Mathf.Abs(out_.z))));
         }
+
+        static void Arm(Fig f) => Arm(f.mh);
 
         /// <summary>Turn `w` so its longest axis (or its thinnest, for a shield's face) points `towards`, and
         /// scale it so its largest extent is `size` metres.</summary>
@@ -290,6 +308,46 @@ namespace WaterRoad.EditorTools
             float big = Mathf.Max(ext.x, Mathf.Max(ext.y, ext.z)) * 2f;
             if (big > 0.001f) w.transform.localScale *= size / big;
         }
+        /// <summary>Open the world at the players' start, lit as in play, and make the shot camera.</summary>
+        static Camera ShotWorld(StringBuilder log)
+        {
+            EditorSceneManager.OpenScene(WorldBuilder.ScenePath, OpenSceneMode.Single);
+            // Batch mode never runs the environment update or the dungeon's ambient script.
+            Shader.SetGlobalVector("_WRAmbientAdd", Vector4.zero);
+            DynamicGI.UpdateEnvironment();
+            // In batch mode the SRP Batcher's per-material buffers come out as junk (every material without a
+            // property block drew one flat hue, a different one each run): draw these shots without it.
+            var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if (urp != null) urp.useSRPBatcher = false;
+            log.Append($"ambient {RenderSettings.ambientMode} sky {RenderSettings.ambientSkyColor} eq {RenderSettings.ambientEquatorColor} ground {RenderSettings.ambientGroundColor} fog {RenderSettings.fog} {RenderSettings.fogColor}\n");
+            foreach (var vol in Object.FindObjectsByType<UnityEngine.Rendering.Volume>(FindObjectsSortMode.None))
+                log.Append($"volume {vol.name} global {vol.isGlobal} weight {vol.weight} profile {(vol.sharedProfile ? string.Join(",", vol.sharedProfile.components.Where(k => k.active).Select(k => k.GetType().Name)) : "-")}\n");
+            Light sun = RenderSettings.sun;
+            if (sun == null)
+                sun = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Where(l => l.type == LightType.Directional).OrderByDescending(l => l.intensity).FirstOrDefault();
+            facing = sun != null ? -sun.transform.forward : Vector3.forward;
+            facing.y = 0;
+            if (facing.sqrMagnitude < 0.01f) facing = Vector3.forward;
+            facing.Normalize();
+            // Light from a quarter to the side reads the shapes better than straight on.
+            facing = Quaternion.Euler(0, 30f, 0) * facing;
+            // Camera right, so the first figure stands on the left of the shot.
+            side = Vector3.Cross(facing, Vector3.up).normalized;
+            origin = WorldBuilder.StartSpot;
+            origin.y = GroundY(origin);
+            log.Append($"spot {origin}, sun {(sun != null ? sun.transform.eulerAngles.ToString() : "none")}\n");
+
+            var camGo = new GameObject("Shot Camera");
+            Camera cam = camGo.AddComponent<Camera>();
+            cam.nearClipPlane = 0.05f;
+            cam.farClipPlane = 1500f;
+            var data = camGo.AddComponent<UniversalAdditionalCameraData>();
+            data.renderPostProcessing = true;
+            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+
+            return cam;
+        }
+
         public static void Shots()
         {
             int code = 0;
@@ -297,40 +355,7 @@ namespace WaterRoad.EditorTools
             try
             {
                 Build();
-                EditorSceneManager.OpenScene(WorldBuilder.ScenePath, OpenSceneMode.Single);
-                // Batch mode never runs the environment update or the dungeon's ambient script.
-                Shader.SetGlobalVector("_WRAmbientAdd", Vector4.zero);
-                DynamicGI.UpdateEnvironment();
-                // In batch mode the SRP Batcher's per-material buffers come out as junk (every material without a
-                // property block drew one flat hue, a different one each run): draw these shots without it.
-                var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
-                if (urp != null) urp.useSRPBatcher = false;
-                log.Append($"ambient {RenderSettings.ambientMode} sky {RenderSettings.ambientSkyColor} eq {RenderSettings.ambientEquatorColor} ground {RenderSettings.ambientGroundColor} fog {RenderSettings.fog} {RenderSettings.fogColor}\n");
-                foreach (var vol in Object.FindObjectsByType<UnityEngine.Rendering.Volume>(FindObjectsSortMode.None))
-                    log.Append($"volume {vol.name} global {vol.isGlobal} weight {vol.weight} profile {(vol.sharedProfile ? string.Join(",", vol.sharedProfile.components.Where(k => k.active).Select(k => k.GetType().Name)) : "-")}\n");
-                Light sun = RenderSettings.sun;
-                if (sun == null)
-                    sun = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Where(l => l.type == LightType.Directional).OrderByDescending(l => l.intensity).FirstOrDefault();
-                facing = sun != null ? -sun.transform.forward : Vector3.forward;
-                facing.y = 0;
-                if (facing.sqrMagnitude < 0.01f) facing = Vector3.forward;
-                facing.Normalize();
-                // Light from a quarter to the side reads the shapes better than straight on.
-                facing = Quaternion.Euler(0, 30f, 0) * facing;
-                // Camera right, so the first figure stands on the left of the shot.
-                side = Vector3.Cross(facing, Vector3.up).normalized;
-                origin = WorldBuilder.StartSpot;
-                origin.y = GroundY(origin);
-                log.Append($"spot {origin}, sun {(sun != null ? sun.transform.eulerAngles.ToString() : "none")}\n");
-
-                var camGo = new GameObject("Shot Camera");
-                Camera cam = camGo.AddComponent<Camera>();
-                cam.nearClipPlane = 0.05f;
-                cam.farClipPlane = 1500f;
-                var data = camGo.AddComponent<UniversalAdditionalCameraData>();
-                data.renderPostProcessing = true;
-                data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
-
+                Camera cam = ShotWorld(log);
                 var figs = new List<Fig>();
                 Fig cm = Current(false), cf = Current(true);
                 if (cm != null) figs.Add(cm);

@@ -1,0 +1,1350 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!43 &4300000
+Mesh:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Eyebrows_mid
+  serializedVersion: 12
+  m_SubMeshes:
+  - serializedVersion: 2
+    firstByte: 0
+    indexCount: 660
+    topology: 0
+    baseVertex: 0
+    firstVertex: 0
+    vertexCount: 170
+    localAABB:
+      m_Center: {x: 0, y: -0.071523905, z: 1.6681933}
+      m_Extent: {x: 0.06330917, y: 0.020256888, z: 0.018708766}
+  m_Shapes:
+    vertices: []
+    shapes: []
+    channels: []
+    fullWeights: []
+  m_BindPose:
+  - e00: 1
+    e01: -0
+    e02: -0
+    e03: -0
+    e10: -0
+    e11: 1
+    e12: 0
+    e13: 0
+    e20: -0
+    e21: 0
+    e22: 1
+    e23: 0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 1
+    e01: -0
+    e02: -0
+    e03: 1.1411258e-16
+    e10: 2.4651903e-32
+    e11: -0.24179205
+    e12: 0.97032803
+    e13: -0.89310175
+    e20: -0
+    e21: -0.97032803
+    e22: -0.24179204
+    e23: 0.26964584
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 1
+    e01: -0.000099324905
+    e02: -0.000011600006
+    e03: 0.0000137331745
+    e10: -3.458469e-12
+    e11: -0.1160001
+    e12: 0.9932491
+    e13: -1.0457289
+    e20: -0.00009999999
+    e21: -0.9932491
+    e22: -0.11600009
+    e23: 0.13733177
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 1
+    e01: -7.1697444e-12
+    e02: 2.4492876e-16
+    e03: 4.2821242e-13
+    e10: -3.427899e-14
+    e11: -0.004746901
+    e12: 0.99998885
+    e13: -1.164176
+    e20: -7.169663e-12
+    e21: -0.9999888
+    e22: -0.0047469004
+    e23: 0.007826306
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 1
+    e01: -4.317174e-15
+    e02: 1.8192344e-12
+    e03: -2.4626997e-12
+    e10: -1.782988e-12
+    e11: 0.19631003
+    e12: 0.98054194
+    e13: -1.2658211
+    e20: -3.6136713e-13
+    e21: -0.980542
+    e22: 0.19631004
+    e23: -0.2516908
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 1
+    e01: -4.317209e-15
+    e02: 1.8189893e-12
+    e03: -2.8159853e-12
+    e10: -1.6549368e-12
+    e11: -0.41718668
+    e12: 0.9088209
+    e13: -1.3325704
+    e20: 7.549344e-13
+    e21: -0.9088207
+    e22: -0.4171866
+    e23: 0.65637845
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 1
+    e01: -4.317167e-15
+    e02: 1.8189894e-12
+    e03: -2.93381e-12
+    e10: -1.8187702e-12
+    e11: -0.018083783
+    e12: 0.99983656
+    e13: -1.5491496
+    e20: 2.8577746e-14
+    e21: -0.9998365
+    e22: -0.018083781
+    e23: 0.038920812
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.48845562
+    e01: 0.8725887
+    e02: 0.000025808817
+    e03: 0.028236268
+    e10: -0.87258846
+    e11: 0.48845553
+    e12: -0.00080882024
+    e13: -0.01659453
+    e20: -0.000718374
+    e21: 0.0003725524
+    e22: 0.9999999
+    e23: -1.4305149
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.0000029961816
+    e01: 0.00016085789
+    e02: 1.0000001
+    e03: -1.4181083
+    e10: -0.9998236
+    e11: 0.018780049
+    e12: -0.000000025266058
+    e13: -0.15259299
+    e20: -0.018780047
+    e21: -0.9998235
+    e22: 0.00016088577
+    e23: 0.051215228
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.000000118909675
+    e01: -0.0000033383717
+    e02: 1.0000001
+    e03: -1.4180999
+    e10: -0.99936634
+    e11: -0.035596266
+    e12: 7.570024e-13
+    e13: -0.38955858
+    e20: 0.035596263
+    e21: -0.9993663
+    e22: -0.0000033404883
+    e23: 0.07271768
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.0000011903402
+    e01: 1.3058728e-14
+    e02: 1.0000001
+    e03: -1.4180993
+    e10: -0.9998741
+    e11: 0.01587075
+    e12: 0.0000011901901
+    e13: -0.64183986
+    e20: -0.015870748
+    e21: -0.99987406
+    e22: 0.0000000188916
+    e23: 0.041418757
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.025228651
+    e01: -0.99968165
+    e02: -0.00000723995
+    e03: -0.0016095076
+    e10: -0.9996818
+    e11: 0.025228655
+    e12: 0.000000006384193
+    e13: -0.7300916
+    e20: 0.00000017627207
+    e21: 0.000007237808
+    e22: -1.0000001
+    e23: 1.4139001
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.029507566
+    e01: -0.9995646
+    e02: -0.0000075204252
+    e03: -0.0048699877
+    e10: -0.99956465
+    e11: 0.029507568
+    e12: -2.5292883e-14
+    e13: -0.7617878
+    e20: 0.00000022190947
+    e21: 0.000007517151
+    e22: -1.0000001
+    e23: 1.4139001
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.029774018
+    e01: -0.9995567
+    e02: -0.0000075204275
+    e03: -0.0050802883
+    e10: -0.9995567
+    e11: 0.029774018
+    e12: 2.7833433e-14
+    e13: -0.78889817
+    e20: 0.0000002239133
+    e21: 0.0000075170938
+    e22: -1.0000001
+    e23: 1.4139001
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.029774
+    e01: 0.9995567
+    e02: 0.0000002168745
+    e03: 0.0050906
+    e10: -0.9995567
+    e11: 0.029774
+    e12: -5.3506186e-15
+    e13: -0.8124087
+    e20: -0.0000000064572268
+    e21: -0.00000021677836
+    e22: 1.0000001
+    e23: -1.4139001
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.038433097
+    e01: -0.9992611
+    e02: -0.0000072399935
+    e03: 0.01431508
+    e10: -0.99926126
+    e11: 0.038433105
+    e12: -0.0000000019106272
+    e13: -0.72868824
+    e20: 0.00000028016467
+    e21: 0.0000072345724
+    e22: -1.0000001
+    e23: 1.4162
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.030702349
+    e01: -0.9995285
+    e02: -0.000007520469
+    e03: 0.02023346
+    e10: -0.9995287
+    e11: 0.030702354
+    e12: -2.4022911e-14
+    e13: -0.7649817
+    e20: 0.0000002308961
+    e21: 0.000007516924
+    e22: -1.0000001
+    e23: 1.4161999
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.03713657
+    e01: -0.99931026
+    e02: -0.0000075204975
+    e03: 0.015119449
+    e10: -0.9993104
+    e11: 0.037136573
+    e12: -1.6091063e-14
+    e13: -0.7944092
+    e20: 0.0000002792855
+    e21: 0.0000075153102
+    e22: -1.0000001
+    e23: 1.4162
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.037136607
+    e01: 0.9993102
+    e02: 0.00000021694497
+    e03: -0.015109078
+    e10: -0.9993103
+    e11: 0.03713661
+    e12: -8.3714485e-15
+    e13: -0.8240297
+    e20: -0.000000008056609
+    e21: -0.00000021679534
+    e22: 1.0000001
+    e23: -1.4162002
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.04540775
+    e01: -0.9989686
+    e02: -0.000007240043
+    e03: 0.05435862
+    e10: -0.99896884
+    e11: 0.04540776
+    e12: -0.000000004535414
+    e13: -0.71370417
+    e20: 0.0000003332848
+    e21: 0.0000072323696
+    e22: -1.0000002
+    e23: 1.4142998
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.048813973
+    e01: -0.99880797
+    e02: -0.000007520409
+    e03: 0.051819835
+    e10: -0.9988082
+    e11: 0.048813984
+    e12: 7.057033e-15
+    e13: -0.7447171
+    e20: 0.000000367101
+    e21: 0.0000075114435
+    e22: -1.0000002
+    e23: 1.4143
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.043022398
+    e01: -0.9990743
+    e02: -0.0000075204193
+    e03: 0.056290995
+    e10: -0.9990744
+    e11: 0.0430224
+    e12: 4.1811237e-14
+    e13: -0.77103543
+    e20: 0.00000032354637
+    e21: 0.0000075134567
+    e22: -1.0000002
+    e23: 1.4142998
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.043022413
+    e01: 0.9990743
+    e02: 0.00000021686408
+    e03: -0.056280646
+    e10: -0.9990744
+    e11: 0.043022417
+    e12: -5.3597392e-14
+    e13: -0.79195476
+    e20: -0.000000009330068
+    e21: -0.0000002166633
+    e22: 1.0000002
+    e23: -1.4143003
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.008571358
+    e01: -0.9999633
+    e02: -0.000007239981
+    e03: 0.060525298
+    e10: -0.9999635
+    e11: 0.00857136
+    e12: 1.234399e-10
+    e13: -0.7218455
+    e20: 0.00000006193304
+    e21: 0.0000072397165
+    e22: -1.0000002
+    e23: 1.4158998
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.0036232905
+    e01: -0.99999344
+    e02: -0.000007520177
+    e03: 0.064269915
+    e10: -0.9999936
+    e11: 0.0036232912
+    e12: -6.9558015e-15
+    e13: -0.7565379
+    e20: 0.000000027247797
+    e21: 0.0000075201287
+    e22: -1.0000002
+    e23: 1.4158999
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.0106000975
+    e01: -0.9999438
+    e02: -0.000007520264
+    e03: 0.05879749
+    e10: -0.999944
+    e11: 0.010600099
+    e12: 4.9929043e-15
+    e13: -0.78456736
+    e20: 0.00000007971554
+    e21: 0.0000075198427
+    e22: -1.0000002
+    e23: 1.4159
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.010600153
+    e01: 0.9999438
+    e02: 0.00000021671121
+    e03: -0.058787085
+    e10: -0.999944
+    e11: 0.010600155
+    e12: 4.0014438e-15
+    e13: -0.81286895
+    e20: -0.0000000022971687
+    e21: -0.00000021669908
+    e22: 1.0000002
+    e23: -1.4159003
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.5152064
+    e01: 0.01089033
+    e02: -0.85699713
+    e03: 1.5355648
+    e10: -0.79562074
+    e11: -0.36570552
+    e12: -0.48295557
+    e13: 0.17978592
+    e20: -0.31866825
+    e21: 0.93066686
+    e22: -0.17974932
+    e23: 0.02946919
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.5143701
+    e01: 0.010921858
+    e02: -0.8574989
+    e03: 1.5357045
+    e10: -0.7972963
+    e11: -0.3621523
+    e12: -0.48287025
+    e13: 0.14269817
+    e20: -0.31581914
+    e21: 0.932055
+    e22: -0.1775724
+    e23: 0.028330712
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.51473826
+    e01: 0.011214792
+    e02: -0.8572742
+    e03: 1.5356532
+    e10: -0.79622227
+    e11: -0.36453453
+    e12: -0.48284942
+    e13: 0.10778567
+    e20: -0.31792122
+    e21: 0.93112224
+    e22: -0.1787105
+    e23: 0.028427621
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.0023523506
+    e01: 0.7962226
+    e02: -0.6049993
+    e03: 0.8361668
+    e10: -0.79622203
+    e11: -0.36453465
+    e12: -0.48284963
+    e13: 0.076513655
+    e20: -0.6049993
+    e21: 0.48284987
+    e22: 0.6331127
+    e23: -1.2883565
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.48845562
+    e01: -0.8725887
+    e02: -0.000025808817
+    e03: -0.028236268
+    e10: 0.87258846
+    e11: 0.48845553
+    e12: -0.00080882024
+    e13: -0.01659453
+    e20: 0.000718374
+    e21: 0.0003725524
+    e22: 0.9999999
+    e23: -1.4305149
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.0000029961816
+    e01: -0.00016085789
+    e02: -1.0000001
+    e03: 1.4181083
+    e10: 0.9998236
+    e11: 0.018780049
+    e12: -0.000000025266058
+    e13: -0.15259299
+    e20: 0.018780047
+    e21: -0.9998235
+    e22: 0.00016088577
+    e23: 0.051215228
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.000000118909675
+    e01: 0.0000033383717
+    e02: -1.0000001
+    e03: 1.4180999
+    e10: 0.99936634
+    e11: -0.035596266
+    e12: 7.570024e-13
+    e13: -0.38955858
+    e20: -0.035596263
+    e21: -0.9993663
+    e22: -0.0000033404883
+    e23: 0.07271768
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.0000011903402
+    e01: -1.3058728e-14
+    e02: -1.0000001
+    e03: 1.4180993
+    e10: 0.9998741
+    e11: 0.01587075
+    e12: 0.0000011901901
+    e13: -0.64183986
+    e20: 0.015870748
+    e21: -0.99987406
+    e22: 0.0000000188916
+    e23: 0.041418757
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.025228651
+    e01: 0.99968165
+    e02: 0.00000723995
+    e03: 0.0016095076
+    e10: 0.9996818
+    e11: 0.025228655
+    e12: 0.000000006384193
+    e13: -0.7300916
+    e20: -0.00000017627207
+    e21: 0.000007237808
+    e22: -1.0000001
+    e23: 1.4139001
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.029507566
+    e01: 0.9995646
+    e02: 0.0000075204252
+    e03: 0.0048699877
+    e10: 0.99956465
+    e11: 0.029507568
+    e12: -2.5292883e-14
+    e13: -0.7617878
+    e20: -0.00000022190947
+    e21: 0.000007517151
+    e22: -1.0000001
+    e23: 1.4139001
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.029774018
+    e01: 0.9995567
+    e02: 0.0000075204275
+    e03: 0.0050802883
+    e10: 0.9995567
+    e11: 0.029774018
+    e12: 2.7833433e-14
+    e13: -0.78889817
+    e20: -0.0000002239133
+    e21: 0.0000075170938
+    e22: -1.0000001
+    e23: 1.4139001
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.029774
+    e01: -0.9995567
+    e02: -0.0000002168745
+    e03: -0.0050906
+    e10: 0.9995567
+    e11: 0.029774
+    e12: -5.3506186e-15
+    e13: -0.8124087
+    e20: 0.0000000064572268
+    e21: -0.00000021677836
+    e22: 1.0000001
+    e23: -1.4139001
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.038433097
+    e01: 0.9992611
+    e02: 0.0000072399935
+    e03: -0.01431508
+    e10: 0.99926126
+    e11: 0.038433105
+    e12: -0.0000000019106272
+    e13: -0.72868824
+    e20: -0.00000028016467
+    e21: 0.0000072345724
+    e22: -1.0000001
+    e23: 1.4162
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.030702349
+    e01: 0.9995285
+    e02: 0.000007520469
+    e03: -0.02023346
+    e10: 0.9995287
+    e11: 0.030702354
+    e12: -2.4022911e-14
+    e13: -0.7649817
+    e20: -0.0000002308961
+    e21: 0.000007516924
+    e22: -1.0000001
+    e23: 1.4161999
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.03713657
+    e01: 0.99931026
+    e02: 0.0000075204975
+    e03: -0.015119449
+    e10: 0.9993104
+    e11: 0.037136573
+    e12: -1.6091063e-14
+    e13: -0.7944092
+    e20: -0.0000002792855
+    e21: 0.0000075153102
+    e22: -1.0000001
+    e23: 1.4162
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.037136607
+    e01: -0.9993102
+    e02: -0.00000021694497
+    e03: 0.015109078
+    e10: 0.9993103
+    e11: 0.03713661
+    e12: -8.3714485e-15
+    e13: -0.8240297
+    e20: 0.000000008056609
+    e21: -0.00000021679534
+    e22: 1.0000001
+    e23: -1.4162002
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.04540775
+    e01: 0.9989686
+    e02: 0.000007240043
+    e03: -0.05435862
+    e10: 0.99896884
+    e11: 0.04540776
+    e12: -0.000000004535414
+    e13: -0.71370417
+    e20: -0.0000003332848
+    e21: 0.0000072323696
+    e22: -1.0000002
+    e23: 1.4142998
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.048813973
+    e01: 0.99880797
+    e02: 0.000007520409
+    e03: -0.051819835
+    e10: 0.9988082
+    e11: 0.048813984
+    e12: 7.057033e-15
+    e13: -0.7447171
+    e20: -0.000000367101
+    e21: 0.0000075114435
+    e22: -1.0000002
+    e23: 1.4143
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.043022398
+    e01: 0.9990743
+    e02: 0.0000075204193
+    e03: -0.056290995
+    e10: 0.9990744
+    e11: 0.0430224
+    e12: 4.1811237e-14
+    e13: -0.77103543
+    e20: -0.00000032354637
+    e21: 0.0000075134567
+    e22: -1.0000002
+    e23: 1.4142998
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.043022413
+    e01: -0.9990743
+    e02: -0.00000021686408
+    e03: 0.056280646
+    e10: 0.9990744
+    e11: 0.043022417
+    e12: -5.3597392e-14
+    e13: -0.79195476
+    e20: 0.000000009330068
+    e21: -0.0000002166633
+    e22: 1.0000002
+    e23: -1.4143003
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.008571358
+    e01: 0.9999633
+    e02: 0.000007239981
+    e03: -0.060525298
+    e10: 0.9999635
+    e11: 0.00857136
+    e12: 1.234399e-10
+    e13: -0.7218455
+    e20: -0.00000006193304
+    e21: 0.0000072397165
+    e22: -1.0000002
+    e23: 1.4158998
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.0036232905
+    e01: 0.99999344
+    e02: 0.000007520177
+    e03: -0.064269915
+    e10: 0.9999936
+    e11: 0.0036232912
+    e12: -6.9558015e-15
+    e13: -0.7565379
+    e20: -0.000000027247797
+    e21: 0.0000075201287
+    e22: -1.0000002
+    e23: 1.4158999
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.0106000975
+    e01: 0.9999438
+    e02: 0.000007520264
+    e03: -0.05879749
+    e10: 0.999944
+    e11: 0.010600099
+    e12: 4.9929043e-15
+    e13: -0.78456736
+    e20: -0.00000007971554
+    e21: 0.0000075198427
+    e22: -1.0000002
+    e23: 1.4159
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.010600153
+    e01: -0.9999438
+    e02: -0.00000021671121
+    e03: 0.058787085
+    e10: 0.999944
+    e11: 0.010600155
+    e12: 4.0014438e-15
+    e13: -0.81286895
+    e20: 0.0000000022971687
+    e21: -0.00000021669908
+    e22: 1.0000002
+    e23: -1.4159003
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.5152064
+    e01: -0.01089033
+    e02: 0.85699713
+    e03: -1.5355648
+    e10: 0.79562074
+    e11: -0.36570552
+    e12: -0.48295557
+    e13: 0.17978592
+    e20: 0.31866825
+    e21: 0.93066686
+    e22: -0.17974932
+    e23: 0.02946919
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.5143701
+    e01: -0.0109219
+    e02: 0.8574989
+    e03: -1.5357045
+    e10: 0.7972963
+    e11: -0.3621523
+    e12: -0.48287025
+    e13: 0.14269823
+    e20: 0.31581917
+    e21: 0.932055
+    e22: -0.17757237
+    e23: 0.02833065
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.51473826
+    e01: -0.011214837
+    e02: 0.85727406
+    e03: -1.5356531
+    e10: 0.7962222
+    e11: -0.3645346
+    e12: -0.48284936
+    e13: 0.107785694
+    e20: 0.31792128
+    e21: 0.9311222
+    e22: -0.17871049
+    e23: 0.028427629
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 0.002352339
+    e01: -0.7962227
+    e02: 0.6049995
+    e03: -0.836167
+    e10: 0.7962221
+    e11: -0.36453477
+    e12: -0.48284972
+    e13: 0.076513626
+    e20: 0.6049994
+    e21: 0.48284993
+    e22: 0.6331128
+    e23: -1.2883567
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 1
+    e01: -0
+    e02: -2.4651903e-32
+    e03: 0.1114
+    e10: -2.4651903e-32
+    e11: -0.04757625
+    e12: -0.9988675
+    e13: 0.9454953
+    e20: -7.70372e-34
+    e21: 0.99886614
+    e22: -0.047576185
+    e23: -0.0068245856
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 1
+    e01: -4.5918e-41
+    e02: 2.4651903e-32
+    e03: 0.1114
+    e10: -0
+    e11: 0.094829455
+    e12: -0.99549353
+    e13: 0.5292272
+    e20: -0
+    e21: 0.9954921
+    e22: 0.09482932
+    e23: -0.082859606
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 1
+    e01: 5.0487012e-33
+    e02: -2.4651903e-32
+    e03: 0.1114
+    e10: 1.2325952e-32
+    e11: -0.9271287
+    e12: -0.3747392
+    e13: 0.0974194
+    e20: 2.4651903e-32
+    e21: 0.3747397
+    e22: -0.92712986
+    e23: 0.036880516
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -1
+    e01: -1.6734716e-10
+    e02: -0.00034538115
+    e03: -0.1113949
+    e10: 1.6734689e-10
+    e11: -0.99999845
+    e12: -3.771388e-16
+    e13: -0.061799925
+    e20: -0.00034538115
+    e21: -5.81757e-14
+    e22: 1
+    e23: -0.014838513
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.9999999
+    e01: 1.6023962e-12
+    e02: -1.2246466e-16
+    e03: -0.11139999
+    e10: -1.6023935e-12
+    e11: -0.9999982
+    e12: -1.9624148e-28
+    e13: -0.12989977
+    e20: -1.2246466e-16
+    e21: 0
+    e22: 0.9999999
+    e23: -0.014800028
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 1
+    e01: -0
+    e02: -2.4651903e-32
+    e03: -0.1114
+    e10: -2.4651903e-32
+    e11: -0.04757625
+    e12: -0.9988675
+    e13: 0.9454953
+    e20: -7.70372e-34
+    e21: 0.99886614
+    e22: -0.047576185
+    e23: -0.0068245856
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 1
+    e01: -4.5918e-41
+    e02: 2.4651903e-32
+    e03: -0.1114
+    e10: -0
+    e11: 0.094829455
+    e12: -0.99549353
+    e13: 0.5292272
+    e20: -0
+    e21: 0.9954921
+    e22: 0.09482932
+    e23: -0.082859606
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: 1
+    e01: 5.0487012e-33
+    e02: -2.4651903e-32
+    e03: -0.1114
+    e10: 1.2325952e-32
+    e11: -0.9271287
+    e12: -0.3747392
+    e13: 0.0974194
+    e20: 2.4651903e-32
+    e21: 0.3747397
+    e22: -0.92712986
+    e23: 0.036880516
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -1
+    e01: -1.6734716e-10
+    e02: -0.00034538115
+    e03: 0.11140512
+    e10: 1.6734689e-10
+    e11: -0.99999845
+    e12: -3.771388e-16
+    e13: -0.061799925
+    e20: -0.00034538115
+    e21: -5.81757e-14
+    e22: 1
+    e23: -0.0147615615
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  - e00: -0.9999999
+    e01: 1.6023962e-12
+    e02: -1.2246466e-16
+    e03: 0.11139999
+    e10: -1.6023935e-12
+    e11: -0.9999982
+    e12: -1.9624148e-28
+    e13: -0.12989977
+    e20: -1.2246466e-16
+    e21: 0
+    e22: 0.9999999
+    e23: -0.014800027
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 1
+  m_BoneNameHashes: 
+  m_RootBoneNameHash: 0
+  m_BonesAABB:
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: -0.06330917, y: 0.10135317, z: 0.059906818}
+    m_Max: {x: 0.06330917, y: 0.13874865, z: 0.10040636}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  - m_Min: {x: Infinity, y: Infinity, z: Infinity}
+    m_Max: {x: -Infinity, y: -Infinity, z: -Infinity}
+  m_VariableBoneCountWeights:
+    m_Data: 
+  m_MeshCompression: 0
+  m_IsReadable: 1
+  m_KeepVertices: 1
+  m_KeepIndices: 1
+  m_IndexFormat: 0
+  m_IndexBuffer: 00000100020000000200030000000300040000000400050005000400060006000400070007000800060007000900080008000a000b00080009000a0009000c000a0009000d000c000e000f0010000e0011000f000e00120011000e0013001200130014001200140015001200150014001600150016001700160018001900160019001700170019001a0017001a001b001c001d001e001c001f001d001e001d0020001d001f00210021001f002200230022001f002300240022002100220020001d00210020001e0020002500240026002200240027002600200022002600250020002800200026002900280020002900280029002a0029002b002a0029002c002b0026002c002900260027002c002c002d002b0027002d002c0027002e002d002f0030003100320030002f003200330030002f00310034003500330032003100300033003600310033003400310037003100360037003500360033003800360035003600390037003800390036003a00390038003b00370039003a003b0039003c003b003a003d0037003b003c003e003b003d003b003e003c003f003e0040003f003c00400041003f004200410040004200430041003e0044003d003f0044003e00410044003f004100450044004600430042004300450041004600470043004600480047004300470048004900480046004a00480049004a00450048004b0045004a004300480045004b00440045004c0044004b004c003d00440034003d004c00340037003d004d004e004f004d004f0050004e0051004f004f00520050005200530050005400500053005400530055005200510053004f00510052004e005600510055005300570051005700530055005700580056005900510051005a00570059005a00510059005b005a005a005b005c005a005c005d0057005a005d0057005d0058005d005c005e0058005d005e0058005e005f00600061006200630060006200630062006400600065006100660063006400610064006200650067006100680064006100610067006800660064006800690066006800680067006a00690068006a006b0069006a006c006a0067006b006a006c006d006b006c006e006c0067006d006c006f006e006f006c006d006f00700071006d0070007100700072007300710072007300720074006f006e00750070006f0075007200700075007200750076007700730074007400720076007700740078007700780079007400790078007a00770079007b007a0079007b00790076007c007b0076007400760079007c00760075007d007c0075007d0075006e0065007d006e0065006e0067007e007f0080007e0081007f00810082007f008100830082008100840083008100850084007e008600810086008500810085008700840086008700850087008800840086007e00800086008000890086008a00870087008b0088008c008600890086008c008a008c0089008d008a008b0087008b008e0088008a008f008b008c008f008a008c008d0090008f008c0090008f00900091008b0092008e0092008f0091009200910093008b008f009200920093008e00940095009600970095009400970098009500940096009900990096009a0099009a009b0099009b009c0099009c009d00940099009700970099009d009d009c009e0097009d009e009e009c009f0097009e00a0009e009f00a100a200980097009700a000a200a200a3009800a0009e00a100a000a100a400a200a000a400a200a500a300a400a500a200a400a600a500a700a600a400a700a800a600a100a700a400a1009f00a900a700a900a800a100a900a700
+  m_VertexData:
+    serializedVersion: 3
+    m_VertexCount: 170
+    m_Channels:
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 3
+    - stream: 0
+      offset: 12
+      format: 0
+      dimension: 3
+    - stream: 0
+      offset: 24
+      format: 0
+      dimension: 4
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 1
+      offset: 0
+      format: 0
+      dimension: 2
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 2
+      offset: 0
+      format: 0
+      dimension: 4
+    - stream: 2
+      offset: 16
+      format: 10
+      dimension: 4
+    m_DataSize: 13600
+    _typelessdata: 229fbebc89a595bdf561d43fe2ab973e88b7443e42836f3fb38e77be8c76763fcf15f8bd000080bf262894bca2058abd57c9d33ffdae003f6431583fd9313d3e84a32ebfd6ce043f19e803bf000080bf7072abbc009d8cbd19f0d33f6d8dd3bef0b6613fb23f693e6fa8a4bed0ebbd3d2c3c71bf000080bfb24ed8bc503e95bdb327d43fdc0a0abf9568573ffe9f0ebd250e21bedda010be03377abf000080bfc68112bdc4459cbd0d4cd43fd44449bd71da3d3f2d452bbf83c6dbbdff7c2bbfc9133cbf000080bf9fe30bbdb9439cbdeba2d43f412cb33cd7910a3f7a2e573f8ae80cbe109a553fbea208bf000080bf15cb2abda3a399bd679cd43ff9b15e3ece380d3f4a234e3f3e824f3ee60e483f5b1117bf000080bf30b533bd066796bde94ed43fd01ae43e6e69233f4fb320bf89f9f2bede33dabe092a45bf000080bfb40f4fbd89af8cbdb7acd43f6da2c13e6ac2823e08ca633fe6e5003f01f53f3ff5c2dbbe000080bfb72c4cbd17a887bdd835d43f33426b3fb595a93e7f135b3edeedd83d6e6aa13e4a6d71bf000080bfaf5c56bd854b7fbd0b1bd43fccc2f43ec0cf563f37e484be6c7320be245156be791877bf000080bfbe9b6fbd57036dbd50e1d43f69bd9c3c136c5d3f1564003f3824523e0a9ff93e764059bf000080bfb9e33fbd211b8ebd9047d33f13cc4b3e0d5e2e3fbe6034bf8af74ebeb3cc2cbf11a835bf000080bfe95d35bd7bd891bd4f22d33f7f90643fe9f5c0bde97fe1be2ec0e5be6731d1bd804763bf000080bf229fbe3c89a595bdf561d43fe2ab97be88b7443e42836f3f808e773e8f76763ff315f8bd0000803f7072ab3c009d8cbd19f0d33f6d8dd33ef0b6613fb23f693e89a6a43eefefbd3d723c71bf0000803f2628943ca2058abd57c9d33ffdae00bf6431583fd9313d3e06a32e3fb6ce043fdfe803bf0000803fb24ed83c503e95bdb327d43fdc0a0a3f9568573ffe9f0ebd250e213edda010be03377abf0000803fc681123dc4459cbd0d4cd43fd444493d71da3d3f2d452bbf83c6db3dff7c2bbfc9133cbf0000803f9fe30b3db9439cbdeba2d43f412cb3bcd7910a3f7a2e573f8ae80c3e109a553fbea208bf0000803f15cb2a3da3a399bd679cd43ff9b15ebece380d3f4a234e3f3e824fbee60e483f5b1117bf0000803f30b5333d066796bde94ed43fd01ae4be6e69233f4fb320bf89f9f23ede33dabe092a45bf0000803fb40f4f3d89af8cbdb7acd43f6da2c1be6ac2823e08ca633fe6e500bf01f53f3ff5c2dbbe0000803fb72c4c3d17a887bdd835d43f33426bbfb595a93e7f135b3edeedd8bd6e6aa13e4a6d71bf0000803fbe9b6f3d57036dbd50e1d43f69bd9cbc136c5d3f1564003f382452be0a9ff93e764059bf0000803faf5c563d854b7fbd0b1bd43fccc2f4bec0cf563f37e484be6c73203e245156be791877bf0000803fb9e33f3d211b8ebd9047d33f13cc4bbe0d5e2e3fbe6034bf8af74e3eb3cc2cbf11a835bf0000803fe95d353d7bd891bd4f22d33f7f9064bfe9f5c0bde97fe1be2ec0e53e6731d1bd804763bf0000803f075a353c9169b9bd1c5fd63f625a69bffb79cfbe67458fbd6470b2bdfa90b63e45216ebf0000803f1f83523c91f7bbbd1954d63f5ca282bec7da74bfff1911bed9bef03d9911eb3d74857cbf0000803fb2655f3c1073b9bd47b0d63f39386fbe2f740abf72db4e3f73b478bedcb045bf654b16bf0000803fc6f8863c0b4bb4bde1a8d53fe9390bbe8497cfbe236967bf68bb313d51bb683f551ed4be0000803f3e2d1a3da762aabd0344d73fb691c03e39e760bf44c8963e21e7243e7b8580bea45974bf0000803f3aba7f3c3a19b9bd38fad53f2df93e3d7bbe59bfef1706bf5bb6043e676c063f9d5357bf0000803f629b263d6f89a5bd6f93d63f3304023fe0e139bf6c50edbe0af015be4139ea3ed58860bf0000803f42898f3ce87eafbdaaa4d53f70ea2f3d8b30713ef48d78bfc7d623bef8fc753fb573673e0000803f95e3213d3723a3bd396dd63ff20b4a3e4ad799bdbd3a7abfdfa5e4be8076613f1c9e21be0000803f9b3a0e3d4974a9bd026ed73f13e9c3bde21dd0be929c683f2d4f1a3efa8068bfcbe5c7be0000803fd826513dce8e95bdd9b4d63fd199223f2e0222bfb2b7e2be60358abe1ce6b53eb71a65bf0000803fd2016f3db65c80bd0f8bd63f3ce9013fb847ecbeea483abfcf750cbfc5c9f43e3b932fbf0000803f91c93b3d4e699abd2ee4d73ff506cb3d9686d4be5d84673f7faf083f53a73ebf0cfbccbe0000803f9e5a4f3dadcc95bd34bcd73ff83d253f68dd21bfc75edb3e611ba53ec9d990be683f67bf0000803f5c5e503d190c90bd68ecd73fefeda93e894b31bd1a3c713f9ca94a3fd0ca07bfcb3b9bbe0000803f85ee6b3d92657fbd317ad73fad46f33ebc5b5c3e5e6a5a3f6bc5603ffbd537bed82be3be0000803fd4d1703d8d3381bd843fd73f1dfc613fd697babee2d2973e5c9c8d3e0059dbbd117b74bf0000803f3da8813de0075abd8b5fd63fdc28773faad0713e8759e13da10ed13d23283b3dda647ebf0000803f87287f3d06ee53bd9426d63fef62eb3ea172183f47a728bf360542bf870bfdbd91fc23bf0000803fe95d353d7bd891bd4f22d33f7f9064bfe9f5c0bde97fe1be13bcd33e05130fbf4a0138bf0000803fc8293f3dc4c396bd2927d33fda28a8bd25ac6cbfd594bebe5d0a5dbf8749813e7a97dfbe0000803f36f24e3de1db8cbd8bcbd33f033ec33ec62763bf8fc3843e1e3e08bf4551e1be642739bf0000803fb9e33f3d211b8ebd9047d33f13cc4bbe0d5e2e3fbe6034bf846e5fbf377ee6be312f41be0000803f08574c3d65628dbd2c5ed33f9f3d2e3fe11ecb3c19723bbfdc9524bff303ebbe54f81cbf0000803fb72c4c3d17a887bdd835d43f33426bbfb595a93e7f135b3e1b05993d62d42d3f52f53abf000080bfaf5c563d854b7fbd0b1bd43fccc2f4bec0cf563f37e484be7c2642bf501c0bbfff47b8be0000803fe5e15f3d3dab81bdd806d43f6a971a3f045a3e3e0e6d46bf3a123abff49b8abe4b9621bf0000803fb5ca573df58b8bbd8e38d43f0e931a3f63021dbf4c5902bfad3ff4be11546f3e21e458bf0000803fbe9b6f3d57036dbd50e1d43f69bd9cbc136c5d3f1564003f73bf7fbf8f85683bea2b35bd000080bf6263783d882a70bd2dd4d43ff30f663fca3cc03eeb27683e40a82dbc290c093fad3558bf0000803fb40f4f3d89af8cbdb7acd43f6da2c1be6ac2823e08ca633fca9c333f08480cbf4335e93e0000803fd967543dce5a92bd79a2d43f0b57203f234b1cbf5530f83efbc1aa3eac51b4beafde5fbf0000803f15cb2a3da3a399bd679cd43ff9b15ebece380d3f4a234e3fe265093fb1181fbf641a123f0000803f40dd403d44c298bd823cd43f9293af3e828a05bf73fd47bf996693beb3b63b3f05b21dbf0000803f19a7353d73fc9dbdb99dd43f90d5be3e3c693dbfc75e0f3f353ac33e6530dbbef1c051bf0000803f6f191d3de3d5a1bde3a2d43fa733c13dd2933ebf8236293f3552a93d51e227bffb1940bf0000803f9fe30b3db9439cbdeba2d43f412cb3bcd7910a3f7a2e573f3d75d5becee344bfd406f83e0000803f337cfd3cb7aea0bd3686d43f5b5f92be55fa47bf30160e3ffbfd79bed62e00bfd29954bf0000803f229fbe3c89a595bdf561d43fe2ab97be88b7443e42836f3f2bcd4fbfb81d11bf5bfe0fbe0000803fc96cb83ce34099bd212cd43fd47228bf60fd3fbff2cc8a3d59d8f5bd62df7f3c0d1e7ebf0000803fdc9c1b3d7198a1bd0241d43faff3c13d418a30bf62cc37bfc81d91bdeaf6363fbf2132bf0000803f45befa3c0c6c9fbd1424d43f765a5dbd87211abf97ee4bbfe711963e04c9403feecb16bf0000803f2628943ca2058abd57c9d33ffdae00bf6431583fd9313d3e63cb44bf3384adbe19db0abf000080bffb49913cc2718dbd0aa6d33f534266bf7f278bbe1c39afbe248a523ee10fdb3e975161bf0000803fdd8a983c2c8b8cbdce92d33f61b766bcd67a7e3e4bf177bfe013273f40723c3fb3b2373e0000803f7072ab3c009d8cbd19f0d33f6d8dd33ef0b6613fb23f693e6826543e1e4fabbece576b3f0000803fb24ed83c503e95bdb327d43fdc0a0a3f9568573ffe9f0ebd0167603bd661203d5bcd7f3f0000803fc681123dc4459cbd0d4cd43fd444493d71da3d3f2d452bbf1320fb3c231c2b3f81403e3f0000803f30b5333d066796bde94ed43fd01ae4be6e69233f4fb320bfade721bdbcbb2f3f4ce1393f0000803f075a35bc9169b9bd1c5fd63f625a693ffb79cfbe67458fbd6470b23dfa90b63e45216ebf000080bfb2655fbc1073b9bd47b0d63f39386f3e2f740abf72db4e3f73b4783edcb045bf654b16bf000080bf1f8352bc91f7bbbd1954d63f5ca2823ec7da74bfff1911bed9bef0bd9911eb3d74857cbf000080bfc6f886bc0b4bb4bde1a8d53fe9390b3e8497cfbe236967bf68bb31bd51bb683f551ed4be000080bf3e2d1abda762aabd0344d73fb691c0be39e760bf44c8963e21e724be7b8580bea45974bf000080bf3aba7fbc3a19b9bd38fad53f2df93ebd7bbe59bfef1706bf5bb604be676c063f9d5357bf000080bf629b26bd6f89a5bd6f93d63f330402bfe0e139bf6c50edbe0af0153e4139ea3ed58860bf000080bf42898fbce87eafbdaaa4d53f70ea2fbd8b30713ef48d78bfc7d6233ef8fc753fb573673e000080bf95e321bd3723a3bd396dd63ff20b4abe4ad799bdbd3a7abfdfa5e43e8076613f1c9e21be000080bf9b3a0ebd4974a9bd026ed73f13e9c33de21dd0be929c683f2d4f1abefa8068bfcbe5c7be000080bfd82651bdce8e95bdd9b4d63fd09922bf2d0222bfb3b7e2be61358a3e1ce6b53eb71a65bf000080bfd2016fbdb65c80bd0f8bd63f3ce901bfb847ecbeea483abfcf750c3fc5c9f43e3b932fbf000080bf91c93bbd4e699abd2ee4d73ff506cbbd9686d4be5d84673f7faf08bf53a73ebf0cfbccbe000080bf9e5a4fbdadcc95bd34bcd73ff83d25bf68dd21bfc75edb3e611ba5bec9d990be683f67bf000080bf5c5e50bd190c90bd68ecd73fefeda9be894b31bd1a3c713f9ca94abfd0ca07bfcb3b9bbe000080bf85ee6bbd92657fbd317ad73fad46f3bebc5b5c3e5e6a5a3f6bc560bffbd537bed82be3be000080bfd4d170bd8d3381bd843fd73f1dfc61bfd697babee2d2973e5c9c8dbe0059dbbd117b74bf000080bf3da881bde0075abd8b5fd63fdc2877bfaad0713e8759e13da10ed1bd23283b3dda647ebf000080bf87287fbd06ee53bd9426d63fef62ebbea172183f49a728bf3705423f8d0bfdbd91fc23bf000080bfe95d35bd7bd891bd4f22d33f7f90643fe9f5c0bde97fe1be72bcd3be2a120fbfd90138bf000080bf36f24ebde1db8cbd8bcbd33f033ec3bec62763bf8fc3843e1a3e083f4351e1be672739bf000080bfc8293fbdc4c396bd2927d33fda28a83d25ac6cbfd594bebe690a5d3f7849813e5097dfbe000080bfb9e33fbd211b8ebd9047d33f13cc4b3e0d5e2e3fbe6034bf9b6e5f3ffe7de6bea82e41be000080bf08574cbd65628dbd2c5ed33f9f3d2ebfe11ecb3c19723bbfdf95243fe203ebbe57f81cbf000080bfb72c4cbd17a887bdd835d43f33426b3fb595a93e7f135b3e1b0599bd62d42d3f52f53abf0000803faf5c56bd854b7fbd0b1bd43fccc2f43ec0cf563f37e484be7c26423f501c0bbfff47b8be000080bfb5ca57bdf58b8bbd8e38d43f0e931abf63021dbf4c5902bfad3ff43e11546f3e21e458bf000080bfe5e15fbd3dab81bdd806d43f6a971abf045a3e3e0e6d46bf3a123a3ff49b8abe4b9621bf000080bfbe9b6fbd57036dbd50e1d43f69bd9c3c136c5d3f1564003f73bf7f3f8f85683bea2b35bd0000803f626378bd882a70bd2dd4d43ff30f66bfca3cc03eeb27683e40a82d3c290c093fad3558bf000080bfb40f4fbd89af8cbdb7acd43f6da2c13e6ac2823e08ca633fca9c33bf08480cbf4335e93e000080bfd96754bdce5a92bd79a2d43f0b5720bf234b1cbf5530f83efbc1aabeac51b4beafde5fbf000080bf15cb2abda3a399bd679cd43ff9b15e3ece380d3f4a234e3fe26509bfb1181fbf641a123f000080bf40dd40bd44c298bd823cd43f9293afbe828a05bf73fd47bf9966933eb3b63b3f05b21dbf000080bf19a735bd73fc9dbdb99dd43f90d5bebe3c693dbfc75e0f3f353ac3be6530dbbef1c051bf000080bf6f191dbde3d5a1bde3a2d43fa733c1bdd2933ebf8236293f3552a9bd51e227bffb1940bf000080bf9fe30bbdb9439cbdeba2d43f412cb33cd7910a3f7a2e573f3d75d53ecee344bfd406f83e000080bf337cfdbcb7aea0bd3686d43f5b5f923e55fa47bf30160e3ffbfd793ed62e00bfd29954bf000080bf229fbebc89a595bdf561d43fe2ab973e88b7443e42836f3f2fcd4f3fb21d11bf66fe0fbe000080bfc96cb8bce34099bd212cd43fd472283f60fd3fbff2cc8a3d71d8f53d07e07f3c0c1e7ebf000080bfdc9c1bbd7198a1bd0241d43faff3c1bd418a30bf62cc37bfc81d913deaf6363fbf2132bf000080bf45befabc0c6c9fbd1424d43f765a5d3d87211abf97ee4bbfe71196be04c9403feecb16bf000080bf262894bca2058abd57c9d33ffdae003f6431583fd9313d3e8dcb443f8b84adbec3da0abf0000803ffb4991bcc2718dbd0aa6d33f5342663f7f278bbe1c39afbee88952be2510db3e8a5161bf000080bfdd8a98bc2c8b8cbdce92d33f61b7663cd67a7e3e4bf177bfd21327bf4b723c3fbfb2373e000080bf7072abbc009d8cbd19f0d33f6d8dd3bef0b6613fb23f693e572654be1b4fabbed0576b3f000080bfb24ed8bc503e95bdb327d43fdc0a0abf9568573ffe9f0ebd016760bbd661203d5bcd7f3f000080bfc68112bdc4459cbd0d4cd43fd44449bd71da3d3f2d452bbf1320fbbc231c2b3f81403e3f000080bf30b533bd066796bde94ed43fd01ae43e6e69233f4fb320bfade7213dbcbb2f3f4ce1393f000080bf0202393cee61b4bd4685d63f048d57bf47eec73e0396be3eeccf05bf3de142bf9c7dc4be0000803f075a353c9169b9bd1c5fd63f625a69bffb79cfbe67458fbdf742d13e46bf5fbf978b86be0000803fb2655f3c1073b9bd47b0d63f39386fbe2f740abf72db4e3ff83c4bbf5156bfbe4995f5be0000803f239c7f3c30b7adbd01bfd53f09380abf1380263f16c808bf53b647bf290120bf3757e13c0000803fc6f8863c0b4bb4bde1a8d53fe9390bbe8497cfbe236967bfbc055bbd6e7868bf11a9d43e0000803f42898f3ce87eafbdaaa4d53f70ea2f3d8b30713ef48d78bf0abc71bfb1a09dbe6180eebd0000803f95e3213d3723a3bd396dd63ff20b4a3e4ad799bdbd3a7abf34d85fbf40bdedbea83310be0000803fa9680e3dd8cba1bde77ed63fdd1f72be815a5f3f2af4dabedb596abf81f3b1be50ce4fbe0000803f4e4f043d1537a4bd0645d73f6637ebbe6df6243f837f1c3ff4a760bf7408dfbe831f4dbe0000803f93ae363d85bc96bd3ca6d63ffa8d12bf5c0b333fd318dbbe13f13cbfc2b92abfce1cd2bd0000803fd2016f3db65c80bd0f8bd63f3ce9013fb847ecbeea483abf0f72a9bebc5462bf00e8a83e0000803f9b3a0e3d4974a9bd026ed73f13e9c3bde21dd0be929c683f73c745bf84970bbf2889a6be0000803f44f92d3d8ea997bdd08ad73f4dfe0ebf8b10523f0f19f8bd2cb94ebfcc4212bf682816be0000803f00385a3da35583bdfeb4d63fe26827bf1837e93e1fa31abfbc330fbfaa2454bf701e9ebc0000803f5b8d403d373e91bd57e3d73f980ad6beb274ce3ef363503f41dc44bffd5622bfbb76a5bd0000803f91c93b3d4e699abd2ee4d73ff506cb3d9686d4be5d84673f94f83abf5cca25bf64665ebe0000803f87287f3d06ee53bd9426d63fef62eb3ea172183f47a728bf82346f3e39fc4bbf1fa70ebf0000803f6659583d4bc881bd2a91d73f7e2de8beb3752b3f1689163fbd7c46bf31301fbf7bfae13d0000803f5c5e503d190c90bd68ecd73fefeda93e894b31bd1a3c713fdc3f4dbf490e0abfd9e5833e0000803f85ee6b3d92657fbd317ad73fad46f33ebc5b5c3e5e6a5a3fe8594ebfd69390bef926053f0000803f815b753d5cfd51bd4f46d63f2f2cc3be8b1e663f93325dbe43aa6cbf1cf5bcbee6dcc33d0000803f3da8813de0075abd8b5fd63fdc28773faad0713e8759e13dd85c77bea43c273fb7b1373f0000803f020239bcee61b4bd4685d63f048d573f47eec73e0396be3ef1cf053f2be142bfd87dc4be000080bfb2655fbc1073b9bd47b0d63f39386f3e2f740abf72db4e3f0e3d4b3f1656bfbe2e95f5be000080bf075a35bc9169b9bd1c5fd63f625a693ffb79cfbe67458fbdf742d1be46bf5fbf978b86be000080bf4e4f04bd1537a4bd0645d73f6637eb3e6df6243f827f1c3ff4a7603f7a08dfbe741f4dbe000080bf9b3a0ebd4974a9bd026ed73f13e9c33de21dd0be929c683f7fc7453f77970bbf1e89a6be000080bf239c7fbc30b7adbd01bfd53f09380a3f1380263f16c808bf4eb6473f2f0120bf8d55e13c000080bfc6f886bc0b4bb4bde1a8d53fe9390b3e8497cfbe236967bfbc055b3d6e7868bf11a9d43e000080bf42898fbce87eafbdaaa4d53f70ea2fbd8b30713ef48d78bf0abc713fb1a09dbe6180eebd000080bf95e321bd3723a3bd396dd63ff20b4abe4ad799bdbd3a7abf34d85f3f40bdedbea83310be000080bfa9680ebdd8cba1bde77ed63fdd1f723e815a5f3f2af4dabedb596a3f80f3b1be4dce4fbe000080bf93ae36bd85bc96bd3ca6d63ffa8d123f5c0b333fd318dbbe07f13c3fcab92abfb21dd2bd000080bfd2016fbdb65c80bd0f8bd63f3ce901bfb847ecbeea483abf8171a93ec35462bf6be8a83e000080bf44f92dbd8ea997bdd08ad73f4dfe0e3f8b10523f0f19f8bd2eb94e3fcc4212bf3f2816be000080bf00385abda35583bdfeb4d63fe268273f1637e93e1fa31abfb6330f3fae2454bf761f9ebc000080bf5b8d40bd373e91bd57e3d73f980ad63eb274ce3ef363503f41dc443ffe5622bfb576a5bd000080bf91c93bbd4e699abd2ee4d73ff506cbbd9686d4be5d84673f94f83a3f5cca25bf64665ebe000080bf665958bd4bc881bd2a91d73f7e2de83eb3752b3f1689163fae7c463f3f301fbf51fbe13d000080bf5c5e50bd190c90bd68ecd73fefeda9be894b31bd1a3c713fdc3f4d3f490e0abfd9e5833e000080bf85ee6bbd92657fbd317ad73fad46f3bebc5b5c3e5e6a5a3fe8594e3fd69390bef926053f000080bf815b75bd5cfd51bd4f46d63f2f2cc33e8a1e663f94325dbe42aa6c3ffcf4bcbe15dfc33d000080bf3da881bde0075abd8b5fd63fdc2877bfaad0713e8759e13dd85c773ea43c273fb7b1373f000080bf87287fbd06ee53bd9426d63fef62ebbea172183f49a728bf1b336fbe2dfc4bbf56a70ebf000080bfc325233f32da3c3f6cf8243f139f3f3ff5b0243fc4863e3f50f6233fcaf73b3fe671233f29bd373f6649223f904b383f1860223fea21353f6964233f261d343fae75223f98c1303fbe18243febaf303f80ca243fe9d02e3f68fc223f7c812b3fd47c263f1b84323f8be4263fe7ea333fc325233f32da3c3ff5b0243fc4863e3f6cf8243f149f3f3f50f6233fcaf73b3fe671233f29bd373f6649223f904b383f1860223fea21353f6964233f261d343fae75223f98c1303fbe18243febaf303f68fc223f7c812b3f80ca243fe9d02e3fd47c263f1b84323f8be4263fe7ea333ffa4a273f0a3dfd3e6585273f08c4fe3e6637263f754fff3e28322a3fd5c9003f078e243fbf610c3f00c6283fe865003f5e49273f85150e3f2d322b3fe67c013f4909293fd4bf0d3fa6d0233fcf030b3ff445273f3591143f5317273fbdae1a3faa3a223fec05123f3070233f146f143f3f14223f2d8f153fe8a2233f1cbd1a3f82cc243f54a61a3f8429273f0ade1f3fde02283f0df0203fb2cdf83d9788243f9233f33d9106253faa5dd83da7fa243f9b26ee3dee7b263f075ae53db80d263facc1d33d9b04233ffd16c93d0620293ffe07c43d3c0f283fee04c53d69c2243fec95ac3d469a2a3fb38ea63d56332a3f4ddaa63da4c9233f0d32b23d6210233fc953a63d8cdd1d3f5f04bc3dbefe1f3f5205b13d2c351e3fd0c4af3d746e1b3fcef1a63de400193f3caab03ddc14183f6458af3d54ac133fe667b73d94f7133f6a50ba3d19471b3fcf32bc3dbec8173fb3c3c43d484a103f4b57c33dcedd103faf2fc53db401113f2f2acd3deaa9113f34bcc83d62f5143f3978c43dda291a3fae3ec73dd9b61e3ffa4a273f0a3dfd3e6637263f754fff3e6585273f08c4fe3e28322a3fd5c9003f078e243fbf610c3f00c6283fe865003f5e49273f85150e3f2d322b3fe67c013f4909293fd4bf0d3fa6d0233fcf030b3ff445273f3591143f5317273fbdae1a3faa3a223fec05123f3070233f146f143f3f14223f2d8f153fe8a2233f1cbd1a3f82cc243f54a61a3f8429273f0ade1f3fde02283f0df0203fb2cdf83d9788243faa5dd83da7fa243f9133f33d9006253f9b26ee3dee7b263f075ae53db80d263facc1d33d9b04233ffd16c93d0620293fee04c53d69c2243ffe07c43d3c0f283fec95ac3d469a2a3fb38ea63d56332a3f4ddaa63da4c9233f0d32b23d6210233fc953a63d8cdd1d3f5f04bc3dbefe1f3f5205b13d2c351e3fd0c4af3d746e1b3fcef1a63de400193f3caab03ddc14183f6458af3d54ac133fe667b73d94f7133f6a50ba3d19471b3fcf32bc3dbec8173fb3c3c43d494a103f4b57c33dcedd103faf2fc53db401113f2f2acd3deaa9113f34bcc83d62f5143f3978c43dda291a3fae3ec73dd9b61e3f83a47b3f2a0a7d3f80437c3fb4027d3faa7a7b3f72f17d3f64707a3fc0027b3fd2e57a3f73727a3fe2347a3f8c317a3f0335713f04887a3f3ed1723f4d817b3fb734733fbe257e3f8e366e3fe9497b3f658f693ff21e7a3fd663733f92027f3f8e656e3fae387e3f9bfd683f4af17a3ffa226c3f79d57e3f816e6d3f089a7f3f12fa633f82a9793f0ec8683fea967d3f84f36a3f6b717f3fe125673f0ee67d3fa7be633f90277a3f7141633fd6c17a3f83a47b3f2a0a7d3faa7a7b3f72f17d3f80437c3fb4027d3fb634733fbd257e3fd663733f92027f3f64707a3fc0027b3fd2e57a3f73727a3fe2347a3f8c317a3f0335713f04887a3f3ed1723f4d817b3f8e366e3fe9497b3f658f693ff21e7a3f8e656e3fae387e3f9bfd683f48f17a3ffa226c3f79d57e3f816e6d3f089a7f3f0ec8683fea967d3f84f36a3f6b717f3fe125673f0ee67d3fa7be633f90277a3f7141633fd6c17a3f12fa633f82a9793f0000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f000000000000000000000000060000000000000000000000000000000000803f00000000000000000000000006000000000000000000000000000000
+  m_CompressedMesh:
+    m_Vertices:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_UV:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Normals:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Tangents:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Weights:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_NormalSigns:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_TangentSigns:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_FloatColors:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_BoneIndices:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Triangles:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_UVInfo: 0
+  m_LocalAABB:
+    m_Center: {x: 0, y: -0.071523905, z: 1.6681933}
+    m_Extent: {x: 0.06330917, y: 0.020256888, z: 0.018708766}
+  m_MeshUsageFlags: 0
+  m_CookingOptions: 30
+  m_BakedConvexCollisionMesh: 
+  m_BakedTriangleCollisionMesh: 
+  'm_MeshMetrics[0]': 1
+  'm_MeshMetrics[1]': 1
+  m_MeshOptimizationFlags: 1
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 
+  m_MeshLodInfo:
+    serializedVersion: 2
+    m_LodSelectionCurve:
+      serializedVersion: 1
+      m_LodSlope: 0
+      m_LodBias: 0
+    m_NumLevels: 1
+    m_SubMeshes:
+    - serializedVersion: 2
+      m_Levels:
+      - serializedVersion: 1
+        m_IndexStart: 0
+        m_IndexCount: 0

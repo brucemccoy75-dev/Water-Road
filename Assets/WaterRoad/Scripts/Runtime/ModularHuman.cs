@@ -19,16 +19,22 @@ namespace WaterRoad
         [System.Serializable] public struct SlotTint { public Slot slot; public Color colour; }
 
         [SerializeField] Transform skeletonRoot;
+        // Reduced meshes per part (test of the slimming pass). With one, every piece is worn at three
+        // levels (children "Torso", "Torso@1", "Torso@2") under a LODGroup on this object.
+        [SerializeField] ModularHumanLods lods;
         [SerializeField] Transform rootBone;
         // Colour multipliers per slot (skin, hair), kept on the prefab and put back on enable: a property
         // block is not saved with the object.
         [SerializeField] List<SlotTint> tints = new List<SlotTint>();
         readonly Dictionary<string, Transform> bones = new Dictionary<string, Transform>();
         readonly Dictionary<Slot, SkinnedMeshRenderer> worn = new Dictionary<Slot, SkinnedMeshRenderer>();
+        readonly Dictionary<Slot, SkinnedMeshRenderer[]> levels = new Dictionary<Slot, SkinnedMeshRenderer[]>();
         MaterialPropertyBlock mpb;
 
         public Animator Anim => GetComponent<Animator>();
         public IReadOnlyDictionary<Slot, SkinnedMeshRenderer> Worn { get { Index(); return worn; } }
+
+        public ModularHumanLods Lods { get => lods; set { lods = value; } }
 
         public void Init(Transform skeleton, Transform root)
         {
@@ -44,8 +50,20 @@ namespace WaterRoad
                 foreach (Transform t in skeletonRoot.GetComponentsInChildren<Transform>(true))
                     if (!bones.ContainsKey(t.name)) bones[t.name] = t;
             if (worn.Count == 0)
+            {
+                levels.Clear();
                 foreach (Transform c in transform)
-                    if (System.Enum.TryParse(c.name, out Slot s) && c.TryGetComponent(out SkinnedMeshRenderer r)) worn[s] = r;
+                {
+                    if (!c.TryGetComponent(out SkinnedMeshRenderer r)) continue;
+                    string n = c.name;
+                    int at = n.IndexOf('@'), lv = 0;
+                    if (at > 0) { int.TryParse(n.Substring(at + 1), out lv); n = n.Substring(0, at); }
+                    if (!System.Enum.TryParse(n, out Slot s)) continue;
+                    if (lv == 0) worn[s] = r;
+                    if (!levels.TryGetValue(s, out SkinnedMeshRenderer[] arr)) levels[s] = arr = new SkinnedMeshRenderer[ModularHumanLods.Levels];
+                    if (lv < arr.Length) arr[lv] = r;
+                }
+            }
         }
 
         public Transform Bone(string name)
@@ -60,23 +78,59 @@ namespace WaterRoad
         {
             Index();
             Unequip(slot);
-            var go = new GameObject(slot.ToString());
-            go.transform.SetParent(transform, false);
-            var r = go.AddComponent<SkinnedMeshRenderer>();
-            r.sharedMesh = mesh;
+            Mesh[] reduced = lods != null ? lods.Find(mesh) : null;
+            var set = new SkinnedMeshRenderer[reduced != null ? reduced.Length : 1];
             var bs = new Transform[boneNames.Length];
             for (int i = 0; i < bs.Length; i++)
                 bs[i] = bones.TryGetValue(boneNames[i], out Transform t) ? t : rootBone;
-            r.bones = bs;
-            r.rootBone = rootBone;
-            r.sharedMaterials = mats;
-            r.updateWhenOffscreen = false;
-            // Around the root bone (at the feet, in the rig's own axes): big enough for any pose.
-            r.localBounds = new Bounds(Vector3.zero, Vector3.one * 4.2f);
-            worn[slot] = r;
+            for (int l = 0; l < set.Length; l++)
+            {
+                var go = new GameObject(l == 0 ? slot.ToString() : slot + "@" + l);
+                go.transform.SetParent(transform, false);
+                var r = go.AddComponent<SkinnedMeshRenderer>();
+                r.sharedMesh = reduced != null ? reduced[l] : mesh;
+                r.bones = bs;
+                r.rootBone = rootBone;
+                r.sharedMaterials = mats;
+                r.updateWhenOffscreen = false;
+                // Around the root bone (at the feet, in the rig's own axes): big enough for any pose.
+                r.localBounds = new Bounds(Vector3.zero, Vector3.one * 4.2f);
+                set[l] = r;
+            }
+            worn[slot] = set[0];
+            levels[slot] = set;
             if (tint.HasValue) Tint(slot, tint.Value);
             else foreach (SlotTint t in tints) if (t.slot == slot) Paint(slot, t.colour);
-            return r;
+            RefreshLods();
+            return set[0];
+        }
+
+        /// <summary>Rebuild the LODGroup from what is worn: level n of each piece in LOD n, a piece with one
+        /// level (no reduced mesh) in every LOD.</summary>
+        void RefreshLods()
+        {
+            if (lods == null) return;
+            if (!TryGetComponent(out LODGroup group)) group = gameObject.AddComponent<LODGroup>();
+            var lodList = new LOD[ModularHumanLods.Levels];
+            for (int l = 0; l < lodList.Length; l++)
+            {
+                var rs = new List<Renderer>();
+                foreach (var kv in levels)
+                {
+                    if (kv.Value == null) continue;
+                    SkinnedMeshRenderer r = kv.Value.Length > l && kv.Value[l] != null ? kv.Value[l] : kv.Value[0];
+                    if (r != null) rs.Add(r);
+                }
+                lodList[l] = new LOD(lods.transitions[l], rs.ToArray());
+            }
+            group.SetLODs(lodList);
+            group.RecalculateBounds();
+        }
+
+        /// <summary>Hold one level (0 mid, 1 game, 2 far), or -1 for the LODGroup's own choice.</summary>
+        public void ForceLevel(int level)
+        {
+            if (TryGetComponent(out LODGroup g)) g.ForceLOD(level);
         }
 
         /// <summary>The same as Equip, taking the mesh, bone order and materials from a renderer on any copy
@@ -93,14 +147,20 @@ namespace WaterRoad
             Index();
             if (!worn.TryGetValue(slot, out SkinnedMeshRenderer r)) return;
             worn.Remove(slot);
-            if (r == null) return;
-            if (Application.isPlaying) Destroy(r.gameObject); else DestroyImmediate(r.gameObject);
+            var set = levels.TryGetValue(slot, out SkinnedMeshRenderer[] l) ? l : new[] { r };
+            levels.Remove(slot);
+            foreach (SkinnedMeshRenderer x in set)
+            {
+                if (x == null) continue;
+                if (Application.isPlaying) Destroy(x.gameObject); else DestroyImmediate(x.gameObject);
+            }
+            RefreshLods();
         }
 
         public void Show(Slot slot, bool on)
         {
             Index();
-            if (worn.TryGetValue(slot, out SkinnedMeshRenderer r) && r != null) r.enabled = on;
+            foreach (SkinnedMeshRenderer r in Set(slot)) if (r != null) r.enabled = on;
         }
 
         void OnEnable()
@@ -118,13 +178,16 @@ namespace WaterRoad
         void Paint(Slot slot, Color c)
         {
             Index();
-            if (!worn.TryGetValue(slot, out SkinnedMeshRenderer r) || r == null) return;
             mpb ??= new MaterialPropertyBlock();
-            for (int i = 0; i < r.sharedMaterials.Length; i++)
+            foreach (SkinnedMeshRenderer r in Set(slot))
             {
-                r.GetPropertyBlock(mpb, i);
-                mpb.SetColor("_BaseColor", c);
-                r.SetPropertyBlock(mpb, i);
+                if (r == null) continue;
+                for (int i = 0; i < r.sharedMaterials.Length; i++)
+                {
+                    r.GetPropertyBlock(mpb, i);
+                    mpb.SetColor("_BaseColor", c);
+                    r.SetPropertyBlock(mpb, i);
+                }
             }
         }
 
@@ -140,12 +203,24 @@ namespace WaterRoad
             return s;
         }
 
-        public int Triangles()
+        SkinnedMeshRenderer[] Set(Slot slot)
         {
+            Index();
+            if (levels.TryGetValue(slot, out SkinnedMeshRenderer[] l)) return l;
+            return worn.TryGetValue(slot, out SkinnedMeshRenderer r) ? new[] { r } : System.Array.Empty<SkinnedMeshRenderer>();
+        }
+
+        /// <summary>Triangles drawn at one level (0 mid, 1 game, 2 far; the only level without LODs).</summary>
+        public int Triangles(int level = 0)
+        {
+            Index();
             int n = 0;
-            foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>())
-                if (r.enabled && r.sharedMesh != null)
+            foreach (var kv in levels)
+            {
+                SkinnedMeshRenderer r = kv.Value.Length > level && kv.Value[level] != null ? kv.Value[level] : kv.Value[0];
+                if (r != null && r.enabled && r.sharedMesh != null)
                     for (int i = 0; i < r.sharedMesh.subMeshCount; i++) n += (int)r.sharedMesh.GetIndexCount(i) / 3;
+            }
             return n;
         }
     }

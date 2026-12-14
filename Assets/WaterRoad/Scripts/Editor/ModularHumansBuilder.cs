@@ -203,9 +203,10 @@ namespace WaterRoad.EditorTools
 
         static string[] BoneNames(SkinnedMeshRenderer r) => r.bones.Select(b => b != null ? b.name : "").ToArray();
 
-        public static ModularHuman Assemble(Variant v)
+        public static ModularHuman Assemble(Variant v, ModularHumanLods lods = null)
         {
             ModularHuman mh = Bare(v.female, v.name);
+            mh.Lods = lods;
             var skin = new[] { SkinMat(v.female) };
             SkinnedMeshRenderer body = FullBody(v.female);
             mh.Equip(Slot.Head, HeadMesh(v.female), BoneNames(body), skin, TintFor(v.skin, SkinTexMean));
