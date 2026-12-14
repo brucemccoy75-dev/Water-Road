@@ -322,7 +322,7 @@ namespace WaterRoad
                 if (roam < 0.5f)
                 {
                     // A post they keep (Greg's town, the Reborn's guards): back to it, and stand.
-                    if ((transform.position - Home).sqrMagnitude > 2.25f && NavMesh.SamplePosition(Home, out NavMeshHit back, 3f, NavMesh.AllAreas)) agent.SetDestination(back.position);
+                    if ((transform.position - Home).sqrMagnitude > 2.25f && NavMesh.SamplePosition(Home, out NavMeshHit back, 3f, Mask)) agent.SetDestination(back.position);
                     return;
                 }
                 Vector2 r = UnityEngine.Random.insideUnitCircle * roam;

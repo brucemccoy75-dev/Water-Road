@@ -94,7 +94,7 @@ namespace WaterRoad
         static bool WalkableBetween(Vector3 from, Vector3 to)
         {
             walkPath ??= new NavMeshPath();
-            return NavMesh.CalculatePath(from, to, NavMesh.AllAreas, walkPath) && walkPath.status == NavMeshPathStatus.PathComplete;
+            return NavMesh.CalculatePath(from, to, World.Water.LandMask, walkPath) && walkPath.status == NavMeshPathStatus.PathComplete;
         }
 
         /// <summary>Summon Corpse: a bound skeleton climbs out of the ground beside its master.</summary>
