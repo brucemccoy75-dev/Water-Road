@@ -560,6 +560,10 @@ namespace WaterRoad.Server
                 case "echo":
                     if (p.Length > 1) LearnEcho(s, p[1]);
                     return true;
+                case "magic":   // /magic life|death|pain|none: set Ezra's choice (character sheet tests)
+                    SetFlag(s, "magic", p.Length > 1 && p[1] != "none" ? p[1] : null);
+                    SendState(s);
+                    return true;
                 case "intro":
                     s.Character.IntroSeen = false;
                     SendState(s);

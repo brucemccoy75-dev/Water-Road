@@ -34,6 +34,10 @@ $tests = @{
     @('lux', 'fran:river678', 'Lux:modern:electronics',
       "wait 3; view; say /tp 326 490; wait 3; fightwith feral_boar 70 spark,galvanic_snare; say /level 6; view; say /skills; say /tp 640 520; wait 2; say /spawn grey_wolf 3; say /spawn grey_wolf 3; say /spawn grey_wolf 3; wait 2; use lamp_of_clarity; wait 3; say /energy; target grey_wolf; use arc_chain; wait 3; shot $logs\m5-lux-arc.png; fightwith grey_wolf 60 spark,galvanic_snare,arc_chain; client; say /status; quit")
   )
+  'sheet' = @(
+    @('sela', 'sela:river818', 'Sela:stone_age',
+      "waitintro; say /class warrior; say /level 7; say /echo mend; say /magic death; wait 1; view; sheet Gear; wait 1; shot $logs\sheet-gear.png; sheet Stats; wait 1; shot $logs\sheet-stats.png; sheet Skills Abilities; hover sk:kick; wait 1; shot $logs\sheet-abilities.png; hover; sheet Skills Special; hover sk:magic; wait 1; shot $logs\sheet-special.png; hover; sheet Skills Skills; hover sk:making; wait 1; shot $logs\sheet-skills.png; hover; sheet Skills Actions; hover sk:sit; wait 1; shot $logs\sheet-actions.png; hover; hotbar 6 act:sit; wait 1; view; slot 6; wait 1; say /status; slot 6; window Options; wait 1; shot $logs\sheet-options.png; window Character; wait 1; shot $logs\sheet-c.png; quit")
+  )
   'classes' = @(
     @('cora', 'cora:river515', 'Cora:stone_age',
       "waitintro; say /skills; view; say /tpm 1; wait 1; interact; wait 2; shot $logs\classes-stone.png; choose class:electronics; wait 2; say /skills; say /bag; view; say /level 4; wait 1; say /skills; view; window Expertise; wait 1; shot $logs\classes-skills.png; window Expertise; say /tp 484 500; wait 2; talk builder; wait 1; choose job:builder; wait 1; say /log; quit"),
