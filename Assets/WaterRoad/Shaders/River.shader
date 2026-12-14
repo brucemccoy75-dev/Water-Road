@@ -50,6 +50,11 @@ Shader "WaterRoad/River"
                 float fog : TEXCOORD2;
             };
 
+            // People standing or swimming in the water (World/WaterBodies.cs): no bank foam round them, so a
+            // swimmer doesn't wear a white band at the waterline.
+            float4 _WRBodies[8];
+            float _WRBodyCount;
+
             float hash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
             float noise(float2 p)
             {
@@ -109,6 +114,12 @@ Shader "WaterRoad/River"
                 float edge = 1 - saturate(depth / _FoamWidth);
                 float broken = noise(p * 1.7 - _Flow.xz * _Time.y * 1.5) * 0.7 + 0.3 * noise(p * 5.1 + _Time.y * 0.3);
                 float foam = step(0.55 - edge * 0.5, broken * edge + edge * 0.35) * saturate(edge * 3);
+                for (int bi = 0; bi < 8; bi++)
+                {
+                    if (bi >= (int)_WRBodyCount) break;
+                    float2 bd = p - _WRBodies[bi].xz;
+                    foam *= saturate((dot(bd, bd) - 0.5) * 1.5);
+                }
                 col.rgb = lerp(col.rgb, _Foam.rgb, foam * 0.85);
                 col.a = max(col.a, foam * 0.9);
 

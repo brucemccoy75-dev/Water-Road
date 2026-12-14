@@ -38,8 +38,9 @@ namespace WaterRoad.Server
             {
                 if (s.Player == null || s.Vitals == null || s.Vitals.Dead.Value) { drowning.Remove(s); continue; }
                 Vector3 p = s.Player.transform.position;
-                // Believe it only in deep water (a stale flag after leaving it costs nothing).
-                if (Water.Depth(p) < Water.SwimDepth - 0.3f || p.y > WorldLayout.WaterLevel - 0.5f) { drowning.Remove(s); continue; }
+                // Believe it only in deep water (the flag stays until the client clears it, so a moment in the
+                // shallows just skips a tick).
+                if (Water.Depth(p) < 0.7f || p.y > WorldLayout.WaterLevel - 0.5f) continue;
                 int dmg = Mathf.Max(1, Mathf.CeilToInt(s.Vitals.MaxHealth.Value * DrownShare));
                 lastDeathCause[s] = "the river";
                 s.Vitals.TakeDamage(dmg, null);

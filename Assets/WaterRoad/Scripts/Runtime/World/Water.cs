@@ -50,7 +50,7 @@ namespace WaterRoad.World
 
         /// <summary>Is someone with their feet at p swimming (for bodies we only see: other players)?</summary>
         public static bool Swimming(Vector3 feet) =>
-            feet.y < WorldLayout.WaterLevel - SwimDepth + 0.25f && Depth(feet) > SwimDepth - 0.15f;
+            feet.y < WorldLayout.WaterLevel - SwimDepth + 0.25f && Depth(feet) > 0.75f;
 
         /// <summary>The river's pull on a swimmer at p, in m/s (zero outside the channel).</summary>
         public static Vector3 Current(Vector3 p)

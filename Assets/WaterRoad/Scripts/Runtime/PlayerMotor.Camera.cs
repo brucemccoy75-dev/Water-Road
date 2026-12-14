@@ -42,7 +42,38 @@ namespace WaterRoad
         {
             if (cam == null) return;
             CameraFade.Tick(cam.position, pivot, transform);
+            FadeOwnBody();
+            WaterBodies.Push();
             Underwater(cam.position);
+        }
+
+        // ---- Your own body: when the camera is pressed in close (a wall behind you), it fades with the
+        // same dither so your back doesn't fill the screen. ----
+        Renderer[] ownRenderers;
+        float ownFade = -1f, nextOwnScan;
+        MaterialPropertyBlock ownBlock;
+        static readonly int DitherId = Shader.PropertyToID("_DitherFade");
+
+        void FadeOwnBody()
+        {
+            float want = Mathf.Clamp01(Mathf.InverseLerp(1.6f, 0.8f, camDist)) * 0.85f;
+            if (ownRenderers == null || Time.time > nextOwnScan)
+            {
+                ownRenderers = GetComponentsInChildren<Renderer>(true);   // gear and the body can change
+                nextOwnScan = Time.time + 2f;
+                ownFade = -1f;
+            }
+            if (Mathf.Approximately(want, ownFade)) return;
+            ownFade = want;
+            if (ownBlock == null) ownBlock = new MaterialPropertyBlock();
+            foreach (Renderer r in ownRenderers)
+            {
+                if (r == null || r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer) continue;
+                if (r.GetComponent<TextMesh>() != null) continue;
+                r.GetPropertyBlock(ownBlock);
+                ownBlock.SetFloat(DitherId, want);
+                r.SetPropertyBlock(ownBlock);
+            }
         }
 
         /// <summary>The camera is below the water's surface (Atmosphere makes the fog murky teal).</summary>

@@ -20,10 +20,13 @@ namespace WaterRoad.World
     {
         public const float MaxFade = 0.75f;   // a quarter of the pixels stay: you still see it's there
         const float Cell = 8f, FadeIn = 4f, FadeOut = 2.5f;
+        /// <summary>Anything this close to the lens (a canopy the camera sits in) goes fully clear instead of
+        /// dithering, so a dot pattern never fills the screen.</summary>
+        const float NearLens = 1.8f;
 
         static readonly Dictionary<long, List<Renderer>> grid = new Dictionary<long, List<Renderer>>();
         static readonly Dictionary<Renderer, (float fade, bool hadBlock)> fading = new Dictionary<Renderer, (float, bool)>();
-        static readonly HashSet<Renderer> wanted = new HashSet<Renderer>();
+        static readonly Dictionary<Renderer, float> wanted = new Dictionary<Renderer, float>();
         static readonly List<Renderer> scratch = new List<Renderer>();
         static MaterialPropertyBlock block;
         static readonly int FadeId = Shader.PropertyToID("_DitherFade");
@@ -92,7 +95,7 @@ namespace WaterRoad.World
             Mark(camPos, player.position + Vector3.up * 0.9f);
 
             float dt = Time.deltaTime;
-            foreach (Renderer r in wanted)
+            foreach (Renderer r in wanted.Keys)
                 if (!fading.ContainsKey(r)) fading[r] = (0f, r.HasPropertyBlock());
             scratch.Clear();
             scratch.AddRange(fading.Keys);
@@ -100,8 +103,8 @@ namespace WaterRoad.World
             {
                 if (r == null) { fading.Remove(r); continue; }
                 var (f, had) = fading[r];
-                bool want = wanted.Contains(r);
-                float nf = Mathf.MoveTowards(f, want ? MaxFade : 0f, dt * (want ? FadeIn : FadeOut));
+                bool want = wanted.TryGetValue(r, out float target);
+                float nf = Mathf.MoveTowards(f, want ? target : 0f, dt * (want ? FadeIn * (target > MaxFade ? 2f : 1f) : FadeOut));
                 if (nf <= 0f && !want)
                 {
                     r.GetPropertyBlock(block);
@@ -134,12 +137,14 @@ namespace WaterRoad.World
                     if (!grid.TryGetValue(Key(x, z), out var l)) continue;
                     foreach (Renderer r in l)
                     {
-                        if (r == null || !r.isVisible || wanted.Contains(r)) continue;
+                        if (r == null || !r.isVisible || wanted.ContainsKey(r)) continue;
                         Bounds b = r.bounds;
+                        bool nearLens = b.SqrDistance(from) < NearLens * NearLens;
                         // Trim the box a little: a canopy's corners are mostly air.
                         b.extents = new Vector3(b.extents.x * 0.8f, b.extents.y * 0.95f, b.extents.z * 0.8f);
                         b.Expand(0.3f);
-                        if (b.IntersectRay(ray, out float hit) && hit < len) wanted.Add(r);
+                        if (nearLens) wanted[r] = 1f;
+                        else if (b.IntersectRay(ray, out float hit) && hit < len) wanted[r] = MaxFade;
                     }
                 }
         }

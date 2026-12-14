@@ -46,7 +46,11 @@ namespace WaterRoad
         public static bool BotDive;
 
         bool swimming, staminaReady, drowningSent;
-        float lastDrain;
+        float lastDrain, swimSince;
+        /// <summary>Hysteresis at the river's edge (12-14): you start swimming past 1.1 m but only stop
+        /// below 0.75 m, and a change holds at least this long, so the current pushing you back to the
+        /// shallows doesn't flip you in and out every half second.</summary>
+        const float SwimExitDepth = 0.75f, SwimHold = 0.8f;
 
         /// <summary>Owner: in or out of deep water this frame?</summary>
         bool SwimCheck()
@@ -54,16 +58,20 @@ namespace WaterRoad
             Vector3 p = transform.position;
             float depth = Water.Depth(p);
             float surface = WorldLayout.WaterLevel;
+            bool held = Time.time - swimSince < SwimHold;
             if (!swimming)
             {
                 // Feet sank past waist deep (walked in, jumped off a bridge, fell in).
-                if (depth > Water.SwimDepth && p.y < surface - Water.SwimDepth + 0.05f)
+                if (depth > Water.SwimDepth && p.y < surface - Water.SwimDepth + 0.05f && !held)
                 {
-                    swimming = true;
+                    swimming = true; swimSince = Time.time;
                     fallSpeed = 0f; verticalVelocity = 0f;
                 }
             }
-            else if (depth < Water.SwimDepth - 0.15f || p.y > surface - 0.2f) swimming = false;   // found your feet
+            else if (p.y > surface - 0.2f || (depth < SwimExitDepth && !held))   // found your feet (or climbed out)
+            {
+                swimming = false; swimSince = Time.time;
+            }
             Swimming = swimming;
             return swimming;
         }
