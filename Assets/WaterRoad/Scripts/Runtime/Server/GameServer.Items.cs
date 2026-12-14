@@ -12,7 +12,7 @@ using WaterRoad.World;
 namespace WaterRoad.Server
 {
     /// <summary>
-    /// Milestone 6: the bag and the fifteen equipment slots, gear into combat, loot by round robin,
+    /// Milestone 6: the bag and the equipment slots (sixteen with the Light slot, 12-14), gear into combat, loot by round robin,
     /// dawn rations, gather nodes, crafting, and handing items over.
     /// </summary>
     public sealed partial class GameServer
@@ -23,7 +23,7 @@ namespace WaterRoad.Server
         public static readonly string[] EquipSlots =
         {
             "Head", "Chest", "Arms", "Hands", "Legs", "Feet", "Back", "MainHand", "OffHand",
-            "Neck", "Ring1", "Ring2", "Waist", "Charm", "Implant",
+            "Neck", "Ring1", "Ring2", "Waist", "Charm", "Implant", "Light",
         };
 
         static string Bag(int i) => "bag" + i;
@@ -166,7 +166,7 @@ namespace WaterRoad.Server
         {
             CombatGear g = CombatGear.BareHands;
             Stats st = default;
-            var look = new string[4];
+            var look = new string[5];   // main, off, head, chest, light (GearVisual)
             foreach (string slot in EquipSlots)
             {
                 ItemDef d = ItemAt(s, Eq(slot));
@@ -180,7 +180,7 @@ namespace WaterRoad.Server
                 g.Block += d.block;
                 g.ResistShock += d.resistShock; g.ResistFire += d.resistFire; g.ResistPoison += d.resistPoison; g.ResistNanite += d.resistNanite;
                 st = st + d.stats;
-                int li = slot == "MainHand" ? 0 : slot == "OffHand" ? 1 : slot == "Head" ? 2 : slot == "Chest" ? 3 : -1;
+                int li = slot == "MainHand" ? 0 : slot == "OffHand" ? 1 : slot == "Head" ? 2 : slot == "Chest" ? 3 : slot == "Light" ? 4 : -1;
                 if (li >= 0) look[li] = d.id;
             }
             // Era traits: Stone Age Thick Hide is in Combatant; Modern gets nothing physical here.
@@ -261,6 +261,7 @@ namespace WaterRoad.Server
                 case ItemKind.Ration:
                     s.Effects.Add(d.useEffect, d.useMagnitude, d.useSeconds);
                     if (d.useEffect == EffectIds.NightSight) Tell(s, $"You drink the {d.displayName.ToLower()}. It is very bitter. Behind your eyes something warms, and the dark thins out at the edges.", ChatKind.Loot);
+                    else if (FoodLine(d.useEffect) is string line) Tell(s, line, ChatKind.Loot);
                     else Tell(s, $"You eat the {d.displayName.ToLower()}. It tastes of nothing at all, and you feel {(d.useEffect == EffectIds.RationXp ? "sharper" : d.useEffect == EffectIds.RationSpeed ? "lighter on your feet" : "warm right through")}.", ChatKind.Loot);
                     used = true;
                     break;
@@ -296,6 +297,16 @@ namespace WaterRoad.Server
             if (c.count <= 1) ItemsOf(s).Remove(slot); else ItemsOf(s)[slot] = new ItemCount(c.item, c.count - 1);
             SendState(s);
         }
+
+        /// <summary>Greg's stores: what eating or drinking them feels like. Null for anything else.</summary>
+        static string FoodLine(string effect) => effect switch
+        {
+            EffectIds.FoodAttack => "You eat the tinned meat cold, out of the tin. Salt and fat. Your arms feel like they want something to do.",
+            EffectIds.FoodDefence => "You work through a hard biscuit. It takes a while. You feel solid, like a wall someone took care over.",
+            EffectIds.FoodSpeed => "You drink the coffee. Real coffee, black and strong. Nobody on the river has seen a coffee bean. Your feet are ahead of you.",
+            EffectIds.FoodRecovery => "You drink the small beer. Thin, sour and very welcome. Your aches let go a little.",
+            _ => null,
+        };
 
         bool IsHotbarItem(Session s, string id) => id.StartsWith("item:") && data.Item(id.Substring(5)) is ItemDef d &&
             (d.kind == ItemKind.Ration || d.kind == ItemKind.Battery || d.kind == ItemKind.Placeable);

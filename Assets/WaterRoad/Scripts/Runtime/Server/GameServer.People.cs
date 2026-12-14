@@ -56,7 +56,7 @@ namespace WaterRoad.Server
                 "\"Bind here. It's the last stone with anyone standing at it.\"",
                 "\"The ration comes at dawn. Out on the grass, Greg's people take the dawn pile before you're awake. So eat here.\"",
                 "\"You'll die out there. Everyone does. You come back weak, and you come back, and after a while that's the part that frightens you.\"",
-                "\"Past the trees it's grass, and the Chosen. The stones out there have a cold fire and a note. Read the note.\"",
+                "\"Past the trees it's grass, and Greg's bandits. The stones out there have a cold fire and a note. Read the note.\"",
             },
         };
 
@@ -96,7 +96,7 @@ namespace WaterRoad.Server
             ["trader:advice"] = "\"Bring pelts, bring salvage off the grass. And don't bring me anything with Greg's mark on it. His people come back for their things.\"",
             ["watch:who"] = "\"Ilse. I keep the watch. Somebody has to face the grass.\"",
             ["watch:place"] = "\"Out there? Greg's. He woke early and worked out before anyone that dying doesn't stick. Decided that meant nothing counts. He's very calm about it. That's the frightening part.\"",
-            ["watch:advice"] = "\"His people call themselves the Chosen. They hold a stone of their own under the north mountains, walled in. Kill one and he's back by dark. That's the trouble with Greg.\"",
+            ["watch:advice"] = "\"His people are bandits, and they'd die for him. He feeds them better than anyone on the river: tins, biscuit, coffee. Nobody knows where from. They hold a stone of their own under the north mountains, and a town on a rock past Watch Hill that you can only reach by his bridge. Kill one and he's back by dark. That's the trouble with Greg.\"",
         };
 
         /// <summary>Barter: what a person will swap. (talker, option id, what they say, give, count, get, count)</summary>
@@ -201,7 +201,7 @@ namespace WaterRoad.Server
             {
                 Monolith m = Monolith.Find(s.Character.BoundMonolith);
                 if (m != null && m.held && m.id == RebornStoneId) Tell(s, $"You wake at {m.displayName}, on warm iron plates. Hoods turn toward you, and under them, a ring of red eyes.", ChatKind.Story);
-                else if (m != null && m.held) Tell(s, $"You wake at {m.displayName}, inside the Chosen's wall. Heads turn.", ChatKind.Story);
+                else if (m != null && m.held) Tell(s, $"You wake at {m.displayName}, inside the bandits' wall. Heads in red sashes turn.", ChatKind.Story);
                 else if (m != null && m.biome == "plains") Tell(s, "You wake by a cold fire. Nobody is here to say anything.", ChatKind.Story);
                 return;
             }

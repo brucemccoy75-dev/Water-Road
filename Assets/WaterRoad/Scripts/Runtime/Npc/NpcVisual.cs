@@ -230,7 +230,26 @@ namespace WaterRoad
                     break;
                 default:
                     Humanoid(c, dark, 0f);
-                    if (d != null && d.behaviour == Tactic.Ranged)
+                    if (d != null && d.group == "raiders" && d.id != "greg")
+                    {
+                        // Greg's bandits: a red sash knotted on the left, and spears and knives, never bows.
+                        Color sash = new Color32(0xA8, 0x32, 0x2A, 255), steel = new Color32(0x8C, 0x8A, 0x82, 255), shaft = new Color32(0x6B, 0x4A, 0x32, 255);
+                        Part(PrimitiveType.Cube, new Vector3(0, 0.98f, 0), new Vector3(0.52f, 0.1f, 0.36f), sash);
+                        Part(PrimitiveType.Cube, new Vector3(-0.22f, 0.86f, 0.12f), new Vector3(0.08f, 0.24f, 0.04f), sash, new Vector3(0, 0, 12));
+                        if (d.behaviour == Tactic.Ranged)
+                            for (int k = 0; k < 3; k++)   // a bundle of throwing spears over the shoulder
+                                Part(PrimitiveType.Cube, new Vector3(-0.12f + k * 0.06f, 1.25f, -0.2f), new Vector3(0.03f, 1.2f, 0.03f), shaft, new Vector3(0, 0, 25 + k * 4));
+                        else if (d.backstab >= 1.5f)
+                            foreach (float sx in new[] { -1f, 1f })   // a Commander: a knife in each hand
+                                Part(PrimitiveType.Cube, new Vector3(sx * 0.38f, 0.92f, 0.22f), new Vector3(0.04f, 0.04f, 0.42f), steel, new Vector3(20, 0, 0));
+                        else
+                        {
+                            Part(PrimitiveType.Cube, new Vector3(0.38f, 1.05f, 0.25f), new Vector3(0.05f, 0.05f, 2.0f), shaft, new Vector3(20, 0, 0));    // a spear
+                            Part(PrimitiveType.Cube, new Vector3(0.38f, 1.4f, 1.18f), new Vector3(0.07f, 0.03f, 0.2f), steel, new Vector3(20, 0, 0));
+                            Part(PrimitiveType.Cube, new Vector3(-0.2f, 0.9f, -0.2f), new Vector3(0.04f, 0.04f, 0.3f), steel, new Vector3(-60, 0, 0));  // the knife at the back of the belt
+                        }
+                    }
+                    else if (d != null && d.behaviour == Tactic.Ranged)
                         Part(PrimitiveType.Cube, new Vector3(0.35f, 1.1f, 0.15f), new Vector3(0.04f, 1.1f, 0.06f), new Color32(0x6B, 0x4A, 0x32, 255), new Vector3(0, 0, 8));
                     else if (d != null && d.shape == EnemyShape.Humanoid)
                         Part(PrimitiveType.Cube, new Vector3(0.38f, 0.95f, 0.25f), new Vector3(0.06f, 0.06f, 0.75f), new Color32(0x8C, 0x8A, 0x82, 255), new Vector3(30, 0, 0));

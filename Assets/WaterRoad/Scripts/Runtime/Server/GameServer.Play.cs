@@ -75,7 +75,6 @@ namespace WaterRoad.Server
 
         void UseMonolith(Session s, Monolith m)
         {
-            if (StrikeStone(s, m)) return;
             if (s.Character.BoundMonolith == m.id)
             {
                 if (Flag(s, "kit") == null || !HasClass(s)) { GiveWelcomeKit(s, m); return; }

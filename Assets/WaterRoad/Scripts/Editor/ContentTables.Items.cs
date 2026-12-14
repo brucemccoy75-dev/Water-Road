@@ -21,7 +21,7 @@ namespace WaterRoad.EditorTools
             var i = GameDataBuilder.Asset<ItemDef>($"{itemDir}/Items/{id}.asset");
             i.id = id; i.displayName = name; i.kind = kind; i.slot = slot; i.color = Hex(color); i.description = desc; i.stack = stack;
             i.damageMin = i.damageMax = 0; i.armour = 0; i.block = 0; i.stats = default; i.rare = false; i.ranged = false;
-            i.resistShock = i.resistFire = i.resistPoison = i.resistNanite = 0; i.itemLevel = 0; i.boss = false; i.ultra = false; i.crafted = false; i.useEffect = null; i.special = null; i.startsQuest = null;
+            i.resistShock = i.resistFire = i.resistPoison = i.resistNanite = 0; i.itemLevel = 0; i.boss = false; i.ultra = false; i.crafted = false; i.useEffect = null; i.special = null; i.startsQuest = null; i.light = 0;
             i.damageType = DamageType.Physical; i.range = 2.8f; i.delay = 2.6f;
             items.Add(i);
             return i;
@@ -98,7 +98,7 @@ namespace WaterRoad.EditorTools
             W("bone_glaive", "Bone glaive", 12, 21, 3.0f, 0xDDE3DC, "A long blade of bone on a pole. Nobody you know made it.").range = 3.4f;
             var fang = W("stalker_fang", "Stalker-fang knife", 12, 20, 2.2f, 0xB59A5A, "Quick and quiet. It always seems to find the gap.");
             fang.rare = true; fang.stats = S(dex: 2, luck: 1);
-            var bow = W("hunting_bow", "Short bow", 9, 16, 3.0f, 0x6B4A32, "A bow one of the Chosen carried. Shoots from 25 m.");
+            var bow = W("hunting_bow", "Short bow", 9, 16, 3.0f, 0x6B4A32, "A bow one of Greg's people carried. Shoots from 25 m.");
             bow.ranged = true; bow.range = 25f;
 
             // Off hand
@@ -169,7 +169,7 @@ namespace WaterRoad.EditorTools
         static void SetItemLevels()
         {
             foreach (ItemDef i in items)
-                if (i.Equippable && (ItemLevels.TryGetValue(i.id, out int lv) || RebornItemLevels.TryGetValue(i.id, out lv))) i.itemLevel = lv;
+                if (i.Equippable && (ItemLevels.TryGetValue(i.id, out int lv) || RebornItemLevels.TryGetValue(i.id, out lv) || BanditItemLevels.TryGetValue(i.id, out lv))) i.itemLevel = lv;
         }
 
         static readonly List<RecipeDef> recipes = new List<RecipeDef>();
@@ -248,6 +248,7 @@ namespace WaterRoad.EditorTools
                     _ => DungeonLoot(e.id) ?? e.loot,
                 };
                 RebornLoot(e);
+                BanditLoot(e);
             }
         }
     }

@@ -20,6 +20,48 @@ namespace WaterRoad.EditorTools
         static bool benchReady, computingBench;
         static float benchStart, benchH0, benchH1, wayH;
 
+        // ---- Greg's rock and the way onto his bridge (Bruce 12-14) ----
+
+        /// <summary>The ground at the bridge's hill end, just east of the summit stones.</summary>
+        static float BridgeHillY => RawGround(Wilds.BridgeHill.x, Wilds.BridgeHill.y) + Wilds.HillLift(Wilds.BridgeHill.x, Wilds.BridgeHill.y);
+        static Vector2 SummitEdge => Wilds.HillTop + new Vector2(7f, 1.5f);
+
+        /// <summary>The deck's height along the bridge, t from 0 (hill) to 1 (rock): a straight, gentle fall.</summary>
+        static float BridgeY(float t) => Mathf.Lerp(BridgeHillY, Wilds.RockTop, t);
+
+        static float SegT(Vector2 a, Vector2 b, Vector2 q, out float dist)
+        {
+            Vector2 ab = b - a;
+            float t = Mathf.Clamp01(Vector2.Dot(q - a, ab) / ab.sqrMagnitude);
+            dist = Vector2.Distance(q, a + ab * t);
+            return t;
+        }
+
+        /// <summary>The rock rises sheer out of the plain to a flat top; a ramp of hill runs from the summit to
+        /// the bridge head, and nothing of the hill pokes up through the deck.</summary>
+        static float GregsRockHeight(float h, float x, float z)
+        {
+            var q = new Vector2(x, z);
+            float rw = Wilds.RockWeight(x, z);
+            if (rw > 0f)
+            {
+                float top = Wilds.RockTop + (Mathf.PerlinNoise(x * 0.06f + 7f, z * 0.06f + 2f) - 0.5f) * 0.5f;
+                h = Mathf.Lerp(h, Mathf.Max(h, top), rw);
+            }
+            // The walk from the summit stones to the bridge head: an even ramp, two people wide.
+            float rt = SegT(SummitEdge, Wilds.BridgeHill, q, out float rd);
+            if (rd < 6f)
+            {
+                float summitY = RawGround(SummitEdge.x, SummitEdge.y) + Wilds.HillLift(SummitEdge.x, SummitEdge.y);
+                float target = Mathf.Lerp(summitY, BridgeHillY, rt);
+                h = Mathf.Lerp(h, target, 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2.5f, 6f, rd)));
+            }
+            // Under the deck the ground stays below it.
+            float bt = SegT(Wilds.BridgeHill, Wilds.BridgeRock, q, out float bd);
+            if (bd < Wilds.BridgeHalf + 2f && bt > 0.01f && !Wilds.OnRock(x, z, 2f)) h = Mathf.Min(h, BridgeY(bt) - 0.4f - bt * 6f);
+            return h;
+        }
+
         static float WildsHeight(float h, float x, float z)
         {
             if (x > 1300f && x < 1680f)
@@ -27,6 +69,7 @@ namespace WaterRoad.EditorTools
                 h += Wilds.HillLift(x, z);
                 float pool = Wilds.PoolDepth(x, z);
                 if (pool > 0f) h = Mathf.Lerp(h, WorldLayout.WaterLevel - 1.7f, pool);
+                h = GregsRockHeight(h, x, z);
             }
             float pd = Vector2.Distance(new Vector2(x, z), Wilds.HollowPond);
             if (pd < Wilds.HollowPondRadius + 8f)

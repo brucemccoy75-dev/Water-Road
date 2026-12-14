@@ -66,17 +66,20 @@ namespace WaterRoad.EditorTools
             eel.considerText = "A long dark shape under the surface.";
 
             // Plains (levels 6 to 10)
-            var raider = E(dir, "raider", "Chosen raider", "raiders", EnemyShape.Humanoid, 0x8A5A3A, 1f);
-            raider.healthScale = 1.05f; raider.damageMin = 3; raider.damageMax = 7; raider.attackDelay = 2.6f; raider.armour = 18;
-            raider.walkSpeed = 2.2f; raider.runSpeed = 5.6f; raider.behaviour = Tactic.Melee; raider.disposition = Disposition.Hostile;
-            raider.aggression = 6; raider.courage = 6; raider.social = 7; raider.cunning = 6; raider.canParry = true;
-            raider.considerText = "One of Greg's Chosen. Somebody who woke on the bank like you did, and decided that taking is easier than making.";
+            // Greg's Bandits (Bruce 12-14; the ids stay "raider" for saves and spawners): rogues with spears and
+            // knives. Low health, hard hits, and a backstab (+80%) when one gets behind you, which they work at.
+            var raider = E(dir, "raider", "bandit", "raiders", EnemyShape.Humanoid, 0x8A5A3A, 1f);
+            raider.healthScale = 0.7f; raider.damageMin = 4; raider.damageMax = 8; raider.attackDelay = 2.2f; raider.armour = 10;
+            raider.walkSpeed = 2.3f; raider.runSpeed = 6.0f; raider.behaviour = Tactic.Melee; raider.disposition = Disposition.Hostile;
+            raider.aggression = 6; raider.courage = 8; raider.social = 3; raider.cunning = 8; raider.canParry = false;
+            raider.backstab = 0.8f;
+            raider.considerText = "One of Greg's bandits: a knife, a spear, a red sash, and no wasted movement. Well fed. Keep it where you can see it.";
 
-            var archer = E(dir, "raider_archer", "Chosen archer", "raiders", EnemyShape.Humanoid, 0x6E6A4A, 1f);
-            archer.healthScale = 0.85f; archer.damageMin = 3; archer.damageMax = 6; archer.attackDelay = 2.8f; archer.armour = 10;
-            archer.walkSpeed = 2.2f; archer.runSpeed = 5.4f; archer.behaviour = Tactic.Ranged; archer.rangedRange = 20f;
-            archer.disposition = Disposition.Hostile; archer.aggression = 6; archer.courage = 5; archer.social = 7; archer.cunning = 8;
-            archer.considerText = "One of Greg's Chosen. Keeps a careful distance and never seems to run out of arrows.";
+            var archer = E(dir, "raider_archer", "bandit skirmisher", "raiders", EnemyShape.Humanoid, 0x6E6A4A, 1f);
+            archer.healthScale = 0.6f; archer.damageMin = 4; archer.damageMax = 8; archer.attackDelay = 2.8f; archer.armour = 8;
+            archer.walkSpeed = 2.3f; archer.runSpeed = 5.8f; archer.behaviour = Tactic.Ranged; archer.rangedRange = 18f;
+            archer.disposition = Disposition.Hostile; archer.aggression = 6; archer.courage = 7; archer.social = 3; archer.cunning = 8;
+            archer.considerText = "One of Greg's bandits, with a bundle of short throwing spears over one shoulder and a knife for when they run out.";
 
             var stalker = E(dir, "plains_stalker", "plains stalker", "stalkers", EnemyShape.Stalker, 0xB59A5A, 1.1f);
             stalker.healthScale = 1.0f; stalker.damageMin = 3; stalker.damageMax = 8; stalker.attackDelay = 2.2f; stalker.armour = 8;
@@ -92,10 +95,11 @@ namespace WaterRoad.EditorTools
             husk.considerText = "A person who woke wrong. The face has not finished deciding whose it is.";
 
             // Greg: the MVP's last fight, a man and not a machine (GameServer.Greg.cs). Level 12, a group.
+            // Greg's people are Bandits now; he fights in his tent at the back of their town over the bridge.
             var greg = E(dir, "greg", "Greg", "raiders", EnemyShape.Humanoid, 0xC9BFA8, 1.25f);
             greg.healthScale = 10f; greg.damageMin = 2; greg.damageMax = 5; greg.attackDelay = 3.0f; greg.armour = 40;
             greg.walkSpeed = 1.8f; greg.runSpeed = 3.6f; greg.behaviour = Tactic.Melee; greg.disposition = Disposition.Hostile;
-            greg.aggression = 4; greg.courage = 10; greg.social = 0; greg.cunning = 4; greg.xpScale = 6f;
+            greg.aggression = 4; greg.courage = 10; greg.social = 0; greg.cunning = 4; greg.xpScale = 6f;   // fought with his two Commanders (ContentTables.Bandits)
             greg.immuneStun = true; greg.immuneRoot = true; greg.immuneSlow = true; greg.immunePoison = true; greg.immuneBleed = true;
             greg.weakTo = DamageType.Shock; greg.resistNanite = 0; greg.resistFire = 0; greg.canParry = true;
             greg.considerText = "He looks at you the way a man looks at weather. He has died more often than you have eaten, and it has taught him one thing.";
@@ -111,6 +115,7 @@ namespace WaterRoad.EditorTools
             var all = new System.Collections.Generic.List<EnemyDef> { boar, wolf, rabbit, deer, bear, eel, raider, archer, stalker, husk, greg, mother };
             all.AddRange(RebornEnemies(dir));
             all.AddRange(DungeonEnemies(dir));
+            all.AddRange(BanditEnemies(dir));
             return all.ToArray();
         }
     }

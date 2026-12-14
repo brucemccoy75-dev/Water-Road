@@ -257,6 +257,46 @@ namespace WaterRoad.World
             return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(PoolRadius - 4f, PoolRadius + 6f, d));
         }
 
+        // ---- Greg's rock: the outcrop east of Watch Hill that only his bridge reaches (Bruce 12-14) ----
+
+        /// <summary>The middle of the rock, a sheer-sided outcrop past the plunge pool. Greg's town stands on it.</summary>
+        public static readonly Vector2 Rock = new Vector2(1594f, 552f);
+        /// <summary>Ground height on top of the rock (absolute), a little under the bridge's hill end.</summary>
+        public const float RockTop = 66f;
+        /// <summary>Where the bridge leaves Watch Hill (just east of the summit stones) and where it lands on the rock.</summary>
+        public static readonly Vector2 BridgeHill = new Vector2(1491f, 546f);
+        public static readonly Vector2 BridgeRock = new Vector2(1556f, 551f);
+        public const float BridgeHalf = 1.7f;
+        /// <summary>Greg's tent at the back (east end) of the town: he and his two Commanders wait inside.</summary>
+        public static readonly Vector2 GregTent = new Vector2(1624f, 553f);
+
+        /// <summary>How far the rock's edge is from its middle in this direction: an oval (50 m east-west,
+        /// 40 m north-south) with a ragged rim.</summary>
+        public static float RockRadius(float ang)
+        {
+            float c = Mathf.Cos(ang), s = Mathf.Sin(ang);
+            float r = 1f / Mathf.Sqrt(c * c / (50f * 50f) + s * s / (40f * 40f));
+            float rag = (Mathf.PerlinNoise(c * 1.4f + 5.3f, s * 1.4f + 9.1f) - 0.5f) * 0.16f + (Mathf.PerlinNoise(c * 4f + 1.7f, s * 4f + 3.3f) - 0.5f) * 0.06f;
+            return r * (1f + rag);
+        }
+
+        /// <summary>1 on top of the rock, 0 off it; the cliff between is about three metres wide, so its sides are sheer.</summary>
+        public static float RockWeight(float x, float z)
+        {
+            Vector2 d = new Vector2(x, z) - Rock;
+            float m = d.magnitude;
+            if (m > 62f) return 0f;
+            float u = m / RockRadius(Mathf.Atan2(d.y, d.x));
+            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.975f, 1.035f, u));
+        }
+
+        /// <summary>On the rock, at least margin metres in from its edge.</summary>
+        public static bool OnRock(float x, float z, float margin = 0f)
+        {
+            Vector2 d = new Vector2(x, z) - Rock;
+            return d.magnitude < RockRadius(Mathf.Atan2(d.y, d.x)) * 0.975f - margin;
+        }
+
         // ---- Zones, density, canopy ----
 
         // ---- Where the woods give way: the transition band and the mountain foot ----

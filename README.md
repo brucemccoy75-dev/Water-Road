@@ -4,7 +4,7 @@ Unity 6000.4.9f1 (URP) + FishNet 4.7.4. Design: the "Water Road MVP core mechani
 
 This file grew milestone by milestone, so later sections change earlier ones. Where a section has been
 replaced it says so at the top. In short, as of 12-14: classes are Warrior and Inventor with skills by level
-(no trainers); Greg replaces the Warden; the game opens with Ruth at the Waking Stone; the Reborn town and its
+(no trainers); Greg replaces the Warden, and his people are Bandits with a town on a rock past Watch Hill; the game opens with Ruth at the Waking Stone; the Reborn town and its
 dungeon sit across the river. Other docs: `docs/PLAYTEST.md` (hosting a session), `docs/BALANCE.md` (the power
 curve and item budget), `docs/REBORN.md` (the Reborn and Ezra, including what players are never told).
 
@@ -149,9 +149,9 @@ This replaces parts of Milestones 5, 7 and 8 below (the village trainers, "follo
 - **Three settlements instead of one village.** The **Waking Camp** on the shore by the Waking Stone (lean-tos, one fire, no shops, no trainers); the **Ford** at the Ford Stone (Maud Ashby teaches all of Building and rank 1 of Electronics, Brother Amos preaches "we were given another go", Sela the fisher barters, the wall is half built); the **Edge** at x 930, where the trees stop (Oru, Dana, Tomas Reyes for the rest of Electronics, Nkem the trader, Ilse on the watch post facing the grass). The **Empty Camp** in the deep wood inside the Bone Tree loop (800, 555) has open graves and nobody; the carved bone goes there now. Built in `Editor/WorldBuilder.Settlements.cs`; the people's lines and the barter table are in `Server/GameServer.People.cs`.
 - **Greeters** keep the three forest stones (Ruth, Tak, Halloran; `Talker.role == "Greeter"`). Ruth at the Waking Stone runs the opening (next section); Tak and Halloran hand a new character the dawn pile once (cloth shirt, pants, wraps, a ration), give one rule each visit, and meet you when you die at their stone ("Back already? It gets easier. It shouldn't, but it does."). Their welcome is the same words at every stone; hearing it from a second greeter logs a slip (Suspicion). Asked how long they have been there, each says "Since the stone." The Plains stones have no greeter: a cold fire and the same note at both.
 - **The first fifteen minutes**: find water, talk to Ruth, touch the stone, follow the river to the Ford. "Three Threads" then points east to the Edge, the Pine Stone and the wolf den.
-- **Greg's Chosen** are the old raiders, renamed, same stats. They are people. They say one creed when they fight, word for word. A Chosen that dies comes back at the **Broken Stone** (a sixth monolith under the north mountains, id `broken`, `held` by them) and walks home to its camp (`NpcSpawner`, `Npc.WalkHome`). A held stone has no safe ring; anyone can still bind there and will wake inside the Chosen's wall.
-- **Greg** (level 12, a group; `Server/GameServer.Greg.cs`) replaces the Warden at the broken site, now walled in. Phase 1: every 20 s he Readies the Creed for 4 s; an Electronics snare or stun breaks it, otherwise he and every Chosen near him hit faster and harder for 15 s. Phase 2 (under 60%): every 35 s a Chosen and a Husk wake at the stone and run in, unless a player is standing in the stone's ring (6 m). Phase 3: Greg cannot die while the stone is his (`Vitals.Floor`). At 1 health he falls for 10 s; press E on the Broken Stone three times while he is down to break his hold (strikes carry over between falls), or he wakes at the stone with 40% health back. With the hold broken he gets up once more and can be finished. Then put your hand on the stone for the last flash. He is back in 30 minutes.
-- Dev commands for tests: `/fell` (take Greg to the ground), `/strike` (a blow on the stone from anywhere). Tests: `-Test story` (a tour of every new place with screenshots), `-Test greg` (one bot: fall, three strikes, kill, the ending, bind at the Broken Stone and wake there), `-Test m8` (three bots fight him).
+- **Greg's Chosen** are the old raiders, renamed (since 12-14 they are **Bandits**: see "Greg's Bandits" below). They are people. They say one creed when they fight, word for word. A Chosen that dies comes back at the **Broken Stone** (a sixth monolith under the north mountains, id `broken`, `held` by them) and walks home to its camp (`NpcSpawner`, `Npc.WalkHome`). A held stone has no safe ring; anyone can still bind there and will wake inside the Chosen's wall.
+- **Greg** (level 12, a group; `Server/GameServer.Greg.cs`) replaced the Warden at the broken site, now walled in. (12-14: he fights in his tent in the bandit town instead, with his two Commanders, and the stone phases are gone; see "Greg's Bandits" below. What follows is the old fight.) Phase 1: every 20 s he Readies the Creed for 4 s; an Electronics snare or stun breaks it, otherwise he and every Chosen near him hit faster and harder for 15 s. Phase 2 (under 60%): every 35 s a Chosen and a Husk wake at the stone and run in, unless a player is standing in the stone's ring (6 m). Phase 3: Greg cannot die while the stone is his (`Vitals.Floor`). At 1 health he falls for 10 s; press E on the Broken Stone three times while he is down to break his hold (strikes carry over between falls), or he wakes at the stone with 40% health back. With the hold broken he gets up once more and can be finished. Then put your hand on the stone for the last flash. He is back in 30 minutes.
+- Dev commands for tests: `/fell` (take Greg down; `/strike` is gone with the stone phases). Tests: `-Test story` (a tour of every new place with screenshots), `-Test greg` (one bot: fall, three strikes, kill, the ending, bind at the Broken Stone and wake there), `-Test m8` (three bots fight him).
 
 ## The opening: Ruth, the welcome kit and the compass
 
@@ -409,6 +409,39 @@ All code, seed 1977, rebuilt by **Water Road > Build World**. The shared data is
   shared by the group like rares: The Index (Librarian, 5%), the Catching Rod and the First Eye (Ezra, 8%),
   The Splinter and Greg's Tally (Greg, 10%).
 - Named items keep their name in loot messages.
+
+## Greg's Bandits, his town on the rock, and the Light slot (12-14)
+
+Code: `Editor/WorldBuilder.Bandits.cs` (the rock, the bridge, the town, the tent), `Editor/ContentTables.Bandits.cs`
+(the Commanders, lights, spears and knives, Greg's stores, the G-Spear), `Runtime/World/Wilds.cs` (the rock's shape),
+`Server/GameServer.Greg.cs` (the fight).
+
+- **Bandits** (ids still `raider` and `raider_archer`, so saves and spawners keep working): rogues with spears and
+  knives, low health (0.7), hard hits, and a **backstab** (`EnemyDef.backstab`, +80% from more than 100 degrees behind
+  you, "gets behind you and stabs you in the back!"). A bandit works round behind you while you are busy with someone
+  else (`Npc.Move`). Skirmishers throw short spears. They all wear a red sash, and they still say the creed.
+- **Greg's town**: a sheer rock east of Watch Hill (`Wilds.Rock`, top at 66 m) that only **Greg's bridge** reaches,
+  from just east of the summit stones, over the plunge pool, on two trestles. On top: a rim fence, a gate with torches,
+  sheet-metal sheds (forge with a chimney, stores, bunkhouse, workshop), a water tower, stacked crates and tins, and a
+  crane whose cable goes down over the south edge. Curios: the bridge, the stores, the crane.
+- **No hordes**: one or two bandits to a spot, 16 m and more apart, standing their posts (`NpcSpawner.wander = 0`;
+  -1 keeps the old 9 m roam). The three Plains camps are spread the same way. Bandits who die wake at the broken stone
+  and walk home only if the navmesh has a whole path (`NpcSpawner.WalkableBetween`), else they come back at their post.
+- **Greg's tent** at the back: Greg (12) and **Commander Hask** and **Commander Dell** (11, `bandit_commander`), one
+  camp. Ordinary fight mechanics plus the Creed (Readying every 20 s, an Inventor snare or stun breaks it; under 40%
+  he comes on faster). The Commanders' backstab is +220% and they never stop circling behind their target: keep them
+  in front, snare them, or kill them first. Greg's drops: as before, plus the rare **G-Spear** (shock spear, 15%, its
+  own roll). Then put your hand on the broken stone for the ending, as before.
+- **Greg's stores** (bandit loot, `ItemKind.Ration`, stack 5, ten minutes): tinned meat (+8% damage), hard biscuit
+  (+10% armour), black coffee (+8% move speed), small beer (+20% health and energy regen).
+- **The Light slot** (`EquipSlot.Light`, socket `eq:Light`, under the figure beside the off hand): `ItemDef.light`
+  1 to 3. A dim candle (+1) comes with the welcome kit, torches (+2) drop from bandits, glass orbs (+3) from the
+  Reborn (the Stair Keeper 25%). `GearVisual` hangs it at your hip with a point light over your shoulder (6, 9.5,
+  13 m; candles and torches flicker); everyone sees everyone's.
+- **The Reborn spread out** too: one or two to a post, guards stand still, pets rarer, and their social range is down
+  to a neighbour (social 3 to 4), so a pull no longer brings the square.
+- Test: `Tools\test-play.ps1 -Test bandits` (food buffs, a torch, the bridge, the town, a bandit and a Commander,
+  the rock from below, the Reborn square); `-Test greg`, `-Test m8` and `-Test story` go to the tent.
 
 ## Seeing: nameplates, the target ring and line of sight
 
