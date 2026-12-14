@@ -261,7 +261,9 @@ namespace WaterRoad
             yield return new WaitForSeconds(1f);
         }
 
-        readonly UnityEngine.AI.NavMeshPath botPath = new UnityEngine.AI.NavMeshPath();
+        // Made on first use: a NavMeshPath cannot be built in a MonoBehaviour field initializer (it threw in
+        // Hud's constructor whenever the component was added or loaded).
+        UnityEngine.AI.NavMeshPath botPath;
         float botPathAt = -1f;
         Vector3 botPathTo;
 
@@ -270,6 +272,7 @@ namespace WaterRoad
         /// Falls back to the straight line when there is no path.</summary>
         Vector3 BotStepToward(Vector3 from, Vector3 to)
         {
+            botPath ??= new UnityEngine.AI.NavMeshPath();
             if (Time.time - botPathAt > 0.4f || (to - botPathTo).sqrMagnitude > 4f)
             {
                 botPathAt = Time.time; botPathTo = to;
