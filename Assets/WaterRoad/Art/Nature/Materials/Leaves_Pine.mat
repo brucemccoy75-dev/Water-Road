@@ -32,6 +32,7 @@ Material:
     - _Cull: 0
     - _Cutoff: 0.42
     - _DitherFade: 0
+    - _DyeMid: 0.2
     - _GradeDark: 0.3
     - _GradeHeight: 9
     - _RimPower: 3
@@ -41,6 +42,7 @@ Material:
     - _SwaySpeed: 1.3
     m_Colors:
     - _BaseColor: {r: 0.21921569, g: 0.31803924, b: 0.2, a: 1}
+    - _Dye: {r: 1, g: 1, b: 1, a: 0}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _RimColor: {r: 1, g: 0.88, b: 0.7, a: 1}
   m_BuildTextureStacks: []

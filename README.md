@@ -559,6 +559,25 @@ in `Resources/Icons/{Items,Skills,Faces}`; raw paintings go to the git-ignored `
 id in the bag, tooltips, hotbars and crafting; the talk window shows the painted face if there is one, the live
 portrait otherwise. Test: `Tools\test-icons.ps1`.
 
+## Dungeon crawls and the Cellar Stone (12-14)
+
+- **The hill door** asks: **Normal** (the dungeon as always) or **Crawl**. A crawl can only begin when nobody is
+  under the hill; it wakes the whole dungeon fresh. Rules: nothing killed respawns until the crawl ends, everything
+  under the hill has +10% health, kills give 10% less XP, and a tally (killed / total, %, time) shows top centre
+  (Hud.Crawl.cs). Counted: everything the dungeon's spawners place (the Librarian too) plus Ezra if she is home;
+  raised dead and the basement waves are not.
+- **One dungeon, shared state**: whoever goes down while a crawl runs is in it (the door offers to join; waking at
+  the Cellar Stone counts too). Five minutes with nobody below ends it and normal respawns resume. A character may
+  start a crawl once an hour (joining is free), so a fresh dungeon can't skip boss timers.
+- **Rewards**: at 50% each crawler gets 3% of a level in XP; at 100% 10% of a level, a crawler's cache (one
+  Librarian/Ezra rare each, 5% chance of an ultra instead), a server-wide line with the time, flags `crawl_clears`
+  and `crawl_best` (seconds).
+- **The Cellar Stone** (`cellar_stone`): a bindable monolith in the Cellars' empty landing room, scaled to fit under
+  the ceiling. Its safe ring is only the room (`Monolith.safeRadius` 11 m, same floor only); `underground` keeps it
+  out of `/tpm n` and place names.
+- Code: GameServer.Crawl.cs. Dev: `/crawl [start|end|kill n]`, `/tpm cellar_stone`. Test: `Tools\test-play.ps1 -Test crawl`
+  (needs Build World: the stone is new scenery).
+
 ## Stamina, swimming, the river and bridges, and the camera (12-14)
 
 - **Stamina** (PlayerMotor.Swim.cs, Hud.Stamina.cs): one pool for anything that takes breath. Size and refill

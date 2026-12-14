@@ -111,6 +111,7 @@ Material:
     - _DitherFade: 0
     - _DstBlend: 0
     - _DstBlendAlpha: 0
+    - _DyeMid: 0.2
     - _EnvironmentReflections: 1
     - _GlossMapScale: 0
     - _Glossiness: 0
@@ -138,6 +139,7 @@ Material:
     m_Colors:
     - _BaseColor: {r: 0.6550981, g: 0.79313725, b: 0.5894118, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Dye: {r: 1, g: 1, b: 1, a: 0}
     - _EmissionColor: {r: 0.7206079, g: 0.872451, b: 0.648353, a: 1.1}
     - _RimColor: {r: 1, g: 0.88, b: 0.7, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}

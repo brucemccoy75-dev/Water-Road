@@ -46,6 +46,7 @@ namespace WaterRoad.EditorTools
             root.gameObject.AddComponent<DungeonMood>();
             foreach (DungeonLayout.Floor f in DungeonLayout.Floors) BuildFloor(f, root);
             HillDoor(terrain, root);
+            CellarStone(root);
             Debug.Log("[WaterRoad] dungeon built: " + DungeonLayout.Floors.Length + " floors");
         }
 
@@ -938,6 +939,52 @@ namespace WaterRoad.EditorTools
             var st = go.AddComponent<DungeonStairs>();
             st.id = "hill"; st.to = DungeonLayout.Landing(0); st.prompt = "Go down into the dark"; st.range = 3.5f;
             Marker(root, DungeonLayout.HillLanding, "the stairs in the hill", at + fwd * 1.8f + Vector3.up * 0.2f, Quaternion.LookRotation(fwd).eulerAngles.y, 3f);
+        }
+
+        /// <summary>The Cellar Stone (Bruce 12-14): a rebirth stone in the Cellars' empty landing room, so a
+        /// group can bind under the hill and wake near the fight. The usual stone, scaled down to stand
+        /// under the 5 m ceiling, its glyphs cyan like the free stones; its safe ring is only the room.</summary>
+        static void CellarStone(Transform root)
+        {
+            Vector3 p = DungeonLayout.CellarStone;
+            var go = new GameObject("Monolith (Cellar Stone)");
+            go.transform.SetParent(root, false);
+            go.transform.SetPositionAndRotation(p, Quaternion.Euler(0, 200f, 0));
+            var mono = go.AddComponent<Monolith>();
+            mono.id = DungeonLayout.CellarStoneId; mono.displayName = "the Cellar Stone"; mono.biome = "forest";
+            mono.underground = true; mono.safeRadius = DungeonLayout.CellarStoneSafeRadius;
+
+            Material basalt = Mat("Basalt", Basalt, 0.55f);
+            Material glyph = Emissive("SignalCyan", SignalCyan, 2.2f);
+            var art = MonolithArt();
+            var model = new GameObject("Model").transform;
+            model.SetParent(go.transform, false);
+            float top = 9f;
+            if (art.body != null)
+            {
+                var body = MeshPart(model, "Body", art.body, basalt, glyph);
+                body.AddComponent<MeshCollider>().sharedMesh = art.body;
+                body.isStatic = true;
+                var crown = MeshPart(model, "Crown", art.crown, basalt, glyph);
+                crown.AddComponent<MonolithCrown>();
+                top = Mathf.Max(art.body.bounds.max.y, art.crown.bounds.max.y + 0.2f);
+            }
+            else BlockMonolith(model, basalt, glyph);
+            // Fit under the ceiling with a little air above the crown.
+            float scale = Mathf.Min(1f, (DungeonLayout.WallHeight - 0.6f) / Mathf.Max(1f, top));
+            model.localScale = Vector3.one * scale;
+
+            var cyl = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            cyl.name = "Ration Cylinder";
+            cyl.transform.SetParent(go.transform, false);
+            cyl.transform.localPosition = new Vector3(0, 0.3f, -1.4f);
+            cyl.transform.localScale = new Vector3(0.35f, 0.3f, 0.35f);
+            cyl.GetComponent<Renderer>().sharedMaterial = basalt;
+
+            var l = new GameObject("Glow").AddComponent<Light>();
+            l.transform.SetParent(go.transform, false);
+            l.transform.localPosition = new Vector3(0, DungeonLayout.WallHeight - 1.2f, 0);
+            l.type = LightType.Point; l.color = SignalCyan; l.range = 10f; l.intensity = 1.4f; l.shadows = LightShadows.None;
         }
 
         static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);

@@ -231,6 +231,7 @@ namespace WaterRoad
             coordLabel = L(mapBox, "clock");
 
             // Compass strip: headings slide past as you turn; a gold diamond marks where the needle points.
+            BuildCrawl(root);
             compassStrip = E(root, "compass-strip glass");
             string[] heads = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
             for (int i = 0; i < 24; i++)
@@ -392,6 +393,7 @@ namespace WaterRoad
             UpdateTarget(me);
             UpdateMap(me);
             UpdateTracker();
+            UpdateCrawl(me);
             UpdateHotbar(me);
             UpdateChat();
             UpdateCentre(me);

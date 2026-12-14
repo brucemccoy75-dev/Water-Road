@@ -455,7 +455,8 @@ namespace WaterRoad.Server
 
         static string PlaceName(Vector3 p)
         {
-            Monolith near = Monolith.All.OrderBy(m => (m.transform.position - p).sqrMagnitude).FirstOrDefault();
+            if (DungeonLayout.FloorAt(p) is DungeonLayout.Floor under) return under.name + " under the hill";
+            Monolith near = Monolith.All.Where(m => !m.underground).OrderBy(m => (m.transform.position - p).sqrMagnitude).FirstOrDefault();
             if (Flat(WorldLayoutVillage() - p) < 60f) return "the Edge";
             WorldMarker ford = WorldMarker.Find("ford_hamlet"), camp = WorldMarker.Find("camp_fire");
             if (ford != null && Flat(ford.transform.position - p) < 45f) return "the Ford";

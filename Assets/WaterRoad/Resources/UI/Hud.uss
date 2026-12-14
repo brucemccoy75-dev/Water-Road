@@ -148,3 +148,11 @@
 
 .stale { position: absolute; left: 50%; top: 110px; width: 900px; translate: -450px 0; padding: 10px 16px; font-size: 18px; white-space: normal;
     -unity-text-align: middle-center; color: rgb(255, 232, 200); background-color: rgba(120, 30, 22, 0.9); border-radius: 8px; }
+
+/* ---- Dungeon crawl tally (Hud.Crawl.cs) ---- */
+.crawl { position: absolute; top: 74px; left: 50%; width: 320px; translate: -160px 0; padding: 6px 10px 8px 10px; border-color: rgba(255, 154, 74, 0.45); }
+.crawl-head { flex-direction: row; justify-content: space-between; }
+.crawl-title { font-size: 15px; color: rgb(255, 154, 74); letter-spacing: 2px; -unity-font: resource("Fonts/BarlowCondensed-SemiBold"); -unity-font-style: bold; }
+.crawl-time { font-size: 15px; color: rgb(222, 211, 188); -unity-font: resource("Fonts/BarlowCondensed-SemiBold"); }
+.target.under-crawl { top: 142px; }
+.fill-crawl { background-color: rgb(196, 98, 48); }
