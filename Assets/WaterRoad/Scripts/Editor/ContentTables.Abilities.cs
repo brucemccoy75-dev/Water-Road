@@ -22,6 +22,9 @@ namespace WaterRoad.EditorTools
             var taunt = A(dir, "taunt", "Taunt", "building", 1, 0.10f, 0f, 8f, AbilityTarget.Enemy,
                 "Jump to the top of the target's hate list plus 10%; it must attack you for 3 s.", "Ta");
             taunt.range = 12f;
+            var kick = A(dir, "kick", "Kick", "building", 1, 0.08f, 0f, 10f, AbilityTarget.Enemy,
+                "A hard kick to an enemy within reach: physical damage (more with STR), through their armour.", "Ki");
+            kick.range = 4f; kick.damageType = DamageType.Physical; kick.damageMin = 6; kick.damageMax = 10; kick.hate = 3f;
             var brace = A(dir, "brace", "Brace", "building", 1, 0.15f, 0f, 20f, AbilityTarget.Self,
                 "Take 30% less damage and block 15% more for 6 s.", "Br");
             brace.duration = 6f; brace.magnitude = 0.3f;
@@ -59,10 +62,10 @@ namespace WaterRoad.EditorTools
             sight.duration = 30f; sight.radius = 40f;
 
             // Skills come with levels now (Classes.SkillLevel has the same table for old assets).
-            taunt.level = 1; brace.level = 2; warcry.level = 3; wall.level = 5; fortify.level = 7;
+            taunt.level = 1; kick.level = 1; brace.level = 2; warcry.level = 3; wall.level = 5; fortify.level = 7;
             spark.level = 1; snare.level = 2; lamp.level = 4; arc.level = 6;
 
-            return new[] { taunt, brace, warcry, wall, fortify, spark, snare, lamp, arc, recall, mend, sight };
+            return new[] { taunt, kick, brace, warcry, wall, fortify, spark, snare, lamp, arc, recall, mend, sight };
         }
     }
 }

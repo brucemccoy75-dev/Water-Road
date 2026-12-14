@@ -38,11 +38,15 @@ outcomes (damage, XP, loot, death rolls) will be server-side, per the design doc
 - **Classes**: Warrior (guard skills, Grit; saved id `building`) and Inventor (shock skills, Charge; saved id
   `electronics`). A new character has no class until the **first touch of a stone**, which shows both, marks the
   one their era suits (`Classes.Suits`) and lets them take either; the welcome kit follows the choice.
-- **Skills come with levels**: Warrior Taunt 1, Brace 2, Warcry 3, Quick Wall 5, Fortify 7; Inventor Spark 1,
+- **Skills come with levels**: Warrior Taunt 1, Kick 1 (instant melee hit, STR, 10 s), Brace 2, Warcry 3, Quick Wall 5, Fortify 7; Inventor Spark 1,
   Galvanic Snare 2, Lamp of Clarity 4, Arc Chain 6 (`Classes.SkillLevel`, `AbilityDef.level`). No points, no
   trainers. K shows what you know and what comes when.
 - **Crafting** is open to both classes; recipes unlock at levels 1, 3 and 6 (old ranks 1, 2, 3).
 - Maud and Tomas no longer train. Their old learning tasks are quests: "Hides for the Wall" and "Current in the Eels".
+- **Hotbar**: hover a slot for its tooltip (what it does, cost, readying, cooldown, range); drag a slot onto another
+  to swap them, like the bag (Hud.Hotbar.cs, both HUDs). Test scripts: `hover hot1`..`hover hot6`.
+- **Buffs and debuffs** show as tiles above the hotbar (skill icon or two letters, time left, red edge if harmful,
+  tooltip on hover): Hud.Buffs.cs.
 - Dev: `/skills`, `/class building|electronics|none`. Test: `Tools\test-play.ps1 -Test classes`.
 
 ## Milestone 3: the valley, monoliths and death (first playable loop)

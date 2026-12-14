@@ -30,7 +30,7 @@ $tests = @{
   )
   'm5' = @(
     @('kit', 'erin:river345', 'Kit:stone_age:building',
-      "wait 2; view; say /skills; say /tp 322 486; wait 3; fightwith feral_boar 70 taunt; say /level 3; view; say /skills; say /tp 484 500; wait 2; talk builder; choose job:builder; wait 1; shot $logs\m5-kit-builder.png; choose bye; say /tp 330 490; wait 2; say /spawn feral_boar 3; wait 1; fightwith feral_boar 60 taunt,brace,warcry; say /level 7; say /skills; client; quit"),
+      "wait 2; view; say /skills; say /tp 322 486; wait 3; fightwith feral_boar 70 taunt,kick; say /level 3; view; say /skills; say /tp 484 500; wait 2; talk builder; choose job:builder; wait 1; shot $logs\m5-kit-builder.png; choose bye; say /tp 330 490; wait 2; say /spawn feral_boar 3; wait 1; fightwith feral_boar 60 taunt,brace,warcry; say /level 7; say /skills; client; quit"),
     @('lux', 'fran:river678', 'Lux:modern:electronics',
       "wait 3; view; say /tp 326 490; wait 3; fightwith feral_boar 70 spark,galvanic_snare; say /level 6; view; say /skills; say /tp 640 520; wait 2; say /spawn grey_wolf 3; say /spawn grey_wolf 3; say /spawn grey_wolf 3; wait 2; use lamp_of_clarity; wait 3; say /energy; target grey_wolf; use arc_chain; wait 3; shot $logs\m5-lux-arc.png; fightwith grey_wolf 60 spark,galvanic_snare,arc_chain; client; say /status; quit")
   )
@@ -38,7 +38,7 @@ $tests = @{
     @('cora', 'cora:river515', 'Cora:stone_age',
       "waitintro; say /skills; view; say /tpm 1; wait 1; interact; wait 2; shot $logs\classes-stone.png; choose class:electronics; wait 2; say /skills; say /bag; view; say /level 4; wait 1; say /skills; view; window Expertise; wait 1; shot $logs\classes-skills.png; window Expertise; say /tp 484 500; wait 2; talk builder; wait 1; choose job:builder; wait 1; say /log; quit"),
     @('dex', 'dex:river516', 'Dex:modern',
-      "waitintro; wait 2; say /tpm 1; wait 1; interact; wait 2; choose class:building; wait 2; say /skills; say /level 7; wait 1; say /skills; view; say /tp 322 486; wait 3; fightwith feral_boar 60 taunt,brace,warcry,quick_wall,fortify; say /tp 934 463; wait 2; talk tinkerer; wait 1; choose job:tinkerer; wait 1; say /log; quit")
+      "waitintro; wait 2; say /tpm 1; wait 1; interact; wait 2; choose class:building; wait 2; say /skills; view; hover hot2; wait 1; shot $logs\classes-tooltip.png; hover; hotbar 1 kick; wait 1; view; say /level 7; wait 1; say /skills; view; use brace; wait 0.6; use warcry; wait 1; shot $logs\classes-buffs.png; say /tp 322 486; wait 3; fightwith feral_boar 60 kick,taunt,brace,warcry,quick_wall,fortify; say /tp 934 463; wait 2; talk tinkerer; wait 1; choose job:tinkerer; wait 1; say /log; quit")
   )
   'm6' = @(
     @('ash6', 'gina:river111', 'Hale:stone_age:building',
@@ -80,11 +80,19 @@ $tests = @{
     ,@('lin', 'lin:river717', 'Lin:modern:electronics',
       "waitintro; say /level 10; say /god; say /dng 0; wait 4; say /despawn 40; wait 1; say /spawnhidden bone_archer 8; wait 2; untarget; wait 1; plates; shot $logs\plates-hidden.png; target bone_archer; wait 1; say /sees; plates; shot $logs\plates-hidden-targeted.png; use spark; wait 1.5; chat 4; say /god; wait 10; client; chat 8; say /god; untarget; say /dng 1; wait 4; say /despawn 40; wait 1; say /spawnhidden bone_mage 8; wait 2; plates; shot $logs\plates-hidden2.png; target bone_mage; wait 1; say /sees; use spark; wait 1.5; chat 3; untarget; say /tp 330 470; wait 4; say /despawn 30; wait 1; say /spawn feral_boar 3; wait 2; target feral_boar; wait 1; say /sees; use spark; wait 2; chat 3; attack; wait 4; plates; cam 120 5 30; wait 1; shot $logs\plates-ring.png; cam off; quit")
   )
+  'ring' = @(
+    ,@('rin', 'rin:river919', 'Rin:modern:electronics',
+      "waitintro; say /level 10; say /god; say /tp 330 470; wait 4; say /despawn 30; wait 1; say /spawn feral_boar 3; wait 2; target feral_boar; wait 1; walk target 3.5; face target; cam 25 7 35; wait 1; shot $logs\ring-grass-1.png; wait 0.5; shot $logs\ring-grass-2.png; wait 0.5; shot $logs\ring-grass-3.png; face target; cam 20 5 22; wait 0.5; shot $logs\ring-grass-low.png; cam off; untarget; say /dng 0; wait 4; say /despawn 40; walk 618 -76 6; client; say /spawn bone_minion 3; wait 2; target bone_minion; wait 1; walk target 3.5; face target; cam 25 7 35; wait 1; shot $logs\ring-dungeon-1.png; wait 0.5; shot $logs\ring-dungeon-2.png; wait 0.5; shot $logs\ring-dungeon-3.png; face target; cam 20 5 22; wait 0.5; shot $logs\ring-dungeon-low.png; cam off; quit")
+  )
   'floats' = @(
     ,@('sol', 'sol:river818', 'Sol:modern:electronics',
       "waitintro; say /level 10; say /tp 330 470; wait 4; say /despawn 30; wait 1; floatsample; wait 0.8; shot $logs\floats-sample.png; wait 3; say /spawn feral_boar 10; wait 1.5; fight feral_boar 5; shot $logs\floats-fight.png; wait 1.2; shot $logs\floats-fight2.png; fight feral_boar 30; wait 1; floats; chat 6; quit")
     ,@('tam', 'tam:river819', 'Tam:stone_age:building',
       "waitintro; say /level 10; say /god; say /tp 331 471; wait 11; fight feral_boar 25; wait 1; floats; quit")
+  )
+  'animals' = @(
+    ,@('bob', 'bob:river919', 'Bob:modern:building',
+      "waitintro; say /level 10; say /god; say /tp 640 520; wait 4; say /despawn 60; wait 1; say /spawn deer 3; say /spawn deer 3; say /spawn rabbit 2; say /spawn feral_boar 3; say /spawn brown_bear 6; wait 2; cam 30 4 9; wait 1; shot $logs\animals-herd.png; cam 120 3 6; wait 0.5; shot $logs\animals-herd2.png; say /npcs; say /spawn grey_wolf 4; say /spawn grey_wolf 4; wait 3; cam 60 5 12; shot $logs\animals-hunt.png; wait 4; shot $logs\animals-hunt2.png; wait 30; say /npcs; cam 60 6 14; shot $logs\animals-after.png; say /despawn 60; wait 1; say /level 3; say /spawn grey_wolf 3; say /spawn grey_wolf 3; wait 1; target grey_wolf; attack; wait 5; cam 90 4 8; shot $logs\animals-howl.png; wait 8; say /status; cam off; say /level 10; say /despawn 60; quit")
   )
   'opening' = @(
     ,@('rue', 'rue:river131', 'Rue:modern:building',

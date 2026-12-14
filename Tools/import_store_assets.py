@@ -43,7 +43,25 @@ KEVIN = ("Kevin Iglesias/Animation/Human Mega Animations Pack.unitypackage",
     "Animations/Female/Movement/Run/HumanF@Run01_Forward.fbx",
 ])
 
-PACKS = {"people": KEVIN}
+# Animal pack deluxe (janpec): the whole pack except its demo scene and camera script, under
+# Assets/ThirdParty/Animals/. Water Road > Build Animals then makes the game's animal bodies from
+# the wolf, boar, bear, deer and rabbit (AnimalBuilder.cs).
+ANIMALS = ("janpec", "Animal pack deluxe/", "Animals/Animal pack deluxe", None)
+
+PACKS = {"people": KEVIN, "animals": ANIMALS}
+
+
+def find_pack(rel):
+    """A publisher folder (no .unitypackage named): the first package under it whose path holds the
+    pack's folder name, since the Asset Store keeps them under publisher/category/name.unitypackage."""
+    if rel.endswith(".unitypackage"):
+        return os.path.join(STORE, rel)
+    root = os.path.join(STORE, rel)
+    for d, _, files in os.walk(root):
+        for f in files:
+            if f.endswith(".unitypackage") and "animal" in f.lower():
+                return os.path.join(d, f)
+    return root
 
 # The skeleton (CGTrader free model "Skeleton", cgtrader.com/free-3d-models/character/human-anatomy/
 # skeleton-e7f32f47-1381-4c18-b3eb-b4f201591ea2): free to use in the game but not to redistribute, so it
@@ -76,11 +94,11 @@ def copy_skeleton():
 
 def extract(pack):
     rel, prefix, folder, wanted = pack
-    path = os.path.join(STORE, rel)
+    path = find_pack(rel)
     if not os.path.exists(path):
         print(f"missing pack: {path} (download it in the Package Manager, My Assets)")
         return 0
-    want = {prefix + w for w in wanted}
+    want = {prefix + w for w in wanted} if wanted else None
     entries = {}
     with tarfile.open(path, "r:gz") as t:
         for m in t:
@@ -93,16 +111,29 @@ def extract(pack):
     n = 0
     for g, e in entries.items():
         name = e.get("pathname", b"").decode("utf-8", "replace").splitlines()[0] if "pathname" in e else ""
-        if name not in want or "asset" not in e:
+        if "asset" not in e:
             continue
-        out = os.path.join(DEST, folder, name[len(prefix):])
+        if want is None:
+            # Whole-pack mode: everything under the pack's folder, wherever the package roots it.
+            at = name.find(prefix)
+            if at < 0:
+                continue
+            sub = name[at + len(prefix):]
+            if not sub or sub.startswith(("Scenes/", "Scripts/")):
+                continue
+        elif name not in want:
+            continue
+        else:
+            sub = name[len(prefix):]
+        out = os.path.join(DEST, folder, sub)
         os.makedirs(os.path.dirname(out), exist_ok=True)
         open(out, "wb").write(e["asset"])
         if "asset.meta" in e:
             open(out + ".meta", "wb").write(e["asset.meta"])
         n += 1
-        want.discard(name)
-    for w in sorted(want):
+        if want is not None:
+            want.discard(name)
+    for w in sorted(want or ()):
         print("not found in the pack:", w)
     print(f"{folder}: {n} files")
     return n

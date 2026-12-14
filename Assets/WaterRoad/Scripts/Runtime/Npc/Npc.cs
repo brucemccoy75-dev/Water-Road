@@ -19,7 +19,7 @@ namespace WaterRoad
     /// while returning, unreachable targets reset within 3 s, never enters a monolith safe zone,
     /// camps share hate and reset together.
     /// </summary>
-    public sealed class Npc : NetworkBehaviour
+    public sealed partial class Npc : NetworkBehaviour
     {
         public readonly SyncVar<string> DefId = new SyncVar<string>();
         public readonly SyncVar<int> Level = new SyncVar<int>(1);
@@ -94,6 +94,8 @@ namespace WaterRoad
             Master = Pet = null;
             HadPet = false;
             nextSummon = 0f;
+            howled = false;
+            nextHunt = Time.time + UnityEngine.Random.Range(5f, 20f);
         }
 
         public override void OnStartNetwork()
@@ -156,7 +158,8 @@ namespace WaterRoad
         [Server]
         public void AddHate(Combatant who, float amount, bool shareWithCamp = true)
         {
-            if (who == null || !who.IsPlayer || !who.Alive || Mind == State.Dead || Mind == State.Returning) return;
+            if (who == null || !who.Alive || Mind == State.Dead || Mind == State.Returning) return;
+            if (!who.IsPlayer && (who.Npc == null || !Feud(Def, who.Npc.Def))) return;   // beasts fight each other only when one hunts the other
             hate.TryGetValue(who, out float h);
             hate[who] = h + Mathf.Max(0.01f, amount);
             if (Mind == State.Idle) BeginFight();
@@ -189,6 +192,7 @@ namespace WaterRoad
         {
             Mind = State.Engaged;
             engagedAt = Time.time;
+            howled = false;
             lastProgress = Time.time;
             calledHelp = false;
             fled = false;
@@ -268,6 +272,7 @@ namespace WaterRoad
 
         void ThinkIdle()
         {
+            if (Hunt()) return;
             Combatant seen = NoticePlayer(out bool warnOnly);
             if (seen != null)
             {
@@ -331,7 +336,9 @@ namespace WaterRoad
         string WarnVerb() => Def.shape switch
         {
             EnemyShape.Boar => "snorts",
-            EnemyShape.Wolf or EnemyShape.Stalker => "growls",
+            EnemyShape.Wolf or EnemyShape.Stalker or EnemyShape.Bear => "growls",
+            EnemyShape.Deer => "stamps",
+            EnemyShape.Rabbit => "thumps",
             EnemyShape.Humanoid => "shouts",
             EnemyShape.Skeleton => "rattles",
             _ => "hisses",
@@ -375,7 +382,11 @@ namespace WaterRoad
         {
             // Forget the dead and the departed.
             foreach (Combatant c in hate.Keys.ToList())
-                if (c == null || !c.Alive) hate.Remove(c);
+                if (c == null || !c.Alive)
+                {
+                    if (c != null && !c.IsPlayer && Def.huntsAnimals) Sated();   // the kill is down: fed for a while
+                    hate.Remove(c);
+                }
             if (hate.Count == 0) { ResetCamp("nobody left"); return; }
 
             Combatant current = Combatant.TargetCombatant;
@@ -407,7 +418,7 @@ namespace WaterRoad
             // Shooters and casters need a clear line too: behind a wall they close in instead.
             bool inReach = Combatant.InReach(target, reach) && (!Combatant.Gear.Ranged || Combatant.Sees(Combatant, target));
             if (inReach) lastProgress = Time.time;
-            if (Time.time - lastProgress > LeashSeconds) { ResetCamp("gave up"); return; }
+            if (Time.time - lastProgress > (Feuding ? LeashSeconds * 2.5f : LeashSeconds)) { ResetCamp("gave up"); return; }
 
             // Never into a safe zone; an unreachable target resets it within 3 s (no free kills from a rock).
             bool unreachable = Monolith.InSafeZone(target.transform.position) || (Def.waterOnly && !InRiver(target.transform.position, 4f));
@@ -427,7 +438,7 @@ namespace WaterRoad
 
             // Courage: flee to kin when badly hurt (once), then come back with them.
             float fleeAt = (10 - Def.courage) * 0.03f;
-            if (!fled && !Calm && Def.courage < 10 && Vitals.HealthFraction < fleeAt)
+            if (!fled && !Calm && !Feuding && Def.courage < 10 && Vitals.HealthFraction < fleeAt)
             {
                 fled = true;
                 fleeTo = NearestKin(40f);
@@ -436,6 +447,7 @@ namespace WaterRoad
                 CombatEvents.Tell?.Invoke(target, $"{TheName} turns to flee!");
                 return;
             }
+            if (Def.howl && !howled && Time.time - engagedAt > 1.5f) Howl(target);
             // Pack: call nearby allies at 50% health.
             if (!calledHelp && !Calm && Vitals.HealthFraction < 0.5f && (Def.behaviour == Tactic.Pack || Def.social >= 6))
             {

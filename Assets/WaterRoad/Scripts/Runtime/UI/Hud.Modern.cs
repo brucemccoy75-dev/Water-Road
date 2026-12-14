@@ -262,7 +262,8 @@ namespace WaterRoad
                 var cd = E(s, "slot-cd");
                 var cdt = L(s, "slot-cdtext");
                 L(s, "slot-key", (i + 1).ToString());
-                s.RegisterCallback<ClickEvent>(_ => { if (pickingSlot >= 0) pickingSlot = k; else PlayerActions.Local?.CmdUseSlot(k); });
+                s.RegisterCallback<ClickEvent>(_ => { if (ConsumeDragClick()) return; if (pickingSlot >= 0) pickingSlot = k; else PlayerActions.Local?.CmdUseSlot(k); });
+                WireModernSlot(root, bar, s, k);   // tooltip and drag to rearrange (Hud.Hotbar.cs)
                 slots.Add((s, face, nm, cd, cdt));
             }
             readyBox = E(root, "readying glass");
@@ -365,7 +366,7 @@ namespace WaterRoad
             PlayerCharacter me = PlayerCharacter.Local;
             bool show = me != null && !IntroPlaying;
             root.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
-            if (!show) { PointerOverHud = false; if (ring != null) ring.enabled = false; return; }
+            if (!show) { PointerOverHud = false; if (ring != null) ShowRing(false); return; }
 
             Typing = chatInput.style.display == DisplayStyle.Flex;
             Keyboard kb = Keyboard.current;
@@ -419,22 +420,8 @@ namespace WaterRoad
             unitState.text = state;
             unitState.style.display = state.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
 
-            // Effects as chips with timers.
-            StatusEffects fx = me.Effects;
-            var list = fx != null ? fx.All().Where(e => e.Id != EffectIds.Readying).ToList() : new List<EffectState>();
-            while (effectsRow.childCount < list.Count) L(effectsRow, "chip");
-            for (int i = 0; i < effectsRow.childCount; i++)
-            {
-                var chip = (Label)effectsRow[i];
-                if (i >= list.Count) { chip.style.display = DisplayStyle.None; continue; }
-                EffectState e = list[i];
-                float left = fx.Remaining(e);
-                string time = left < 0 ? "" : left >= 60 ? $"  {Mathf.CeilToInt(left / 60f)}m" : $"  {Mathf.CeilToInt(left)}s";
-                string mag = e.Id == EffectIds.Rebirth ? $" -{e.Magnitude:P0}" : "";
-                chip.text = EffectIds.Name(e.Id) + mag + time;
-                chip.EnableInClassList("harm", EffectIds.IsHarmful(e.Id));
-                chip.style.display = DisplayStyle.Flex;
-            }
+            // Buffs and debuffs: tiles above the hotbar (Hud.Buffs.cs).
+            UpdateBuffs(me);
         }
 
         float nextPartyScan;
@@ -670,6 +657,7 @@ namespace WaterRoad
                 else { s.cd.style.display = DisplayStyle.None; s.cdText.text = ""; }
             }
 
+            UpdateModernTip();
             if (readyName != null)
             {
                 float frac = Mathf.Clamp01((Time.time - readyStart) / Mathf.Max(0.01f, readyEnd - readyStart));

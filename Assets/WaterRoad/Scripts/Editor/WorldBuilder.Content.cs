@@ -96,14 +96,36 @@ namespace WaterRoad.EditorTools
             Spawner(root, terrain, "Boars C", "feral_boar", 420, 95, 2, 2, 3, 14).calm = true;
             Spawner(root, terrain, "Boars D", "feral_boar", 600, -50, 2, 3, 3, 14);
             Spawner(root, terrain, "Boars E", "feral_boar", 660, 65, 3, 3, 3, 14);
-            Spawner(root, terrain, "Boars F", "feral_boar", 700, -95, 3, 4, 3, 14);
-            Spawner(root, terrain, "Boars G", "feral_boar", 1012, 95, 4, 5, 3, 14);   // clear of the Edge
+            Spawner(root, terrain, "Boars F", "feral_boar", 700, -95, 3, 3, 3, 14);
+            Spawner(root, terrain, "Boars G", "feral_boar", 1012, 95, 3, 3, 2, 14);   // clear of the Edge
+            // The boars share their fields (Bruce 12-13): rabbits 1-2 and deer 2-4 graze in among them.
+            // Up to the Ford they are calm like the boars, and wolves leave calm ground alone.
+            Spawner(root, terrain, "Rabbits Near A", "rabbit", 198, 40, 1, 2, 2, 12).calm = true;
+            Spawner(root, terrain, "Rabbits Near B", "rabbit", 168, 118, 1, 2, 2, 12).calm = true;
+            Spawner(root, terrain, "Rabbits Near C", "rabbit", 290, 62, 1, 2, 2, 12).calm = true;
+            Spawner(root, terrain, "Deer A", "deer", 338, 52, 2, 2, 2, 12).calm = true;
+            Spawner(root, terrain, "Rabbits A", "rabbit", 322, 38, 1, 2, 2, 12).calm = true;
+            Spawner(root, terrain, "Deer B", "deer", 352, 158, 2, 2, 2, 12).calm = true;
+            Spawner(root, terrain, "Deer C", "deer", 428, 102, 2, 2, 2, 14).calm = true;
+            Spawner(root, terrain, "Rabbits C", "rabbit", 412, 88, 1, 2, 2, 12).calm = true;
+            Spawner(root, terrain, "Deer D", "deer", 608, -42, 2, 3, 3, 14);
+            Spawner(root, terrain, "Rabbits D", "rabbit", 592, -58, 1, 2, 2, 12);
+            Spawner(root, terrain, "Deer E", "deer", 668, 72, 3, 4, 2, 14);
+            Spawner(root, terrain, "Deer F", "deer", 708, -88, 3, 4, 2, 14);
+            Spawner(root, terrain, "Deer G", "deer", 1020, 102, 3, 4, 3, 14);
+            // A hunting ground: a herd grazing within scent of the first wolf pack past the Ford.
+            Spawner(root, terrain, "Deer by the Wolves", "deer", 642, 100, 2, 3, 3, 10);
+            Spawner(root, terrain, "Rabbits by the Wolves", "rabbit", 650, 92, 1, 2, 2, 10);
             // Wolf packs deeper in, and the den under the mountains.
-            Spawner(root, terrain, "Wolves A", "grey_wolf", 620, 125, 3, 3, 3, 8, true);
+            Spawner(root, terrain, "Wolves A", "grey_wolf", 620, 125, 2, 3, 3, 8, true);
             Spawner(root, terrain, "Wolves B", "grey_wolf", 780, -60, 4, 4, 3, 8, true);
             Spawner(root, terrain, "Wolves C", "grey_wolf", 905, -120, 4, 5, 3, 8, true);
             Spawner(root, terrain, "Den Wolves", "grey_wolf", DenSpot.x, DenSpot.z - WorldLayout.RiverZ(DenSpot.x), 5, 5, 3, 7, true, "den");
             Spawner(root, terrain, "Den Mother", "grey_wolf", DenSpot.x + 3, DenSpot.z - WorldLayout.RiverZ(DenSpot.x) + 4, 6, 6, 1, 2, true, "den", "the Den Mother", 300);
+            // Brown bears, level 6-7, alone in the far woods by the Plains: well away from newcomers.
+            Spawner(root, terrain, "Bears North", "brown_bear", 1062, 610 - WorldLayout.RiverZ(1062), 6, 7, 2, 18);
+            Spawner(root, terrain, "Deer North", "deer", 1040, 590 - WorldLayout.RiverZ(1040), 3, 4, 2, 14);
+            Spawner(root, terrain, "Bears South", "brown_bear", 1060, 225 - WorldLayout.RiverZ(1060), 6, 7, 2, 18);
             // Eels in the river.
             Spawner(root, terrain, "Eels A", "river_eel", 300, 0, 1, 2, 2, 6);
             Spawner(root, terrain, "Eels B", "river_eel", 560, 0, 2, 3, 2, 6);
