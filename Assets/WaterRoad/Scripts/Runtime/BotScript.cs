@@ -102,6 +102,9 @@ namespace WaterRoad
                     }
                     case "interact":
                     {
+                        // interact monolith:forest_1 - that one by id (the server still checks range), so a
+                        // waker standing nearer than the stone cannot take the press; bare interact - the nearest.
+                        if (p.Length > 1) { Log("interact " + p[1]); act.CmdInteract(p[1]); yield return new WaitForSeconds(0.5f); break; }
                         IInteractable i = Interactables.Nearest(me.transform.position);
                         Log(i != null ? "interact " + i.InteractId : "nothing to interact with");
                         if (i != null) act.CmdInteract(i.InteractId);
