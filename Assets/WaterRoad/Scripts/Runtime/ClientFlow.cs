@@ -247,7 +247,7 @@ namespace WaterRoad
 
         void LoginScreen()
         {
-            Rect p = new Rect((W - 420) / 2, 150, 420, editServer ? 470 : 420);
+            Rect p = new Rect((W - 420) / 2, 150, 420, editServer ? 506 : 456);
             Panel(p);
             GUI.Label(new Rect(p.x, p.y + 20, p.width, 56), "WATER ROAD", title);
             string state = Connected ? "connected" : connecting ? "connecting..." : "not connected";
@@ -283,6 +283,18 @@ namespace WaterRoad
                 GUI.Label(new Rect(x, y + 6, 70, 20), "Address", label);
                 NetworkBootstrap.Instance.Address = GUI.TextField(new Rect(x + 72, y, w - 72, 30), NetworkBootstrap.Instance.Address, 60, field);
             }
+            y += 36;
+            // Always reachable, so a player stuck on an offline server can leave.
+            if (GUI.Button(new Rect(x, y, w, 28), "Quit game", GUI.skin.button)) QuitGame();
+        }
+
+        static void QuitGame()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
 
         void CharacterScreen()
@@ -442,7 +454,7 @@ namespace WaterRoad
             GUILayout.BeginArea(new Rect((UnityEngine.Screen.width - 220) / 2f, (UnityEngine.Screen.height - 110) / 2f, 220, 110), GUI.skin.box);
             if (GUILayout.Button("Resume")) menuOpen = false;
             if (GUILayout.Button("Log out")) LogOut();
-            if (GUILayout.Button("Quit game")) Application.Quit();
+            if (GUILayout.Button("Quit game")) QuitGame();
             GUILayout.EndArea();
         }
 
