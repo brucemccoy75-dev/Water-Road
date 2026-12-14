@@ -14,5 +14,6 @@
   "taunt": 1, "brace": 1, "warcry": 1, "quick_wall": 1, "fortify": 1, "spark": 2, "galvanic_snare": 2,
   "lamp_of_clarity": 1, "arc_chain": 1, "recall": 1, "mend": 0, "sight_of_makers": 0,
   "greeter_1": 2, "greeter_2": 0, "greeter_3": 1, "builder": 2, "preacher": 0, "fisher": 1, "tinkerer": 0,
-  "trader": 1, "watch": 1, "elder": 1, "dana": 2, "waker1": 1, "waker2": 1, "waker3": 1, "waker4": 0, "waker5": 0
+  "trader": 1, "watch": 1, "elder": 1, "dana": 2, "waker1": 1, "waker2": 1, "waker3": 1, "waker4": 0, "waker5": 0,
+  "kick": 2, "sit": 2, "gathering": 0, "making": 2, "magic_life": 2, "magic_death": 0, "magic_pain": 0
 }
