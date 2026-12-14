@@ -102,18 +102,21 @@ namespace WaterRoad
             }
         }
 
-        /// <summary>Tab: the nearest living enemies in front of the camera, cycling outward.</summary>
+        /// <summary>Tab: the nearest living enemies in sight, in front of the camera first, cycling outward.</summary>
         public static Combatant CycleTarget(string onlyId = null, bool nearestOnly = false)
         {
             PlayerCharacter me = PlayerCharacter.Local;
             if (me == null || PlayerActions.Local == null) return null;
             Vector3 p = me.transform.position;
+            Combatant mine = LocalCombatant;
             Vector3 fwd = Camera.main != null ? Camera.main.transform.forward : me.transform.forward;
             fwd.y = 0; fwd.Normalize();
             List<Combatant> list = Object.FindObjectsByType<Npc>()
                 .Where(n => n.Vitals != null && !n.Vitals.Dead.Value && (onlyId == null || n.DefId.Value == onlyId))
                 .Select(n => n.Combatant)
                 .Where(c => (c.transform.position - p).sqrMagnitude < 45f * 45f)
+                // Tab only finds what you can see: nothing behind walls or hills (bot scripts still target by name).
+                .Where(c => onlyId != null || mine == null || Combatant.Sees(mine, c))
                 .OrderBy(c =>
                 {
                     Vector3 to = c.transform.position - p; to.y = 0;
@@ -199,6 +202,12 @@ namespace WaterRoad
                 case "target": return BotTarget(p.Length > 1 ? p[1] : null);
                 case "attack": PlayerActions.Local?.CmdAutoAttack(true); return Pause(0.3f);
                 case "untarget": PlayerActions.Local?.CmdTarget(null); return Pause(0.4f);
+                case "tab":   // press Tab like a player and log what it picked
+                {
+                    Combatant c = CycleTarget();
+                    Debug.Log($"[WaterRoad] bot: tab {(c == null ? "nothing" : c.Npc != null ? c.Npc.DefId.Value : c.name)}");
+                    return Pause(0.4f);
+                }
                 case "chat":   // chat [n]: log the last n chat lines (5)
                 {
                     int n = p.Length > 1 && int.TryParse(p[1], out int k) ? k : 5;
