@@ -31,6 +31,7 @@ Material:
     m_Floats:
     - _Cull: 2
     - _Cutoff: 0
+    - _DitherFade: 0
     - _GradeDark: 0.22
     - _GradeHeight: 3
     - _RimPower: 3.5

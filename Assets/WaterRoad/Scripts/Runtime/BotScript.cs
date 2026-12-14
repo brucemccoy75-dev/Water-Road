@@ -84,7 +84,18 @@ namespace WaterRoad
                         }
                         else motor.BotGoal = new Vector3(F(p, 1, 0), 0, F(p, 2, 0));
                         float until = Time.time + (p.Length > 1 && p[1] == "target" ? 10f : F(p, 3, 60f));
-                        while (motor.BotGoal.HasValue && Time.time < until) yield return null;
+                        // Log drowning as it starts and stops, and how long it took to kill (swim test).
+                        bool wasDrowning = false; float drownT0 = 0f;
+                        while (motor.BotGoal.HasValue && Time.time < until)
+                        {
+                            if (PlayerMotor.Drowning != wasDrowning)
+                            {
+                                wasDrowning = PlayerMotor.Drowning;
+                                if (wasDrowning) drownT0 = Time.time;
+                                Log(wasDrowning ? $"DROWNING starts, hp {me.Vitals.Health.Value}" : $"drowning stops after {Time.time - drownT0:F1} s, hp {me.Vitals.Health.Value}{(me.Vitals.Dead.Value ? " dead" : "")}");
+                            }
+                            yield return null;
+                        }
                         Log($"walked to ({me.transform.position.x:F1},{me.transform.position.z:F1})");
                         motor.BotGoal = null;
                         break;
@@ -117,6 +128,26 @@ namespace WaterRoad
                         float until = Time.time + 2f;
                         while (Time.time < until) { peak = Mathf.Max(peak, me.transform.position.y); yield return null; }
                         Log($"jump height {peak - y0:F2} m");
+                        break;
+                    }
+                    case "stamina":   // log stamina, swimming, drowning, water depth and the camera's state
+                    {
+                        Vector3 sp = me.transform.position;
+                        var sm = me.GetComponent<PlayerMotor>();
+                        Log($"stamina {PlayerMotor.Stamina:F0}/{PlayerMotor.MaxStamina:F0}{(PlayerMotor.Winded ? " winded" : "")}{(PlayerMotor.Swimming ? " swimming" : "")}{(PlayerMotor.Drowning ? " DROWNING" : "")}" +
+                            $" depth {WaterRoad.World.Water.Depth(sp):F1} at ({sp.x:F1},{sp.y:F1},{sp.z:F1}) hp {me.Vitals.Health.Value}/{me.Vitals.MaxHealth.Value}{(me.Vitals.Dead.Value ? " dead" : "")}" +
+                            $" camera {sm.CameraDistanceNow:F1} m, fading {WaterRoad.World.CameraFade.Faded} of {WaterRoad.World.CameraFade.Eligible}{(PlayerMotor.CameraUnderwater ? ", underwater" : "")}");
+                        break;
+                    }
+                    case "tire":   // tire on: running on land costs this bot stamina too (off by default for old tests)
+                        PlayerMotor.BotTires = p.Length > 1 && p[1] == "on";
+                        break;
+                    case "dive":   // dive 2: hold Ctrl that many seconds
+                    {
+                        PlayerMotor.BotDive = true;
+                        yield return new WaitForSeconds(F(p, 1, 1f));
+                        PlayerMotor.BotDive = false;
+                        Log($"dived to y {me.transform.position.y:F2}");
                         break;
                     }
                     case "fps":   // fps 5: average frame time over that many seconds

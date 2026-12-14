@@ -44,6 +44,7 @@ namespace WaterRoad
         [ServerRpc] public void CmdSit(bool sit) => Server?.Sit(this, sit);
         [ServerRpc] public void CmdChat(string text) => Server?.Chat(this, text);
         [ServerRpc] public void CmdLanded(float fallSpeed) => Server?.Landed(this, fallSpeed);
+        [ServerRpc] public void CmdDrowning(bool on) => Server?.SetDrowning(this, on);
         [ServerRpc] public void CmdTarget(NetworkObject target) => Server?.SetTarget(this, target);
         [ServerRpc] public void CmdAutoAttack(bool on) => Server?.AutoAttack(this, on);
         [ServerRpc] public void CmdUseSlot(int slot) => Server?.UseSlot(this, slot);

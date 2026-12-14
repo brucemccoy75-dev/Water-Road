@@ -42,6 +42,7 @@ namespace WaterRoad.Server
             CompassTick();
             CurioTick();
             WildsTick();
+            DrownTick();
         }
 
         void OnPlayerDiedSystems(Session s, GameObject killer)

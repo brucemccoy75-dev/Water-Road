@@ -171,8 +171,10 @@ namespace WaterRoad.EditorTools
             float bank = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(11f, 34f, d));
             // The Sea is deep: dark water you cannot wade.
             float sea = z < WorldLayout.RiverZ(x) ? WorldLayout.Sea(x) : 0f;
-            float bed = WorldLayout.RiverBed - 7f * sea * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(10f, 60f, WorldLayout.RiverZ(x) - z));
+            float bed = WorldLayout.ShelfBed - 7f * sea * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(10f, 60f, WorldLayout.RiverZ(x) - z));
             float h = Mathf.Lerp(bed, Mathf.Max(baseH, WorldLayout.WaterLevel + 1.2f), bank);
+            // The channel (12-14): over your head in the middle, so the river is swum, not waded.
+            h -= WorldLayout.ChannelCut(x, z);
             h = WildsHeight(h, x, z);   // Watch Hill, the pools, the ford, the trails
 
             // Flat ground for the set pieces.
@@ -893,6 +895,7 @@ namespace WaterRoad.EditorTools
             surface.collectObjects = CollectObjects.All;
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             surface.layerMask = ~0;
+            AddWaterVolumes(go.transform);   // deep water is its own area (WorldBuilder.Bridges.cs)
             surface.BuildNavMesh();
             string path = Dir + "/NavMesh.asset";
             AssetDatabase.DeleteAsset(path);

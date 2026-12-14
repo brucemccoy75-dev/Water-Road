@@ -268,6 +268,7 @@ namespace WaterRoad
             }
             readyBox = E(root, "readying glass");
             readyBar = new HBar(readyBox, "fill-cast");
+            BuildStamina();   // Hud.Stamina.cs: shows only while running or swimming
 
             // Chat
             chatBox = E(root, "chat glass", PickingMode.Position);
@@ -397,6 +398,7 @@ namespace WaterRoad
             UpdatePlates(me);
             UpdateTargetRing();
             UpdateFloats();
+            UpdateStamina();
             UpdateCreep();
         }
 

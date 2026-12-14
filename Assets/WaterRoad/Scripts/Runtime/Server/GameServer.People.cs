@@ -79,7 +79,7 @@ namespace WaterRoad.Server
             ["preacher:advice"] = "\"Build something. That's the whole of it. And don't listen to the old ones at the Edge. A woman there will tell you none of this is real. Ask her why she eats.\"",
             ["fisher:who"] = "\"Sela. I fished the cold water before the ice took me. This water is warmer and the fish are stupider. I am not complaining.\"",
             ["fisher:place"] = "\"A river. It has fish in it, the same fish, in the same pools, every morning. I do not ask a river questions.\"",
-            ["fisher:advice"] = "\"Bring me reeds or hides and I will trade. Do not wade south of the ford where the trees stand in the water. Something long lives there.\"",
+            ["fisher:advice"] = "\"Bring me reeds or hides and I will trade. Cross on the bridge, never swim it: the current throws you back at your own bank and wears you out till you go under. And keep away from the hollow south of the bridge where the trees stand in the water. Something long lives there.\"",
 
             // The Edge: the oldest arrivals, tired and split.
             ["tinkerer:who"] = "\"Tomas Reyes. I fixed radios, then phones, then things that didn't have names yet. Here I fix eels.\" He grins. \"It's a living.\"",

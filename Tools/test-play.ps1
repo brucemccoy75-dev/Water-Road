@@ -133,6 +133,14 @@ $tests = @{
     @('rue', 'moira:river777', 'Rue:modern:electronics',
       "waitintro; say /level 10; say /quest where_carvings; say /quest where_carvings step; say /quest where_carvings step; say /echo mend; say /give copper_baton; equip copper_baton; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; wait 4; say /join; wait 5; say /tp 1794 605; wait 9; say /heal; target greg; wait 6; fightwith greg 380 !arc_chain,!galvanic_snare,spark,mend; wake; say /log; quit")
   )
+  'fordwalk' = @(
+    ,@('tam', 'tam:river915', 'Tam:modern:building',
+      "waitintro; say /level 7; say /god; say /tp 590 484; wait 3; walk 590 416 40; walk 578 350 40; walk 560 292 40; walk 640 250 40; walk 700 290 40; walk 770 300 40; stamina; face 180; cam 0 9 16; wait 1; shot $logs\fordwalk-gate.png; cam off; say /where; quit")
+  )
+  'swim' = @(
+    ,@('kai', 'kai:river914', 'Kai:modern:electronics',
+      "waitintro; say /level 3; say /tp 640 488; wait 4; stamina; tire on; walk 700 520 15; stamina; wait 4; stamina; tire off; say /tp 640 486; wait 3; walk 640 420 9; stamina; shot $logs\swim-pushed.png; say /tp 300 390; wait 3; stamina; dive 2; stamina; cam 0 4 2; wait 0.3; shot $logs\swim-under.png; cam off; say /tp 640 486; wait 3; walk 640 420 45; stamina; wait 9; stamina; say /tp 590 484; wait 3; walk 590 416 40; stamina; say /tp 590 470; wait 2; face 0; cam 70 12 14; wait 1; shot $logs\swim-ford-bridge.png; cam off; say /tp 1335 392; wait 3; walk 1335 336 40; stamina; say /tp 1765 389; wait 3; walk 1765 334 40; stamina; say /tp 1010 396; wait 3; walk 1010 334 40; stamina; say /tp 640 470; wait 2; fps 5; say /tp 700 530; wait 4; cam 0 8 14; wait 1.5; stamina; shot $logs\camera-woods.png; cam 0 12 6; wait 1.5; stamina; shot $logs\camera-woods-high.png; cam off; say /god; say /dng 0; wait 5; cam 0 10 12; wait 1.5; stamina; shot $logs\camera-dungeon.png; cam 180 14 8; wait 1.5; stamina; shot $logs\camera-dungeon-tight.png; cam off; wait 1; stamina; shot $logs\camera-dungeon-own.png; quit")
+  )
 }
 
 $bots = $tests[$Test]

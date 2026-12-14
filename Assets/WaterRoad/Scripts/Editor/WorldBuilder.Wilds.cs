@@ -31,12 +31,7 @@ namespace WaterRoad.EditorTools
             float pd = Vector2.Distance(new Vector2(x, z), Wilds.HollowPond);
             if (pd < Wilds.HollowPondRadius + 8f)
                 h = Mathf.Lerp(h, WorldLayout.WaterLevel - 1.4f, 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Wilds.HollowPondRadius - 5f, Wilds.HollowPondRadius + 8f, pd)));
-            // The ford: a gravel bar across the river, ankle deep.
-            if (Mathf.Abs(x - Wilds.FordX) < 9f && Mathf.Abs(z - WorldLayout.RiverZ(x)) < 26f)
-            {
-                float w = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(3f, 9f, Mathf.Abs(x - Wilds.FordX)));
-                h = Mathf.Max(h, Mathf.Lerp(h, WorldLayout.WaterLevel - 0.3f, w));
-            }
+            // (The ford's gravel bar is gone since 12-14: the river is deep and the Ford has a bridge.)
             if (computingBench) return h;
             EnsureBench();
             // A level shoulder for the waystation.
@@ -565,6 +560,13 @@ namespace WaterRoad.EditorTools
             exclusions.Add((Wilds.HillTop, 16f));
             exclusions.Add((Wilds.Waystation, 9f));
             foreach (var o in Outcrops) exclusions.Add((o, 14f));
+            // Keep the bridge ends clear of trees and rocks.
+            foreach (float bx in Wilds.PlankBridgeX)
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Vector3 e = WorldLayout.OnBank(bx, side * 24f);
+                    exclusions.Add((new Vector2(e.x, e.z), 8f));
+                }
         }
 
         static readonly Vector2[] Outcrops =
@@ -613,19 +615,8 @@ namespace WaterRoad.EditorTools
                 }
             }
 
-            // ---- The ford: stepping stones across the gravel bar ----
-            var ford = new GameObject("The Ford").transform;
-            ford.SetParent(root);
-            for (float off = -15f; off <= 15f; off += 1.7f)
-            {
-                Vector3 p = WorldLayout.OnBank(Wilds.FordX + Mathf.Sin(off * 0.7f) * 0.6f, off);
-                float ground = terrain.SampleHeight(p);
-                if (ground > WorldLayout.WaterLevel + 0.1f) continue;
-                p.y = WorldLayout.WaterLevel + 0.12f;
-                var s = Solid(Part(ford, PrimitiveType.Cylinder, p, new Vector3(1.2f + R() * 0.3f, Mathf.Max(0.3f, (p.y - ground) * 0.5f + 0.1f), 1.1f), stone));
-                s.transform.position = new Vector3(p.x, (p.y + ground) * 0.5f, p.z);
-                s.transform.rotation = Quaternion.Euler(R() * 6f, R() * 90f, R() * 6f);
-            }
+            // ---- The Ford's bridge and the other plank bridges (WorldBuilder.Bridges.cs) ----
+            BuildPlankBridges(terrain, root);
             AddWorldMarker(new GameObject("Marker ford"), "ford", "the ford", 10f).transform.position = WorldLayout.OnBank(Wilds.FordX, 0f);
 
             // ---- The log bridge back over the river from the south woods ----

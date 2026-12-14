@@ -14,7 +14,13 @@ namespace WaterRoad.World
         public const float MaxHeight = 160f;
 
         public const float WaterLevel = 9f;
-        public const float RiverBed = 7.8f;
+        /// <summary>The river's wading shelf along both banks (the whole bed was this, wadeable, until 12-14).</summary>
+        public const float ShelfBed = 7.8f;
+        /// <summary>The channel's bed: 2.4 m under the surface, over your head, so you swim there (and the
+        /// current takes you: World/Water.cs). Deepest within 6 m of the middle, back to the shelf by 15 m.</summary>
+        public const float RiverBed = 6.6f;
+        public static float ChannelCut(float x, float z) =>
+            (ShelfBed - RiverBed) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(6f, 15f, Mathf.Abs(z - RiverZ(x)))));
         public const float GroundBase = 12f;
 
         public const float ForestEnd = 1100f;      // x where the Plains begin
