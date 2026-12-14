@@ -717,6 +717,7 @@ namespace WaterRoad.Server
                 Tell(s, $"You chose {Cap(school)}. (Only the choice is kept for now; what it teaches comes later.)", ChatKind.Story);
                 Log($"{s.Name} chooses {school} from ezra");
                 Save(s, "magic choice");
+                SendState(s);   // the Special tab of the character sheet shows it
                 return true;
             }
             return true;

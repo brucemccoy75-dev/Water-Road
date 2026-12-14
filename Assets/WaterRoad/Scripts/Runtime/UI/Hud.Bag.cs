@@ -8,7 +8,7 @@ using WaterRoad.Data;
 namespace WaterRoad
 {
     /// <summary>
-    /// Gear and bag (I): a paper doll with a socket for every equipment slot beside the bag grid.
+    /// The character sheet's Gear tab (I): a paper doll with a socket for every equipment slot beside the bag grid.
     /// Drag an item onto a socket to wear it, onto a bag slot to move it or take it off; right-click
     /// or double-click to wear, use or take off. Every item shows a detailed tooltip under the mouse.
     /// </summary>
@@ -38,8 +38,8 @@ namespace WaterRoad
             cells.Clear();
             UI.Box(r, GUIContent.none);
             var title = new GUIStyle(UI.skin.label) { richText = true };
-            UI.Label(new Rect(r.x + 12, r.y + 3, r.width - 120, 28), $"<b><color=#FFD27A>Gear and bag</color></b>   <size=13>{me.CharacterName.Value}, level {me.Level.Value}   bag {v.bag.Count}/24</size>", title);
-            if (UI.Button(new Rect(r.xMax - 86, r.y + 4, 78, 22), "Close (I)")) Close(Window.Bag);
+            SheetHeader(me, r, title);   // name, the Gear / Stats / Skills tabs, Close (Hud.Sheet.cs)
+            if (sheetTab != SheetTab.Gear) { DrawSheetTab(me, r); return; }
 
             const float foot = 62f;
             Rect body = new Rect(r.x + 10, r.y + 32, r.width - 20, r.height - 32 - foot);

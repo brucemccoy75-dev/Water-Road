@@ -130,7 +130,9 @@ def finish(a):
     from PIL import Image, ImageChops, ImageDraw, ImageFilter
     picks = json.load(open(PICKS)) if os.path.exists(PICKS) else {}
     n = 0
+    only = set(a.only.split(",")) if a.only else None
     for kind, id_, _, _ in jobs():
+        if only and id_ not in only: continue
         src = os.path.join(RAW, kind, f"{id_}_{picks.get(id_, 0)}.png")
         if not os.path.exists(src): print("missing", src); continue
         px = 320 if kind == "Faces" else 256      # faces fill the talk window's 230 px frame at 1.4x UI scale

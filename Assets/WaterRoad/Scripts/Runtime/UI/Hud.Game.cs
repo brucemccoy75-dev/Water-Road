@@ -12,20 +12,38 @@ namespace WaterRoad
 {
     /// <summary>
     /// The fighting half of the HUD: target frame, Tab and click targeting, Q auto-attack,
-    /// and the windows (C character; later milestones add theirs to the same list).
+    /// and the windows (the character sheet: I gear, C stats, K skills; others add theirs to the same list).
     /// </summary>
     public sealed partial class Hud
     {
-        const string HelpLine = "Tab target  Q attack  1-6 hotbar  E use  X sit  C character  I bag  K skills  L log  O interface  Enter chat  F11 full screen";
+        const string HelpLine = "Tab target  Q attack  1-6 hotbar  E use  X sit  I gear  C stats  K skills  L log  O interface  Enter chat  F11 full screen";
 
         public enum Window { Character, Bag, Expertise, Log, Craft, Dialog, Options }
         static readonly List<Window> open = new List<Window>();
         static Hud instance;
 
-        public static bool IsOpen(Window w) => open.Contains(w);
-        public static void Toggle(Window w) { if (!open.Remove(w)) open.Add(w); }
-        public static void Show(Window w) { open.Remove(w); open.Add(w); }
-        public static void Close(Window w) => open.Remove(w);
+        // The character sheet (12-14) is one window (Window.Bag) with tabs: Gear, Stats, Skills.
+        // Character (C) and Expertise (K) are its Stats and Skills tabs; I opens it on Gear.
+        static SheetTab? SheetTabOf(Window w) => w == Window.Character ? SheetTab.Stats : w == Window.Expertise ? SheetTab.Skills : (SheetTab?)null;
+
+        public static bool IsOpen(Window w) => SheetTabOf(w) is SheetTab t ? open.Contains(Window.Bag) && sheetTab == t : open.Contains(w);
+        public static void Toggle(Window w)
+        {
+            if (SheetTabOf(w) is SheetTab t)
+            {
+                if (open.Contains(Window.Bag) && sheetTab == t) open.Remove(Window.Bag);
+                else { sheetTab = t; Show(Window.Bag); }
+                return;
+            }
+            if (w == Window.Bag && !open.Contains(w)) sheetTab = SheetTab.Gear;
+            if (!open.Remove(w)) open.Add(w);
+        }
+        public static void Show(Window w)
+        {
+            if (SheetTabOf(w) is SheetTab t) { sheetTab = t; w = Window.Bag; }
+            open.Remove(w); open.Add(w);
+        }
+        public static void Close(Window w) => open.Remove(SheetTabOf(w) != null ? Window.Bag : w);
 
         /// <summary>Esc closes the top window first, then drops the target; returns true if it did something.</summary>
         public static bool CloseTopWindow()
@@ -133,7 +151,6 @@ namespace WaterRoad
         void DrawGame(PlayerCharacter me)
         {
             if (!Modern) DrawTarget(me);
-            if (IsOpen(Window.Character)) DrawCharacter(me);
             if (IsOpen(Window.Options)) DrawOptions();
             DrawMore(me);
         }
@@ -165,31 +182,6 @@ namespace WaterRoad
             GUI.Label(new Rect(box.x, box.y + 48, box.width, 20), sub, small);
         }
 
-        void DrawCharacter(PlayerCharacter me)
-        {
-            Rect r = Win(Window.Character, new Rect(SW - 330, 90, 310, 300));
-            UL.BeginArea(r, UI.skin.box);
-            UL.Label($"<b>{me.CharacterName.Value}</b>, level {me.Level.Value} {EraName(me.Era.Value)}");
-            UL.Label($"XP {me.Xp.Value} / {Rules.XpToNext(me.Level.Value)}");
-            Stats baseStats = me.Stats.Value, gear = me.GearStats.Value, eff = me.Effective();
-            int unspent = me.UnspentStats.Value;
-            for (int i = 0; i < 6; i++)
-            {
-                UL.BeginHorizontal();
-                string extra = gear[i] != 0 ? $" (+{gear[i]} gear)" : "";
-                string sick = eff[i] != baseStats[i] + gear[i] ? $"  now {eff[i]}" : "";
-                UL.Label($"{Stats.Names[i]}  {baseStats[i]}{extra}{sick}", UL.Width(220));
-                UI.enabled = unspent > 0;
-                if (UL.Button("+", UL.Width(30))) PlayerActions.Local?.CmdSpendStat(i);
-                UI.enabled = true;
-                UL.EndHorizontal();
-            }
-            UL.Label(unspent > 0 ? $"<b>{unspent} stat point{(unspent > 1 ? "s" : "")} to spend</b>" : "No stat points to spend.");
-            UL.Label("STR melee damage, CON health, DEX hit, dodge and jump, INT ability power and resists, WIS energy and Echoes, LUCK crits and flashes.");
-            if (UL.Button("Close (C)")) Close(Window.Character);
-            UL.EndArea();
-        }
-
         // ---- Bot commands (unattended tests) ----
 
         IEnumerator BotCommand(string cmd, string[] p)
@@ -205,6 +197,12 @@ namespace WaterRoad
                     for (int i = Mathf.Max(0, chat.Count - n); i < chat.Count; i++) Debug.Log($"[WaterRoad] bot: chat {chat[i].kind} {chat[i].text}");
                     return Pause(0.2f);
                 }
+                case "sheet":   // sheet <Gear|Stats|Skills> [Skills|Abilities|Special|Actions]: open the character sheet there
+                    Show(Window.Bag);
+                    if (p.Length > 1 && System.Enum.TryParse(p[1], true, out SheetTab st)) sheetTab = st;
+                    if (p.Length > 2 && System.Enum.TryParse(p[2], true, out SkillTab kt)) skillTab = kt;
+                    Debug.Log($"[WaterRoad] bot: sheet {sheetTab} {skillTab}");
+                    return Pause(0.4f);
                 case "plates": BotPlates(); return Pause(0.2f);
                 case "floats": BotFloats(); return Pause(0.2f);       // log floating numbers by kind so far
                 case "floatsample": BotFloatSample(); return Pause(0.1f);

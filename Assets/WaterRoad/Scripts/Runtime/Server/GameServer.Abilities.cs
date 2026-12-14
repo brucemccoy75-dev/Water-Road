@@ -109,7 +109,7 @@ namespace WaterRoad.Server
             if (s == null || slot < 0 || slot > 5) return;
             string[] bar = Hotbar(s);
             entry ??= "";
-            if (entry.Length > 0 && data.Ability(entry) == null && !IsHotbarItem(s, entry)) return;
+            if (entry.Length > 0 && data.Ability(entry) == null && !IsHotbarItem(s, entry) && !IsHotbarAction(entry)) return;
             if (bar[slot].Length > 0 && entry.Length == 0) s.Character.Flags["hotbar_removed:" + bar[slot]] = "1";
             if (entry.Length > 0)
             {
@@ -129,7 +129,17 @@ namespace WaterRoad.Server
             string entry = Hotbar(s)[slot];
             if (string.IsNullOrEmpty(entry)) return;
             if (data.Ability(entry) != null) UseAbility(a, entry);
+            else if (IsHotbarAction(entry)) UseHotbarAction(a, s, entry);
             else UseHotbarItem(s, entry);
+        }
+
+        /// <summary>Actions anyone can put on the hotbar ("act:&lt;id&gt;"); only Sit for now.</summary>
+        public static readonly string[] HotbarActions = { "act:sit" };
+        static bool IsHotbarAction(string entry) => System.Array.IndexOf(HotbarActions, entry) >= 0;
+
+        void UseHotbarAction(PlayerActions a, Session s, string entry)
+        {
+            if (entry == "act:sit" && !s.Vitals.Dead.Value) Sit(a, !s.Vitals.Sitting.Value);
         }
 
         /// <summary>Old client call (trainers are gone): a polite answer.</summary>
@@ -512,6 +522,7 @@ namespace WaterRoad.Server
             v.abilities = KnownAbilities(s).Select(d => d.id).ToList();
             v.build = PlayerView.Build;
             v.party = GroupOf(s).Where(m => m != s).Select(m => m.Name).ToList();
+            v.magic = Flag(s, "magic") ?? "";
             FillViewMore(s, v);
             s.Actions.TargetState(s.Conn, v.ToBytes());
         }

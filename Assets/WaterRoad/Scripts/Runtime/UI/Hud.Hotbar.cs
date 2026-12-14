@@ -17,6 +17,7 @@ namespace WaterRoad
         {
             if (string.IsNullOrEmpty(id)) return null;
             GameData gd = GameData.Get();
+            if (id.StartsWith("act:")) return ActionTip(id);
             AbilityDef d = gd.Ability(id);
             if (d == null)
             {

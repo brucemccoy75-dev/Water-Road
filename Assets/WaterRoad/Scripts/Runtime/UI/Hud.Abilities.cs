@@ -9,7 +9,7 @@ using WaterRoad.Net;
 
 namespace WaterRoad
 {
-    /// <summary>Hotbar (1-6), readying bar, the expertise window (K) and the talk window.</summary>
+    /// <summary>Hotbar (1-6), readying bar and the talk window. Skills (K) are a tab of the character sheet (Hud.Sheet.cs).</summary>
     public sealed partial class Hud
     {
         readonly Dictionary<string, float> cooldownEnds = new Dictionary<string, float>();
@@ -121,7 +121,6 @@ namespace WaterRoad
             // Walking away ends a conversation.
             if (IsOpen(Window.Dialog) && (me.transform.position - dialogOpenedAt).sqrMagnitude > 49f) Close(Window.Dialog);
             if (!Modern) { DrawBuffs(me); DrawHotbar(me); DrawReadying(); }
-            if (IsOpen(Window.Expertise)) DrawExpertise(me);
             DrawItems(me);
             if (IsOpen(Window.Dialog)) DrawDialog();
         }
@@ -192,47 +191,6 @@ namespace WaterRoad
             if (frac >= 1f && Time.time > readyEnd + 0.6f) { readyName = null; return; }
             Rect r = new Rect(Screen.width / 2f - 130, Screen.height - 128, 260, 16);
             Bar(r, frac, new Color(0.37f, 0.89f, 0.88f), "Readying " + readyName);
-        }
-
-        void DrawExpertise(PlayerCharacter me)
-        {
-            PlayerView v = PlayerView.Current;
-            GameData gd = GameData.Get();
-            Rect r = Win(Window.Expertise, new Rect(20, 180, 380, Mathf.Min(SH - 260, 470)));
-            UL.BeginArea(r, UI.skin.box);
-            ExpertiseDef cls = gd.Expertise(me.Expertise.Value);
-            UL.Label(cls != null ? $"<b>Skills</b>   {cls.displayName}, level {me.Level.Value}" : "<b>Skills</b>   no class yet: put your hand on a stone");
-            UL.Space(4);
-            UL.Label(pickingSlot >= 0 ? $"Pick an ability for slot {pickingSlot + 1}:" : "Click an ability to put it on the hotbar.");
-            foreach (string id in v.abilities)
-            {
-                AbilityDef d = gd.Ability(id);
-                if (d == null) continue;
-                UL.BeginHorizontal();
-                if (UL.Button(d.displayName, UL.Width(130)))
-                {
-                    int slot = pickingSlot >= 0 ? pickingSlot : System.Array.IndexOf(v.hotbar, "");
-                    if (slot < 0) slot = 5;
-                    PlayerActions.Local?.CmdSetHotbar(slot, d.id);
-                    pickingSlot = -1;
-                }
-                UL.Label($"<size=13>{Mathf.RoundToInt(d.cost * 100)}%, {(d.readying > 0 ? d.readying + " s" : "instant")}, {d.cooldown} s cd. {d.description}</size>");
-                UL.EndHorizontal();
-            }
-            UL.BeginHorizontal();
-            for (int i = 0; i < 6; i++)
-                if (UL.Button(pickingSlot == i ? $"[{i + 1}]" : $"Slot {i + 1}")) pickingSlot = pickingSlot == i ? -1 : i;
-            UL.EndHorizontal();
-            if (pickingSlot >= 0 && UL.Button($"Clear slot {pickingSlot + 1}")) { PlayerActions.Local?.CmdSetHotbar(pickingSlot, ""); pickingSlot = -1; }
-            if (cls != null)
-            {
-                var coming = System.Linq.Enumerable.Where(gd.abilities, d => d.expertise == cls.id && Classes.SkillLevel(d) > me.Level.Value);
-                foreach (AbilityDef d in System.Linq.Enumerable.OrderBy(coming, d => Classes.SkillLevel(d)))
-                    UL.Label($"<size=13><color=#a8987f>Level {Classes.SkillLevel(d)}</color>  <b>{d.displayName}</b>: {d.description}</size>");
-            }
-            UL.Label("<size=13>Skills come to you as you level. Nobody trains them.</size>");
-            if (UL.Button("Close (K)")) Close(Window.Expertise);
-            UL.EndArea();
         }
 
         // ---- Bot commands ----

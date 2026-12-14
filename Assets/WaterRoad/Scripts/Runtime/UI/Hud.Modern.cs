@@ -645,7 +645,7 @@ namespace WaterRoad
                 s.face.EnableInClassList("sys", d != null && d.expertise == "echo");
                 s.slot.EnableInClassList("poor", !affordable);
                 s.slot.style.borderTopColor = s.slot.style.borderBottomColor = s.slot.style.borderLeftColor = s.slot.style.borderRightColor =
-                    (pickingSlot >= 0 ? KitGold : new Color(0.96f, 0.92f, 0.85f, 0.18f));
+                    (pickingSlot >= 0 || i == sheetDropSlot ? KitGold : new Color(0.96f, 0.92f, 0.85f, 0.18f));
                 float left = d != null ? CooldownLeft(d.id) : 0f;
                 if (left > 0.05f)
                 {

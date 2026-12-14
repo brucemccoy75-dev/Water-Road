@@ -24,6 +24,7 @@ namespace WaterRoad.Data
         public List<Slot> equipped = new List<Slot>();
         public List<LogEntry> log = new List<LogEntry>();
         public List<string> recipes = new List<string>();     // recipe ids this character can craft
+        public string magic = "";              // the school Ezra taught (life / death / pain), "" if none
         public int rations;                    // waiting in the bound monolith's cylinder
         public List<string> depleted = new List<string>();     // gather nodes this player has emptied
         public List<float> depletedLeft = new List<float>();   // seconds until each refills

@@ -22,6 +22,7 @@ namespace WaterRoad
         {
             HotbarItemFace = id =>
             {
+                if (id.StartsWith("act:")) return (ActionName(id), ActionFace(id));
                 ItemDef d = GameData.Get().Item(id.StartsWith("item:") ? id.Substring(5) : id);
                 if (d == null) return ("?", "?");
                 return ($"{d.displayName} ({PlayerView.Current.Count(d.id)})", Short(d.displayName));
@@ -30,7 +31,7 @@ namespace WaterRoad
 
         partial void KeysItems(Keyboard kb)
         {
-            if (kb.iKey.wasPressedThisFrame) { Toggle(Window.Bag); selectedSlot = null; }
+            if (kb.iKey.wasPressedThisFrame) { Toggle(Window.Bag); selectedSlot = null; }   // C and K open its other tabs
             if (kb.bKey.wasPressedThisFrame) Toggle(Window.Craft);
             KeysStory(kb);
         }
