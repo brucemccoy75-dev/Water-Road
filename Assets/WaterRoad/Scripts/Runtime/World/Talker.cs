@@ -56,6 +56,7 @@ namespace WaterRoad.World
         private void Start()
         {
             if (NetworkBootstrap.IsHeadless) return;
+            WearBody();
             var go = new GameObject("Nameplate");
             go.transform.SetParent(transform, false);
             go.transform.localPosition = new Vector3(0, 2.2f, 0);
@@ -68,6 +69,43 @@ namespace WaterRoad.World
             go.GetComponent<MeshRenderer>().sharedMaterial = plate.font.material;
             plate.color = new Color32(0xE2, 0xB6, 0x5A, 255);
             plate.text = displayName + (string.IsNullOrEmpty(role) ? "" : $"\n<size=32>{role}</size>");
+        }
+
+        // Women among the people the world builder places (the rest are men): by name, or by the words
+        // the wakers are described with.
+        static readonly string[] Women = { "Ruth", "Maud", "Sela", "Dana", "Ilse", "woman", "nurse" };
+
+        /// <summary>Client: swap the blocked-out person (WorldBuilder.Person: a capsule shirt, cube trousers
+        /// and arms, a sphere head) for a modular human in the same shirt and trouser colours, idling. A fixed
+        /// look per person (from the id), so everyone sees the same face in the same place.</summary>
+        void WearBody()
+        {
+            if (!HumanBodies.Available) return;
+            Color? shirt = null, trousers = null;
+            var parts = new System.Collections.Generic.List<GameObject>();
+            foreach (Transform c in transform)
+            {
+                if (c.name != "Capsule" && c.name != "Cube" && c.name != "Sphere") continue;
+                var r = c.GetComponent<Renderer>();
+                if (r == null || r.sharedMaterial == null) continue;
+                Color col = r.sharedMaterial.HasProperty("_BaseColor") ? r.sharedMaterial.GetColor("_BaseColor") : r.sharedMaterial.color;
+                if (c.name == "Capsule" && shirt == null) shirt = col;
+                if (c.name == "Cube" && trousers == null) trousers = col;
+                parts.Add(c.gameObject);
+            }
+            if (shirt == null || trousers == null) return;   // not a blocked-out person
+            HumanLook look = HumanLook.Default("talker:" + id);
+            look.Female = false;
+            foreach (string w in Women) if (displayName != null && displayName.Contains(w)) look.Female = true;
+            if (look.Female) { look.Beard = false; if (look.Hair == 1) look.Hair = 4; }
+            if (role == "Elder") look.HairColour = 5;
+            PersonBody pb = PersonBody.Attach(transform, "talker:" + id, look.Encode());
+            if (pb == null || pb.Human == null) { if (pb != null) Destroy(pb.gameObject); return; }
+            var outfit = HumanBodies.OutfitFor(look, "talker:" + id, null);
+            outfit[ModularHuman.Slot.Torso] = new HumanBodies.Piece { outfit = "Peasant", tex = 1 + (int)(PersonBody.Hash(id) % 3u), colour = shirt };
+            outfit[ModularHuman.Slot.Legs] = new HumanBodies.Piece { outfit = "Peasant", tex = 1 + (int)(PersonBody.Hash(id) % 3u), colour = trousers };
+            HumanBodies.Dress(pb.Human, look, outfit);
+            foreach (GameObject g in parts) g.SetActive(false);
         }
 
         private void LateUpdate()

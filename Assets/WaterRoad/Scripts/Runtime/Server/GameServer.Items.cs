@@ -166,7 +166,7 @@ namespace WaterRoad.Server
         {
             CombatGear g = CombatGear.BareHands;
             Stats st = default;
-            var look = new string[5];   // main, off, head, chest, light (GearVisual)
+            var look = new string[HumanBodies.AppearanceSlots.Length];
             foreach (string slot in EquipSlots)
             {
                 ItemDef d = ItemAt(s, Eq(slot));
@@ -180,8 +180,9 @@ namespace WaterRoad.Server
                 g.Block += d.block;
                 g.ResistShock += d.resistShock; g.ResistFire += d.resistFire; g.ResistPoison += d.resistPoison; g.ResistNanite += d.resistNanite;
                 st = st + d.stats;
-                int li = slot == "MainHand" ? 0 : slot == "OffHand" ? 1 : slot == "Head" ? 2 : slot == "Chest" ? 3 : slot == "Light" ? 4 : -1;
-                if (li >= 0) look[li] = d.id;
+                // What shows on the body (HumanBodies.AppearanceSlots order; rings, neck and charm don't).
+                int li = System.Enum.TryParse(slot, out EquipSlot es) ? System.Array.IndexOf(HumanBodies.AppearanceSlots, es) : -1;
+                if (li >= 0 && look[li] == null) look[li] = d.id;
             }
             // Era traits: Stone Age Thick Hide is in Combatant; Modern gets nothing physical here.
             c.Gear = g;

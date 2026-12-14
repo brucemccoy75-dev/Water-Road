@@ -278,6 +278,57 @@ arms-only layer sword swings, punches, a bow shot, two casts and a flinch when h
   standing, running, sitting and fighting. Bot scripts can now place the camera: `cam <yaw> <dist> <pitch>`,
   where yaw is measured from the character's facing and 180 is in front; `cam off` restores it.
 
+## Art: player bodies (Quaternius modular humans, 12-14)
+
+> Replaces the body in "Art: people" above for players and the people the world builder places; that body is
+> now the fallback when the Quaternius parts are missing.
+
+Every player is built from Quaternius' CC0 modular parts (`Assets/WaterRoad/Art/Quaternius`): one skeleton per
+sex, the head, hands, eyes and brows cut from the base body, five hair styles and a beard, and the Ranger and
+Peasant outfits as pieces. The players' own `Person.controller` drives it through Humanoid retargeting, so every
+animation the old body had still plays. Each part is worn at its game and far level from the slimming pass
+under a LODGroup (about 3.6-4.7k triangles near, 1.5-2.3k far).
+
+- **Water Road > Build Human Catalog** (`ModularHumansBuilder.Catalog.cs`, batch: `BuildCatalogBatch`) writes
+  `Resources/Humans/HumanCatalog.asset` (the bare rigs `Prefabs/Q_Rig_{M,F}`, every part with its bone order and
+  levels, the materials) and logs the weapon mounts. `GearShots` (batch, `-shotdir`) renders a lineup of
+  gear sets. The animations are the paid Human pack: without them `HumanBodies.Available` is false.
+- **The look** (`HumanLook`, saved as the character flag `look`, five characters like `m3214`): body type, hair
+  (bald, buzzed, cropped, parted, long, buns), hair colour (six), skin (the five of the people's palette),
+  beard for men. Chosen on the New character screen beside a live preview of the body (`HumanPreview`: a lit
+  stage under the valley seen into a RenderTexture); the character list shows the selected person too. A
+  character made before this gets a look from their name, keeping the sex and skin the old body had.
+  `PlayerCharacter.Look` syncs it to everyone.
+- **Gear on the body** (`HumanBodies.OutfitFor`): `PlayerCharacter.Appearance` now carries ten slots (main hand,
+  off hand, head, chest, arms, hands, legs, feet, back, waist). Each worn item becomes a piece of the Ranger or
+  Peasant outfit in one of the three colour textures (picked by the item id), **dyed** to the item's colour:
+  the Stylized shader's new `_Dye` recolours the texture's light and shade, scaled so the piece's own mean shade
+  comes out as the item colour. An empty slot shows plain peasant clothes (no one is ever bare). Changes show
+  live for everyone (the Appearance sync var), and only the pieces that changed are swapped.
+
+| Gear slot | Piece | Notes |
+| --- | --- | --- |
+| Head | Ranger hood | hides the hair (the beard stays) |
+| Chest | Ranger tunic if heavy (armour 9+, or plate, mail, scrap, vest, jacket), else Peasant shirt | plate of armour 12+ and fur add the pauldron when no cloak is worn |
+| Back | Ranger pauldron (a mantle) | the free kits have no cloak |
+| Arms | Ranger bracers | |
+| Hands | Ranger sleeves with gloves | empty: the peasant sleeves (and bare hands) |
+| Legs | Ranger trousers at armour 5+, else Peasant | armour 8+, greaves or plate add the kneepads |
+| Feet | Ranger boots for boots, else Peasant shoes | |
+| Waist | Ranger belt | |
+| Main hand / Off hand | the existing weapon and shield shapes | on fixed mounts: blade in the right fist, shield on the left forearm |
+| Neck, rings, charm, implant | nothing shown | |
+
+- **Weapons** hang from mounts on `hand_r` and `lowerarm_l` at offsets measured once on the idle pose and kept as
+  constants in `HumanBodies` (the shield's back 8.2 cm out from the forearm bone on the man, 5.7 cm on the woman).
+- **People in the world**: the villagers, traders and greeters (`Talker`) swap their blocked-out shapes for a
+  modular body on the client, in their own shirt and trouser colours, with a fixed look per person. Enemy
+  humans (raiders, Greg's bandits, Husks) keep their blocked-out shapes for now: they need their attacks and
+  movement wired to the animator, and Greg's camp is being reworked separately.
+- `Tools/test-play.ps1 -Test bodies`: a man and a woman made with set looks (`-look`), the creation screen shot
+  (`-createshot`), gear put on and taken off with every body part checked (`body`, `bodyhas`, `bodylacks`,
+  `unequip` bot commands), each checking the other's body, two companions, a fight, and Ruth.
+
 ## Playtest round 1 (Bruce's notes)
 
 - **Full screen**: F11 switches between borderless full screen and a window, and the choice is

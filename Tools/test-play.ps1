@@ -98,6 +98,13 @@ $tests = @{
     ,@('bob', 'bob:river919', 'Bob:modern:building',
       "waitintro; say /level 10; say /god; say /tp 640 520; wait 4; say /despawn 60; wait 1; say /spawn deer 3; say /spawn deer 3; say /spawn rabbit 2; say /spawn feral_boar 3; say /spawn brown_bear 6; wait 2; cam 30 4 9; wait 1; shot $logs\animals-herd.png; cam 120 3 6; wait 0.5; shot $logs\animals-herd2.png; say /npcs; say /spawn grey_wolf 4; say /spawn grey_wolf 4; wait 3; cam 60 5 12; shot $logs\animals-hunt.png; wait 4; shot $logs\animals-hunt2.png; wait 30; say /npcs; cam 60 6 14; shot $logs\animals-after.png; say /despawn 60; wait 1; say /level 3; say /spawn grey_wolf 3; say /spawn grey_wolf 3; wait 1; target grey_wolf; attack; wait 5; cam 90 4 8; shot $logs\animals-howl.png; wait 8; say /status; cam off; say /level 10; say /despawn 60; quit")
   )
+  'bodies' = @(
+    @('brann', 'brann:river262', 'Brann:modern:building',
+      "waitintro; wait 2; cam 200 3.2 8; wait 1; shot $logs\bodies-start.png; body; bodyhas Torso Peasant; bodylacks Hood; bodyhas Hair; bodyhas Beard; say /level 10; say /give hide_cap; say /give fur_wrap; say /give work_gloves; say /give hide_leggings; say /give boots; say /give rope_belt; say /give reed_cloak; say /give bone_bracers; wait 1; cam 165 2.8 6; wait 1; shot $logs\bodies-gear-before.png; equip hide_cap; equip fur_wrap; equip work_gloves; equip hide_leggings; equip boots; equip rope_belt; equip reed_cloak; equip bone_bracers; wait 1.5; shot $logs\bodies-gear-after.png; body; bodyhas Hood Ranger; bodylacks Hair; bodyhas Beard; bodyhas Torso Peasant; bodyhas Arms Ranger; bodyhas Feet Ranger; bodyhas Belt Ranger; bodyhas Shoulders Ranger; bodyhas Bracers Ranger; unequip Head; unequip Waist; unequip Feet; wait 1; body; bodylacks Hood; bodyhas Hair; bodylacks Belt; bodyhas Feet Peasant; equip hide_cap; equip boots; wait 1; bodyhas Hood; bodyhas Feet Ranger; say /give rusty_sword; say /give bark_shield; equip rusty_sword; equip bark_shield; wait 1; body; say /tpto Isla; wait 3; body Isla; bodyhas Hood / Isla; bodylacks Hair Isla; bodylacks Beard Isla; targetplayer Isla; face target; cam 100 4.5 8; wait 1; shot $logs\bodies-two.png; cam 280 4.5 8; wait 1; shot $logs\bodies-two-b.png; dev /bots add 2; wait 28; cam 195 6.5 10; wait 1; shot $logs\bodies-group.png; say /spawn feral_boar 10; wait 1; target feral_boar; attack; wait 2.5; cam 95 4.5 8; shot $logs\bodies-fight.png; fight feral_boar 60; cam 190 7 12; wait 2; shot $logs\bodies-group-after.png; cam off; dev /bots dismiss; wait 3; say /tpm 1; wait 2; talk greeter_1; wait 1; choose bye; cam 200 4 8; wait 1; shot $logs\bodies-ruth.png; cam off; quit", '-look m3211'),
+    @('isla', 'isla:river263', 'Isla:stone_age:electronics',
+      "waitintro; wait 3; body; bodyhas Hair Long; bodylacks Beard; bodyhas Torso Peasant; say /level 10; say /give purple_hood; say /give purple_robe; say /give purple_trousers; say /give felt_boots; say /give iron_mitts; say /give purple_sash; say /give hunting_bow; wait 1; equip purple_hood; equip purple_robe; equip purple_trousers; equip felt_boots; equip iron_mitts; equip purple_sash; equip hunting_bow; wait 1.5; body; bodyhas Hood; bodylacks Hair; bodyhas Torso; bodyhas Arms Ranger; bodyhas Belt; unequip Head; wait 1; bodyhas Hair Long; bodylacks Hood; equip purple_hood; wait 40; body Brann; bodyhas Hood / Brann; bodyhas Shoulders / Brann; wait 70; quit",
+      '-look f4300 -createshot BUILDLOGS\bodies-create.png')
+  )
   'opening' = @(
     ,@('rue', 'rue:river131', 'Rue:modern:building',
       "waitintro; wait 2; shot $logs\opening-wake.png; cam 0 9 18; wait 1; shot $logs\opening-camp.png; cam off; log; talk greeter_1; wait 2; shot $logs\opening-ruth.png; choose ruth:who; wait 1; choose back; choose ruth:where; wait 1; choose back; choose ruth:cross; wait 1; shot $logs\opening-cult.png; choose back; choose ruth:new; wait 1; choose back; choose ruth:death; wait 1; choose back; choose q:where; wait 2; shot $logs\opening-wayon.png; choose bye; log; say /tpm 1; wait 1; interact; wait 2; say /bag; log; note read; wait 1; log; window log; wait 1; shot $logs\opening-note.png; note destroy; equip cloth_shirt; equip cloth_pants; equip cloth_wraps; equip sharpened_stick; say /gear; say /tp 322 486; wait 3; fight feral_boar 70; say /give boar_hide 3; wait 2; log; shot $logs\opening-compass.png; say /tp 486 484; wait 4; log; quit")
@@ -149,9 +156,11 @@ $server = Start-Process (Join-Path $ServerDir "WaterRoadServer.exe") -PassThru -
 Start-Sleep 4
 $procs = @()
 foreach ($b in $bots) {
-  $procs += Start-Process (Join-Path $ClientDir "WaterRoad.exe") -PassThru -ArgumentList @(
-    '-screen-fullscreen', '0', '-screen-width', "$Width", '-screen-height', "$Height", '-connect', '127.0.0.1', '-port', "$Port",
+  $botArgs = @('-screen-fullscreen', '0', '-screen-width', "$Width", '-screen-height', "$Height", '-connect', '127.0.0.1', '-port', "$Port",
     '-login', $b[1], '-character', $b[2], '-script', "`"$($b[3])`"", '-quitafter', "$QuitAfter", '-logFile', "$logs\$Test-$($b[0]).log")
+  # Optional fifth entry: more arguments for that bot (BUILDLOGS stands for the logs folder).
+  if ($b.Count -gt 4) { $botArgs += ($b[4] -replace 'BUILDLOGS', $logs) -split ' ' }
+  $procs += Start-Process (Join-Path $ClientDir "WaterRoad.exe") -PassThru -ArgumentList $botArgs
   Start-Sleep 1
 }
 foreach ($p in $procs) { $p.WaitForExit(($QuitAfter + 20) * 1000) | Out-Null }

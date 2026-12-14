@@ -15,6 +15,8 @@ namespace WaterRoad.Net
         public string Name;
         public string Era;
         public string Expertise;
+        /// <summary>HumanLook.Encode(); empty = the default for the name.</summary>
+        public string Look;
     }
 
     public struct PlayRequest : IBroadcast
@@ -30,6 +32,7 @@ namespace WaterRoad.Net
         public string Era;
         public string Expertise;
         public int Level;
+        public string Look;
     }
 
     /// <summary>Answer to a login or a character change: ok + the account's characters, or an error.</summary>

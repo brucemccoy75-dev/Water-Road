@@ -5,9 +5,10 @@ using WaterRoad.Data;
 namespace WaterRoad
 {
     /// <summary>
-    /// Shows worn gear on a player: something in the main hand, the off hand, on the head and a
-    /// chest tint. Blocked out from primitives in the item's colour until the art pass (the design
-    /// doc's MVP art scope: only these four slots get models).
+    /// Shows worn gear on a player. On the modular body (HumanBodies) every visible slot becomes a clothing
+    /// piece and the weapon and shield go on the hands; on the old body only the main hand, off hand, head
+    /// and a chest tint show, blocked out from primitives in the item's colour; with no body at all, the
+    /// same primitives stand round the capsule.
     /// </summary>
     public sealed class GearVisual : MonoBehaviour
     {
@@ -22,6 +23,16 @@ namespace WaterRoad
             var gv = pc.GetComponent<GearVisual>() ?? pc.gameObject.AddComponent<GearVisual>();
             if (force) gv.current = null;
             gv.Show(appearance ?? "");
+        }
+
+        /// <summary>The items in an Appearance string, in HumanBodies.AppearanceSlots order.</summary>
+        public static ItemDef[] Items(string appearance)
+        {
+            string[] ids = (appearance ?? "").Split('|');
+            GameData gd = GameData.Get();
+            var worn = new ItemDef[HumanBodies.AppearanceSlots.Length];
+            for (int i = 0; i < worn.Length && i < ids.Length; i++) worn[i] = gd != null && ids[i].Length > 0 ? gd.Item(ids[i]) : null;
+            return worn;
         }
 
         static Material Mat(Color c)
@@ -55,9 +66,16 @@ namespace WaterRoad
             GameData gd = GameData.Get();
             ItemDef main = ids.Length > 0 ? gd.Item(ids[0]) : null, off = ids.Length > 1 ? gd.Item(ids[1]) : null;
             ItemDef head = ids.Length > 2 ? gd.Item(ids[2]) : null, chest = ids.Length > 3 ? gd.Item(ids[3]) : null;
-            ItemDef light = ids.Length > 4 ? gd.Item(ids[4]) : null;
+            int lightAt = System.Array.IndexOf(HumanBodies.AppearanceSlots, EquipSlot.Light);
+            ItemDef light = lightAt >= 0 && ids.Length > lightAt ? gd.Item(ids[lightAt]) : null;
             CarryLight(light);
             PersonBody body = GetComponent<PlayerCharacter>()?.Person;
+            if (body != null && body.Human != null)
+            {
+                body.Dress(body.Look, Items(appearance));
+                OnBody(body, main, off, null, null);
+                return;
+            }
             if (body != null) { OnBody(body, main, off, head, chest); return; }
             if (main != null)
             {
@@ -200,7 +218,7 @@ namespace WaterRoad
                 Part(PrimitiveType.Sphere, Vector3.zero, new Vector3(0.3f, 0.16f, 0.3f), head.color);
                 root = keep;
             }
-            body.ChestColour(chest != null ? chest.color : (Color?)null);
+            if (body.Human == null) body.ChestColour(chest != null ? chest.color : (Color?)null);
         }
     }
 }
