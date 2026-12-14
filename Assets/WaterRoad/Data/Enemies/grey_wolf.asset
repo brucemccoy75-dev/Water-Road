@@ -47,6 +47,9 @@ MonoBehaviour:
   resistFire: 0
   resistPoison: 0
   resistNanite: 0
+  animal: 1
+  huntsAnimals: 1
+  howl: 1
   loot:
   - itemId: wolf_pelt
     chance: 0.6

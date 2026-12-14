@@ -10,7 +10,7 @@ namespace WaterRoad
     /// chunky, readable silhouettes in palette colours. Bobs while it moves, falls over when dead,
     /// and carries a nameplate (hostile names in Danger red).
     /// </summary>
-    public sealed class NpcVisual : MonoBehaviour
+    public sealed partial class NpcVisual : MonoBehaviour
     {
         static readonly Color DangerRed = new Color32(0xB5, 0x43, 0x2F, 255);
         static readonly Color FogWhite = new Color32(0xDD, 0xE3, 0xDC, 255);
@@ -131,8 +131,10 @@ namespace WaterRoad
             plateHeight = -1f;
             flicker = null;
             anim = null;
+            beast = null;
             if (builtForm.Length > 0 && MakeForm(builtForm, c, dark)) { }
             else if (d != null && !string.IsNullOrEmpty(d.model) && MakeModel(d.model, c, dark)) { }
+            else if (d != null && d.animal && MakeAnimal(d, c, dark)) { }
             else switch (d != null ? d.shape : EnemyShape.Humanoid)
             {
                 case EnemyShape.Boar:
@@ -278,6 +280,7 @@ namespace WaterRoad
             float speed = (transform.position - lastPos).magnitude / Mathf.Max(Time.deltaTime, 0.001f);
             lastPos = transform.position;
             if (anim != null) { Animate(dead, speed); return; }
+            if (beast != null) { AnimateBeast(dead, speed); return; }
             if (!dead && speed > 0.3f) bob += Time.deltaTime * Mathf.Clamp(speed * 2.2f, 4f, 16f);
             float y = dead ? 0f : Mathf.Abs(Mathf.Sin(bob)) * 0.06f;
             body.localPosition = new Vector3(0, y, 0);
@@ -528,6 +531,7 @@ namespace WaterRoad
         /// <summary>A swing or a shot from the server (every client): play it once over the walk.</summary>
         public void Act(string what)
         {
+            if (ActBeast(what)) return;
             if (anim == null) return;
             AnimationState st = what == "shoot" ? aShoot : aSwing;
             if (st == null) return;

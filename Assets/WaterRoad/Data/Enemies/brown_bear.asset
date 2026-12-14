@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7c948d564b8d2c4ab22b6041ae387dc, type: 3}
+  m_Name: brown_bear
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EnemyDef
+  id: brown_bear
+  displayName: brown bear
+  group: bears
+  shape: 10
+  color: {r: 0.3529412, g: 0.2509804, b: 0.1882353, a: 1}
+  size: 1.6
+  healthScale: 1.6
+  damageMin: 4
+  damageMax: 9
+  attackDelay: 2.8
+  damageType: 0
+  armour: 10
+  walkSpeed: 1.7
+  runSpeed: 5.8
+  canParry: 0
+  xpScale: 1.6
+  behaviour: 0
+  disposition: 1
+  rangedRange: 20
+  aggression: 5
+  courage: 9
+  social: 0
+  cunning: 4
+  immuneStun: 0
+  immuneRoot: 0
+  immuneSlow: 0
+  immunePoison: 0
+  immuneBleed: 0
+  immuneInterrupt: 1
+  waterOnly: 0
+  weakTo: 0
+  resistShock: 0
+  resistFire: 0
+  resistPoison: 0
+  resistNanite: 0
+  animal: 1
+  huntsAnimals: 0
+  howl: 0
+  loot:
+  - itemId: bear_pelt
+    chance: 0.8
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: bone
+    chance: 0.6
+    min: 1
+    max: 2
+    minLevel: 0
+  - itemId: bone_talisman
+    chance: 0.06
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: fur_wrap
+    chance: 0.05
+    min: 1
+    max: 1
+    minLevel: 0
+  - itemId: bone_ring
+    chance: 0.04
+    min: 1
+    max: 1
+    minLevel: 0
+  model: 
+  talkForms: 
+  risesFromFloor: 0
+  considerText: It is bigger than you thought, and it has stopped eating to look
+    at you.

@@ -75,6 +75,7 @@ namespace WaterRoad.Combat
             float roll = Random.Range(a.Gear.Min, a.Gear.Max + 1);
             float scale = a.IsPlayer ? PlayerDamageScale(a.Level, a.Gear.Type == DamageType.Physical ? a.Stats.STR : a.Stats.INT) : NpcDamageScale(a.Level);
             if (a.Fx != null && a.Fx.Has(EffectIds.Warcry)) scale *= 1.3f;
+            if (a.Fx != null) scale *= 1f + a.Fx.Magnitude(EffectIds.Howl);   // Pack Howl: +20 % while it lasts
             float dmg = roll * scale;
             bool crit = Random.value < CritChance(a);
             if (crit) dmg *= 2f;

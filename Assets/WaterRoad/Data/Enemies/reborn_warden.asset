@@ -47,6 +47,9 @@ MonoBehaviour:
   resistFire: 0
   resistPoison: 0
   resistNanite: 0
+  animal: 0
+  huntsAnimals: 0
+  howl: 0
   loot:
   - itemId: copper_ore
     chance: 0.25

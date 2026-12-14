@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace WaterRoad.Data
 {
-    public enum EnemyShape { Boar, Wolf, Eel, Humanoid, Stalker, Husk, Warden, Villager, Robed, Skeleton }
+    public enum EnemyShape { Boar, Wolf, Eel, Humanoid, Stalker, Husk, Warden, Villager, Robed, Skeleton, Bear, Deer, Rabbit }
     public enum Tactic { Melee, Ranged, Pack }
     public enum Disposition { Hostile, Wary, Neutral, Friendly, Fearful }
     public enum DamageType { Physical, Shock, Fire, Poison, Nanite }
@@ -55,6 +55,11 @@ namespace WaterRoad.Data
         public bool waterOnly;                            // eels: never leaves the river
         public DamageType weakTo = DamageType.Physical;   // Physical means no weakness
         public int resistShock, resistFire, resistPoison, resistNanite;
+
+        [Header("Animals")]
+        public bool animal;                  // a beast of the woods: wolves hunt it, and it fights back to the death
+        public bool huntsAnimals;            // wolves: attacks any other kind of animal it finds (Npc.Hunt)
+        public bool howl;                    // wolves: once a fight, howls and every wolf near hits harder (Npc.Howl)
 
         [Header("Loot")]
         public LootEntry[] loot = Array.Empty<LootEntry>();

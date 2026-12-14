@@ -47,6 +47,9 @@ MonoBehaviour:
   resistFire: 0
   resistPoison: 0
   resistNanite: 20
+  animal: 0
+  huntsAnimals: 0
+  howl: 0
   loot:
   - itemId: bone
     chance: 1
