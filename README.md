@@ -438,8 +438,6 @@ Code: `Editor/WorldBuilder.Bandits.cs` (the rock, the bridge, the town, the tent
   1 to 3. A dim candle (+1) comes with the welcome kit, torches (+2) drop from bandits, glass orbs (+3) from the
   Reborn (the Stair Keeper 25%). `GearVisual` hangs it at your hip with a point light over your shoulder (6, 9.5,
   13 m; candles and torches flicker); everyone sees everyone's.
-- **The Reborn spread out** too: one or two to a post, guards stand still, pets rarer, and their social range is down
-  to a neighbour (social 3 to 4), so a pull no longer brings the square.
 - Test: `Tools\test-play.ps1 -Test bandits` (food buffs, a torch, the bridge, the town, a bandit and a Commander,
   the rock from below, the Reborn square); `-Test greg`, `-Test m8` and `-Test story` go to the tent.
 
