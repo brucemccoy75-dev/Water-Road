@@ -156,5 +156,12 @@ namespace WaterRoad.World
         public const string HillLanding = "dungeon_hill_landing";  // outside the hill door, on the surface
         public const string CatSpot = "dungeon_cat";
         public const string LabInside = "dungeon_lab_inside", LabOutside = "dungeon_lab_outside";
+
+        /// <summary>The rebirth stone in the Cellars' empty landing room (Bruce 12-14): bindable like any
+        /// monolith, its safe ring only the room itself.</summary>
+        public const string CellarStoneId = "cellar_stone";
+        public const float CellarStoneSafeRadius = 11f;
+        /// <summary>Between the landing room's cells (4,3) and (5,4): east of the stairs' foot, clear of the way out.</summary>
+        public static Vector3 CellarStone => Floors[0].origin + new Vector3(5f * Cell, 0f, -4f * Cell);
     }
 }

@@ -294,7 +294,7 @@ namespace WaterRoad.Server
                     // The free stones by number along the river (1 = the Waking Stone); a held one by id (/tpm quiet).
                     int i = p.Length > 1 && int.TryParse(p[1], out int mi) ? mi : 1;
                     var mono = p.Length > 1 && !int.TryParse(p[1], out _) ? Monolith.Find(p[1])
-                        : Monolith.All.Where(m => !m.held).OrderBy(m => m.transform.position.x).ElementAtOrDefault(i - 1);
+                        : Monolith.All.Where(m => !m.held && !m.underground).OrderBy(m => m.transform.position.x).ElementAtOrDefault(i - 1);
                     if (mono != null) Teleport(s, mono.RespawnPoint(), 0);
                     return;
             }

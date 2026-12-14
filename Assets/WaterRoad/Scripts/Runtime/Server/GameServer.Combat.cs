@@ -60,6 +60,7 @@ namespace WaterRoad.Server
             NetworkObject nob = networkManager.GetPooledInstantiated(npcPrefab, pos, Quaternion.Euler(0, Random.Range(0, 360f), 0), true);
             Npc npc = nob.GetComponent<Npc>();
             npc.ServerSetup(def, level, pos, spawner, camp, nameOverride);
+            npc.HealthScale = CrawlHealthAt(pos);
             npc.GetComponent<Vitals>().Floor = 0;
             networkManager.ServerManager.Spawn(nob);
             return npc;
@@ -155,7 +156,7 @@ namespace WaterRoad.Server
 
             // XP: computed against the group's highest level, split by level, +10% per extra member.
             int highest = members.Max(m => m.Pc.Level.Value);
-            float pool = CombatRules.KillXp(highest, npc.Level.Value, npc.Def.xpScale) * (1f + 0.1f * (members.Count - 1));
+            float pool = CombatRules.KillXp(highest, npc.Level.Value, npc.Def.xpScale) * (1f + 0.1f * (members.Count - 1)) * CrawlXpAt(npc.transform.position);
             int levelSum = members.Sum(m => m.Pc.Level.Value);
             foreach (Session m in members)
             {

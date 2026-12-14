@@ -29,6 +29,9 @@ namespace WaterRoad
         public static readonly System.Collections.Generic.List<NpcSpawner> All = new System.Collections.Generic.List<NpcSpawner>();
         /// <summary>Testing (/despawn): spawns nothing until /respawn.</summary>
         public bool Paused;
+        /// <summary>A dungeon crawl: what dies here stays dead until the crawl ends (ResumeRespawns).</summary>
+        public bool NoRespawn;
+        public int Alive => alive;
 
         int alive;
         bool filled;   // the first fill is done: from now on the dead are coming back
@@ -107,7 +110,15 @@ namespace WaterRoad
         public void OnDied(Npc npc)
         {
             alive--;
-            Invoke(nameof(Queue), respawnSeconds);
+            if (!NoRespawn) Invoke(nameof(Queue), respawnSeconds);
+            GameServer.Instance?.CrawlSpawnedDied(this);
+        }
+
+        /// <summary>The crawl is over: the ones that stayed dead start their usual respawn timers.</summary>
+        public void ResumeRespawns()
+        {
+            NoRespawn = false;
+            for (int i = alive + pending; i < count; i++) Invoke(nameof(Queue), respawnSeconds);
         }
 
         void Queue() => pending++;

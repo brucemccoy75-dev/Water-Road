@@ -63,6 +63,7 @@ namespace WaterRoad.Server
             if (DevCommand(s, cmd, p)) return true;
             if (GregCommand(s, cmd)) return true;
             if (DungeonCommand(s, cmd, p)) return true;
+            if (CrawlCommand(s, cmd, p)) return true;
             if (CombatCommand(s, cmd, p)) return true;
             if (AbilityCommand(s, cmd, p)) return true;
             if (ItemCommand(s, cmd, p)) return true;
@@ -91,6 +92,7 @@ namespace WaterRoad.Server
             FillViewItems(s, v);
             FillViewStory(s, v);
             FillViewOpening(s, v);
+            FillViewCrawl(s, v);
         }
 
         bool AbilityCommand(Session s, string cmd, string[] p)

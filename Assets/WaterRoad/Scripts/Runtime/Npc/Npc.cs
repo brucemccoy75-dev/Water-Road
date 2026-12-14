@@ -79,6 +79,9 @@ namespace WaterRoad
         }
 
         /// <summary>Server, before Spawn.</summary>
+        /// <summary>Health multiplier set before spawning (a dungeon crawl: +10%).</summary>
+        [NonSerialized] public float HealthScale = 1f;
+
         public void ServerSetup(EnemyDef d, int level, Vector3 home, NpcSpawner spawner, string camp, string nameOverride = null)
         {
             def = d;
@@ -125,7 +128,7 @@ namespace WaterRoad
                 Ranged = d.behaviour == Tactic.Ranged, Type = d.damageType,
                 Armour = d.armour, Parry = d.canParry,
             };
-            Vitals.SetPools(CombatRules.NpcHealth(d, Level.Value), 100, true);
+            Vitals.SetPools(Mathf.RoundToInt(CombatRules.NpcHealth(d, Level.Value) * HealthScale), 100, true);
             Vitals.OnDied += OnDied;
             agent.enabled = true;
             agent.Warp(transform.position);

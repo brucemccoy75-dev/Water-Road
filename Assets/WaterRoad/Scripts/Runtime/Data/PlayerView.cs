@@ -40,6 +40,10 @@ namespace WaterRoad.Data
         public const int Build = 4;
         public int build;
         public List<string> party = new List<string>();   // the other members of this player's group
+        public bool crawl;                     // in a dungeon crawl: the kill counter shows while under the hill
+        public int crawlKilled, crawlTotal;
+        public float crawlSeconds;             // how long the crawl has run (or took, once cleared)
+        public bool crawlCleared;
         public float receivedAt;               // client time it arrived (for the timers above)
 
         public static PlayerView Current { get; private set; } = new PlayerView();

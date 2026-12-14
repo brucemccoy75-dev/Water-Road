@@ -19,6 +19,10 @@ namespace WaterRoad.World
         /// but there is no safe ring, and you wake among the people who hold it.</summary>
         public bool held;
         public string heldBy;
+        /// <summary>The safe ring's radius (30 m on the bank; the Cellar Stone keeps only its own room safe).</summary>
+        public float safeRadius = SafeRadius;
+        /// <summary>Under the hill (the Cellar Stone): a ceiling overhead, and no part of the surface's lists.</summary>
+        public bool underground;
 
         static readonly List<Monolith> all = new List<Monolith>();
         public static IReadOnlyList<Monolith> All => all;
@@ -64,7 +68,8 @@ namespace WaterRoad.World
         public static bool InSafeZone(Vector3 pos)
         {
             foreach (var m in all)
-                if (!m.held && Flat(m.transform.position - pos).sqrMagnitude < SafeRadius * SafeRadius) return true;
+                if (!m.held && Flat(m.transform.position - pos).sqrMagnitude < m.safeRadius * m.safeRadius
+                    && (!m.underground || Mathf.Abs(m.transform.position.y - pos.y) < 6f)) return true;
             return false;
         }
 
@@ -75,7 +80,9 @@ namespace WaterRoad.World
         {
             Vector2 r = Random.insideUnitCircle.normalized * Random.Range(3f, 5f);
             Vector3 p = transform.position + new Vector3(r.x, 0, r.y);
-            if (Physics.Raycast(p + Vector3.up * 50f, Vector3.down, out RaycastHit hit, 100f, ~0, QueryTriggerInteraction.Ignore))
+            // Underground, look down from just under the ceiling, not from the sky.
+            float from = underground ? 2.5f : 50f;
+            if (Physics.Raycast(p + Vector3.up * from, Vector3.down, out RaycastHit hit, from + 50f, ~0, QueryTriggerInteraction.Ignore))
                 p = hit.point;
             return p + Vector3.up * 0.1f;
         }

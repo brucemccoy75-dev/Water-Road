@@ -63,6 +63,7 @@ namespace WaterRoad.Server
 
         void DungeonTick()
         {
+            CrawlTick();
             LibrarianTick();
             BasementTick();
         }
@@ -82,6 +83,7 @@ namespace WaterRoad.Server
         bool UseStairs(Session s, IInteractable target)
         {
             if (!(target is DungeonStairs st)) return false;
+            if (st.id == "hill" && HillDoor(s, st)) return true;
             WorldMarker to = WorldMarker.Find(st.to);
             if (to == null) { Tell(s, "The stairs go down into rubble. (This way is not built yet.)"); return true; }
             Teleport(s, to.transform.position + Vector3.up * 0.2f, to.transform.eulerAngles.y);
@@ -585,6 +587,7 @@ namespace WaterRoad.Server
                 Tell(m, "You have caught Ezra. Talk to her (E).", ChatKind.Story);
             }
             OnNpcKilled(e, null);
+            CrawlEzraCaught();
             Log("ezra is caught");
         }
 

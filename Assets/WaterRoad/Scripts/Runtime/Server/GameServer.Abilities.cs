@@ -474,6 +474,7 @@ namespace WaterRoad.Server
             if (option.StartsWith("~")) option = option.Substring(1);   // an older client sends the asked mark back
             NoteAsked(s, talker, option);
             if (StoneChoice(s, talker ?? "", option)) return;
+            if (CrawlChoice(s, talker ?? "", option)) return;
             if (NpcChoice(s, talker, option)) return;
             Talker t = Talker.Find(talker);
             if (t == null || !NearTalker(s, t)) return;
