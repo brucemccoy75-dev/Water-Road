@@ -82,7 +82,7 @@ $tests = @{
       "waitintro; say /level 10; say /god; say /tp 331 471; wait 11; fight feral_boar 25; wait 1; floats; quit")
   )
   'animals' = @(
-    ,@('bo', 'bo:river919', 'Bo:modern:building',
+    ,@('bob', 'bob:river919', 'Bob:modern:building',
       "waitintro; say /level 10; say /god; say /tp 640 520; wait 4; say /despawn 60; wait 1; say /spawn deer 3; say /spawn deer 3; say /spawn rabbit 2; say /spawn feral_boar 3; say /spawn brown_bear 6; wait 2; cam 30 4 9; wait 1; shot $logs\animals-herd.png; cam 120 3 6; wait 0.5; shot $logs\animals-herd2.png; say /npcs; say /spawn grey_wolf 4; say /spawn grey_wolf 4; wait 3; cam 60 5 12; shot $logs\animals-hunt.png; wait 4; shot $logs\animals-hunt2.png; wait 30; say /npcs; cam 60 6 14; shot $logs\animals-after.png; say /despawn 60; wait 1; say /level 3; say /spawn grey_wolf 3; say /spawn grey_wolf 3; wait 1; target grey_wolf; attack; wait 5; cam 90 4 8; shot $logs\animals-howl.png; wait 8; say /status; cam off; say /level 10; say /despawn 60; quit")
   )
   'opening' = @(
