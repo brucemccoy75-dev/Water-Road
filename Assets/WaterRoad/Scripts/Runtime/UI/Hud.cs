@@ -220,9 +220,10 @@ namespace WaterRoad
             Fill(new Rect(r.x + 1, r.y + 1, (r.width - 2) * Mathf.Clamp01(frac), r.height - 2), c);
             var style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 13, fontStyle = FontStyle.Bold };
             style.normal.textColor = new Color(0.08f, 0.08f, 0.1f, 0.9f);
-            GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), label, style);
+            // Through UI.Label (scaled), like the fills above: a raw GUI.Label put the text away from its bar at any HUD size but 100%.
+            UI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), label, style);
             style.normal.textColor = FogWhite;
-            GUI.Label(r, label, style);
+            UI.Label(r, label, style);
         }
 
         void DrawVitals(PlayerCharacter me)

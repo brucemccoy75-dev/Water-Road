@@ -130,7 +130,7 @@ namespace WaterRoad
                 string g = gear[i] != 0 ? $"  <size=13><color=#A9E07A>{(gear[i] > 0 ? "+" : "")}{gear[i]} gear</color></size>" : "";
                 string now = eff[i] != baseStats[i] + gear[i] ? $"  <size=13><color=#FF8370>now {eff[i]}</color></size>" : "";
                 UI.Label(new Rect(rr.x + 70, rr.y + 2, 170, 24), $"<b>{baseStats[i]}</b>{g}{now}", new GUIStyle(name) { fontStyle = FontStyle.Normal });
-                UI.Label(new Rect(rr.x + 8, rr.y + 24, rr.width - 50, 18), Classes.StatFeeds[i], feed);
+                UI.Label(new Rect(rr.x + 8, rr.y + 23, rr.width - 50, 21), Classes.StatFeeds[i], feed);
                 if (unspent > 0 && UI.Button(new Rect(rr.xMax - 38, rr.y + (rr.height - 28) / 2f, 30, 28), "+")) PlayerActions.Local?.CmdSpendStat(i);
             }
             float fy = y + 6 * row + 4;
