@@ -6,6 +6,7 @@ using FishNet.Managing;
 using FishNet.Object;
 using FishNet.Transporting;
 using UnityEngine;
+using WaterRoad.Combat;
 using WaterRoad.Data;
 using WaterRoad.Net;
 
@@ -61,6 +62,7 @@ namespace WaterRoad.Server
             Instance = this;
             data = GameData.Get();
             devMode = System.Array.Exists(System.Environment.GetCommandLineArgs(), a => a == "-dev") || Application.isEditor;
+            CombatRules.LogHits = devMode;
             networkManager.ServerManager.OnServerConnectionState += OnServerState;
             networkManager.ServerManager.OnRemoteConnectionState += OnRemoteState;
         }

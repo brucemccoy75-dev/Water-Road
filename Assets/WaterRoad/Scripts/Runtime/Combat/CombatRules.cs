@@ -82,19 +82,22 @@ namespace WaterRoad.Combat
             bool backstab = Backstab(a, d) > 0f;
             if (backstab) scale *= 1f + Backstab(a, d);
             float dmg = roll * scale;
-            bool crit = Random.value < CritChance(a);
+            bool crit = !backstab && Random.value < CritChance(a);   // a backstab is its own big hit: it never crits too
             if (crit) dmg *= 2f;
             if (a.Gear.Type == DamageType.Physical) dmg *= 1f - Mitigation(EffectiveArmour(d), a.Level);
             else dmg = ResistedDamage(a, d, dmg, a.Gear.Type, false);
             int taken = d.ReceiveDamage(a, Mathf.Max(1, Mathf.RoundToInt(dmg)), a.Gear.Type);
             if (backstab && taken > 0 && d.IsPlayer) CombatEvents.Tell?.Invoke(d, $"{a.Npc.TheName} gets behind you and stabs you in the back!");
-            if (taken > 0 && d.IsPlayer && a.Npc != null)   // for the play tests: who hurt whom, and how hard
+            if (LogHits && taken > 0 && d.IsPlayer && a.Npc != null)   // for the play tests (dev servers only): who hurt whom, and how hard
                 Debug.Log($"[WaterRoad] hit {a.DisplayName} -> {d.DisplayName} {taken}{(crit ? " crit" : "")}{(backstab ? " BACKSTAB" : "")}, {d.Vitals.Health.Value}/{d.Vitals.MaxHealth.Value} left");
             Report(a, d, crit ? "crit" : "hit", taken);
         }
 
+        /// <summary>Dev servers log every NPC hit on a player (the play tests read them). Set by GameServer.</summary>
+        public static bool LogHits;
+
         /// <summary>How much a backstabber adds from where it stands: its bonus when it is behind the
-        /// defender (more than 100 degrees off the way they face), else 0.</summary>
+        /// defender (in its back third, IsBehind), else 0.</summary>
         public static float Backstab(Combatant a, Combatant d)
         {
             if (a.Npc == null || a.Npc.Def == null || a.Npc.Def.backstab <= 0f || a.Gear.Ranged) return 0f;
