@@ -75,6 +75,10 @@ $tests = @{
     ,@('lin', 'lin:river717', 'Lin:modern:electronics',
       "waitintro; say /level 10; say /god; say /dng 0; wait 4; say /despawn 40; wait 1; say /spawnhidden bone_archer 8; wait 2; untarget; wait 1; plates; shot $logs\plates-hidden.png; target bone_archer; wait 1; say /sees; plates; shot $logs\plates-hidden-targeted.png; use spark; wait 1.5; chat 4; say /god; wait 10; client; chat 8; say /god; untarget; say /dng 1; wait 4; say /despawn 40; wait 1; say /spawnhidden bone_mage 8; wait 2; plates; shot $logs\plates-hidden2.png; target bone_mage; wait 1; say /sees; use spark; wait 1.5; chat 3; untarget; say /tp 330 470; wait 4; say /despawn 30; wait 1; say /spawn feral_boar 3; wait 2; target feral_boar; wait 1; say /sees; use spark; wait 2; chat 3; attack; wait 4; plates; cam 120 5 30; wait 1; shot $logs\plates-ring.png; cam off; quit")
   )
+  'ring' = @(
+    ,@('rin', 'rin:river919', 'Rin:modern:electronics',
+      "waitintro; say /level 10; say /god; say /tp 330 470; wait 4; say /despawn 30; wait 1; say /spawn feral_boar 3; wait 2; target feral_boar; wait 1; walk target 3.5; face target; cam 25 7 35; wait 1; shot $logs\ring-grass-1.png; wait 0.5; shot $logs\ring-grass-2.png; wait 0.5; shot $logs\ring-grass-3.png; face target; cam 20 5 22; wait 0.5; shot $logs\ring-grass-low.png; cam off; untarget; say /dng 0; wait 4; say /despawn 40; walk 618 -76 6; client; say /spawn bone_minion 3; wait 2; target bone_minion; wait 1; walk target 3.5; face target; cam 25 7 35; wait 1; shot $logs\ring-dungeon-1.png; wait 0.5; shot $logs\ring-dungeon-2.png; wait 0.5; shot $logs\ring-dungeon-3.png; face target; cam 20 5 22; wait 0.5; shot $logs\ring-dungeon-low.png; cam off; quit")
+  )
   'floats' = @(
     ,@('sol', 'sol:river818', 'Sol:modern:electronics',
       "waitintro; say /level 10; say /tp 330 470; wait 4; say /despawn 30; wait 1; floatsample; wait 0.8; shot $logs\floats-sample.png; wait 3; say /spawn feral_boar 10; wait 1.5; fight feral_boar 5; shot $logs\floats-fight.png; wait 1.2; shot $logs\floats-fight2.png; fight feral_boar 30; wait 1; floats; chat 6; quit")

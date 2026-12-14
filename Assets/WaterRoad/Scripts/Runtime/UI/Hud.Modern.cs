@@ -366,7 +366,7 @@ namespace WaterRoad
             PlayerCharacter me = PlayerCharacter.Local;
             bool show = me != null && !IntroPlaying;
             root.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
-            if (!show) { PointerOverHud = false; if (ring != null) ring.enabled = false; return; }
+            if (!show) { PointerOverHud = false; if (ring != null) ShowRing(false); return; }
 
             Typing = chatInput.style.display == DisplayStyle.Flex;
             Keyboard kb = Keyboard.current;
