@@ -39,7 +39,14 @@ namespace WaterRoad.World
         }
 
         /// <summary>How deep the water is over the ground at p (0 on dry land or off the map).</summary>
-        public static float Depth(Vector3 p) => Mathf.Max(0f, WorldLayout.WaterLevel - GroundY(p));
+        public static float Depth(Vector3 p)
+        {
+            // Off the map (the dungeon lies below it, off its edge) there is no river: GroundY is -inf
+            // there, and the difference would read as bottomless water (swimming, drowning and murky
+            // fog in the dungeon).
+            float g = GroundY(p);
+            return float.IsNegativeInfinity(g) ? 0f : Mathf.Max(0f, WorldLayout.WaterLevel - g);
+        }
 
         /// <summary>Is someone with their feet at p swimming (for bodies we only see: other players)?</summary>
         public static bool Swimming(Vector3 feet) =>
