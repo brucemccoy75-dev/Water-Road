@@ -57,6 +57,9 @@ namespace WaterRoad.EditorTools
             I("salvage", "Salvage", ItemKind.Material, EquipSlot.None, 0x5D6673, "Smooth, seamless pieces of something that was never made by hands. Found at the far edge of the Plains.", 20);
             I("boar_hide", "Boar hide", ItemKind.Material, EquipSlot.None, 0x7A5A40, "Bristly and thick.", 20);
             I("wolf_pelt", "Wolf pelt", ItemKind.Material, EquipSlot.None, 0x7A7E80, "Warm, grey, and still smells of the den.", 20);
+            I("rabbit_fur", "Rabbit fur", ItemKind.Material, EquipSlot.None, 0x9A8468, "Soft and thin. It would line a hood or a pair of gloves.", 20);
+            I("deer_hide", "Deer hide", ItemKind.Material, EquipSlot.None, 0x8A6A4A, "Light, supple hide. Good leather, if someone knew how.", 20);
+            I("bear_pelt", "Bear pelt", ItemKind.Material, EquipSlot.None, 0x5A4030, "Heavy enough to sleep under. It took a lot to get it off its owner.", 20);
             I("bone", "Bone", ItemKind.Material, EquipSlot.None, 0xDDE3DC, "Clean bone. Everything out here is clean, somehow.", 20);
             I("eel_organ", "Eel organ", ItemKind.Material, EquipSlot.None, 0x3E7C7A, "It still tingles when you hold it.", 20);
             I("charcoal", "Charcoal", ItemKind.Material, EquipSlot.None, 0x2B2D33, "Black and light, from an old fire in the Charcoal Clearing. Nobody remembers lighting it.", 20);
@@ -224,6 +227,10 @@ namespace WaterRoad.EditorTools
                         new LootEntry("rusty_sword", 0.04f, 1, 1, 4), new LootEntry("hide_wraps", 0.03f), new LootEntry("bone_ring", 0.02f, 1, 1, 3) },
                     "grey_wolf" => new[] { new LootEntry("wolf_pelt", 0.6f), new LootEntry("bone", 0.4f), new LootEntry("bone_talisman", 0.04f), new LootEntry("carved_bone", 0.04f),
                         new LootEntry("rusty_bar", 0.05f), new LootEntry("rusty_sword", 0.04f, 1, 1, 4), new LootEntry("fur_wrap", 0.03f, 1, 1, 4) },
+                    "rabbit" => new[] { new LootEntry("rabbit_fur", 0.7f), new LootEntry("bone", 0.2f) },
+                    "deer" => new[] { new LootEntry("deer_hide", 0.7f), new LootEntry("bone", 0.4f), new LootEntry("carved_bone", 0.02f), new LootEntry("hide_wraps", 0.03f) },
+                    "brown_bear" => new[] { new LootEntry("bear_pelt", 0.8f), new LootEntry("bone", 0.6f, 1, 2), new LootEntry("bone_talisman", 0.06f),
+                        new LootEntry("fur_wrap", 0.05f), new LootEntry("bone_ring", 0.04f) },
                     "river_eel" => new[] { new LootEntry("eel_organ", 0.7f), new LootEntry("copper_ore", 0.1f) },
                     "hollow_mother" => new[] { new LootEntry("eel_organ", 1f, 3, 5), new LootEntry("lantern_moss", 0.6f, 1, 2), new LootEntry("bone_talisman", 0.3f), new LootEntry("bone_glaive", 0.12f) },
                     "raider" => new[] { new LootEntry("salvage", 0.3f), new LootEntry("copper_ore", 0.25f), new LootEntry("raider_machete", 0.07f),

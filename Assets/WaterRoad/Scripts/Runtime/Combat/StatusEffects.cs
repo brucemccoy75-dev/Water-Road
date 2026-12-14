@@ -142,6 +142,7 @@ namespace WaterRoad.Combat
         public const string Slow = "slow";
         public const string Brace = "brace";
         public const string Warcry = "warcry";
+        public const string Howl = "howl";
         public const string Fortify = "fortify";
         public const string Lamp = "lamp";
         public const string Mend = "mend";
@@ -164,6 +165,7 @@ namespace WaterRoad.Combat
             Slow => "Slowed",
             Brace => "Brace",
             Warcry => "Warcry",
+            Howl => "Pack Howl",
             Fortify => "Fortify",
             Lamp => "Lamp of Clarity",
             Mend => "Mend",

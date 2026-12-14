@@ -47,6 +47,9 @@ MonoBehaviour:
   resistFire: 0
   resistPoison: 0
   resistNanite: 0
+  animal: 1
+  huntsAnimals: 0
+  howl: 0
   loot:
   - itemId: boar_hide
     chance: 0.7

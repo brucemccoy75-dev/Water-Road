@@ -809,10 +809,12 @@ namespace WaterRoad.EditorTools
                     AddWorldMarker(go.gameObject, "curio_stone_ring", "the Stone Ring", 14f);
                     RestFireAt(terrain, root, Edge(2.4f, 0.7f));
                     WildSpawner(spawners, terrain, "Ring Boars", "feral_boar", g.c.x + 18f, g.c.y - 20f, 2, 3, 3, 14f);
+                    WildSpawner(spawners, terrain, "Ring Deer", "deer", g.c.x + 26f, g.c.y - 12f, 2, 3, 2, 12f);
                     break;
                 }
                 case "glade_halo":
                     WildSpawner(spawners, terrain, "Halo Boars", "feral_boar", g.c.x + 20f, g.c.y + 14f, 2, 2, 2, 10f);
+                    WildSpawner(spawners, terrain, "Halo Rabbits", "rabbit", g.c.x + 12f, g.c.y + 20f, 1, 2, 3, 10f);
                     break;
                 case "glade_perfect":
                 {
@@ -834,6 +836,8 @@ namespace WaterRoad.EditorTools
                     AddWorldMarker(go.gameObject, "curio_perfect", "the Too-Perfect Glade", 18f);
                     RestFireAt(terrain, root, Edge(-2.3f, 0.65f));
                     WildSpawner(spawners, terrain, "Perfect Wolves", "grey_wolf", g.c.x - 10f, g.c.y + 16f, 3, 4, 3, 14f, true, "perfect_wolves");
+                    // Deer graze the glade's far side, too calm about the wolves for their own good.
+                    WildSpawner(spawners, terrain, "Perfect Deer", "deer", g.c.x + 14f, g.c.y - 12f, 3, 4, 3, 12f);
                     break;
                 }
                 case "glade_charcoal":
