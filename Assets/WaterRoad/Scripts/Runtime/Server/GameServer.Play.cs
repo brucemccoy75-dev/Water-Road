@@ -23,6 +23,7 @@ namespace WaterRoad.Server
         {
             s.Vitals.OnDied += (v, killer) => OnPlayerDied(s, killer);
             RestoreEffects(s);
+            TidyKit(s);
             s.Pc.Recompute(true);
             OnSpawnedSystems(s);
             Log($"{s.Name} enters {WorldLayout.BiomeName(WorldLayout.BiomeAt(s.Player.transform.position))}" +

@@ -14,23 +14,25 @@ namespace WaterRoad.EditorTools
         static EnemyDef[] RebornEnemies(string dir)
         {
             // People who woke like anyone, banded together early and found they could do things nobody should.
+            // Social 3 and lower aggression (Bruce 12-14, no crowd control yet): a Reborn fights alone or with
+            // its pair and doesn't shout the street awake; kin within 6 m still join.
             var acolyte = E(dir, "reborn_acolyte", "Reborn acolyte", "reborn", EnemyShape.Robed, 0x6E3C94, 1f);
             acolyte.healthScale = 0.95f; acolyte.damageMin = 2; acolyte.damageMax = 6; acolyte.attackDelay = 2.5f; acolyte.armour = 8;
             acolyte.walkSpeed = 2.0f; acolyte.runSpeed = 5.4f; acolyte.behaviour = Tactic.Melee; acolyte.disposition = Disposition.Hostile;
-            acolyte.aggression = 5; acolyte.courage = 7; acolyte.social = 7; acolyte.cunning = 6;
+            acolyte.aggression = 4; acolyte.courage = 7; acolyte.social = 3; acolyte.cunning = 6;
             acolyte.considerText = "A purple robe, a hood, and under it a face like anyone's, except for the eyes. They glow a dull red, and they do not blink as often as they should.";
 
             var adept = E(dir, "reborn_adept", "Reborn adept", "reborn", EnemyShape.Robed, 0x5C3082, 1f);
             adept.healthScale = 0.85f; adept.damageMin = 3; adept.damageMax = 6; adept.attackDelay = 2.8f; adept.armour = 6;
             adept.walkSpeed = 2.0f; adept.runSpeed = 5.2f; adept.behaviour = Tactic.Ranged; adept.rangedRange = 16f;
             adept.disposition = Disposition.Hostile; adept.damageType = DamageType.Fire;
-            adept.aggression = 6; adept.courage = 6; adept.social = 7; adept.cunning = 8;
+            adept.aggression = 4; adept.courage = 6; adept.social = 3; adept.cunning = 8;
             adept.considerText = "Holds one hand out a little from the body, palm down, as if over a stove. The air above the palm wavers.";
 
             var warden = E(dir, "reborn_warden", "Reborn warden", "reborn", EnemyShape.Robed, 0x7E4A98, 1.08f);
             warden.healthScale = 1.1f; warden.damageMin = 3; warden.damageMax = 7; warden.attackDelay = 2.6f; warden.armour = 16;
             warden.walkSpeed = 2.1f; warden.runSpeed = 5.5f; warden.behaviour = Tactic.Melee; warden.disposition = Disposition.Hostile;
-            warden.aggression = 7; warden.courage = 8; warden.social = 8; warden.cunning = 6; warden.canParry = true;
+            warden.aggression = 5; warden.courage = 8; warden.social = 3; warden.cunning = 6; warden.canParry = true;
             warden.considerText = "Iron plates under the robe, and a heavy cleaver it holds like a tool it uses every day. It has died before. It did not mind.";
 
             // The named one at the stairs: a warden who never leaves the top step. A hard fight for one level 7.

@@ -476,6 +476,13 @@ namespace WaterRoad
             go.transform.localPosition = Vector3.zero;
             go.transform.localRotation = Quaternion.identity;
             foreach (Collider col in go.GetComponentsInChildren<Collider>()) Destroy(col);
+            // Only a weapon this one can drop stays in its hand (Bruce 12-14): a town skeleton too young for
+            // the old sword, or KayKit's stand-in axe and crossbow, put theirs away.
+            foreach (Transform t in go.GetComponentsInChildren<Transform>(true))
+            {
+                string item = Npc.HeldItem(t.name);
+                if (item != null && !Npc.Drops(npc != null ? npc.Def : null, npc != null ? npc.Level.Value : 1, item)) t.gameObject.SetActive(false);
+            }
             anim = go.GetComponentInChildren<Animation>();
             if (anim != null)
             {

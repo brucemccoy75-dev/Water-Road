@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -332,36 +333,56 @@ namespace WaterRoad.EditorTools
                 return s;
             }
 
+            // Spread out (Bruce 12-14, the dungeon rule): with no crowd control yet, never more than about two
+            // on a player at once. So every spot holds one Reborn (or a linked pair), spots stand 16 m or more
+            // apart, and they mostly stand their ground (small radius) instead of drifting into each other.
             // Outside the walls (levels 3 and 4): the road from the Ford, the gate, the woods round the town.
-            R("Reborn Ford Watch", "reborn_acolyte", 602f, 342f, 3, 3, 2, 8f, "reborn_ford");
-            R("Reborn Road", "reborn_acolyte", 700f, 302f, 3, 4, 3, 12f, null, 0.35f);
-            R("Reborn Gate Guard", "reborn_acolyte", GateX, RbZ1 + 9f, 4, 4, 2, 5f, "reborn_gate", 0.5f);
-            R("Reborn Gate Warden", "reborn_warden", GateX + 4f, RbZ1 + 7f, 5, 5, 1, 3f, "reborn_gate", 0.6f);
-            R("Reborn West Adepts", "reborn_adept", 688f, 214f, 4, 5, 2, 10f);
-            R("Reborn East Woods", "reborn_acolyte", 858f, 300f, 4, 4, 2, 12f, null, 0.4f);
-            R("Reborn Back Gate", "reborn_acolyte", RbX1 + 9f, BackGateZ + 2f, 4, 5, 2, 5f, "reborn_back", 0.5f);
+            R("Reborn Ford Watch", "reborn_acolyte", 596f, 342f, 3, 3, 1, 2f);
+            R("Reborn Ford Watch 2", "reborn_acolyte", 614f, 352f, 3, 3, 1, 2f);
+            R("Reborn Road", "reborn_acolyte", 690f, 306f, 3, 4, 1, 3f, null, 0.35f);
+            R("Reborn Road 2", "reborn_acolyte", 712f, 294f, 3, 4, 1, 3f);
+            R("Reborn Gate Guard", "reborn_acolyte", GateX - 8f, RbZ1 + 8f, 4, 4, 1, 1.5f, "reborn_gate");
+            R("Reborn Gate Warden", "reborn_warden", GateX + 8f, RbZ1 + 8f, 5, 5, 1, 1.5f, "reborn_gate");
+            R("Reborn West Adepts", "reborn_adept", 686f, 228f, 4, 5, 1, 3f);
+            R("Reborn West Adepts 2", "reborn_adept", 690f, 200f, 4, 5, 1, 3f);
+            R("Reborn East Woods", "reborn_acolyte", 852f, 308f, 4, 4, 1, 3f, null, 0.4f);
+            R("Reborn East Woods 2", "reborn_acolyte", 872f, 290f, 4, 4, 1, 3f);
+            R("Reborn Back Gate", "reborn_acolyte", RbX1 + 9f, BackGateZ + 2f, 4, 5, 1, 1.5f, null, 0.5f);
 
             // Inside (levels 5 and 6): the square, the houses, the hall.
-            R("Reborn Square", "reborn_warden", QuietStone.x, QuietStone.y - 2f, 5, 6, 3, 9f, "reborn_square", 0.5f);
-            R("Reborn Square Adepts", "reborn_adept", QuietStone.x + 3f, QuietStone.y + 5f, 5, 5, 2, 7f, "reborn_square");
-            R("Reborn West Houses", "reborn_acolyte", 729f, 238f, 5, 5, 3, 10f, null, 0.5f);
-            R("Reborn East Houses", "reborn_acolyte", 813f, 240f, 5, 5, 3, 10f, null, 0.5f);
-            R("Reborn East Adept", "reborn_adept", 814f, 222f, 5, 5, 1, 4f);
-            R("Reborn Hall", "reborn_warden", 752f, 187f, 6, 6, 2, 5f, "reborn_hall", 0.6f);
+            R("Reborn Square", "reborn_warden", QuietStone.x - 8f, QuietStone.y - 8f, 5, 6, 1, 1.5f, null, 0.3f);
+            R("Reborn Square Adepts", "reborn_adept", QuietStone.x + 8f, QuietStone.y + 8f, 5, 5, 1, 1.5f);
+            R("Reborn West Houses", "reborn_acolyte", 728f, 250f, 5, 5, 1, 2f, null, 0.5f);
+            R("Reborn West Houses 2", "reborn_acolyte", 730f, 222f, 5, 5, 1, 2f);
+            R("Reborn East Houses", "reborn_acolyte", 812f, 252f, 5, 5, 1, 2f, null, 0.5f);
+            R("Reborn East Adept", "reborn_adept", 812f, 214f, 5, 5, 1, 2f);
+            R("Reborn Hall", "reborn_warden", 744f, 187f, 6, 6, 1, 1.5f, "reborn_hall", 0.3f);
+            R("Reborn Hall 2", "reborn_warden", 760f, 187f, 6, 6, 1, 1.5f, "reborn_hall");
 
-            // The stairs (level 7): the Keeper never leaves the top step; two wardens with him.
+            // The stairs (level 7): the Keeper never leaves the top step; one warden with him.
             R("Stair Keeper", "reborn_keeper", StairTop.x, StairTop.y + 3f, 7, 7, 1, 1f, "reborn_stair", 0f, WaterRoad.Server.GameServer.StairKeeper, 600f);
-            R("Stair Wardens", "reborn_warden", StairTop.x, StairTop.y + 7f, 6, 6, 2, 4f, "reborn_stair", 0.6f);
+            R("Stair Wardens", "reborn_warden", StairTop.x, StairTop.y + 7f, 6, 6, 1, 1.5f, "reborn_stair");
 
             // Skeletons wandering the bank on their own (levels 3 to 5), thicker toward the town.
             R("Skeletons Ford", "skeleton", 622f, 382f, 3, 3, 2, 18f);
             R("Skeletons Hollow", "skeleton", 668f, 318f, 3, 4, 2, 16f);
-            R("Skeletons Bank", "skeleton", 760f, 392f, 3, 4, 3, 22f);
+            R("Skeletons Bank", "skeleton", 760f, 392f, 3, 4, 2, 22f);
             R("Skeletons Road", "skeleton", 735f, 290f, 4, 4, 2, 14f);
-            R("Skeletons East", "skeleton", 860f, 360f, 4, 5, 3, 20f);
+            R("Skeletons East", "skeleton", 860f, 360f, 4, 5, 2, 20f);
             R("Skeletons Mountain West", "skeleton", 680f, 160f, 4, 5, 2, 14f);
-            R("Skeletons Mountain East", "skeleton", 852f, 168f, 5, 5, 3, 14f);
-            R("Skeletons Inside", "skeleton", 770f, 178f, 5, 5, 2, 8f);
+            R("Skeletons Mountain East", "skeleton", 856f, 160f, 5, 5, 2, 10f);
+            R("Skeletons Inside", "skeleton", 733f, 168f, 5, 5, 1, 4f);
+            R("Skeletons Inside 2", "skeleton", 820f, 178f, 5, 5, 1, 4f);
+
+            // Say so if two Reborn spots ended up close enough to pull together.
+            var spots = root.GetComponentsInChildren<NpcSpawner>().Where(sp => sp.enemyId.StartsWith("reborn_")).ToList();
+            for (int i = 0; i < spots.Count; i++)
+                for (int j = i + 1; j < spots.Count; j++)
+                {
+                    Vector3 a = spots[i].transform.position, b = spots[j].transform.position; a.y = b.y = 0;
+                    if (Vector3.Distance(a, b) < 15.5f && (string.IsNullOrEmpty(spots[i].campId) || spots[i].campId != spots[j].campId))
+                        Debug.LogWarning($"[WaterRoad] reborn spots too close: {spots[i].name} / {spots[j].name} ({Vector3.Distance(a, b):F0} m)");
+                }
         }
     }
 }

@@ -224,6 +224,7 @@ namespace WaterRoad.Server
                     break;
                 }
                 case "give": GiveItem(s, slot); break;
+                case "note": NoteAction(s, slot); break;   // the welcome note, from the Discovery Log
             }
         }
 
@@ -455,6 +456,9 @@ namespace WaterRoad.Server
             if (AddItem(s, node.item, n, true, "gather") == n) yield break;
             depleted[key] = Time.time + GatherNode.RespawnSeconds;
             Log($"{s.Name} gathers {n} {node.item} at {node.id}");
+            bool firstKind = !s.Character.Flags.ContainsKey("gathered:" + node.item);
+            s.Character.Flags["gathered:" + node.item] = "1";
+            AddXp(s, Rules.GatherXp(s.Character.Level, firstKind), firstKind ? "first gather" : "gather");
             SendState(s);
         }
 

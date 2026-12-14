@@ -37,6 +37,9 @@ namespace WaterRoad.Data
         public const int MaxLevel = 10;
         /// <summary>XP from this level to the next: 100 x level squared (design doc).</summary>
         public static int XpToNext(int level) => 100 * level * level;
+        /// <summary>Gathering teaches a little (Bruce 12-14): 2 x level per node, a fifth of an even kill's XP
+        /// (10 x level); the first time you gather a kind of thing, triple.</summary>
+        public static int GatherXp(int level, bool first) => 2 * Mathf.Max(1, level) * (first ? 3 : 1);
 
         /// <summary>Rebirth Sickness lasts level + 10 seconds: 11 s at level 1, 60 s at 50.</summary>
         public static float RebirthSeconds(int level) => Mathf.Max(1, level) + 10f;
