@@ -12,7 +12,7 @@ namespace WaterRoad.Server
     /// Greg, the last fight of the MVP (reworked 12-14): a group fight in his tent at the back of his town,
     /// on the rock east of Watch Hill that only his bridge reaches. He fights with his two Commanders, one
     /// camp: touch one and all three come. Ordinary fight mechanics, with two things to watch:
-    ///   The Commanders' backstab is brutal (more than three times the damage from behind, EnemyDef.backstab),
+    ///   The Commanders' backstab is brutal (2.6 times the damage from behind, EnemyDef.backstab),
     ///     and they never stop working round behind whoever they are on. Keep them in front of you, snare
     ///     them, or put them down first.
     ///   Every 20 s Greg Readies the Creed (4 s). If nobody breaks it (an Inventor's snare or stun), the camp

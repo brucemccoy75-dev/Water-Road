@@ -99,13 +99,13 @@ namespace WaterRoad.Combat
             return IsBehind(a.transform.position, d.transform) ? a.Npc.Def.backstab : 0f;
         }
 
-        /// <summary>Is a point behind someone (more than 100 degrees off the way they face)?</summary>
+        /// <summary>Is a point behind someone (more than 120 degrees off the way they face: the back third)?</summary>
         public static bool IsBehind(Vector3 p, Transform who)
         {
             Vector3 to = p - who.position; to.y = 0f;
             Vector3 fwd = who.forward; fwd.y = 0f;
             if (to.sqrMagnitude < 0.01f || fwd.sqrMagnitude < 0.01f) return false;
-            return Vector3.Dot(to.normalized, fwd.normalized) < -0.17f;
+            return Vector3.Dot(to.normalized, fwd.normalized) < -0.5f;
         }
 
         static void Report(Combatant a, Combatant d, string outcome, int dmg)

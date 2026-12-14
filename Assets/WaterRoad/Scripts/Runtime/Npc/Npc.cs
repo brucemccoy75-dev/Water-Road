@@ -554,10 +554,11 @@ namespace WaterRoad
             }
             if (Def.backstab > 0f && target.IsPlayer)
             {
-                // Backstabbers (Greg's bandits) work round behind you. An ordinary bandit only tries while you
-                // are busy with someone else; a Commander never stops trying.
+                // Backstabbers (Greg's bandits) work round behind you, but only while you are busy with someone
+                // else: face the one you fight and it stays in front (m8 tuning 12-14: Commanders that never
+                // stopped circling killed a level-10 tank in about 6 s).
                 bool watched = target.TargetCombatant == Combatant;
-                if (!watched || Def.backstab >= 1.5f)
+                if (!watched)
                 {
                     Vector3 fwd = target.transform.forward; fwd.y = 0;
                     if (fwd.sqrMagnitude > 0.01f) goal = tp - fwd.normalized * 1.7f;

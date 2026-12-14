@@ -63,10 +63,10 @@ namespace WaterRoad.EditorTools
         static EnemyDef[] BanditEnemies(string dir)
         {
             var cmd = E(dir, "bandit_commander", "bandit commander", "raiders", EnemyShape.Humanoid, 0x5A2A24, 1.1f);
-            cmd.healthScale = 3.2f; cmd.damageMin = 6; cmd.damageMax = 11; cmd.attackDelay = 2.2f; cmd.armour = 26;
+            cmd.healthScale = 3.2f; cmd.damageMin = 5; cmd.damageMax = 9; cmd.attackDelay = 2.2f; cmd.armour = 26;
             cmd.walkSpeed = 2.2f; cmd.runSpeed = 6.0f; cmd.behaviour = Tactic.Melee; cmd.disposition = Disposition.Hostile;
             cmd.aggression = 5; cmd.courage = 10; cmd.social = 0; cmd.cunning = 9; cmd.canParry = true; cmd.xpScale = 2.5f;
-            cmd.backstab = 2.2f;   // more than three times the damage from behind: keep them in front of you, or put them down first
+            cmd.backstab = 1.6f;   // 2.6x from behind (bandits 1.8x): keep them in front of you, or put them down first
             cmd.considerText = "One of Greg's two Commanders. Quiet, patient, and always drifting toward your back. Do not let it get there.";
             return new[] { cmd };
         }

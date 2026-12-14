@@ -429,8 +429,9 @@ Code: `Editor/WorldBuilder.Bandits.cs` (the rock, the bridge, the town, the tent
   and walk home only if the navmesh has a whole path (`NpcSpawner.WalkableBetween`), else they come back at their post.
 - **Greg's tent** at the back: Greg (12) and **Commander Hask** and **Commander Dell** (11, `bandit_commander`), one
   camp. Ordinary fight mechanics plus the Creed (Readying every 20 s, an Inventor snare or stun breaks it; under 40%
-  he comes on faster). The Commanders' backstab is +220% and they never stop circling behind their target: keep them
-  in front, snare them, or kill them first. Greg's drops: as before, plus the rare **G-Spear** (shock spear, 15%, its
+  he comes on faster). The Commanders' backstab is +160% (bandits +80%), landing from your back third; any
+  backstabber you are not facing circles behind you: keep them in front, snare them, or kill them first.
+  (First pass had +220% and Commanders that circled even when watched: three level-10 bots died in ~6 s.) Greg's drops: as before, plus the rare **G-Spear** (shock spear, 15%, its
   own roll). Then put your hand on the broken stone for the ending, as before.
 - **Greg's stores** (bandit loot, `ItemKind.Ration`, stack 5, ten minutes): tinned meat (+8% damage), hard biscuit
   (+10% armour), black coffee (+8% move speed), small beer (+20% health and energy regen).
