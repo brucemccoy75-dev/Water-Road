@@ -77,7 +77,7 @@ namespace WaterRoad.Server
         {
             if (s.Character.BoundMonolith == m.id)
             {
-                if (Flag(s, "kit") == null || !HasClass(s)) { GiveWelcomeKit(s, m); return; }
+                if (!HasClass(s) || (Flag(s, "kit") == null && !m.underground)) { GiveWelcomeKit(s, m); return; }
                 if (!TryCollectRation(s, m)) Tell(s, $"You are already bound to {m.displayName}. It hums under your hand.");
                 return;
             }
@@ -128,7 +128,8 @@ namespace WaterRoad.Server
         void OnPlayerDied(Session s, GameObject killer)
         {
             if (s.Player == null) return;
-            string zone = WorldLayout.BiomeAt(s.Player.transform.position);
+            // Under the hill is its own place for deaths and flashes, not the forest above it.
+            string zone = DungeonLayout.Inside(s.Player.transform.position) ? "underground" : WorldLayout.BiomeAt(s.Player.transform.position);
             string cause = killer != null ? DisplayName(killer) : lastDeathCause.TryGetValue(s, out string c) ? c : "the world";
             lastDeathCause.Remove(s);
 

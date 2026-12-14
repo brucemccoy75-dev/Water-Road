@@ -102,6 +102,9 @@ namespace WaterRoad.Server
             // A new character has no class yet: the stone asks first, and the kit follows the choice.
             if (!HasClass(s)) { OfferClass(s, m); return; }
             if (Flag(s, "kit") != null) return;
+            // The kit waits in the cylinders of the stones on the bank, not under the hill: binding the
+            // Cellar Stone first leaves it for the next stone you touch up top.
+            if (m.underground) return;
             // The compass, the book and the note are not bag items (Bruce 12-14): the compass turns the
             // map and heading on, the book IS the Discovery Log, and the note lives in the log until read.
             SetFlag(s, "compass", "1");
