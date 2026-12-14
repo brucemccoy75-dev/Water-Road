@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Globalization;
+using System.Linq;
 using UnityEngine;
 using WaterRoad.World;
 
@@ -83,7 +84,18 @@ namespace WaterRoad
                         }
                         else motor.BotGoal = new Vector3(F(p, 1, 0), 0, F(p, 2, 0));
                         float until = Time.time + (p.Length > 1 && p[1] == "target" ? 10f : F(p, 3, 60f));
-                        while (motor.BotGoal.HasValue && Time.time < until) yield return null;
+                        // Log drowning as it starts and stops, and how long it took to kill (swim test).
+                        bool wasDrowning = false; float drownT0 = 0f;
+                        while (motor.BotGoal.HasValue && Time.time < until)
+                        {
+                            if (PlayerMotor.Drowning != wasDrowning)
+                            {
+                                wasDrowning = PlayerMotor.Drowning;
+                                if (wasDrowning) drownT0 = Time.time;
+                                Log(wasDrowning ? $"DROWNING starts, hp {me.Vitals.Health.Value}" : $"drowning stops after {Time.time - drownT0:F1} s, hp {me.Vitals.Health.Value}{(me.Vitals.Dead.Value ? " dead" : "")}");
+                            }
+                            yield return null;
+                        }
                         Log($"walked to ({me.transform.position.x:F1},{me.transform.position.z:F1})");
                         motor.BotGoal = null;
                         break;
@@ -118,6 +130,26 @@ namespace WaterRoad
                         Log($"jump height {peak - y0:F2} m");
                         break;
                     }
+                    case "stamina":   // log stamina, swimming, drowning, water depth and the camera's state
+                    {
+                        Vector3 sp = me.transform.position;
+                        var sm = me.GetComponent<PlayerMotor>();
+                        Log($"stamina {PlayerMotor.Stamina:F0}/{PlayerMotor.MaxStamina:F0}{(PlayerMotor.Winded ? " winded" : "")}{(PlayerMotor.Swimming ? " swimming" : "")}{(PlayerMotor.Drowning ? " DROWNING" : "")}" +
+                            $" depth {WaterRoad.World.Water.Depth(sp):F1} at ({sp.x:F1},{sp.y:F1},{sp.z:F1}) hp {me.Vitals.Health.Value}/{me.Vitals.MaxHealth.Value}{(me.Vitals.Dead.Value ? " dead" : "")}" +
+                            $" camera {sm.CameraDistanceNow:F1} m, fading {WaterRoad.World.CameraFade.Faded} of {WaterRoad.World.CameraFade.Eligible}{(PlayerMotor.CameraUnderwater ? ", underwater" : "")}");
+                        break;
+                    }
+                    case "tire":   // tire on: running on land costs this bot stamina too (off by default for old tests)
+                        PlayerMotor.BotTires = p.Length > 1 && p[1] == "on";
+                        break;
+                    case "dive":   // dive 2: hold Ctrl that many seconds
+                    {
+                        PlayerMotor.BotDive = true;
+                        yield return new WaitForSeconds(F(p, 1, 1f));
+                        PlayerMotor.BotDive = false;
+                        Log($"dived to y {me.transform.position.y:F2}");
+                        break;
+                    }
                     case "fps":   // fps 5: average frame time over that many seconds
                     {
                         float secs = F(p, 1, 5f), t0 = Time.realtimeSinceStartup, worst = 0f;
@@ -141,6 +173,27 @@ namespace WaterRoad
                         break;
                     case "client":
                         Log($"hp {me.Vitals.Health.Value}/{me.Vitals.MaxHealth.Value} dead {me.Vitals.Dead.Value} pos ({me.transform.position.x:F1},{me.transform.position.y:F1},{me.transform.position.z:F1}) bound {me.BoundMonolith.Value}");
+                        break;
+                    case "body":     // body [player name]: log the look and every worn body part (yours, or theirs)
+                    case "bodyhas":  // bodyhas <slot> [text] [player]: check a part is worn and shown (its key containing text)
+                    case "bodylacks":// bodylacks <slot> [player]: check a part is off, or hidden
+                    {
+                        string who = cmd == "body" ? (p.Length > 1 ? p[1] : null) : cmd == "bodyhas" ? (p.Length > 3 ? p[3] : null) : (p.Length > 2 ? p[2] : null);
+                        PlayerCharacter pc = who == null ? me : UnityEngine.Object.FindObjectsByType<PlayerCharacter>(FindObjectsSortMode.None).FirstOrDefault(x => x.CharacterName.Value == who);
+                        yield return new WaitForSeconds(0.3f);   // a gear change just sent takes a moment to come back
+                        if (pc == null || pc.Person == null) { Log($"{cmd}: no body for {who ?? "me"}"); break; }
+                        string desc = HumanBodies.Describe(pc.Person.Human);
+                        if (cmd == "body") { Log($"body {pc.CharacterName.Value} look {pc.Look.Value} gear [{pc.Appearance.Value}]: {desc}"); break; }
+                        string slot = p.Length > 1 ? p[1] : "?";
+                        string part = desc.Split(' ').FirstOrDefault(x => x.StartsWith(slot + "="));
+                        bool worn = part != null && !part.EndsWith("(hidden)");
+                        bool ok = cmd == "bodyhas" ? worn && (p.Length < 3 || part.Contains(p[2])) : !worn;
+                        Log($"body check {(ok ? "ok" : "FAILED")}: {cmd} {string.Join(" ", p, 1, p.Length - 1)} -> {part ?? "(none)"}");
+                        break;
+                    }
+                    case "unequip":  // unequip <equipment slot>: take it off into the bag
+                        if (p.Length > 1) act.CmdItem("unequip", "eq:" + p[1], null);
+                        yield return new WaitForSeconds(0.6f);
                         break;
                     case "quit":
                         Application.Quit();

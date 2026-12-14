@@ -82,6 +82,16 @@ namespace WaterRoad.Tests
         }
 
         [Test]
+        public void GatheringGivesAFifthOfAnEvenKill()
+        {
+            for (int L = 1; L <= 10; L++)
+            {
+                Assert.AreEqual(Balance.KillXpBase(L) / 5f, Rules.GatherXp(L, false), 0.001f);
+                Assert.Less(Rules.GatherXp(L, true), Balance.KillXpBase(L), "a first gather is still less than a kill");
+            }
+        }
+
+        [Test]
         public void EveryItemIsWithinBudget()
         {
             GameData data = GameData.Get();

@@ -36,7 +36,8 @@ namespace WaterRoad.Server
             return era != null ? s + era.statAdjust : s;
         }
 
-        public CharacterSummary Summary() => new CharacterSummary { Id = Id, Name = Name, Era = Era, Expertise = Expertise, Level = Level };
+        public CharacterSummary Summary() => new CharacterSummary { Id = Id, Name = Name, Era = Era, Expertise = Expertise, Level = Level,
+            Look = HumanLook.From(Flags.TryGetValue("look", out string l) ? l : null, Name).Encode() };
     }
 
     /// <summary>
@@ -168,13 +169,13 @@ namespace WaterRoad.Server
 
         public bool NameTaken(string name) => db.Query("SELECT 1 FROM characters WHERE name = ?;", name).Count > 0;
 
-        public long CreateCharacter(long accountId, string name, string era, string expertise)
+        public long CreateCharacter(long accountId, string name, string era, string expertise, string look = null)
         {
             long id = 0;
             db.Transaction(() =>
             {
-                db.Execute("INSERT INTO characters (account_id, name, era, expertise, created) VALUES (?,?,?,?,?);",
-                    accountId, name, era, expertise, Now());
+                db.Execute("INSERT INTO characters (account_id, name, era, expertise, created, flags) VALUES (?,?,?,?,?,?);",
+                    accountId, name, era, expertise, Now(), string.IsNullOrEmpty(look) ? null : "look=" + look);
                 id = db.LastInsertId;
                 if (!string.IsNullOrEmpty(expertise))
                     db.Execute("INSERT INTO expertise_ranks (character_id, expertise, rank, points_spent) VALUES (?,?,0,0);", id, expertise);
@@ -185,8 +186,15 @@ namespace WaterRoad.Server
         public List<CharacterSummary> ListCharacters(long accountId)
         {
             var list = new List<CharacterSummary>();
-            foreach (var r in db.Query("SELECT id, name, era, expertise, level FROM characters WHERE account_id = ? ORDER BY id;", accountId))
-                list.Add(new CharacterSummary { Id = (long)r["id"], Name = (string)r["name"], Era = (string)r["era"], Expertise = (string)r["expertise"], Level = (int)(long)r["level"] });
+            foreach (var r in db.Query("SELECT id, name, era, expertise, level, flags FROM characters WHERE account_id = ? ORDER BY id;", accountId))
+            {
+                string look = null;
+                if (r["flags"] is string flags)
+                    foreach (string kv in flags.Split('\n'))
+                        if (kv.StartsWith("look=")) look = kv.Substring(5);
+                list.Add(new CharacterSummary { Id = (long)r["id"], Name = (string)r["name"], Era = (string)r["era"], Expertise = (string)r["expertise"], Level = (int)(long)r["level"],
+                    Look = HumanLook.From(look, (string)r["name"]).Encode() });
+            }
             return list;
         }
 

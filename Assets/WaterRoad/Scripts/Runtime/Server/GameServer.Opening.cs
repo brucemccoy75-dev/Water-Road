@@ -15,7 +15,7 @@ namespace WaterRoad.Server
     /// their hides, and the compass to the village.
     ///
     /// Flags: ruth:&lt;topic&gt; = asked; kit = the welcome kit was given; compass = the HUD map and
-    /// compass are on; note:read = the note has been read once (using it again destroys it);
+    /// compass are on; note:held = carrying the note (in the Discovery Log, not the bag); note:read = its seal is broken (log entry); note:gone = destroyed;
     /// compass:edge = reached the Edge (the compass stops pointing anywhere).
     /// </summary>
     public sealed partial class GameServer
@@ -34,7 +34,7 @@ namespace WaterRoad.Server
             ("new", "New arrivals?", null,
                 "\"You. Them.\" She nods at the people stumbling about on the bank. \"A few every day, more some days. They come up out of the water right here, by this stone, and nowhere else. Nobody wakes anywhere else first; not that I've ever heard. That's how I know you're new. Everyone who isn't has been here before.\""),
             ("cross", "Can we get across the river?", "where",
-                "\"Here? Yes. There are shallows near here where you can cross, if you know where to look.\" She doesn't tell you where. \"But don't. The other side's been taken over by the R-Cult. The Reborn, they call themselves. Mostly modern-era folk, your phones-and-cars lot, who banded together early on and found out they could do things nobody should be able to do. They think they're blessed. Some of them think they're gods.\" She pokes the fire. \"Purple robes, and eyes that shine red in the dark. They build in metal, whole houses in one piece like they grew that way; folk say they found mines over there. Skeletons walk on that bank. And some say they can raise the dead in the time between dying and waking at the stone.\" She shrugs. \"I don't know what's true. Their leader's a woman called Ezra, one of the very first to arrive, they say. I know people who went over and came back quiet.\""),
+                "\"Not by swimming. The current's too strong; it throws you back at your own bank and wears you out till you go under. There's a bridge at the Ford, east of here.\" She looks at you hard. \"But don't. The other side's been taken over by the R-Cult. The Reborn, they call themselves. Mostly modern-era folk, your phones-and-cars lot, who banded together early on and found out they could do things nobody should be able to do. They think they're blessed. Some of them think they're gods.\" She pokes the fire. \"Purple robes, and eyes that shine red in the dark. They build in metal, whole houses in one piece like they grew that way; folk say they found mines over there. Skeletons walk on that bank. And some say they can raise the dead in the time between dying and waking at the stone.\" She shrugs. \"I don't know what's true. Their leader's a woman called Ezra, one of the very first to arrive, they say. I know people who went over and came back quiet.\""),
             ("death", "What happens if I die?", null,
                 "\"You come back. Here, or at whichever stone you last put your hand on. It isn't always painless, and you come back weak for a while, but as far as anyone can tell it's never permanent.\" A pause. \"That's the good news. The bad news is the land's full of dangers and mysteries, and some of them will test that for you.\""),
         };
@@ -102,17 +102,24 @@ namespace WaterRoad.Server
             // A new character has no class yet: the stone asks first, and the kit follows the choice.
             if (!HasClass(s)) { OfferClass(s, m); return; }
             if (Flag(s, "kit") != null) return;
+            // The compass, the book and the note are not bag items (Bruce 12-14): the compass turns the
+            // map and heading on, the book IS the Discovery Log, and the note lives in the log until read.
             SetFlag(s, "compass", "1");
-            AddItem(s, "stone_compass", 1, false);
-            AddItem(s, "discovery_book", 1, false);
-            AddItem(s, "sealed_note", 1, false);
+            SetFlag(s, "note:held", "1");
             // Somebody who already took the dawn pile from a greeter doesn't need a second set.
             if (Flag(s, "dawnpile") == null) foreach (string item in KitClothes) AddItem(s, item, 1, false);
             SetFlag(s, "dawnpile", "1");
             AddItem(s, "sharpened_stick", 1, false);
+            // A dim candle straight into the Light slot (the Light slot lands with the bandits work; until
+            // then the item doesn't exist and this does nothing).
+            if (data.Item("dim_candle") != null && !ItemsOf(s).ContainsKey("eq:Light"))
+            {
+                ItemsOf(s)["eq:Light"] = new ItemCount("dim_candle", 1);
+                ApplyGear(s);
+            }
             Toast(s, "Your welcome kit");
             Tell(s, $"In the cylinder at the foot of {m.displayName} lies a bundle tied with cord: a compass of sorts, a book, plain clothes, a sharpened stick, and a sealed note with your name on it.", ChatKind.Story);
-            Tell(s, "Open your bag (I) to put them on. The compass is working already: your map and heading are up.", ChatKind.Loot);
+            Tell(s, "Open your bag (I) to put the clothes and the stick on. The compass is working already: your map and heading are up. The book is your Discovery Log (L); the note is tucked inside it.", ChatKind.Loot);
             Log($"{s.Name} takes the welcome kit at {m.id}");
             // Set last, so the "touch the stone" step completes after the kit is in your hands.
             SetFlag(s, "kit", m.id);
@@ -120,37 +127,54 @@ namespace WaterRoad.Server
             SendState(s);
         }
 
-        /// <summary>Using the kit's things. True if it was one of them.</summary>
+        /// <summary>Using an old kit item still in a bag (characters made before 12-14): tidy it away.</summary>
         bool UseKitItem(Session s, ItemDef d)
         {
-            switch (d.id)
+            if (d.id != "sealed_note" && d.id != "discovery_book" && d.id != "stone_compass") return false;
+            TidyKit(s);
+            SendState(s);
+            return true;
+        }
+
+        static readonly string[] OldKitItems = { "stone_compass", "discovery_book", "sealed_note" };
+
+        /// <summary>Characters made before 12-14 carry the compass, book and note as bag items: take them
+        /// out of the bag. The compass flag is already set; a note still carried moves into the log.</summary>
+        void TidyKit(Session s)
+        {
+            foreach (string id in OldKitItems)
             {
-                case "sealed_note":
-                    if (Flag(s, "note:read") == null)
-                    {
-                        SetFlag(s, "note:read", "1");
-                        Tell(s, $"The note is folded small and sealed. On the outside, in a hand you don't know: {s.Name}.", ChatKind.Story);
-                        Tell(s, "Inside: \"You are different. You are special. Find the source of the river, and find the captain. He should be waiting for you. Destroy this note.\"", ChatKind.Story);
-                        Toast(s, "\"Find the source of the river, and find the captain.\"");
-                        Tell(s, "(Use the note again to destroy it.)");
-                        Log($"{s.Name} reads the note");
-                        SendState(s);
-                        return true;
-                    }
-                    RemoveItem(s, "sealed_note", 1);
-                    SetFlag(s, "note:gone", "1");
-                    Tell(s, "You tear the note into small pieces and let the river have them. The words stay with you anyway.", ChatKind.Story);
-                    Log($"{s.Name} destroys the note");
-                    SendState(s);
-                    return true;
-                case "discovery_book":
-                    Tell(s, "The book's pages fill as you go: places, people, what was said and what didn't add up. The hand is plain and easy to read, in your own tongue. (L opens your Discovery Log.)", ChatKind.Story);
-                    return true;
-                case "stone_compass":
-                    Tell(s, "A smooth stone disc with a needle under glass that isn't quite glass. The needle doesn't point north. It points where people are.", ChatKind.Story);
-                    return true;
+                int n = CountItem(s, id);
+                if (n <= 0) continue;
+                RemoveItem(s, id, n);
+                if (id == "sealed_note" && Flag(s, "note:gone") == null) SetFlag(s, "note:held", "1");
+                if (id == "stone_compass") SetFlag(s, "compass", "1");
             }
-            return false;
+        }
+
+        public const string NoteText = "\"You are different. You are special. Find the source of the river, and find the captain. He should be waiting for you. Destroy this note.\"";
+
+        /// <summary>The note, from the Discovery Log: "read" breaks the seal (and writes it into the log),
+        /// "destroy" tears it up. The words stay in the log either way.</summary>
+        void NoteAction(Session s, string what)
+        {
+            if (Flag(s, "note:held") == null || Flag(s, "note:gone") != null) return;
+            if (what == "read")
+            {
+                if (Flag(s, "note:read") != null) return;
+                SetFlag(s, "note:read", "1");
+                Toast(s, "\"Find the source of the river, and find the captain.\"");
+                Tell(s, "Noted in your Discovery Log: the sealed note.", ChatKind.Story);
+                Log($"{s.Name} reads the note");
+            }
+            else if (what == "destroy")
+            {
+                SetFlag(s, "note:gone", "1");
+                if (Flag(s, "note:read") == null) SetFlag(s, "note:read", "1");
+                Tell(s, "You tear the note into small pieces and let the river have them. The words stay with you anyway.", ChatKind.Story);
+                Log($"{s.Name} destroys the note");
+            }
+            SendState(s);
         }
 
         // ---- The compass ----
@@ -160,6 +184,11 @@ namespace WaterRoad.Server
         void FillViewOpening(Session s, PlayerView v)
         {
             v.compass = Flag(s, "compass") != null;
+            v.noteHeld = Flag(s, "note:held") != null && Flag(s, "note:gone") == null;
+            v.noteRead = Flag(s, "note:read") != null;
+            if (v.noteRead)
+                v.log.Add(new PlayerView.LogEntry { id = "note", kind = "note", title = "The sealed note", source = v.noteHeld ? "Carried" : "Destroyed",
+                    text = $"Folded small and sealed. On the outside, in a hand you don't know: {s.Name}. Inside: {NoteText}", done = true });
             v.compassLabel = "";
             if (!v.compass) return;
             string target = null;

@@ -37,6 +37,9 @@ namespace WaterRoad.Data
         public const int MaxLevel = 10;
         /// <summary>XP from this level to the next: 100 x level squared (design doc).</summary>
         public static int XpToNext(int level) => 100 * level * level;
+        /// <summary>Gathering teaches a little (Bruce 12-14): 2 x level per node, a fifth of an even kill's XP
+        /// (10 x level); the first time you gather a kind of thing, triple.</summary>
+        public static int GatherXp(int level, bool first) => 2 * Mathf.Max(1, level) * (first ? 3 : 1);
 
         /// <summary>Rebirth Sickness lasts level + 10 seconds: 11 s at level 1, 60 s at 50.</summary>
         public static float RebirthSeconds(int level) => Mathf.Max(1, level) + 10f;
@@ -49,6 +52,12 @@ namespace WaterRoad.Data
         public static int MaxHealth(int level, int con) => Balance.PlayerHealth(level, con);
         /// <summary>Energy pool (Grit or Charge): 100, +8 a level, +2 per WIS point (design call).</summary>
         public static int MaxEnergy(int level, int wis) => Mathf.Max(40, 100 + 8 * (level - 1) + 2 * (wis - 10));
+
+        /// <summary>Stamina (sprinting, swimming; later climbing): 100 at STR and DEX 10, +2 a STR point,
+        /// +3 a DEX point, 60 to 260 (Bruce 12-14: "base it on dex and str").</summary>
+        public static float MaxStamina(int str, int dex) => Mathf.Clamp(100f + 2f * (str - 10) + 3f * (dex - 10), 60f, 260f);
+        /// <summary>Stamina back per second while walking or standing: 12 at 10/10, faster with DEX, a little with STR.</summary>
+        public static float StaminaRegen(int str, int dex) => Mathf.Clamp(12f + 0.2f * (str - 10) + 0.35f * (dex - 10), 7f, 30f);
 
         /// <summary>Stats scaled by a fraction (Rebirth Sickness), rounded, never below 1.</summary>
         public static Stats Scale(Stats s, float factor)

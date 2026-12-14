@@ -17,7 +17,7 @@ namespace WaterRoad
     /// -autowalk on the command line walks the owner in a circle (for unattended tests).
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
-    public sealed class PlayerMotor : NetworkBehaviour
+    public sealed partial class PlayerMotor : NetworkBehaviour
     {
         [SerializeField] private float walkSpeed = 4f;
         [SerializeField] private float runSpeed = 7f;
@@ -125,7 +125,7 @@ namespace WaterRoad
         private void Move()
         {
             Vector2 input = Vector2.zero;
-            bool run = false, jump = false;
+            bool run = false, jump = false, rise = false, dive = false;
             Keyboard kb = Keyboard.current;
             if (kb != null && !Hud.Typing && !Hud.IntroPlaying)
             {
@@ -135,6 +135,8 @@ namespace WaterRoad
                 if (kb.aKey.isPressed) input.x -= 1;
                 run = kb.leftShiftKey.isPressed;
                 jump = kb.spaceKey.wasPressedThisFrame;
+                rise = kb.spaceKey.isPressed;
+                dive = kb.ctrlKey.isPressed;
             }
             Mouse mouse = Mouse.current;
             if (mouse != null && mouse.rightButton.isPressed && !Hud.PointerOverWindow)
@@ -169,8 +171,9 @@ namespace WaterRoad
             }
 
             if (BotJump) { jump = true; BotJump = false; }
+            if (BotDive) dive = true;
 
-            if (DevFly) { Fly(move, run, kb); return; }
+            if (DevFly) { swimming = false; Swimming = false; Fly(move, run, kb); return; }
             if (flying) Land();
 
             // What the server says about us: dead, stunned, rooted, sitting, slowed, faster.
@@ -184,7 +187,13 @@ namespace WaterRoad
                 else move = Vector3.zero;
             }
 
-            float speed = run ? runSpeed : walkSpeed;
+            // Deep water and stamina (PlayerMotor.Swim.cs): swim past waist deep; running and swimming
+            // cost stamina, and with none left you can't run (and in the water you start to drown).
+            bool moving = move.sqrMagnitude > 0.001f;
+            bool swim = SwimCheck();
+            if (swim) jump = false;
+            run = Breathe(run, moving, swim, swim && dive && !dead);
+            float speed = swim ? SwimSpeed(run) : run ? runSpeed : walkSpeed;
             if (fx != null)
             {
                 speed *= 1f + fx.Magnitude(EffectIds.RationSpeed);
@@ -204,6 +213,8 @@ namespace WaterRoad
                 if (to.sqrMagnitude > 0.01f)
                     transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), turnSpeed * Time.deltaTime);
             }
+
+            if (swim) { SwimMove(move * speed, rise, dive && !dead); return; }
 
             bool grounded = controller.isGrounded;
             if (grounded)
@@ -278,6 +289,7 @@ namespace WaterRoad
             fallSpeed = 0f;
             wasGrounded = true;
             BotGoal = null;
+            OnTeleported();
         }
 
         /// <summary>Test scripts: hold the camera at this yaw from the character's facing (180 = in
@@ -301,13 +313,12 @@ namespace WaterRoad
             Quaternion rot = BotCam.HasValue ? Quaternion.Euler(BotCam.Value.z, transform.eulerAngles.y + BotCam.Value.x, 0) : Quaternion.Euler(pitch, yaw, 0);
             Vector3 pivot = transform.position + Vector3.up * (BotCam.HasValue ? 1.1f : cameraHeight);
             float cameraDistance = BotCam.HasValue ? BotCam.Value.y : this.cameraDistance;
-            float dist = cameraDistance;
-            // Keep the camera out of the ground and the trees.
-            if (Physics.SphereCast(pivot, 0.3f, -(rot * Vector3.forward), out RaycastHit hit, cameraDistance, ~0, QueryTriggerInteraction.Ignore)
-                && hit.transform != transform && !hit.transform.IsChildOf(transform))
-                dist = Mathf.Max(1f, hit.distance - 0.2f);
+            // Walls and ground pull the camera in (and it eases back out); trees, bushes and props
+            // in the way fade with a dither instead (PlayerMotor.Camera.cs, World/CameraFade.cs).
+            float dist = OccludedDistance(pivot, -(rot * Vector3.forward), cameraDistance);
             cam.position = pivot - rot * Vector3.forward * dist;
             cam.rotation = rot;
+            AfterCamera(pivot);
             // A short shake on big hits.
             if (shake > 0.001f)
             {

@@ -269,6 +269,7 @@ namespace WaterRoad
             }
             readyBox = E(root, "readying glass");
             readyBar = new HBar(readyBox, "fill-cast");
+            BuildStamina();   // Hud.Stamina.cs: shows only while running or swimming
 
             // Chat
             chatBox = E(root, "chat glass", PickingMode.Position);
@@ -399,6 +400,7 @@ namespace WaterRoad
             UpdatePlates(me);
             UpdateTargetRing();
             UpdateFloats();
+            UpdateStamina();
             UpdateCreep();
         }
 
@@ -560,8 +562,11 @@ namespace WaterRoad
                 foreach (Monolith m in Monolith.All) pipData.Add((m.transform.position, "mono"));
                 foreach (Npc n in FindObjectsByType<Npc>())
                 {
-                    if (n.Vitals == null || n.Vitals.Dead.Value || n.Def == null) continue;
+                    if (n.Vitals == null || n.Vitals.Dead.Value || n.Def == null || !n.isActiveAndEnabled) continue;
                     if (n.Def.disposition != Disposition.Hostile && n.Def.disposition != Disposition.Wary) continue;
+                    // Only what is really there with you: not a floor above or below (the dungeon), not far off.
+                    Vector3 np = n.transform.position;
+                    if (Mathf.Abs(np.y - p.y) > 15f || new Vector2(np.x - p.x, np.z - p.z).sqrMagnitude > 130f * 130f) continue;
                     pipData.Add((n.transform.position, Hud.TargetObject == n.NetworkObject ? "tgt" : "foe"));
                 }
                 foreach (string name in PlayerView.Current.party ?? new List<string>())

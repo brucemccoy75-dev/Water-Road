@@ -174,8 +174,10 @@ namespace WaterRoad.Server
             if (db.ListCharacters(s.AccountId).Count >= 6) { Reply(conn, false, "Six characters is the limit."); return; }
             if (db.NameTaken(name)) { Reply(conn, false, $"{name} is already taken."); return; }
 
-            db.CreateCharacter(s.AccountId, name, msg.Era, cls);
-            Debug.Log($"[WaterRoad] {s.Username} created {name} ({msg.Era}, {(cls.Length > 0 ? cls : "no class yet")})");
+            // The look picked on the creation screen; anything unreadable gets the default for the name.
+            HumanLook look = HumanLook.From(msg.Look, name);
+            db.CreateCharacter(s.AccountId, name, msg.Era, cls, look.Encode());
+            Debug.Log($"[WaterRoad] {s.Username} created {name} ({msg.Era}, {(cls.Length > 0 ? cls : "no class yet")}, look {look.Encode()})");
             Reply(conn, true, $"{name} is ready.");
         }
 

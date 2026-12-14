@@ -19,7 +19,10 @@ Shader "WaterRoad/Stylized"
         _RimPower ("Rim power", Range(0.5, 8)) = 3
         _Sway ("Wind sway (m at 10 m up)", Range(0, 1)) = 0
         _SwaySpeed ("Wind speed", Float) = 1.3
+        _Dye ("Dye (colour; alpha = how much)", Color) = (1, 1, 1, 0)
+        _DyeMid ("Dye: the texture's mean luminance", Float) = 0.2
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull (Off for leaf cards)", Float) = 2
+        [HideInInspector] _DitherFade ("Camera see-through (set per object by CameraFade)", Range(0, 1)) = 0
     }
 
     HLSLINCLUDE
@@ -27,13 +30,32 @@ Shader "WaterRoad/Stylized"
 
     CBUFFER_START(UnityPerMaterial)
     float4 _BaseMap_ST;
-    half4 _BaseColor, _EmissionColor, _RimColor;
+    half4 _BaseColor, _EmissionColor, _RimColor, _Dye;
+    half _DyeMid;
     half _Smoothness, _Cutoff, _GradeHeight, _GradeDark, _RimStrength, _RimPower, _Sway, _SwaySpeed;
+    half _DitherFade;
     CBUFFER_END
 
     TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
     // Extra ambient, linear, set globally by DungeonMood under the hill (zero everywhere else).
     half3 _WRAmbientAdd;
+
+    // See-through for the camera (World/CameraFade.cs): a screen-door dither that drops a growing
+    // share of pixels in a 4x4 ordered pattern. Used by every pass but the shadow caster, so the
+    // depth the lighting reads matches what is drawn and the shadow stays.
+    static const float kBayer4[16] =
+    {
+         0.0 / 16,  8.0 / 16,  2.0 / 16, 10.0 / 16,
+        12.0 / 16,  4.0 / 16, 14.0 / 16,  6.0 / 16,
+         3.0 / 16, 11.0 / 16,  1.0 / 16,  9.0 / 16,
+        15.0 / 16,  7.0 / 16, 13.0 / 16,  5.0 / 16
+    };
+    void DitherClip(float4 positionCS)
+    {
+        if (_DitherFade <= 0) return;
+        uint2 p = (uint2)positionCS.xy % 4;
+        clip(kBayer4[p.y * 4 + p.x] + 1.0 / 32 - _DitherFade);
+    }
 
     // Wind: a slow lean plus a quicker flutter, phase from where the object stands.
     float3 Sway(float3 posOS, float3 posWS)
@@ -106,8 +128,13 @@ Shader "WaterRoad/Stylized"
             half4 frag(V v, bool front : SV_IsFrontFace) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(v);
+                DitherClip(v.pos);
                 half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, v.uv);
                 half4 albedo = tex * _BaseColor;
+                // Dye (worn gear on the modular people): the texture's light and shade, recoloured. The mean
+                // luminance comes out as the dye colour; _Dye.a blends it over the texture's own colours.
+                half lum = dot(tex.rgb, half3(0.2126, 0.7152, 0.0722));
+                albedo.rgb = lerp(albedo.rgb, saturate(min(lum / max(_DyeMid, 0.005), 2.2) * _Dye.rgb), _Dye.a);
                 clip(albedo.a - _Cutoff);
                 albedo.rgb *= lerp(1 - _GradeDark, 1, v.grade);
 
@@ -226,6 +253,7 @@ Shader "WaterRoad/Stylized"
             }
             half frag(V v) : SV_Target
             {
+                DitherClip(v.pos);
                 clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, v.uv).a * _BaseColor.a - _Cutoff);
                 return v.pos.z;
             }
@@ -254,6 +282,7 @@ Shader "WaterRoad/Stylized"
             }
             half4 frag(V v) : SV_Target
             {
+                DitherClip(v.pos);
                 clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, v.uv).a * _BaseColor.a - _Cutoff);
                 return half4(NormalizeNormalPerPixel(v.normal), 0);
             }

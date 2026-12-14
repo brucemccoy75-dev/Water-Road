@@ -58,6 +58,11 @@ namespace WaterRoad.EditorTools
             bool asyncShaders = ShaderUtil.allowAsyncCompilation;
             ShaderUtil.allowAsyncCompilation = false;
             cam.Render();
+            // That alone was not enough (a 12-13 evening map still had red canopies, which Bruce saw as
+            // hundreds of red pips near the Waking Stone): let any compile still running finish, then draw again.
+            var waited = System.Diagnostics.Stopwatch.StartNew();
+            while (ShaderUtil.anythingCompiling && waited.Elapsed.TotalSeconds < 120) System.Threading.Thread.Sleep(100);
+            cam.Render();
             ShaderUtil.allowAsyncCompilation = asyncShaders;
             RenderTexture.active = rt;
             var tex = new Texture2D(w, h, TextureFormat.RGB24, false);

@@ -17,6 +17,9 @@ namespace WaterRoad.World
         public const float TrailWidth = 4.5f;          // two abreast
         public const float FordX = 590f;               // the Sea is gone by here, so the far bank is close
         public const float BridgeX = 1010f;
+        /// <summary>Plank bridges (12-14): the river can't be swum, so these and the log bridge are the
+        /// only ways over. The Ford's is the road to the Reborn town; two more cross into the Plains' far side.</summary>
+        public static readonly float[] PlankBridgeX = { FordX, 1335f, 1765f };
 
         public sealed class Trail
         {

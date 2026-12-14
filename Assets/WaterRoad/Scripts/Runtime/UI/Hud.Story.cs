@@ -97,8 +97,16 @@ namespace WaterRoad
             if (kb.lKey.wasPressedThisFrame) Toggle(Window.Log);
         }
 
+        bool noteShown;   // the log opened itself once for the unread note this session
+
         partial void DrawStoryHook(PlayerCharacter me)
         {
+            PlayerView pv = PlayerView.Current;
+            if (!noteShown && pv.noteHeld && !pv.noteRead && !introPlaying && !Companion.Active)
+            {
+                noteShown = true;
+                if (!IsOpen(Window.Log)) Toggle(Window.Log);
+            }
             if (IsOpen(Window.Log)) DrawLog();
         }
 
@@ -109,6 +117,8 @@ namespace WaterRoad
             UL.BeginArea(r, UI.skin.box);
             UL.Label("<b><color=#E2B65A>Discovery Log</color></b>");
             logScroll = UL.BeginScrollView(logScroll);
+
+            DrawLogNote(v);
 
             var quests = v.log.Where(e => e.kind == "quest").ToList();
             UL.Label("<b>Threads</b>");
@@ -169,6 +179,39 @@ namespace WaterRoad
             UL.EndArea();
         }
 
+        /// <summary>The welcome kit's sealed note lives here, not in the bag: break the seal to read it
+        /// (that writes it into the log), and tear it up when you like. The words stay either way.</summary>
+        void DrawLogNote(PlayerView v)
+        {
+            if (!v.noteHeld && !v.noteRead) return;
+            UL.Label("<b>Notes</b>");
+            if (!v.noteRead)
+            {
+                UL.Label("<b>A sealed note</b>  <size=13>Folded small, sealed with dark red wax. Your name is on the outside, in a hand you don't know.</size>");
+                UL.BeginHorizontal();
+                if (UL.Button("Break the seal", UL.Width(140))) PlayerActions.Local?.CmdItem("note", "read", null);
+                if (UL.Button("Destroy it unread", UL.Width(150))) PlayerActions.Local?.CmdItem("note", "destroy", null);
+                UL.FlexibleSpace();
+                UL.EndHorizontal();
+            }
+            else
+            {
+                foreach (var e in v.log.Where(x => x.kind == "note"))
+                {
+                    UL.Label($"<b>{e.title}</b>  <size=13>{(v.noteHeld ? "You still carry it." : "Destroyed. The words stay with you.")}</size>");
+                    UL.Label($"<size=13><i>{e.text}</i></size>");
+                }
+                if (v.noteHeld)
+                {
+                    UL.BeginHorizontal();
+                    if (UL.Button("Destroy the note", UL.Width(150))) PlayerActions.Local?.CmdItem("note", "destroy", null);
+                    UL.FlexibleSpace();
+                    UL.EndHorizontal();
+                }
+            }
+            UL.Space(6);
+        }
+
         // ---- Bot ----
 
         partial void BotStoryHook(string cmd, string[] p, ref IEnumerator e)
@@ -188,6 +231,10 @@ namespace WaterRoad
                 case "wake":     // close the flash screen after a death
                     flashShowing = false;
                     e = Pause(0.5f);
+                    return;
+                case "note":     // note read|destroy: the welcome note in the Discovery Log
+                    PlayerActions.Local?.CmdItem("note", p.Length > 1 ? p[1] : "read", null);
+                    e = Pause(0.6f);
                     return;
                 case "waitintro":
                     e = WaitIntro();

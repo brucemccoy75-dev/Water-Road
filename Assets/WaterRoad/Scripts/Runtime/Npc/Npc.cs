@@ -49,6 +49,11 @@ namespace WaterRoad
         public NpcSpawner Spawner;
         /// <summary>From a calm spawner (the newcomers' boars): fights alone and never runs away.</summary>
         public bool Calm => Spawner != null && Spawner.calm;
+        /// <summary>Low animals anywhere (level 3 and under) behave like calm ones in a fight (Bruce 12-14: running
+        /// off and fetching friends is too much for a weak solo newcomer): no kin join in, no call for help,
+        /// no fleeing. Wolves still hunt them (that stays on Calm, the newcomers' ground only).</summary>
+        public const int MeekLevel = 3;
+        public bool Meek => Calm || (Def != null && Def.animal && Level.Value <= MeekLevel);
         public string Camp;
         /// <summary>Summon Corpse: the Reborn's bound skeleton follows its master, fights beside it (same camp),
         /// and falls apart when the master dies. Null for everyone else.</summary>
@@ -121,7 +126,7 @@ namespace WaterRoad
             EnemyDef d = Def;
             Combatant.Gear = new CombatGear
             {
-                WeaponName = SkeletonWeapon(d)?.weapon ?? (d.behaviour == Tactic.Ranged ? (d.shape == EnemyShape.Robed ? "ember" : "bow") : d.shape == EnemyShape.Humanoid || d.shape == EnemyShape.Robed ? "blade"
+                WeaponName = SkeletonWeapon(d, Level.Value)?.weapon ?? (d.behaviour == Tactic.Ranged ? (d.shape == EnemyShape.Robed ? "ember" : "bow") : d.shape == EnemyShape.Humanoid || d.shape == EnemyShape.Robed ? "blade"
                     : d.shape == EnemyShape.Husk || d.shape == EnemyShape.Skeleton ? "hands" : "claws"),
                 Min = d.damageMin, Max = d.damageMax, Delay = d.attackDelay,
                 Range = d.behaviour == Tactic.Ranged ? d.rangedRange + 5f : 2.6f + 0.3f * d.size,
@@ -137,6 +142,8 @@ namespace WaterRoad
             agent.stoppingDistance = 0.4f;
             agent.angularSpeed = 540f;
             agent.acceleration = 20f;
+            // Deep water is its own NavMesh area (World/Water.cs): eels live in it, everyone else keeps out.
+            agent.areaMask = d.waterOnly ? NavMesh.AllAreas : Water.LandMask;
             nextWander = Time.time + UnityEngine.Random.Range(2f, 8f);
             NpcTalk.Attach(this);
         }
@@ -201,10 +208,10 @@ namespace WaterRoad
             fled = false;
             agent.speed = Def.runSpeed;
             // Social: nearby kin join in.
-            float joinRadius = Calm ? 0f : Def.social * 2f;
+            float joinRadius = Meek ? 0f : Def.social * 2f;
             if (joinRadius > 0)
                 foreach (Npc n in All)
-                    if (n != this && n.Mind == State.Idle && !n.Calm && n.Def != null && n.Def.group == Def.group &&
+                    if (n != this && n.Mind == State.Idle && !n.Meek && n.Def != null && n.Def.group == Def.group &&
                         (n.transform.position - transform.position).sqrMagnitude < joinRadius * joinRadius)
                     {
                         Combatant top = TopHate();
@@ -316,25 +323,54 @@ namespace WaterRoad
                 // wander cannot carry one into the hall a player is walking down (Bruce 12-13).
                 Vector2 r = UnityEngine.Random.insideUnitCircle * (DungeonLayout.Inside(Home) ? 3f : 9f);
                 Vector3 p = Home + new Vector3(r.x, 0, r.y);
-                if (NavMesh.SamplePosition(p, out NavMeshHit hit, 4f, NavMesh.AllAreas) && !Monolith.InSafeZone(hit.position) && (!Def.waterOnly || InRiver(hit.position, 0f)))
+                if (NavMesh.SamplePosition(p, out NavMeshHit hit, 4f, Mask) && !Monolith.InSafeZone(hit.position) && (!Def.waterOnly || InRiver(hit.position, 0f)))
                     agent.SetDestination(hit.position);
             }
         }
 
         /// <summary>What a skeleton holds (WorldBuilder.Dungeon gives each body only what it can drop), as
         /// the gear name and the combat line's verb: "The skeleton guard clubs you for 5." Null for the rest.</summary>
-        public static (string weapon, string hits)? SkeletonWeapon(EnemyDef d) => d == null ? null : d.model switch
+        public static (string weapon, string hits)? SkeletonWeapon(EnemyDef d, int level = 99)
         {
-            "Skeleton_Minion" or "Skeleton_Warrior" => ("rusted mace", "clubs you"),
-            "Skeleton_Rogue" => ("old bow", "shoots you"),
-            "Skeleton_Mage" => ("burnt staff", "sears you with its staff"),
-            "Skeleton_Town" => ("rusty sword", "slashes you"),
-            "Skeleton_Bare" or "Skeleton_Bound" => ("claws", "claws you"),
-            _ => null,
+            if (d == null) return null;
+            (string weapon, string hits, string item)? w = d.model switch
+            {
+                "Skeleton_Minion" or "Skeleton_Warrior" => ("rusted mace", "clubs you", "rusted_mace"),
+                "Skeleton_Rogue" => ("old bow", "shoots you", "old_bow"),
+                "Skeleton_Mage" => ("burnt staff", "sears you with its staff", "burnt_staff"),
+                "Skeleton_Town" => ("rusty sword", "slashes you", "rusty_sword"),
+                "Skeleton_Bare" or "Skeleton_Bound" => ("claws", "claws you", null),
+                _ => null,
+            };
+            if (w == null) return null;
+            // Bruce 12-14: armed only with what it can drop. One too young for its weapon fights bare-handed.
+            if (w.Value.item != null && !Drops(d, level, w.Value.item)) return ("claws", "claws you");
+            return (w.Value.weapon, w.Value.hits);
+        }
+
+        /// <summary>Weapons the skeleton bodies hold, by the held object's name (WorldBuilder.Dungeon), as the
+        /// item they stand for. Null: a stand-in nobody drops (KayKit's axe and crossbow).</summary>
+        public static string HeldItem(string objectName) => objectName switch
+        {
+            "mace" => "rusted_mace",
+            "bow" => "old_bow",
+            "Skeleton_Staff" => "burnt_staff",
+            "Skeleton_Blade" => "rusty_sword",
+            "Skeleton_Shield_Small_A" => "iron_shield",
+            "Skeleton_Axe" or "Skeleton_Crossbow" => "",
+            _ => null,   // not a weapon
         };
 
+        /// <summary>This kind, at this level, can drop the item.</summary>
+        public static bool Drops(EnemyDef d, int level, string item)
+        {
+            if (d == null || d.loot == null || string.IsNullOrEmpty(item)) return false;
+            foreach (LootEntry e in d.loot) if (e.itemId == item && e.chance > 0f && level >= e.minLevel) return true;
+            return false;
+        }
+
         /// <summary>The verb of a landed hit on a player, if this kind has its own ("clubs you").</summary>
-        public string HitPhrase => SkeletonWeapon(Def)?.hits;
+        public string HitPhrase => SkeletonWeapon(Def, Level.Value)?.hits;
 
         string WarnVerb() => Def.shape switch
         {
@@ -428,7 +464,7 @@ namespace WaterRoad
             if (!unreachable && !inReach && Def.behaviour != Tactic.Ranged)
             {
                 var path = new NavMeshPath();
-                if (!NavMesh.SamplePosition(target.transform.position, out NavMeshHit th, 2.5f, NavMesh.AllAreas) ||
+                if (!NavMesh.SamplePosition(target.transform.position, out NavMeshHit th, 2.5f, Mask) ||
                     !agent.CalculatePath(th.position, path) || path.status != NavMeshPathStatus.PathComplete)
                     unreachable = true;
             }
@@ -441,7 +477,7 @@ namespace WaterRoad
 
             // Courage: flee to kin when badly hurt (once), then come back with them.
             float fleeAt = (10 - Def.courage) * 0.03f;
-            if (!fled && !Calm && !Feuding && Def.courage < 10 && Vitals.HealthFraction < fleeAt)
+            if (!fled && !Meek && !Feuding && Def.courage < 10 && Vitals.HealthFraction < fleeAt)
             {
                 fled = true;
                 fleeTo = NearestKin(40f);
@@ -452,13 +488,13 @@ namespace WaterRoad
             }
             if (Def.howl && !howled && Time.time - engagedAt > 1.5f) Howl(target);
             // Pack: call nearby allies at 50% health.
-            if (!calledHelp && !Calm && Vitals.HealthFraction < 0.5f && (Def.behaviour == Tactic.Pack || Def.social >= 6))
+            if (!calledHelp && !Meek && Vitals.HealthFraction < 0.5f && (Def.behaviour == Tactic.Pack || Def.social >= 6))
             {
                 calledHelp = true;
                 float r = 12f + Def.social * 3f;
                 int n = 0;
                 foreach (Npc k in All)
-                    if (k != this && k.Mind != State.Dead && !k.Calm && k.Def != null && k.Def.group == Def.group &&
+                    if (k != this && k.Mind != State.Dead && !k.Meek && k.Def != null && k.Def.group == Def.group &&
                         (k.transform.position - transform.position).sqrMagnitude < r * r)
                     { k.AddHate(target, 1f, false); n++; }
                 if (n > 0) CombatEvents.Tell?.Invoke(target, $"{TheName} howls for help!");
@@ -479,7 +515,7 @@ namespace WaterRoad
                     // Step back to regain range when it can; fight in melee if cornered.
                     Vector3 away = (transform.position - tp); away.y = 0;
                     Vector3 p = transform.position + away.normalized * 6f;
-                    if (NavMesh.SamplePosition(p, out NavMeshHit h, 3f, NavMesh.AllAreas) && !Monolith.InSafeZone(h.position) &&
+                    if (NavMesh.SamplePosition(p, out NavMeshHit h, 3f, Mask) && !Monolith.InSafeZone(h.position) &&
                         (h.position - Home).magnitude < LeashDistance - 5f)
                     {
                         agent.SetDestination(h.position);
@@ -513,11 +549,12 @@ namespace WaterRoad
                 }
             }
             if (inReach && (goal - tp).sqrMagnitude < 0.01f) { agent.ResetPath(); return; }
-            if (NavMesh.SamplePosition(goal, out NavMeshHit gh, 2.5f, NavMesh.AllAreas) && !Monolith.InSafeZone(gh.position) && (!Def.waterOnly || InRiver(gh.position, 0f)))
+            if (NavMesh.SamplePosition(goal, out NavMeshHit gh, 2.5f, Mask) && !Monolith.InSafeZone(gh.position) && (!Def.waterOnly || InRiver(gh.position, 0f)))
                 agent.SetDestination(gh.position);
         }
 
         /// <summary>Inside the river channel (eels never leave it); margin widens it for reaching onto the bank.</summary>
+        int Mask => agent != null ? agent.areaMask : NavMesh.AllAreas;
         static bool InRiver(Vector3 p, float margin) => Mathf.Abs(p.z - WorldLayout.RiverZ(p.x)) < 12.5f + margin || Wilds.InPond(p, margin);
 
         /// <summary>Fleeing pace: a share of the run speed, capped (m/s).</summary>
@@ -554,7 +591,7 @@ namespace WaterRoad
         {
             Vector3 away = transform.position - threat; away.y = 0;
             Vector3 p = transform.position + away.normalized * 10f;
-            if (NavMesh.SamplePosition(p, out NavMeshHit h, 5f, NavMesh.AllAreas) && !Monolith.InSafeZone(h.position)) agent.SetDestination(h.position);
+            if (NavMesh.SamplePosition(p, out NavMeshHit h, 5f, Mask) && !Monolith.InSafeZone(h.position)) agent.SetDestination(h.position);
         }
 
         Npc NearestKin(float r)
@@ -598,7 +635,7 @@ namespace WaterRoad
             if ((transform.position - spot).sqrMagnitude > 2.5f * 2.5f)
             {
                 agent.speed = Mathf.Max(Def.walkSpeed, Master.agent != null ? Master.agent.speed : Def.walkSpeed) * 1.15f;
-                if (NavMesh.SamplePosition(spot, out NavMeshHit h, 2f, NavMesh.AllAreas)) agent.SetDestination(h.position);
+                if (NavMesh.SamplePosition(spot, out NavMeshHit h, 2f, Mask)) agent.SetDestination(h.position);
             }
         }
 

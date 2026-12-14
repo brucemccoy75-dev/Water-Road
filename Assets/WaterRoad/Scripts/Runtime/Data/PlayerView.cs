@@ -35,6 +35,8 @@ namespace WaterRoad.Data
         public bool hasCompassTarget;
         public Vector3 compassTarget;          // where the compass needle points (the village, then the Edge)
         public string compassLabel = "";
+        public bool noteHeld;                  // the welcome note is still carried (it lives in the Discovery Log)
+        public bool noteRead;                  // its seal is broken
         /// <summary>Bump when the server and the client must come from the same build (the world layout,
         /// the gather flow...). A client that hears another number from its server says so on screen.</summary>
         public const int Build = 4;
