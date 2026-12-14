@@ -12,8 +12,9 @@ namespace WaterRoad
     /// including the small test and bot clients (960x540, 640x360, 480x270) that Tools/*.ps1 and
     /// BotLauncher start with -screen-width. A player's next start then came up "full screen" at that
     /// tiny size, stretched over the monitor: blurry and blocky, with black bars. So a start without
-    /// -screen-* arguments always goes to full screen at the display's native size (or the player's
-    /// own window size), and runs that pass -screen-* (tests, bots) are left alone and never saved.
+    /// -screen-width/-screen-height always goes to full screen at the display's native size (or the
+    /// player's own window size), and runs that pass a size (tests, bots) are left alone and never saved.
+    /// -screen-fullscreen or -window-mode alone (the desktop Start.bat passes them) don't count as a size.
     /// </summary>
     public sealed class ScreenMode : MonoBehaviour
     {
@@ -26,12 +27,14 @@ namespace WaterRoad
         {
             if (Application.isBatchMode || Application.isEditor) return;
             // Test and bot clients choose their own window; leave them, and don't let them touch the player's choice.
-            if (Array.Exists(Environment.GetCommandLineArgs(), a => a.StartsWith("-screen-", StringComparison.OrdinalIgnoreCase))) return;
+            if (Array.Exists(Environment.GetCommandLineArgs(), a =>
+                    a.Equals("-screen-width", StringComparison.OrdinalIgnoreCase) || a.Equals("-screen-height", StringComparison.OrdinalIgnoreCase))) return;
             var go = new GameObject("ScreenMode");
             DontDestroyOnLoad(go);
             go.AddComponent<ScreenMode>();
             windowSize = new Vector2Int(PlayerPrefs.GetInt(WinW, 1600), PlayerPrefs.GetInt(WinH, 900));
-            Set(PlayerPrefs.GetInt(Key, 1) == 1);
+            if (windowSize.x < 1280 || windowSize.y < 720) windowSize = new Vector2Int(1600, 900);   // a test window got saved once
+            Set(PlayerPrefs.GetInt(Key, 1) == 1, starting: true);
         }
 
         /// <summary>The monitor's own resolution, whatever size the game window is right now.</summary>
@@ -45,12 +48,16 @@ namespace WaterRoad
             return new Vector2Int(r.width, r.height);
         }
 
-        public static void Set(bool full)
+        public static void Set(bool full) => Set(full, starting: false);
+
+        /// <param name="starting">At start the current window is whatever size Unity remembered (maybe a test
+        /// window), so it is not saved as the player's window size.</param>
+        static void Set(bool full, bool starting)
         {
             Vector2Int n = Native();
             if (full)
             {
-                if (!Screen.fullScreen) RememberWindow();
+                if (!starting && !Screen.fullScreen) RememberWindow();
                 Screen.SetResolution(n.x, n.y, FullScreenMode.FullScreenWindow);
             }
             else
@@ -65,7 +72,7 @@ namespace WaterRoad
 
         static void RememberWindow()
         {
-            if (Screen.width < 800 || Screen.height < 450) return;
+            if (Screen.width < 1280 || Screen.height < 720) return;
             windowSize = new Vector2Int(Screen.width, Screen.height);
             PlayerPrefs.SetInt(WinW, windowSize.x);
             PlayerPrefs.SetInt(WinH, windowSize.y);
