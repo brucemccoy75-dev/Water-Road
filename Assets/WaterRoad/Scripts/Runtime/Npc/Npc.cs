@@ -118,8 +118,8 @@ namespace WaterRoad
             EnemyDef d = Def;
             Combatant.Gear = new CombatGear
             {
-                WeaponName = d.behaviour == Tactic.Ranged ? (d.shape == EnemyShape.Robed ? "ember" : "bow") : d.shape == EnemyShape.Humanoid || d.shape == EnemyShape.Robed ? "blade"
-                    : d.shape == EnemyShape.Husk || d.shape == EnemyShape.Skeleton ? "hands" : "claws",
+                WeaponName = SkeletonWeapon(d)?.weapon ?? (d.behaviour == Tactic.Ranged ? (d.shape == EnemyShape.Robed ? "ember" : "bow") : d.shape == EnemyShape.Humanoid || d.shape == EnemyShape.Robed ? "blade"
+                    : d.shape == EnemyShape.Husk || d.shape == EnemyShape.Skeleton ? "hands" : "claws"),
                 Min = d.damageMin, Max = d.damageMax, Delay = d.attackDelay,
                 Range = d.behaviour == Tactic.Ranged ? d.rangedRange + 5f : 2.6f + 0.3f * d.size,
                 Ranged = d.behaviour == Tactic.Ranged, Type = d.damageType,
@@ -317,6 +317,21 @@ namespace WaterRoad
                     agent.SetDestination(hit.position);
             }
         }
+
+        /// <summary>What a skeleton holds (WorldBuilder.Dungeon gives each body only what it can drop), as
+        /// the gear name and the combat line's verb: "The skeleton guard clubs you for 5." Null for the rest.</summary>
+        public static (string weapon, string hits)? SkeletonWeapon(EnemyDef d) => d == null ? null : d.model switch
+        {
+            "Skeleton_Minion" or "Skeleton_Warrior" => ("rusted mace", "clubs you"),
+            "Skeleton_Rogue" => ("old bow", "shoots you"),
+            "Skeleton_Mage" => ("burnt staff", "sears you with its staff"),
+            "Skeleton_Town" => ("rusty sword", "slashes you"),
+            "Skeleton_Bare" or "Skeleton_Bound" => ("claws", "claws you"),
+            _ => null,
+        };
+
+        /// <summary>The verb of a landed hit on a player, if this kind has its own ("clubs you").</summary>
+        public string HitPhrase => SkeletonWeapon(Def)?.hits;
 
         string WarnVerb() => Def.shape switch
         {

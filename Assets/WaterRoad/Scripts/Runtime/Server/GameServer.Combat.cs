@@ -125,7 +125,7 @@ namespace WaterRoad.Server
                 string who = Cap(Det(a));
                 string text = outcome switch
                 {
-                    "hit" => $"{who} hits you for {dmg}.",
+                    "hit" => $"{who} {a.Npc?.HitPhrase ?? "hits you"} for {dmg}.",
                     "crit" => $"{who} lands a crushing blow on you for {dmg}!",
                     "miss" => $"{who} tries to hit you, but misses.",
                     _ => $"You {outcome} {Det(a)}'s attack.",

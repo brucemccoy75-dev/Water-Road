@@ -4,8 +4,9 @@
 # Each bot logs in (making its account and character if needed) and runs a BotScript
 # (see Assets/WaterRoad/Scripts/Runtime/BotScript.cs). The server's [WaterRoad] lines and
 # the bots' own lines are printed at the end; screenshots land in Builds\Logs.
-param([string]$Test = 'm3', [switch]$Keep, [int]$Width = 960, [int]$Height = 540, [int]$QuitAfter = 240, [int]$Port = 7771, [string]$Builds = '')
+param([string]$Test = 'm3', [switch]$Keep, [int]$Width = 960, [int]$Height = 540, [int]$QuitAfter = 240, [int]$Port = 7771, [string]$Builds = '', [string]$ServerDir = '', [string]$ClientDir = '')
 # -Builds Test runs Builds\ServerTest and Builds\ClientTest (WaterRoadBuilds.BuildAllTest) instead of the launcher's builds.
+# -ServerDir / -ClientDir run builds from any other folder (e.g. a worktree's builds copied somewhere Windows lets them run).
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $logs = Join-Path $root 'Builds\Logs'
@@ -67,6 +68,10 @@ $tests = @{
     ,@('vex', 'vex:river313', 'Vex:modern:building',
       "waitintro; say /level 7; say /god; say /tp 770 252; wait 4; face 0; cam 0 9 16; wait 0.5; shot $logs\reborn-gate-in.png; say /tp 770 330; wait 6; say /tp 770 288; wait 3; face 180; cam 0 9 14; wait 1; shot $logs\reborn-gate.png; say /npcs; wait 3; cam 35 5 14; wait 1; shot $logs\reborn-pet.png; say /tp 770 330; wait 8; say /tp 770 240; wait 2; face 180; cam 0 16 32; wait 1; shot $logs\reborn-square.png; say /tp 770 330; wait 8; say /tp 793 207; wait 2; face 180; cam 0 8 22; wait 0.5; shot $logs\reborn-stairs.png; say /tp 793 186; wait 2; say /where; say /tp 770 330; wait 8; say /tp 770 252; wait 2; face 180; cam 0 42 52; wait 0.5; shot $logs\reborn-town.png; cam off; say /tpm quiet; wait 2; interact; wait 2; say /status; say /level 5; say /give iron_cleaver; equip iron_cleaver; fight reborn_acolyte 60; say /bag; say /tp 622 382; wait 3; cam 90 6 10; wait 1; shot $logs\reborn-skeletons.png; fight skeleton 60; say /bag; say /log; quit")
   )
+  'skeleton' = @(
+    ,@('rib', 'rib:river919', 'Rib:modern:electronics',
+      "waitintro; say /level 10; say /god; say /dng 0; wait 4; say /despawn 40; wait 1; say /spawn bone_minion 3; say /spawn bone_guard 3; say /spawn bone_archer 3; say /spawn bone_mage 3; say /spawn bone_reader 3; wait 1.2; cam 0 3 8; shot $logs\skeleton-dungeon-come.png; wait 4; cam 70 3 6; shot $logs\skeleton-dungeon-attack1.png; wait 0.6; shot $logs\skeleton-dungeon-attack2.png; wait 0.6; cam 200 3 6; shot $logs\skeleton-dungeon-attack3.png; wait 0.8; shot $logs\skeleton-dungeon-attack4.png; say /npcs; fight bone_guard 40; wait 0.8; cam 120 3 8; shot $logs\skeleton-dungeon-death.png; cam off; say /tp 622 382; wait 5; cam 0 5 10; shot $logs\skeleton-town.png; say /despawn 30; wait 1; say /spawn skeleton 3; say /spawn bound_skeleton 3; wait 4; cam 70 3 6; shot $logs\skeleton-town-attack1.png; wait 0.7; shot $logs\skeleton-town-attack2.png; cam 250 3 6; wait 0.5; shot $logs\skeleton-town-attack3.png; say /npcs; fight skeleton 40; wait 1; cam 120 3 8; shot $logs\skeleton-town-death.png; cam off; say /tp 770 288; wait 6; face 180; cam 35 5 14; wait 1; shot $logs\skeleton-pet.png; say /npcs; quit")
+  )
   'dungeon' = @(
     ,@('wick', 'wick:river414', 'Wick:modern:electronics',
       "waitintro; say /level 10; say /god; say /dng hill; wait 4; face 180; shot $logs\dungeon-hill.png; interact; wait 4; shot $logs\dungeon-cellars.png; cam 0 9 16; wait 1; shot $logs\dungeon-cellars-cam.png; cam off; say /npcs; fight bone_minion 70; say /bag; say /dng 1; wait 4; shot $logs\dungeon-stacks.png; say /npcs; fight bone_reader 70; say /dng lab; wait 3; shot $logs\dungeon-lab.png; interact; wait 1; choose dng:leave; wait 3; interact; wait 1; shot $logs\dungeon-door.png; choose dng:openup; wait 2; say /dng words; interact; wait 1; choose dng:openup; wait 3; say /where; say /dng 2; wait 4; shot $logs\dungeon-basement.png; say /dng ezra; wait 2; say /dng cat; wait 6; say /npcs; cam 60 4 20; wait 1; shot $logs\dungeon-cat.png; cam off; interact; wait 1; shot $logs\dungeon-cat-talk.png; choose ezra:pet; wait 3; choose bye; cam 60 7 10; wait 0.5; shot $logs\dungeon-ezra-robe.png; say /dng phase 2; wait 4; cam 60 10 12; wait 0.5; shot $logs\dungeon-golem.png; say /dng phase 3; wait 4; cam 60 7 10; wait 0.5; shot $logs\dungeon-robe-magic.png; say /dng phase 4; wait 5; cam 60 6 10; wait 0.5; shot $logs\dungeon-woman.png; cam off; interact; wait 1; shot $logs\dungeon-offer.png; choose ezra:ask:pain; wait 1; choose ezra:take:pain; wait 2; say /bag; say /log; quit")
@@ -121,12 +126,14 @@ $tests = @{
 
 $bots = $tests[$Test]
 if (-not $bots) { throw "no test named $Test" }
-$server = Start-Process (Join-Path $root "Builds\Server$Builds\WaterRoadServer.exe") -PassThru -WindowStyle Hidden `
+if (-not $ServerDir) { $ServerDir = Join-Path $root "Builds\Server$Builds" }
+if (-not $ClientDir) { $ClientDir = Join-Path $root "Builds\Client$Builds" }
+$server = Start-Process (Join-Path $ServerDir "WaterRoadServer.exe") -PassThru -WindowStyle Hidden `
     -ArgumentList @('-batchmode', '-nographics', '-dev', '-port', "$Port", "-db=$db", '-logFile', "$logs\$Test-server.log")
 Start-Sleep 4
 $procs = @()
 foreach ($b in $bots) {
-  $procs += Start-Process (Join-Path $root "Builds\Client$Builds\WaterRoad.exe") -PassThru -ArgumentList @(
+  $procs += Start-Process (Join-Path $ClientDir "WaterRoad.exe") -PassThru -ArgumentList @(
     '-screen-fullscreen', '0', '-screen-width', "$Width", '-screen-height', "$Height", '-connect', '127.0.0.1', '-port', "$Port",
     '-login', $b[1], '-character', $b[2], '-script', "`"$($b[3])`"", '-quitafter', "$QuitAfter", '-logFile', "$logs\$Test-$($b[0]).log")
   Start-Sleep 1

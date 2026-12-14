@@ -42,7 +42,7 @@ namespace WaterRoad.EditorTools
             mage.behaviour = Tactic.Ranged; mage.rangedRange = 16f; mage.damageType = DamageType.Fire; mage.resistFire = 30; mage.cunning = 7;
             mage.considerText = "A skeleton in a rotten hat, with a staff that burns cold at the tip. The Reborn taught it one trick.";
 
-            var reader = Skel(dir, "bone_reader", "bound reader", "Skeleton_Minion", 0xA89F86);
+            var reader = Skel(dir, "bone_reader", "bound reader", "Skeleton_Bare", 0xA89F86);
             reader.healthScale = 0.9f; reader.damageMin = 2; reader.damageMax = 6; reader.attackDelay = 2.4f; reader.armour = 8;
             reader.behaviour = Tactic.Melee; reader.risesFromFloor = true;
             reader.considerText = "It was sitting at a reading desk, holding a book open, a moment ago. It has kept its place with one finger.";
