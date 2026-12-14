@@ -14,10 +14,12 @@ namespace WaterRoad
     ///    the server if needed (this PC by default) and logs in; a new name makes the account.
     /// 2. Characters: your people as cards; Play, or New character.
     /// 3. New character: a name and a point on the era timeline (older = stronger, newer = smarter), with a
-    ///    coloured line per stat saying what it feeds. No class here: that is chosen at the first stone.
+    ///    coloured line per stat saying what it feeds, and how you look (body type, hair, hair colour, skin,
+    ///    beard) with a live preview of the body. No class here: that is chosen at the first stone.
     /// Then an Esc menu while playing. Plain IMGUI, drawn on a 1280x720 canvas scaled to the window.
     /// Unattended tests: -login user:pass (creates the account if needed) and -character Name:era[:class]
-    /// (creates it if missing, then plays it; without a class the stone asks).
+    /// (creates it if missing, then plays it; without a class the stone asks); -look m3214 (HumanLook) for
+    /// the new character, and -createshot file.png to stop on the creation screen, screenshot it, then go on.
     /// </summary>
     public sealed class ClientFlow : MonoBehaviour
     {
@@ -34,11 +36,12 @@ namespace WaterRoad
         int selected;
         string newName = "", playAfterCreate;
         int eraIndex;
+        HumanLook newLook;
         bool menuOpen, waiting, connecting, loginWhenConnected, editServer;
         GameData data;
 
         // Test automation
-        string autoUser, autoPass, autoChar, autoEra, autoExp;
+        string autoUser, autoPass, autoChar, autoEra, autoExp, autoLook, createShot;
         int autoStep;
 
         const float W = 1280f, H = 720f;
@@ -70,6 +73,8 @@ namespace WaterRoad
                     string[] p = args[i + 1].Split(':');
                     if (p.Length == 2) { autoUser = p[0]; autoPass = p[1]; }
                 }
+                else if (args[i] == "-look") autoLook = args[i + 1];
+                else if (args[i] == "-createshot") createShot = args[i + 1];
                 else if (args[i] == "-character")
                 {
                     string[] p = args[i + 1].Split(':');
@@ -127,9 +132,26 @@ namespace WaterRoad
                 else if (autoStep < 3)
                 {
                     autoStep = 3;
-                    networkManager.ClientManager.Broadcast(new CreateCharacterRequest { Name = autoChar, Era = autoEra, Expertise = autoExp });
+                    if (createShot != null) StartCoroutine(CreateShotThenMake());
+                    else networkManager.ClientManager.Broadcast(new CreateCharacterRequest { Name = autoChar, Era = autoEra, Expertise = autoExp, Look = autoLook });
                 }
             }
+        }
+
+        /// <summary>Test path: show the creation screen filled in as the bot's character, screenshot it, make it.</summary>
+        System.Collections.IEnumerator CreateShotThenMake()
+        {
+            OpenCreate();
+            newName = autoChar;
+            if (HumanLook.TryParse(autoLook, out HumanLook l)) newLook = l;
+            if (data != null && data.eras != null)
+                for (int i = 0; i < data.eras.Length; i++) if (data.eras[i] != null && data.eras[i].id == autoEra) eraIndex = i;
+            yield return new WaitForSeconds(3f);
+            ScreenCapture.CaptureScreenshot(createShot);
+            Debug.Log($"[WaterRoad] bot: creation screen shot {createShot} look {newLook.Encode()}");
+            yield return new WaitForSeconds(1f);
+            screen = Screen.Characters;
+            networkManager.ClientManager.Broadcast(new CreateCharacterRequest { Name = autoChar, Era = autoEra, Expertise = autoExp, Look = newLook.Encode() });
         }
 
         string Address => NetworkBootstrap.Instance != null ? NetworkBootstrap.Instance.Address : "127.0.0.1";
@@ -178,7 +200,7 @@ namespace WaterRoad
 
         // ---- Screens ----
 
-        GUIStyle title, big, body, small, label, card, cardOn, field, button, gold, stopName, stopYear;
+        GUIStyle title, big, body, small, label, card, cardOn, field, button, buttonOn, gold, stopName, stopYear;
 
         void Styles()
         {
@@ -201,6 +223,9 @@ namespace WaterRoad
             cardOn.normal.textColor = Color.white;
             field = new GUIStyle(GUI.skin.textField) { fontSize = 18, padding = new RectOffset(10, 10, 8, 8) };
             button = new GUIStyle(GUI.skin.button) { fontSize = 18, fontStyle = FontStyle.Bold, richText = true };
+            buttonOn = new GUIStyle(button);
+            buttonOn.normal.background = buttonOn.hover.background = Solid(new Color(0.5f, 0.37f, 0.16f, 1f));
+            buttonOn.normal.textColor = buttonOn.hover.textColor = Color.white;
             stopName = new GUIStyle(body) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperCenter, wordWrap = false };
             stopYear = new GUIStyle(small) { alignment = TextAnchor.UpperCenter, wordWrap = false };
         }
@@ -305,7 +330,18 @@ namespace WaterRoad
             if (GUI.Button(new Rect(W - 200, 54, 120, 34), "Log out", button)) LogOut();
 
             float cw = 260, ch = 120, gap = 16, x0 = 80, y0 = 130;
-            int perRow = 4;
+            int perRow = 3;
+            // The selected person, standing to the right of the cards.
+            if (characters.Length > 0)
+            {
+                CharacterSummary sel = characters[Mathf.Clamp(selected, 0, characters.Length - 1)];
+                Rect view = new Rect(x0 + perRow * (cw + gap) + 20, y0, 280, 400);
+                Fill(view, new Color(0.12f, 0.1f, 0.08f, 1f));
+                HumanPreview prev = HumanPreview.Get();
+                Texture tex = prev != null ? prev.Set(HumanLook.From(sel.Look, sel.Name), sel.Name) : null;
+                if (tex != null) GUI.DrawTexture(view, tex, ScaleMode.ScaleAndCrop);
+                GUI.Label(new Rect(view.x, view.yMax + 6, view.width, 24), sel.Name, new GUIStyle(body) { alignment = TextAnchor.UpperCenter, fontStyle = FontStyle.Bold });
+            }
             for (int i = 0; i <= characters.Length; i++)
             {
                 Rect r = new Rect(x0 + (i % perRow) * (cw + gap), y0 + (i / perRow) * (ch + gap), cw, ch);
@@ -339,6 +375,8 @@ namespace WaterRoad
             message = "";
             newName = "";
             eraIndex = FirstPlayableEra();
+            // A fresh random look each time the screen opens; the player changes what they like.
+            newLook = HumanLook.Default(Guid.NewGuid().ToString());
         }
 
         int FirstPlayableEra()
@@ -355,9 +393,9 @@ namespace WaterRoad
             EraDef era = data.eras[eraIndex];
 
             // ---- Left: the timeline, the era, the name ----
-            Rect left = new Rect(60, 60, 640, 600);
+            Rect left = new Rect(40, 40, 560, 640);
             Panel(left);
-            float x = left.x + 28, w = left.width - 56;
+            float x = left.x + 26, w = left.width - 52;
             GUI.Label(new Rect(x, left.y + 20, w, 36), "When did you live?", big);
             GUI.Label(new Rect(x, left.y + 56, w, 20), "Pick a point on the line. You can't change it later.", small);
 
@@ -380,50 +418,54 @@ namespace WaterRoad
                 Color oldc = GUI.color;
                 if (!e.playable) GUI.color = new Color(1, 1, 1, 0.45f);
                 stopName.normal.textColor = on ? new Color(1f, 0.78f, 0.35f) : body.normal.textColor;
-                GUI.Label(new Rect(cx - 55, lineY + 20, 110, 22), e.displayName, stopName);
-                GUI.Label(new Rect(cx - 55, lineY + 40, 110, 20), e.playable ? e.year : "not yet woken", stopYear);
+                GUI.Label(new Rect(cx - 48, lineY + 20, 96, 22), e.displayName, stopName);
+                GUI.Label(new Rect(cx - 48, lineY + 40, 96, 20), e.playable ? e.year : "not yet woken", stopYear);
                 GUI.color = oldc;
-                if (e.playable && GUI.Button(new Rect(cx - 50, lineY - 20, 100, 82), GUIContent.none, GUIStyle.none)) eraIndex = i;
+                if (e.playable && GUI.Button(new Rect(cx - 42, lineY - 20, 84, 82), GUIContent.none, GUIStyle.none)) eraIndex = i;
             }
             GUI.Label(new Rect(x, lineY + 66, 120, 20), "<color=#ff7a5c><b>Stronger</b></color>", small);
             GUI.Label(new Rect(x + w - 120, lineY + 66, 120, 20), "<color=#5ff2ff><b>Smarter</b></color>", new GUIStyle(small) { alignment = TextAnchor.UpperRight });
 
             float y = lineY + 104;
             GUI.Label(new Rect(x, y, w, 26), $"{era.displayName} · {era.traitName}", gold);
-            GUI.Label(new Rect(x, y + 28, w, 44), $"{era.traitText} {era.blurb}", body);
+            GUI.Label(new Rect(x, y + 28, w, 66), $"{era.traitText} {era.blurb}", body);
 
-            y += 96;
+            y += 116;
             GUI.Label(new Rect(x, y, w, 20), "Name", label);
             newName = GUI.TextField(new Rect(x, y + 22, w, 40), newName, 16, field);
             y += 76;
             if (message.Length > 0) GUI.Label(new Rect(x, y, w, 24), $"<color=#ffb38a>{message}</color>", body);
-            y += 34;
+            y = left.yMax - 74;
             GUI.enabled = !waiting && era.playable;
             if (GUI.Button(new Rect(x, y, 200, 48), "Wake up", button))
             {
                 waiting = true;
                 message = "";
                 playAfterCreate = newName.Trim();
-                networkManager.ClientManager.Broadcast(new CreateCharacterRequest { Name = newName, Era = era.id, Expertise = "" });
+                networkManager.ClientManager.Broadcast(new CreateCharacterRequest { Name = newName, Era = era.id, Expertise = "", Look = newLook.Encode() });
             }
             GUI.enabled = true;
             if (GUI.Button(new Rect(x + 214, y, 120, 48), "Back", button)) { screen = Screen.Characters; message = ""; }
 
+            // ---- Middle: how you look, with the body turning in front of you ----
+            LookPanel(new Rect(616, 40, 300, 640));
+
             // ---- Right: what the body brings ----
-            Rect right = new Rect(724, 60, 496, 600);
+            Rect right = new Rect(932, 40, 308, 640);
             Panel(right);
-            float rx = right.x + 26, rw = right.width - 52;
-            GUI.Label(new Rect(rx, right.y + 20, rw, 36), "What your body brings", big);
-            float sy = right.y + 72;
+            float rx = right.x + 22, rw = right.width - 44;
+            GUI.Label(new Rect(rx, right.y + 20, rw, 36), "What it brings", big);
+            float sy = right.y + 70;
+            var feeds = new GUIStyle(small) { fontSize = 14, wordWrap = true, richText = true };
             for (int i = 0; i < 6; i++)
             {
                 int adj = era.statAdjust[i];
                 string col = Classes.StatColours[i];
                 string delta = adj > 0 ? $"  <color=#9fe58a>+{adj}</color>" : adj < 0 ? $"  <color=#ff9a8a>−{-adj}</color>" : "";
-                GUI.Label(new Rect(rx, sy, 60, 26), $"<color={col}><b>{Data.Stats.Names[i]}</b></color>", new GUIStyle(body) { fontSize = 18 });
-                GUI.Label(new Rect(rx + 62, sy, 40, 26), $"<b>{Data.Stats.Base + adj}</b>", new GUIStyle(body) { fontSize = 18, alignment = TextAnchor.UpperRight });
-                GUI.Label(new Rect(rx + 118, sy + 2, rw - 118, 44), $"<color={col}>{Classes.StatFeeds[i]}</color>{delta}", body);
-                sy += 52;
+                GUI.Label(new Rect(rx, sy, 56, 26), $"<color={col}><b>{Data.Stats.Names[i]}</b></color>", new GUIStyle(body) { fontSize = 18 });
+                GUI.Label(new Rect(rx + 52, sy, 34, 26), $"<b>{Data.Stats.Base + adj}</b>", new GUIStyle(body) { fontSize = 18, alignment = TextAnchor.UpperRight });
+                GUI.Label(new Rect(rx + 98, sy + 2, rw - 98, 48), $"<color={col}>{Classes.StatFeeds[i]}</color>{delta}", feeds);
+                sy += 58;
             }
 
             // The lean: Warrior on the left, Inventor on the right.
@@ -437,9 +479,64 @@ namespace WaterRoad
             }
             float lean = Mathf.Clamp(Classes.Lean(era.statAdjust) / 8f, -1f, 1f);
             Fill(new Rect(bx + bw * (0.5f + lean * 0.46f) - 2, sy - 6, 4, 22), Color.white);
-            GUI.Label(new Rect(bx, sy + 16, 160, 20), "<color=#ff9a4a><b>Suits Warrior</b></color>", small);
-            GUI.Label(new Rect(bx + bw - 160, sy + 16, 160, 20), "<color=#5fd8ff><b>Suits Inventor</b></color>", new GUIStyle(small) { alignment = TextAnchor.UpperRight });
-            GUI.Label(new Rect(rx, sy + 50, rw, 40), "Your class isn't picked here. The first stone you touch asks, and you can take either.", small);
+            GUI.Label(new Rect(bx, sy + 16, 140, 20), "<color=#ff9a4a><b>Suits Warrior</b></color>", small);
+            GUI.Label(new Rect(bx + bw - 140, sy + 16, 140, 20), "<color=#5fd8ff><b>Suits Inventor</b></color>", new GUIStyle(small) { alignment = TextAnchor.UpperRight });
+            GUI.Label(new Rect(rx, sy + 46, rw, 60), "Your class isn't picked here. The first stone you touch asks, and you can take either.", small);
+        }
+
+        /// <summary>The body preview and the look choices: body type, hair, hair colour, skin, beard.</summary>
+        void LookPanel(Rect p)
+        {
+            Panel(p);
+            float x = p.x + 20, w = p.width - 40;
+            GUI.Label(new Rect(x, p.y + 20, w, 36), "How you look", big);
+            Rect view = new Rect(x, p.y + 62, w, 300);
+            Fill(view, new Color(0.12f, 0.1f, 0.08f, 1f));
+            HumanPreview prev = HumanPreview.Get();
+            Texture tex = prev != null ? prev.Set(newLook, string.IsNullOrEmpty(newName) ? "preview" : newName) : null;
+            if (tex != null) GUI.DrawTexture(view, tex, ScaleMode.ScaleAndCrop);
+            else GUI.Label(new Rect(view.x, view.y + 130, view.width, 40), "(no body models here)", new GUIStyle(small) { alignment = TextAnchor.MiddleCenter });
+
+            float y = view.yMax + 12;
+            var row = new GUIStyle(label) { alignment = TextAnchor.MiddleLeft };
+            GUIStyle Toggle(bool on) => on ? buttonOn : button;
+
+            GUI.Label(new Rect(x, y, 70, 30), "Body", row);
+            if (GUI.Button(new Rect(x + 74, y, (w - 74) / 2 - 3, 30), "Man", Toggle(!newLook.Female))) newLook.Female = false;
+            if (GUI.Button(new Rect(x + 74 + (w - 74) / 2 + 3, y, (w - 74) / 2 - 3, 30), "Woman", Toggle(newLook.Female))) { newLook.Female = true; newLook.Beard = false; }
+            y += 38;
+
+            GUI.Label(new Rect(x, y, 70, 30), "Hair", row);
+            int hn = HumanLook.HairNames.Length;
+            if (GUI.Button(new Rect(x + 74, y, 30, 30), "<", button)) newLook.Hair = (newLook.Hair + hn - 1) % hn;
+            GUI.Label(new Rect(x + 108, y, w - 146, 30), HumanLook.HairNames[newLook.Hair], new GUIStyle(body) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold });
+            if (GUI.Button(new Rect(x + w - 30, y, 30, 30), ">", button)) newLook.Hair = (newLook.Hair + 1) % hn;
+            y += 38;
+
+            void Swatches(string name, Color[] colours, ref int pick, string[] tips)
+            {
+                GUI.Label(new Rect(x, y, 70, 30), name, row);
+                float sw = Mathf.Min(30f, (w - 74) / colours.Length - 4);
+                for (int i = 0; i < colours.Length; i++)
+                {
+                    Rect r = new Rect(x + 74 + i * (sw + 4), y + (30 - sw) / 2, sw, sw);
+                    Fill(new Rect(r.x - 2, r.y - 2, r.width + 4, r.height + 4), i == pick ? Color.white : new Color(0.3f, 0.26f, 0.2f));
+                    Fill(r, colours[i]);
+                    if (GUI.Button(r, new GUIContent("", tips != null ? tips[i] : ""), GUIStyle.none)) pick = i;
+                }
+                y += 38;
+            }
+            int hc = newLook.HairColour, sk = newLook.Skin;
+            Swatches("Colour", HumanLook.HairColours, ref hc, HumanLook.HairColourNames);
+            Swatches("Skin", HumanLook.Skins, ref sk, null);
+            newLook.HairColour = hc; newLook.Skin = sk;
+
+            if (!newLook.Female)
+            {
+                GUI.Label(new Rect(x, y, 70, 30), "Beard", row);
+                if (GUI.Button(new Rect(x + 74, y, (w - 74) / 2 - 3, 30), "None", Toggle(!newLook.Beard))) newLook.Beard = false;
+                if (GUI.Button(new Rect(x + 74 + (w - 74) / 2 + 3, y, (w - 74) / 2 - 3, 30), "Beard", Toggle(newLook.Beard))) newLook.Beard = true;
+            }
         }
 
         void PlayingScreen()

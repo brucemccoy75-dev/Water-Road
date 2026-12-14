@@ -26,8 +26,11 @@ namespace WaterRoad
         public readonly SyncVar<bool> RationReady = new SyncVar<bool>();
         /// <summary>Stat points earned by levelling and not yet spent.</summary>
         public readonly SyncVar<int> UnspentStats = new SyncVar<int>();
-        /// <summary>Visible gear: main hand, off hand, head, chest item ids separated by '|'.</summary>
+        /// <summary>Visible gear: item ids separated by '|' in HumanBodies.AppearanceSlots order (main hand,
+        /// off hand, head, chest, arms, hands, legs, feet, back, waist).</summary>
         public readonly SyncVar<string> Appearance = new SyncVar<string>();
+        /// <summary>Body type, hair, hair colour, skin and beard (HumanLook.Encode), chosen at creation.</summary>
+        public readonly SyncVar<string> Look = new SyncVar<string>();
 
         public static PlayerCharacter Local { get; private set; }
 
@@ -58,6 +61,8 @@ namespace WaterRoad
             Xp.Value = c.Xp;
             Stats.Value = c.TotalStats(data);
             BoundMonolith.Value = c.BoundMonolith;
+            c.Flags.TryGetValue("look", out string look);
+            Look.Value = HumanLook.From(look, c.Name).Encode();
             int spent = 0;
             for (int i = 0; i < 6; i++) spent += c.Allocated[i];
             UnspentStats.Value = Rules.StatPoints(c.Level) - spent;
@@ -93,6 +98,7 @@ namespace WaterRoad
             else MakeNameplate();
             CharacterName.OnChange += (_, __, ___) => Refresh();
             Appearance.OnChange += (_, next, __) => GearVisual.Apply(this, next);
+            Look.OnChange += (_, __, ___) => Refresh();
             GearVisual.Apply(this, Appearance.Value);
             Level.OnChange += (_, __, ___) => Refresh();
             Refresh();
@@ -123,9 +129,16 @@ namespace WaterRoad
         void EnsurePerson()
         {
             string seed = CharacterName.Value;
-            if (string.IsNullOrEmpty(seed) || (person != null && person.Seed == seed)) return;
+            if (string.IsNullOrEmpty(seed)) return;
+            HumanLook look = HumanLook.From(Look.Value, seed);
+            if (person != null && person.Seed == seed)
+            {
+                if (person.Human == null || person.Look.Encode() == look.Encode()) return;
+                // Same sex: re-dress in place. Another sex: a new skeleton, so a new body.
+                if (person.Look.Female == look.Female) { person.Dress(look, GearVisual.Items(Appearance.Value)); return; }
+            }
             if (person != null) Destroy(person.gameObject);
-            person = PersonBody.Attach(transform, seed);
+            person = PersonBody.Attach(transform, seed, Look.Value);
             if (person == null) return;
             foreach (string n in new[] { "Body", "Facing" })
             {

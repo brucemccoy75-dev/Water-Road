@@ -19,6 +19,8 @@ Shader "WaterRoad/Stylized"
         _RimPower ("Rim power", Range(0.5, 8)) = 3
         _Sway ("Wind sway (m at 10 m up)", Range(0, 1)) = 0
         _SwaySpeed ("Wind speed", Float) = 1.3
+        _Dye ("Dye (colour; alpha = how much)", Color) = (1, 1, 1, 0)
+        _DyeMid ("Dye: the texture's mean luminance", Float) = 0.2
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull (Off for leaf cards)", Float) = 2
     }
 
@@ -27,7 +29,8 @@ Shader "WaterRoad/Stylized"
 
     CBUFFER_START(UnityPerMaterial)
     float4 _BaseMap_ST;
-    half4 _BaseColor, _EmissionColor, _RimColor;
+    half4 _BaseColor, _EmissionColor, _RimColor, _Dye;
+    half _DyeMid;
     half _Smoothness, _Cutoff, _GradeHeight, _GradeDark, _RimStrength, _RimPower, _Sway, _SwaySpeed;
     CBUFFER_END
 
@@ -108,6 +111,10 @@ Shader "WaterRoad/Stylized"
                 UNITY_SETUP_INSTANCE_ID(v);
                 half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, v.uv);
                 half4 albedo = tex * _BaseColor;
+                // Dye (worn gear on the modular people): the texture's light and shade, recoloured. The mean
+                // luminance comes out as the dye colour; _Dye.a blends it over the texture's own colours.
+                half lum = dot(tex.rgb, half3(0.2126, 0.7152, 0.0722));
+                albedo.rgb = lerp(albedo.rgb, saturate(min(lum / max(_DyeMid, 0.005), 2.2) * _Dye.rgb), _Dye.a);
                 clip(albedo.a - _Cutoff);
                 albedo.rgb *= lerp(1 - _GradeDark, 1, v.grade);
 

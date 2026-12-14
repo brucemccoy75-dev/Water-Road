@@ -1,4 +1,4 @@
-# Quaternius modular humans (test only, branch modular-humans)
+# Quaternius modular humans (the players' bodies)
 
 Source: Quaternius (quaternius.com), free Standard tiers, downloaded 2026-12-14 from itch.io at $0:
 
@@ -17,7 +17,9 @@ and only the colour map is used by the game's Stylized shader). Normal, roughnes
 
 Water Road > Build Modular Humans (test) builds Generated/ (the head and forearm cuts), Materials/, Prefabs/
 and Scenes/ModularHumansTest.unity. `ModularHumansBuilder.Shots` (batch: -executeMethod) renders the
-comparison shots. Nothing in the live game uses any of this.
+comparison shots. Since 12-14 the game's player bodies are built from these parts: Water Road > Build Human
+Catalog writes `Resources/Humans/HumanCatalog.asset` from the game and far levels below (README, "Art: player
+bodies").
 
 ## Slimming pass (triangle reduction, 2026-12-14)
 
