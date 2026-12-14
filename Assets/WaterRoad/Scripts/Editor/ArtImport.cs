@@ -18,7 +18,12 @@ namespace WaterRoad.EditorTools
         // gives them the dungeon's), readable meshes for colliders, and the skeletons' clips as legacy animation.
         public const string KayKitDir = "Assets/WaterRoad/Art/KayKit/";
 
-        bool Ours => assetPath.StartsWith(ArtDir) && !assetPath.StartsWith(NatureDir) && !assetPath.StartsWith(KayKitDir);
+        // Quaternius' CC0 Universal Base Characters + Modular Character Outfits (free tiers), on test only
+        // (Water Road > Build Modular Humans): Humanoid rigs, no materials, readable so the builder can cut
+        // the head out of the full body.
+        public const string QuaterniusDir = "Assets/WaterRoad/Art/Quaternius/";
+
+        bool Ours => assetPath.StartsWith(ArtDir) && !assetPath.StartsWith(NatureDir) && !assetPath.StartsWith(KayKitDir) && !assetPath.StartsWith(QuaterniusDir);
 
         // The CGTrader skeleton (free to use, not to redistribute: gitignored, Tools/import_store_assets.py
         // skeleton). One 1323-frame take at 30 fps, cut here into legacy clips; the frame ranges were read
@@ -93,6 +98,19 @@ namespace WaterRoad.EditorTools
                 kk.importAnimation = rigged;
                 return;
             }
+            if (assetPath.StartsWith(QuaterniusDir))
+            {
+                var q = (ModelImporter)assetImporter;
+                q.materialImportMode = ModelImporterMaterialImportMode.None;
+                q.importCameras = false;
+                q.importLights = false;
+                q.importAnimation = false;
+                q.isReadable = true;
+                q.importBlendShapes = true;
+                q.animationType = ModelImporterAnimationType.Human;
+                q.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+                return;
+            }
             if (!Ours) return;
             var imp = (ModelImporter)assetImporter;
             imp.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
@@ -131,7 +149,7 @@ namespace WaterRoad.EditorTools
             foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { ArtDir.TrimEnd('/') }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
-                if (!path.StartsWith(NatureDir) && !path.StartsWith(KayKitDir)) AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+                if (!path.StartsWith(NatureDir) && !path.StartsWith(KayKitDir) && !path.StartsWith(QuaterniusDir)) AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
             }
         }
 
