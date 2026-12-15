@@ -437,7 +437,8 @@ namespace WaterRoad.Server
                 int dmg = Mathf.FloorToInt(owed);
                 if (dmg <= 0) continue;
                 owed -= dmg;
-                target.ReceiveDamage(me, dmg, DamageType.Shock);
+                int got = target.ReceiveDamage(me, dmg, DamageType.Shock);
+                Debug.Log($"[WaterRoad] electrify tick {k}/{ticks} on {target.DisplayName}: {got}");
             }
             electrified.Remove(key);
         }
@@ -495,6 +496,7 @@ namespace WaterRoad.Server
             try
             {
                 int taken = attacker.ReceiveDamage(defender, back, DamageType.Shock);
+                Debug.Log($"[WaterRoad] charged skin shocks {attacker.DisplayName} for {taken} (hit {defender.DisplayName} for {damage})");
                 if (taken > 0 && defender.IsPlayer) Tell(SessionOf(defender), $"Your charged skin shocks {Det(attacker)} for {taken}.", ChatKind.Combat);
             }
             finally { reflecting = false; }

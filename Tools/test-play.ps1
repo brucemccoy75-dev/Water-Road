@@ -165,7 +165,7 @@ $tests = @{
   )
   'inventor' = @(
     ,@('ivo', 'ivo:river921', 'Ivo:modern:electronics',
-      "waitintro; say /level 3; wait 1; say /skills; say /level 6; wait 1; say /skills; view; say /tp 640 520; wait 3; use charge_skin; wait 2; say /status; use recharge; wait 1; say /status; sheet Skills Abilities; hover sk:kick; wait 1; shot $logs\inventor-kick-tip.png; hover; wait 1; say /spawn grey_wolf 3; wait 2; target grey_wolf; use electrify; wait 3; shot $logs\inventor-electrify.png; fightwith grey_wolf 60 electrify,kick,spark; say /status; quit")
+      "waitintro; say /level 3; wait 1; say /skills; say /level 4; wait 1; say /skills; say /level 6; wait 1; say /skills; view; say /tp 640 520; wait 3; use charge_skin; wait 2; say /status; use recharge; wait 1; say /status; sheet Skills Abilities; hover sk:kick; wait 1; shot $logs\inventor-kick-tip.png; hover; wait 1; say /spawn grey_wolf 8; wait 2; target grey_wolf; wait 1; use electrify; wait 3; shot $logs\inventor-electrify.png; say /god; wait 21; say /god; say /status; fightwith grey_wolf 60 electrify,kick,spark; say /status; quit")
   )
   'seecircle' = @(
     ,@('kai', 'kai:river914', 'Kai:modern:electronics',
