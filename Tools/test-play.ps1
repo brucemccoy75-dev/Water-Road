@@ -163,6 +163,10 @@ $tests = @{
     ,@('kai', 'kai:river914', 'Kai:modern:electronics',
       "waitintro; say /level 3; say /tp 640 488; wait 4; stamina; tire on; walk 700 520 15; stamina; wait 4; stamina; tire off; say /tp 640 486; wait 3; walk 640 420 9; stamina; shot $logs\swim-pushed.png; cam 30 4 8; wait 1; shot $logs\swim-close.png; cam off; say /tp 300 390; wait 3; stamina; dive 2; stamina; cam 0 4 2; wait 0.3; shot $logs\swim-under.png; cam off; say /tp 640 486; wait 3; walk 640 420 45; stamina; wait 9; stamina; say /tp 590 484; wait 3; walk 590 416 40; stamina; say /tp 590 470; wait 2; face 0; cam 70 12 14; wait 1; shot $logs\swim-ford-bridge.png; cam off; say /tp 1335 392; wait 3; walk 1335 336 40; stamina; say /tp 1765 389; wait 3; walk 1765 334 40; stamina; say /tp 1010 396; wait 3; walk 1010 334 40; stamina; say /tp 640 470; wait 2; fps 5; say /tp 700 530; wait 4; cam 0 8 14; wait 1.5; stamina; shot $logs\camera-woods.png; cam 0 12 6; wait 1.5; stamina; shot $logs\camera-woods-high.png; cam off; say /god; say /dng 0; wait 5; cam 0 10 12; wait 1.5; stamina; shot $logs\camera-dungeon.png; cam 180 14 8; wait 1.5; stamina; shot $logs\camera-dungeon-tight.png; cam off; wait 1; stamina; shot $logs\camera-dungeon-own.png; quit")
   )
+  'seecircle' = @(
+    ,@('kai', 'kai:river914', 'Kai:modern:electronics',
+      "waitintro; say /level 3; say /god; say /tp 700 530; wait 4; face 0; cam 0 8 14; wait 1.5; stamina; shot $logs\see-woods-0.png; fades; cam 90 8 14; wait 1.5; stamina; shot $logs\see-woods-90.png; fades line; cam 90 3 14; wait 1.5; shot $logs\see-woods-90-near.png; cam 180 8 14; wait 1.5; stamina; shot $logs\see-woods-180.png; fades line; cam 270 8 14; wait 1.5; stamina; shot $logs\see-woods-270.png; fades; cam 0 12 6; wait 1.5; stamina; shot $logs\see-woods-low.png; fades; cam off; say /tp 760 560; wait 3; face 90; cam 45 7 12; wait 1.5; stamina; shot $logs\see-woods-b1.png; fades; cam 225 7 12; wait 1.5; stamina; shot $logs\see-woods-b2.png; fades; cam off; walk 760 600 8; walk 720 600 8; stamina; fps 5; quit")
+  )
 }
 
 $bots = $tests[$Test]
