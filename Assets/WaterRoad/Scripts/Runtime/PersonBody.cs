@@ -376,7 +376,7 @@ namespace WaterRoad
         void Draw(bool draw)
         {
             if (hip == null || back == null) return;
-            bool clips = Anim != null && (hasSheatheClips ??= HasParam(Anim, "Sheathe") && HasParam(Anim, "Unsheathe")).Value;
+            bool clips = Anim != null && (hasSheatheClips ??= HasParam(Anim, "Sheathe") && HasParam(Anim, "Unsheathe"));
             bool any = handR.Find("Gear Main") != null || handL.Find("Gear Off") != null;
             if (!clips || !any || !isActiveAndEnabled) { swapAt = -1f; Place(!draw); return; }
             Anim.ResetTrigger(draw ? SheatheHash : UnsheatheHash);

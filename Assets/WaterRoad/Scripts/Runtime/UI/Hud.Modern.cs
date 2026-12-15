@@ -608,7 +608,7 @@ namespace WaterRoad
         /// toggle"). Remembered between runs; hidden while the full log (L) is open.</summary>
         public static bool TrackerShown
         {
-            get => (trackerPref ??= PlayerPrefs.GetInt("wr.tracker", 1) != 0).Value;
+            get => (trackerPref ??= PlayerPrefs.GetInt("wr.tracker", 1) != 0);
             set { trackerPref = value; PlayerPrefs.SetInt("wr.tracker", value ? 1 : 0); PlayerPrefs.Save(); }
         }
         static bool? trackerPref;

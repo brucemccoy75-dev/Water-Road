@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 291dda983fc095c4a964e05b9ea20588, type: 3}
+  m_Name: bait
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.AbilityDef
+  id: bait
+  displayName: Bait
+  expertise: building
+  rank: 1
+  level: 2
+  cost: 0.05
+  readying: 0
+  cooldown: 20
+  target: 1
+  range: 25
+  damageType: 0
+  damageMin: 0
+  damageMax: 0
+  duration: 0
+  magnitude: 0
+  radius: 0
+  hate: 0
+  iconText: Ba
+  description: 'Toss a coin near an enemy that hasn''t seen you: it wanders over
+    alone to look, and if you take it on there its friends stay put. It may spot
+    you as you throw (less likely with LUCK, and a little with DEX).'
