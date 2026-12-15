@@ -24,7 +24,8 @@ Shader "WaterRoad/Stylized"
         _Mute ("Mute toward the earthy world palette", Range(0, 1)) = 0
         _Grime ("Fabric grain and dirt (texture-space noise)", Range(0, 1)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull (Off for leaf cards)", Float) = 2
-        [HideInInspector] _DitherFade ("Camera see-through (set per object by CameraFade)", Range(0, 1)) = 0
+        [HideInInspector] _DitherFade ("Whole-object see-through (own body, a canopy at the lens)", Range(0, 1)) = 0
+        [HideInInspector] _SeeCircle ("Camera see-through circle round the player (set per object by CameraFade)", Range(0, 1)) = 0
     }
 
     HLSLINCLUDE
@@ -36,7 +37,7 @@ Shader "WaterRoad/Stylized"
     half _DyeMid;
     half _Mute, _Grime;
     half _Smoothness, _Cutoff, _GradeHeight, _GradeDark, _RimStrength, _RimPower, _Sway, _SwaySpeed;
-    half _DitherFade;
+    half _DitherFade, _SeeCircle;
     CBUFFER_END
 
     TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
@@ -46,6 +47,12 @@ Shader "WaterRoad/Stylized"
     // See-through for the camera (World/CameraFade.cs): a screen-door dither that drops a growing
     // share of pixels in a 4x4 ordered pattern. Used by every pass but the shadow caster, so the
     // depth the lighting reads matches what is drawn and the shadow stays.
+    //  - _DitherFade fades the whole object evenly (your own body with the camera pressed close, a
+    //    canopy the camera sits in).
+    //  - _SeeCircle (Bruce 12-15) opens a soft round window on screen round the player instead: only
+    //    the part of a tree or bush that is in front of you and near you on screen thins out, with a
+    //    feathered edge, and the rest of it stays solid. The circle is measured in metres at the
+    //    player's distance, so it keeps the same size round the body however far the camera is.
     static const float kBayer4[16] =
     {
          0.0 / 16,  8.0 / 16,  2.0 / 16, 10.0 / 16,
@@ -53,11 +60,33 @@ Shader "WaterRoad/Stylized"
          3.0 / 16, 11.0 / 16,  1.0 / 16,  9.0 / 16,
         15.0 / 16,  7.0 / 16, 13.0 / 16,  5.0 / 16
     };
-    void DitherClip(float4 positionCS)
+    // The player's chest (xyz) and whether the circle is on (w), set globally by CameraFade.
+    float4 _WRSeeAt;
+    static const float kSeeInner = 0.75;   // m: fully open inside this
+    static const float kSeeOuter = 1.7;    // m: solid again past this (soft edge in between)
+    static const float kSeeMax = 0.9;      // the middle keeps a faint trace, so you still see it's there
+
+    half SeeCircle(float3 world)
     {
-        if (_DitherFade <= 0) return;
+        if (_SeeCircle <= 0 || _WRSeeAt.w <= 0) return 0;
+        float3 vf = TransformWorldToView(world);
+        float3 vp = TransformWorldToView(_WRSeeAt.xyz);
+        float df = max(0.05, -vf.z), dp = max(0.05, -vp.z);
+        // Only what stands between the camera and you; the trunk behind you stays.
+        half front = saturate((dp - df - 0.15) / 0.6);
+        // Offset from the chest on screen, in metres at your distance; a little taller than wide.
+        float2 o = vf.xy * (dp / df) - vp.xy;
+        o.y *= 0.8;
+        half ring = 1 - smoothstep(kSeeInner, kSeeOuter, length(o));
+        return _SeeCircle * kSeeMax * ring * front;
+    }
+
+    void DitherClip(float4 positionCS, float3 world)
+    {
+        half fade = max(_DitherFade, SeeCircle(world));
+        if (fade <= 0) return;
         uint2 p = (uint2)positionCS.xy % 4;
-        clip(kBayer4[p.y * 4 + p.x] + 1.0 / 32 - _DitherFade);
+        clip(kBayer4[p.y * 4 + p.x] + 1.0 / 32 - fade);
     }
 
     // People blending into the world: Mute pulls colours toward a warm, greyed earth tone (the terrain's
@@ -157,7 +186,7 @@ Shader "WaterRoad/Stylized"
             half4 frag(V v, bool front : SV_IsFrontFace) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(v);
-                DitherClip(v.pos);
+                DitherClip(v.pos, v.world);
                 half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, v.uv);
                 half4 albedo = tex * _BaseColor;
                 // Dye (worn gear on the modular people): the texture's light and shade, recoloured. The mean
@@ -272,18 +301,19 @@ Shader "WaterRoad/Stylized"
             #pragma fragment frag
             #pragma multi_compile_instancing
             struct A { float4 pos : POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct V { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
+            struct V { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float3 world : TEXCOORD1; };
             V vert(A a)
             {
                 V v;
                 UNITY_SETUP_INSTANCE_ID(a);
-                v.pos = TransformWorldToHClip(Sway(a.pos.xyz, TransformObjectToWorld(a.pos.xyz)));
+                v.world = Sway(a.pos.xyz, TransformObjectToWorld(a.pos.xyz));
+                v.pos = TransformWorldToHClip(v.world);
                 v.uv = TRANSFORM_TEX(a.uv, _BaseMap);
                 return v;
             }
             half frag(V v) : SV_Target
             {
-                DitherClip(v.pos);
+                DitherClip(v.pos, v.world);
                 clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, v.uv).a * _BaseColor.a - _Cutoff);
                 return v.pos.z;
             }
@@ -300,19 +330,20 @@ Shader "WaterRoad/Stylized"
             #pragma fragment frag
             #pragma multi_compile_instancing
             struct A { float4 pos : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct V { float4 pos : SV_POSITION; float3 normal : TEXCOORD0; float2 uv : TEXCOORD1; };
+            struct V { float4 pos : SV_POSITION; float3 normal : TEXCOORD0; float2 uv : TEXCOORD1; float3 world : TEXCOORD2; };
             V vert(A a)
             {
                 V v;
                 UNITY_SETUP_INSTANCE_ID(a);
-                v.pos = TransformWorldToHClip(Sway(a.pos.xyz, TransformObjectToWorld(a.pos.xyz)));
+                v.world = Sway(a.pos.xyz, TransformObjectToWorld(a.pos.xyz));
+                v.pos = TransformWorldToHClip(v.world);
                 v.normal = TransformObjectToWorldNormal(a.normal);
                 v.uv = TRANSFORM_TEX(a.uv, _BaseMap);
                 return v;
             }
             half4 frag(V v) : SV_Target
             {
-                DitherClip(v.pos);
+                DitherClip(v.pos, v.world);
                 clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, v.uv).a * _BaseColor.a - _Cutoff);
                 return half4(NormalizeNormalPerPixel(v.normal), 0);
             }
