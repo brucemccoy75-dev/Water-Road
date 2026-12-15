@@ -21,6 +21,7 @@ namespace WaterRoad
             EffectIds.Warcry => "warcry",
             EffectIds.Fortify => "fortify",
             EffectIds.Lamp => "lamp_of_clarity",
+            EffectIds.ChargeSkin => "charge_skin",
             EffectIds.Mend => "mend",
             EffectIds.Sight => "sight_of_makers",
             _ => null,

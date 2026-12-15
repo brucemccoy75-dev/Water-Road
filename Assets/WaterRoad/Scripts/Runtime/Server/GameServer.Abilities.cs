@@ -52,9 +52,10 @@ namespace WaterRoad.Server
         void LearnSkillsAtLevel(Session s, int fromLevel, int toLevel)
         {
             if (!HasClass(s)) return;
-            var learned = data.abilities.Where(d => d.expertise == s.Character.Expertise)
-                .Where(d => Classes.SkillLevel(d) > fromLevel && Classes.SkillLevel(d) <= toLevel)
-                .OrderBy(d => Classes.SkillLevel(d)).ToList();
+            string cls = s.Character.Expertise;
+            var learned = data.abilities.Where(d => Classes.ForClass(d, cls))
+                .Where(d => Classes.SkillLevel(d, cls) > fromLevel && Classes.SkillLevel(d, cls) <= toLevel)
+                .OrderBy(d => Classes.SkillLevel(d, cls)).ToList();
             if (learned.Count == 0) return;
             EnsureHotbar(s);
             foreach (AbilityDef d in learned)
@@ -167,6 +168,7 @@ namespace WaterRoad.Server
             { Tell(s, $"{d.displayName} is ready again in {Mathf.CeilToInt(until - Time.time)} s.", ChatKind.Combat); return; }
             int cost = EnergyCost(s, d);
             if (s.Vitals.Energy.Value < cost) { Tell(s, $"Not enough {EnergyName(s)} for {d.displayName}.", ChatKind.Combat); return; }
+            if (d.id == "recharge" && !CanRecharge(s)) return;
             Combatant me = CombatantOf(s);
             Combatant target = null;
             if (d.target == AbilityTarget.Enemy && !ValidEnemy(s, me, d, out target)) return;
@@ -242,6 +244,7 @@ namespace WaterRoad.Server
         /// <summary>Taking damage while readying rolls an interrupt check against CON.</summary>
         void OnHitSystems(Combatant defender, Combatant attacker, int damage)
         {
+            ChargeSkinReflect(defender, attacker, damage);
             if (defender.IsPlayer)
             {
                 Session s = SessionOf(defender);
@@ -384,11 +387,119 @@ namespace WaterRoad.Server
                 case "field_mend":
                     FieldMend(s, me);
                     break;
+                case "charge_skin":
+                    ChargeSkin(s, me, d);
+                    break;
+                case "recharge":
+                    Recharge(s, d);
+                    break;
+                case "electrify":
+                    Electrify(s, me, target, d);
+                    if (!me.Attacking.Value && target.Alive) me.Engage(target);
+                    break;
                 default:
                     UseEcho(s, me, d, target);
                     break;
             }
             AutoAttackAfterSkill(s, me, d, target);   // Options > Combat (GameServer.Money.cs)
+        }
+
+        /// <summary>Electrify (Bruce 12-15): a small shock, then current that builds for 20 s. Ticks every 2 s, each one
+        /// bigger than the last (tick k of 10 deals k/55 of the total), so most of it lands late. The total is
+        /// magnitude at level 1, scaled like any Inventor shock (level, INT); resists cut it by the share the first
+        /// hit lost. Casting it again on the same target starts the build over.</summary>
+        readonly Dictionary<(int, int), Coroutine> electrified = new Dictionary<(int, int), Coroutine>();
+
+        void Electrify(Session s, Combatant me, Combatant target, AbilityDef d)
+        {
+            float scale = CombatRules.PlayerDamageScale(me.Level, me.Stats.INT);
+            if (me.Fx.Has(EffectIds.Warcry)) scale *= 1.3f;
+            scale *= 1f + me.Fx.Magnitude(EffectIds.FoodAttack);
+            float resist = Mathf.Clamp01(CombatRules.ResistedDamage(me, target, 100f, DamageType.Shock, false) / 100f);
+            SpellDamage(s, me, target, d, "Electrify");
+            if (!target.Alive || resist <= 0f) return;
+            var key = (me.NetworkObject.ObjectId, target.NetworkObject.ObjectId);
+            if (electrified.TryGetValue(key, out Coroutine old) && old != null) StopCoroutine(old);
+            target.Fx.Add(EffectIds.Electrified, 1f, d.duration, me.NetworkObject.ObjectId, true);
+            electrified[key] = StartCoroutine(ElectrifyTicks(key, me, target, d.magnitude * scale * resist, d.duration));
+            Tell(s, $"Current crawls over {Det(target)}, building.", ChatKind.Combat);
+        }
+
+        IEnumerator ElectrifyTicks((int, int) key, Combatant me, Combatant target, float total, float seconds)
+        {
+            const int ticks = 10;
+            float step = seconds / ticks, owed = 0f;
+            for (int k = 1; k <= ticks; k++)
+            {
+                yield return new WaitForSeconds(step);
+                if (me == null || target == null || !me.Alive || !target.Alive) break;
+                owed += total * k / 55f;
+                int dmg = Mathf.FloorToInt(owed);
+                if (dmg <= 0) continue;
+                owed -= dmg;
+                int got = target.ReceiveDamage(me, dmg, DamageType.Shock);
+                Debug.Log($"[WaterRoad] electrify tick {k}/{ticks} on {target.DisplayName}: {got}");
+            }
+            electrified.Remove(key);
+        }
+
+        /// <summary>Recharge (Bruce 12-15): 10% of full health becomes 5% (magnitude) of full Charge.</summary>
+        public static int RechargeHealthCost(int maxHealth) => Mathf.Max(1, Mathf.RoundToInt(maxHealth * 0.1f));
+
+        bool CanRecharge(Session s)
+        {
+            var v = s.Vitals;
+            if (v.Energy.Value >= v.MaxEnergy.Value) { Tell(s, $"Your {EnergyName(s)} is already full.", ChatKind.Combat); return false; }
+            if (v.Health.Value <= RechargeHealthCost(v.MaxHealth.Value)) { Tell(s, "You are too hurt to give any more of yourself.", ChatKind.Combat); return false; }
+            return true;
+        }
+
+        void Recharge(Session s, AbilityDef d)
+        {
+            var v = s.Vitals;
+            int hurt = RechargeHealthCost(v.MaxHealth.Value);
+            int gain = Mathf.Max(1, Mathf.RoundToInt(v.MaxEnergy.Value * d.magnitude));
+            int taken = v.TakeDamage(hurt, s.Player.gameObject);
+            v.RestoreEnergy(gain);
+            Tell(s, $"You push {taken} health into the cells and gain {gain} {EnergyName(s)}.", ChatKind.Combat);
+        }
+
+        /// <summary>Charge Skin (Bruce 12-15): the Inventor's damage shield, INT/5 rounded up. It goes on the friend you
+        /// target (another player or your companion, in reach and in sight), else on yourself. Recast refreshes it.</summary>
+        public static int ChargeSkinDamage(int intel) => Mathf.Max(1, Mathf.CeilToInt(intel / 5f));
+
+        void ChargeSkin(Session s, Combatant me, AbilityDef d)
+        {
+            Combatant t = me.TargetCombatant;
+            bool friend = t != null && t != me && t.Alive && t.Fx != null &&
+                          (t.IsPlayer || (t.Npc != null && CompanionOf(t.Npc) != null)) &&
+                          me.InReach(t, d.range) && LineOfSight(me, t);
+            Combatant who = friend ? t : me;
+            int dmg = ChargeSkinDamage(me.Stats.INT);
+            who.Fx.Add(EffectIds.ChargeSkin, dmg, d.duration, me.NetworkObject.ObjectId);
+            if (!friend) { Tell(s, $"Your skin prickles with charge. Anything that hits you takes {dmg} back.", ChatKind.Combat); return; }
+            Tell(s, $"You wrap {who.DisplayName} in crackling charge ({dmg} back per hit).", ChatKind.Combat);
+            if (who.IsPlayer) Tell(SessionOf(who), $"{s.Name} wraps you in crackling charge. Anything that hits you takes {dmg} back.", ChatKind.Combat);
+        }
+
+        bool reflecting;
+
+        /// <summary>Charge Skin bites back: a melee hit on someone wearing it costs the attacker the shield's damage.</summary>
+        void ChargeSkinReflect(Combatant defender, Combatant attacker, int damage)
+        {
+            if (reflecting || damage <= 0 || attacker == null || attacker == defender || !attacker.Alive || defender.Fx == null) return;
+            if (attacker.IsPlayer || attacker.Gear.Ranged || !defender.Fx.Has(EffectIds.ChargeSkin)) return;
+            if (attacker.DistanceTo(defender) > 6f) return;   // shocks from touch only: not spells or arrows from afar
+            int back = Mathf.RoundToInt(defender.Fx.Magnitude(EffectIds.ChargeSkin));
+            if (back <= 0) return;
+            reflecting = true;
+            try
+            {
+                int taken = attacker.ReceiveDamage(defender, back, DamageType.Shock);
+                Debug.Log($"[WaterRoad] charged skin shocks {attacker.DisplayName} for {taken} (hit {defender.DisplayName} for {damage})");
+                if (taken > 0 && defender.IsPlayer) Tell(SessionOf(defender), $"Your charged skin shocks {Det(attacker)} for {taken}.", ChatKind.Combat);
+            }
+            finally { reflecting = false; }
         }
 
         /// <summary>The Warrior's Mend (Bruce 12-14): heal 20-50% of the missing health. Out of combat it always works.

@@ -28,7 +28,14 @@ namespace WaterRoad
             }
             ExpertiseDef cls = gd.Expertise(d.expertise);
             string kind = d.expertise == "echo" ? "<color=#5ff2ff>Echo</color>" : cls != null ? $"{cls.displayName}, level {Classes.SkillLevel(d)}" : "";
-            string energy = d.expertise == "echo" ? "energy" : cls != null ? cls.energyName : "energy";
+            string mine = me != null ? me.Expertise.Value : null;
+            if (d.expertise != "echo" && d.expertise != mine && Classes.ForClass(d, mine))   // a shared skill: say when your class gets it
+            {
+                ExpertiseDef own = gd.Expertise(mine);
+                kind = $"{own?.displayName ?? cls?.displayName}, level {Classes.SkillLevel(d, mine)}";
+            }
+            ExpertiseDef payer = d.expertise != "echo" && d.expertise != mine && Classes.ForClass(d, mine) ? gd.Expertise(mine) ?? cls : cls;
+            string energy = d.expertise == "echo" ? "energy" : payer != null ? payer.energyName : "energy";
             int maxE = me != null && me.Vitals != null ? me.Vitals.MaxEnergy.Value : 0;
             string cost = maxE > 0 ? $"{Mathf.CeilToInt(maxE * d.cost)} {energy} ({Mathf.RoundToInt(d.cost * 100)}%)" : $"{Mathf.RoundToInt(d.cost * 100)}% {energy}";
             string ready = d.readying > 0 ? $"{d.readying:0.#} s to ready" : "Instant";
