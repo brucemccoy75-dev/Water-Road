@@ -31,10 +31,11 @@ Material:
     m_Floats:
     - _Cull: 2
     - _Cutoff: 0
+    - _DitherFade: 0
     - _DyeMid: 0.14770512
-    - _Grime: 0.6
     - _GradeDark: 0.24
     - _GradeHeight: 1.8
+    - _Grime: 0.6
     - _Mute: 0.35
     - _RimPower: 3.5
     - _RimStrength: 0.12
