@@ -193,6 +193,20 @@ namespace WaterRoad.Combat
             SetTarget(t);
             Attacking.Value = true;
             nextSwing = Mathf.Max(nextSwing, Time.time + 0.4f);
+            if (Npc != null && t != null && t.IsPlayer) t.AttackedBy(this);
+        }
+
+        /// <summary>Server, on a player: an enemy just came at them. It becomes their target at once (Bruce 12-14),
+        /// unless they are already in a fight with something else (auto-attacking a living target, or targeting
+        /// one that is fighting).</summary>
+        [Server]
+        public void AttackedBy(Combatant enemy)
+        {
+            if (!Alive || enemy == null || !enemy.Alive) return;
+            Combatant cur = TargetCombatant;
+            if (cur == enemy) return;
+            bool busy = cur != null && cur.Alive && (Attacking.Value || (cur.Npc != null && cur.Npc.Mind == WaterRoad.Npc.State.Engaged));
+            if (!busy) SetTarget(enemy);
         }
 
         /// <summary>
