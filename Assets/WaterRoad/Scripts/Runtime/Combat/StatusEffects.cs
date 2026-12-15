@@ -145,6 +145,7 @@ namespace WaterRoad.Combat
         public const string Howl = "howl";
         public const string Fortify = "fortify";
         public const string Lamp = "lamp";
+        public const string ChargeSkin = "charge_skin";   // magnitude = shock damage back per melee hit taken
         public const string Mend = "mend";
         public const string Taunted = "taunted";
         public const string Returning = "returning";
@@ -173,6 +174,7 @@ namespace WaterRoad.Combat
             Howl => "Pack Howl",
             Fortify => "Fortify",
             Lamp => "Lamp of Clarity",
+            ChargeSkin => "Charge Skin",
             Mend => "Mend",
             Taunted => "Taunted",
             Returning => "Returning home",

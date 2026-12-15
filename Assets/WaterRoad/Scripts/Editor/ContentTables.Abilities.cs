@@ -57,6 +57,10 @@ namespace WaterRoad.EditorTools
             var arc = A(dir, "arc_chain", "Arc Chain", "electronics", 3, 0.40f, 2.5f, 30f, AbilityTarget.Enemy,
                 "Shock damage to up to 3 enemies within 8 m of each other; the first is stunned for 2 s.", "AC");
             arc.damageType = DamageType.Shock; arc.damageMin = 10; arc.damageMax = 16; arc.duration = 2f; arc.radius = 8f;
+            // Charge Skin (Bruce 12-15): a damage shield. Cast on the friend you target (a player or a companion), else yourself.
+            var chargeSkin = A(dir, "charge_skin", "Charge Skin", "electronics", 2, 0.15f, 1f, 8f, AbilityTarget.Self,
+                "Wrap yourself, or the friend you target, in crackling charge for 3 minutes: anything that strikes them up close takes shock damage back, INT/5 (rounded up) every hit.", "CS");
+            chargeSkin.range = 30f; chargeSkin.duration = 180f; chargeSkin.damageType = DamageType.Shock;
 
             // Echoes: architect nanite tech, learned from Memory Threads (any Era, any expertise). WIS powers them.
             var recall = A(dir, "recall", "Recall", "echo", 0, 0.20f, 4f, 600f, AbilityTarget.Self,
@@ -70,9 +74,9 @@ namespace WaterRoad.EditorTools
 
             // Skills come with levels now (Classes.SkillLevel has the same table for old assets).
             taunt.level = 1; kick.level = 1; bait.level = 2; brace.level = 2; warcry.level = 3; wall.level = 5; fieldMend.level = 6; fortify.level = 7;
-            spark.level = 1; snare.level = 2; lamp.level = 4; arc.level = 6;
+            spark.level = 1; snare.level = 2; chargeSkin.level = 3; lamp.level = 4; arc.level = 6;
 
-            return new[] { taunt, kick, bait, brace, warcry, wall, fieldMend, fortify, spark, snare, lamp, arc, recall, mend, sight };
+            return new[] { taunt, kick, bait, brace, warcry, wall, fieldMend, fortify, spark, snare, chargeSkin, lamp, arc, recall, mend, sight };
         }
     }
 }

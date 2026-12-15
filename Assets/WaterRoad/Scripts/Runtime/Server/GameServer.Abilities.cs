@@ -242,6 +242,7 @@ namespace WaterRoad.Server
         /// <summary>Taking damage while readying rolls an interrupt check against CON.</summary>
         void OnHitSystems(Combatant defender, Combatant attacker, int damage)
         {
+            ChargeSkinReflect(defender, attacker, damage);
             if (defender.IsPlayer)
             {
                 Session s = SessionOf(defender);
@@ -384,11 +385,51 @@ namespace WaterRoad.Server
                 case "field_mend":
                     FieldMend(s, me);
                     break;
+                case "charge_skin":
+                    ChargeSkin(s, me, d);
+                    break;
                 default:
                     UseEcho(s, me, d, target);
                     break;
             }
             AutoAttackAfterSkill(s, me, d, target);   // Options > Combat (GameServer.Money.cs)
+        }
+
+        /// <summary>Charge Skin (Bruce 12-15): the Inventor's damage shield, INT/5 rounded up. It goes on the friend you
+        /// target (another player or your companion, in reach and in sight), else on yourself. Recast refreshes it.</summary>
+        public static int ChargeSkinDamage(int intel) => Mathf.Max(1, Mathf.CeilToInt(intel / 5f));
+
+        void ChargeSkin(Session s, Combatant me, AbilityDef d)
+        {
+            Combatant t = me.TargetCombatant;
+            bool friend = t != null && t != me && t.Alive && t.Fx != null &&
+                          (t.IsPlayer || (t.Npc != null && CompanionOf(t.Npc) != null)) &&
+                          me.InReach(t, d.range) && LineOfSight(me, t);
+            Combatant who = friend ? t : me;
+            int dmg = ChargeSkinDamage(me.Stats.INT);
+            who.Fx.Add(EffectIds.ChargeSkin, dmg, d.duration, me.NetworkObject.ObjectId);
+            if (!friend) { Tell(s, $"Your skin prickles with charge. Anything that hits you takes {dmg} back.", ChatKind.Combat); return; }
+            Tell(s, $"You wrap {who.DisplayName} in crackling charge ({dmg} back per hit).", ChatKind.Combat);
+            if (who.IsPlayer) Tell(SessionOf(who), $"{s.Name} wraps you in crackling charge. Anything that hits you takes {dmg} back.", ChatKind.Combat);
+        }
+
+        bool reflecting;
+
+        /// <summary>Charge Skin bites back: a melee hit on someone wearing it costs the attacker the shield's damage.</summary>
+        void ChargeSkinReflect(Combatant defender, Combatant attacker, int damage)
+        {
+            if (reflecting || damage <= 0 || attacker == null || attacker == defender || !attacker.Alive || defender.Fx == null) return;
+            if (attacker.IsPlayer || attacker.Gear.Ranged || !defender.Fx.Has(EffectIds.ChargeSkin)) return;
+            if (attacker.DistanceTo(defender) > 6f) return;   // shocks from touch only: not spells or arrows from afar
+            int back = Mathf.RoundToInt(defender.Fx.Magnitude(EffectIds.ChargeSkin));
+            if (back <= 0) return;
+            reflecting = true;
+            try
+            {
+                int taken = attacker.ReceiveDamage(defender, back, DamageType.Shock);
+                if (taken > 0 && defender.IsPlayer) Tell(SessionOf(defender), $"Your charged skin shocks {Det(attacker)} for {taken}.", ChatKind.Combat);
+            }
+            finally { reflecting = false; }
         }
 
         /// <summary>The Warrior's Mend (Bruce 12-14): heal 20-50% of the missing health. Out of combat it always works.

@@ -33,6 +33,7 @@ namespace WaterRoad.Data
                 case "fortify": return 7;
                 case "spark": return 1;
                 case "galvanic_snare": return 2;
+                case "charge_skin": return 3;
                 case "lamp_of_clarity": return 4;
                 case "arc_chain": return 6;
             }
@@ -62,7 +63,7 @@ namespace WaterRoad.Data
             "Warrior weapon hits",
             "Health, so you can hold the line longer",
             "Hit, dodge, parry and run speed",
-            "Inventor shocks: Spark, Arc Chain",
+            "Inventor shocks: Spark, Arc Chain, Charge Skin",
             "Grit or Charge pool, and Echoes like Mend",
             "Crits, better drops, death flashes",
         };
