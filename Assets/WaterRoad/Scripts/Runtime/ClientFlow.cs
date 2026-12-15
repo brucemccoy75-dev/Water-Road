@@ -548,11 +548,25 @@ namespace WaterRoad
                 return;
             }
             if (!menuOpen) return;
-            GUILayout.BeginArea(new Rect((UnityEngine.Screen.width - 220) / 2f, (UnityEngine.Screen.height - 110) / 2f, 220, 110), GUI.skin.box);
-            if (GUILayout.Button("Resume")) menuOpen = false;
-            if (GUILayout.Button("Log out")) LogOut();
-            if (GUILayout.Button("Quit game")) QuitGame();
-            GUILayout.EndArea();
+            // Sized to the screen (Bruce 12-14: "esc menu is tiny" at 2560x1600): laid out in points on a 1080-high
+            // screen, every rect and font size multiplied, so the letters stay sharp (no GUI.matrix).
+            float z = Mathf.Max(1f, UnityEngine.Screen.height / 1080f);
+            float w = 360 * z, bh = 56 * z, gap = 12 * z, pad = 22 * z, head = 58 * z;
+            float h = head + 4 * bh + 3 * gap + 2 * pad;
+            var box = new Rect((UnityEngine.Screen.width - w) / 2f, (UnityEngine.Screen.height - h) / 2f, w, h);
+            GUI.Box(box, GUIContent.none);
+            GUI.Box(box, GUIContent.none);   // twice: the skin's box is see-through
+            var headStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(30 * z), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            var btn = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(22 * z), fontStyle = FontStyle.Bold };
+            GUI.Label(new Rect(box.x, box.y + pad * 0.6f, w, head), "Water Road", headStyle);
+            float y = box.y + pad + head, x = box.x + pad, bw = w - 2 * pad;
+            if (GUI.Button(new Rect(x, y, bw, bh), "Resume", btn)) menuOpen = false;
+            y += bh + gap;
+            if (GUI.Button(new Rect(x, y, bw, bh), "Options", btn)) { menuOpen = false; Hud.Toggle(Hud.Window.Options); }
+            y += bh + gap;
+            if (GUI.Button(new Rect(x, y, bw, bh), "Log out", btn)) LogOut();
+            y += bh + gap;
+            if (GUI.Button(new Rect(x, y, bw, bh), "Quit game", btn)) QuitGame();
         }
 
         string EraName(string id) => data != null && data.Era(id) != null ? data.Era(id).displayName : id;
