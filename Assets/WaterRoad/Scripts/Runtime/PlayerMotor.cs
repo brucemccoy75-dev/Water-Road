@@ -129,10 +129,11 @@ namespace WaterRoad
             Keyboard kb = Keyboard.current;
             if (kb != null && !Hud.Typing && !Hud.IntroPlaying)
             {
-                if (kb.wKey.isPressed) input.y += 1;
-                if (kb.sKey.isPressed) input.y -= 1;
-                if (kb.dKey.isPressed) input.x += 1;
-                if (kb.aKey.isPressed) input.x -= 1;
+                // The arrow keys move the same way as WASD (Bruce 12-14).
+                if (kb.wKey.isPressed || kb.upArrowKey.isPressed) input.y += 1;
+                if (kb.sKey.isPressed || kb.downArrowKey.isPressed) input.y -= 1;
+                if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) input.x += 1;
+                if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) input.x -= 1;
                 run = kb.leftShiftKey.isPressed;
                 jump = kb.spaceKey.wasPressedThisFrame;
                 rise = kb.spaceKey.isPressed;
