@@ -668,7 +668,10 @@ namespace WaterRoad
                     float len = cooldownLengths.TryGetValue(d.id, out float l) && cooldownEnds[d.id] - Time.time >= left - 0.01f ? l : 1.2f;
                     s.cd.style.height = Length.Percent(Mathf.Clamp01(left / Mathf.Max(0.1f, len)) * 100f);
                     s.cd.style.display = DisplayStyle.Flex;
-                    s.cdText.text = left > 1.2f ? Mathf.CeilToInt(left).ToString() : "";
+                    // Counts down to the moment it is ready (it vanished at 1.2 s, a second early: Bruce 12-14); the global
+                    // cooldown alone shows only the sweep.
+                    float own = OwnCooldownLeft(d.id);
+                    s.cdText.text = own > 0.05f ? Mathf.CeilToInt(own).ToString() : "";
                 }
                 else { s.cd.style.display = DisplayStyle.None; s.cdText.text = ""; }
             }

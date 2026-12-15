@@ -85,6 +85,9 @@ namespace WaterRoad
             PlayerActions.Local?.CmdDialog(dialogTalker, option);
         }
 
+        /// <summary>Seconds left on the ability's own cooldown (not the global one).</summary>
+        public float OwnCooldownLeft(string id) => cooldownEnds.TryGetValue(id, out float e) ? Mathf.Max(0f, e - Time.time) : 0f;
+
         public float CooldownLeft(string id)
         {
             float left = cooldownEnds.TryGetValue(id, out float e) ? e - Time.time : 0f;
@@ -167,7 +170,7 @@ namespace WaterRoad
                     Color c = d == null ? Gold : d.expertise == "electronics" ? new Color(0.37f, 0.75f, 1f) : d.expertise == "echo" ? new Color(0.37f, 0.89f, 0.88f) : new Color(0.89f, 0.66f, 0.3f);
                     if (!affordable) c = Color.Lerp(c, Color.gray, 0.7f);
                     face.normal.textColor = c;
-                    if (cdLeft <= 1.2f) UI.Label(r, f, face);
+                    if (d == null || OwnCooldownLeft(d.id) <= 0.05f) UI.Label(r, f, face);
                     small.normal.textColor = new Color(0.85f, 0.87f, 0.82f);
                     if (pic == null) UI.Label(new Rect(r.x, r.y, r.width, r.height - 1), name, small);
                     float left = d != null ? CooldownLeft(d.id) : 0f;
@@ -176,7 +179,10 @@ namespace WaterRoad
                         float len = cooldownLengths.TryGetValue(d.id, out float l) && cooldownEnds[d.id] - Time.time >= left - 0.01f ? l : 1.2f;
                         float frac = Mathf.Clamp01(left / Mathf.Max(0.1f, len));
                         Fill(new Rect(r.x, r.y + r.height * (1 - frac), r.width, r.height * frac), new Color(0, 0, 0, 0.55f));
-                        if (left > 1.2f) { face.normal.textColor = FogWhite; UI.Label(r, Mathf.CeilToInt(left).ToString(), face); }
+                        // The count runs down to the moment it is ready (it used to vanish at 1.2 s, so a slot looked ready a
+                        // second early: Bruce 12-14); the global cooldown alone shows only the sweep.
+                        float own = OwnCooldownLeft(d.id);
+                        if (own > 0.05f) { face.normal.textColor = FogWhite; UI.Label(r, Mathf.CeilToInt(own).ToString(), face); }
                     }
                 }
                 UI.Label(new Rect(r.x + 3, r.y + 1, 20, 14), (i + 1).ToString(), key);
