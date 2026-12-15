@@ -52,9 +52,10 @@ namespace WaterRoad.Server
         void LearnSkillsAtLevel(Session s, int fromLevel, int toLevel)
         {
             if (!HasClass(s)) return;
-            var learned = data.abilities.Where(d => d.expertise == s.Character.Expertise)
-                .Where(d => Classes.SkillLevel(d) > fromLevel && Classes.SkillLevel(d) <= toLevel)
-                .OrderBy(d => Classes.SkillLevel(d)).ToList();
+            string cls = s.Character.Expertise;
+            var learned = data.abilities.Where(d => Classes.ForClass(d, cls))
+                .Where(d => Classes.SkillLevel(d, cls) > fromLevel && Classes.SkillLevel(d, cls) <= toLevel)
+                .OrderBy(d => Classes.SkillLevel(d, cls)).ToList();
             if (learned.Count == 0) return;
             EnsureHotbar(s);
             foreach (AbilityDef d in learned)
@@ -392,11 +393,53 @@ namespace WaterRoad.Server
                 case "recharge":
                     Recharge(s, d);
                     break;
+                case "electrify":
+                    Electrify(s, me, target, d);
+                    if (!me.Attacking.Value && target.Alive) me.Engage(target);
+                    break;
                 default:
                     UseEcho(s, me, d, target);
                     break;
             }
             AutoAttackAfterSkill(s, me, d, target);   // Options > Combat (GameServer.Money.cs)
+        }
+
+        /// <summary>Electrify (Bruce 12-15): a small shock, then current that builds for 20 s. Ticks every 2 s, each one
+        /// bigger than the last (tick k of 10 deals k/55 of the total), so most of it lands late. The total is
+        /// magnitude at level 1, scaled like any Inventor shock (level, INT); resists cut it by the share the first
+        /// hit lost. Casting it again on the same target starts the build over.</summary>
+        readonly Dictionary<(int, int), Coroutine> electrified = new Dictionary<(int, int), Coroutine>();
+
+        void Electrify(Session s, Combatant me, Combatant target, AbilityDef d)
+        {
+            float scale = CombatRules.PlayerDamageScale(me.Level, me.Stats.INT);
+            if (me.Fx.Has(EffectIds.Warcry)) scale *= 1.3f;
+            scale *= 1f + me.Fx.Magnitude(EffectIds.FoodAttack);
+            float resist = Mathf.Clamp01(CombatRules.ResistedDamage(me, target, 100f, DamageType.Shock, false) / 100f);
+            SpellDamage(s, me, target, d, "Electrify");
+            if (!target.Alive || resist <= 0f) return;
+            var key = (me.NetworkObject.ObjectId, target.NetworkObject.ObjectId);
+            if (electrified.TryGetValue(key, out Coroutine old) && old != null) StopCoroutine(old);
+            target.Fx.Add(EffectIds.Electrified, 1f, d.duration, me.NetworkObject.ObjectId, true);
+            electrified[key] = StartCoroutine(ElectrifyTicks(key, me, target, d.magnitude * scale * resist, d.duration));
+            Tell(s, $"Current crawls over {Det(target)}, building.", ChatKind.Combat);
+        }
+
+        IEnumerator ElectrifyTicks((int, int) key, Combatant me, Combatant target, float total, float seconds)
+        {
+            const int ticks = 10;
+            float step = seconds / ticks, owed = 0f;
+            for (int k = 1; k <= ticks; k++)
+            {
+                yield return new WaitForSeconds(step);
+                if (me == null || target == null || !me.Alive || !target.Alive) break;
+                owed += total * k / 55f;
+                int dmg = Mathf.FloorToInt(owed);
+                if (dmg <= 0) continue;
+                owed -= dmg;
+                target.ReceiveDamage(me, dmg, DamageType.Shock);
+            }
+            electrified.Remove(key);
         }
 
         /// <summary>Recharge (Bruce 12-15): 10% of full health becomes 5% (magnitude) of full Charge.</summary>

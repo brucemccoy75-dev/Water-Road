@@ -61,6 +61,10 @@ namespace WaterRoad.EditorTools
             var recharge = A(dir, "recharge", "Recharge", "electronics", 1, 0f, 0f, 15f, AbilityTarget.Self,
                 "Push your own body into the cells: lose 10% of your full health and gain 5% of your full Charge. It won't take your last health.", "Rg");
             recharge.magnitude = 0.05f;
+            // Electrify (Bruce 12-15): a small shock and a building damage over time for 20 s.
+            var electrify = A(dir, "electrify", "Electrify", "electronics", 2, 0.20f, 1.5f, 20f, AbilityTarget.Enemy,
+                "A small shock, then current that builds on the target for 20 s: every 2 s it hurts a little more than before (shock damage, more with INT).", "El");
+            electrify.damageType = DamageType.Shock; electrify.damageMin = 4; electrify.damageMax = 6; electrify.duration = 20f; electrify.magnitude = 30f;
             // Charge Skin (Bruce 12-15): a damage shield. Cast on the friend you target (a player or a companion), else yourself.
             var chargeSkin = A(dir, "charge_skin", "Charge Skin", "electronics", 2, 0.15f, 1f, 8f, AbilityTarget.Self,
                 "Wrap yourself, or the friend you target, in crackling charge for 3 minutes: anything that strikes them up close takes shock damage back, INT/5 (rounded up) every hit.", "CS");
@@ -78,9 +82,9 @@ namespace WaterRoad.EditorTools
 
             // Skills come with levels now (Classes.SkillLevel has the same table for old assets).
             taunt.level = 1; kick.level = 1; bait.level = 2; brace.level = 2; warcry.level = 3; wall.level = 5; fieldMend.level = 6; fortify.level = 7;
-            spark.level = 1; recharge.level = 1; snare.level = 2; chargeSkin.level = 3; lamp.level = 4; arc.level = 6;
+            spark.level = 1; recharge.level = 1; snare.level = 2; chargeSkin.level = 3; lamp.level = 4; electrify.level = 5; arc.level = 6;
 
-            return new[] { taunt, kick, bait, brace, warcry, wall, fieldMend, fortify, spark, recharge, snare, chargeSkin, lamp, arc, recall, mend, sight };
+            return new[] { taunt, kick, bait, brace, warcry, wall, fieldMend, fortify, spark, recharge, snare, chargeSkin, lamp, electrify, arc, recall, mend, sight };
         }
     }
 }

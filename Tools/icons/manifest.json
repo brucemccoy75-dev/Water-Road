@@ -171,6 +171,7 @@
     "fortify":         ["a glowing golden dome of protection over a stone tower", "warm"],
     "spark":           ["a single bright electric spark jumping between two copper wires", "copper"],
     "recharge":        ["a glowing copper battery cell wired to a pulsing red heart, energy flowing from the heart into the cell", "copper"],
+    "electrify":       ["an enemy silhouette wrapped in thickening crackling cyan lightning, the arcs growing brighter", "cyan"],
     "galvanic_snare":  ["crackling electric copper wire loops binding the ground", "copper"],
     "lamp_of_clarity": ["a glowing copper lamp casting a bright circle of light", "copper"],
     "arc_chain":       ["a chain of lightning jumping between three points", "copper"],

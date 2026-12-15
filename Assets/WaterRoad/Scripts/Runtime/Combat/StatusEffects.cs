@@ -145,7 +145,8 @@ namespace WaterRoad.Combat
         public const string Howl = "howl";
         public const string Fortify = "fortify";
         public const string Lamp = "lamp";
-        public const string ChargeSkin = "charge_skin";   // magnitude = shock damage back per melee hit taken
+        public const string ChargeSkin = "charge_skin";
+        public const string Electrified = "electrified";   // Electrify's building current (the ticks run on the server)   // magnitude = shock damage back per melee hit taken
         public const string Mend = "mend";
         public const string Taunted = "taunted";
         public const string Returning = "returning";
@@ -175,6 +176,7 @@ namespace WaterRoad.Combat
             Fortify => "Fortify",
             Lamp => "Lamp of Clarity",
             ChargeSkin => "Charge Skin",
+            Electrified => "Electrified",
             Mend => "Mend",
             Taunted => "Taunted",
             Returning => "Returning home",
@@ -189,6 +191,6 @@ namespace WaterRoad.Combat
             _ => id,
         };
 
-        public static bool IsHarmful(string id) => id is Rebirth or Stun or Root or Slow or Taunted;
+        public static bool IsHarmful(string id) => id is Rebirth or Stun or Root or Slow or Taunted or Electrified;
     }
 }

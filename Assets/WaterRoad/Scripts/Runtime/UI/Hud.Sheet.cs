@@ -212,7 +212,7 @@ namespace WaterRoad
                             tip = HotbarTip(d.id, me),
                         });
                     }
-                    if (tab == SkillTab.Abilities) list = list.OrderBy(t => Classes.SkillLevel(gd.Ability(t.entry))).ToList();
+                    if (tab == SkillTab.Abilities) list = list.OrderBy(t => Classes.SkillLevel(gd.Ability(t.entry), me != null ? me.Expertise.Value : null)).ToList();
                     if (tab == SkillTab.Special && !string.IsNullOrEmpty(v.magic))
                     {
                         string school = Cap(v.magic);
