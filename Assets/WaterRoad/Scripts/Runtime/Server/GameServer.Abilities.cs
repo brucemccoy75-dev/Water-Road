@@ -381,10 +381,47 @@ namespace WaterRoad.Server
                     if (!me.Attacking.Value && target.Alive) me.Engage(target);
                     break;
                 }
+                case "field_mend":
+                    FieldMend(s, me);
+                    break;
                 default:
                     UseEcho(s, me, d, target);
                     break;
             }
+            AutoAttackAfterSkill(s, me, d, target);   // Options > Combat (GameServer.Money.cs)
+        }
+
+        /// <summary>The Warrior's Mend (Bruce 12-14): heal 20-50% of the missing health. Out of combat it always works.
+        /// In combat it works on CON and INT, mostly CON (about 75% at 10/10, 95% at most, 35% at least), and a small
+        /// LUCK roll (6% at 10, less with luck, never under 1%) makes it go wrong: 20% of your health, gone.</summary>
+        public static (float success, float fumble) MendChances(Stats eff, int level, bool inCombat)
+        {
+            if (!inCombat) return (1f, 0f);
+            float con = Balance.EffectiveStat(eff.CON, level), intel = Balance.EffectiveStat(eff.INT, level), luck = Balance.EffectiveStat(eff.LUCK, level);
+            float success = Mathf.Clamp(0.75f + 0.03f * con + 0.01f * intel, 0.35f, 0.95f);
+            float fumble = Mathf.Clamp(0.06f - 0.004f * luck, 0.01f, 0.1f);
+            return (success, fumble);
+        }
+
+        void FieldMend(Session s, Combatant me)
+        {
+            Vitals v = s.Vitals;
+            int missing = v.MaxHealth.Value - v.Health.Value;
+            bool fighting = v.InCombat.Value;
+            var (success, fumble) = MendChances(s.Pc.Effective(), s.Pc.Level.Value, fighting);
+            if (fighting && Random.value < fumble)
+            {
+                int hurt = Mathf.Max(1, Mathf.RoundToInt(v.MaxHealth.Value * 0.2f));
+                v.TakeDamage(hurt, s.Player.gameObject);
+                Tell(s, $"Your hands slip and you tear the wound open. You lose {hurt} health.", ChatKind.Combat);
+                Log($"{s.Name} mend fumbles for {hurt}");
+                return;
+            }
+            if (fighting && Random.value >= success) { Tell(s, "You try to bind your wounds, but there's no time: the fight won't let you.", ChatKind.Combat); return; }
+            if (missing <= 0) { Tell(s, "You check yourself over. Nothing needs mending.", ChatKind.Combat); return; }
+            int heal = Mathf.Max(1, Mathf.RoundToInt(missing * Random.Range(0.2f, 0.5f)));
+            v.Heal(heal);
+            Tell(s, $"You bind your wounds and mend {heal} health.", ChatKind.Combat);
         }
 
         /// <summary>The chance an enemy spots the Warrior throwing Bait: LUCK carries most of it, DEX some

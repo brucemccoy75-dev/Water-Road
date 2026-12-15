@@ -54,6 +54,22 @@ namespace WaterRoad.Data
         public bool Equippable => slot != EquipSlot.None;
         public float Dps => damageMax > 0 ? (damageMin + damageMax) * 0.5f / Mathf.Max(0.5f, delay) : 0f;
 
+        /// <summary>What a trader pays for one, in silver (100 silver is a gold). 0: nobody will buy it
+        /// (quest things, curious objects). Gear by item level and rarity; materials and food a little.</summary>
+        public int SellValue
+        {
+            get
+            {
+                if (kind == ItemKind.Quest || kind == ItemKind.Curious) return 0;
+                if (!Equippable) return kind == ItemKind.Material ? 1 : kind == ItemKind.Placeable ? 6 : 3;
+                int lv = Mathf.Max(1, itemLevel);
+                int v = 4 + 3 * lv + lv * lv / 2;          // a level 1 common 7s, level 5 31s, level 10 84s
+                if (ultra) v *= 12; else if (boss) v *= 6; else if (rare) v *= 4;
+                if (light > 0) v += 6 * light;
+                return v;
+            }
+        }
+
         public string StatLine()
         {
             var sb = new System.Text.StringBuilder();
@@ -67,6 +83,28 @@ namespace WaterRoad.Data
             if (resistNanite > 0) sb.Append($"Nanite resist {resistNanite}. ");
             for (int i = 0; i < 6; i++) if (stats[i] != 0) sb.Append($"{(stats[i] > 0 ? "+" : "")}{stats[i]} {Stats.Names[i]}. ");
             return sb.ToString().Trim();
+        }
+    }
+
+    /// <summary>Gold and silver (Bruce 12-14): one number of silver, 100 to the gold.</summary>
+    public static class Money
+    {
+        public const int SilverPerGold = 100;
+
+        /// <summary>"2g 15s", "40s", "3g".</summary>
+        public static string Format(long silver)
+        {
+            if (silver <= 0) return "0s";
+            long g = silver / SilverPerGold, s = silver % SilverPerGold;
+            return g > 0 ? (s > 0 ? $"{g}g {s}s" : $"{g}g") : $"{s}s";
+        }
+
+        /// <summary>The same in words, for chat: "2 gold and 15 silver".</summary>
+        public static string Words(long silver)
+        {
+            long g = silver / SilverPerGold, s = silver % SilverPerGold;
+            if (g > 0 && s > 0) return $"{g} gold and {s} silver";
+            return g > 0 ? $"{g} gold" : $"{s} silver";
         }
     }
 

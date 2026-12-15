@@ -29,8 +29,13 @@ namespace WaterRoad
             };
         }
 
+        static string lastTrader = "";
+
         partial void KeysItems(Keyboard kb)
         {
+            // Asking a trader to buy opens the bag on its Gear tab (GameServer.Money.cs).
+            string trader = PlayerView.Current.trader ?? "";
+            if (trader != lastTrader) { if (trader.Length > 0) { Show(Window.Bag); sheetTab = SheetTab.Gear; } lastTrader = trader; }
             if (kb.iKey.wasPressedThisFrame) { Toggle(Window.Bag); selectedSlot = null; }   // C and K open its other tabs
             if (kb.bKey.wasPressedThisFrame) Toggle(Window.Craft);
             KeysStory(kb);

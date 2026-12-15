@@ -28,6 +28,7 @@ namespace WaterRoad.Server
         {
             CancelReadying(s);
             CombatOnGone(s);
+            MoneyGone(s);
         }
 
         void BeforeSaveSystems(Session s) { }
@@ -68,6 +69,7 @@ namespace WaterRoad.Server
             if (CombatCommand(s, cmd, p)) return true;
             if (AbilityCommand(s, cmd, p)) return true;
             if (ItemCommand(s, cmd, p)) return true;
+            if (MoneyCommand(s, cmd, p)) return true;
             if (StoryCommand(s, cmd, p)) return true;
             return false;
         }
@@ -75,6 +77,7 @@ namespace WaterRoad.Server
         partial void OnKillSystems(Session owner, List<Session> members, Npc npc)
         {
             RollLoot(owner, members, npc);
+            RollCoin(owner, members, npc);
             StoryOnKill(owner, members, npc);
             DungeonOnKill(owner, members, npc);
         }
@@ -94,6 +97,7 @@ namespace WaterRoad.Server
             FillViewStory(s, v);
             FillViewOpening(s, v);
             FillViewCrawl(s, v);
+            FillViewMoney(s, v);
         }
 
         bool AbilityCommand(Session s, string cmd, string[] p)

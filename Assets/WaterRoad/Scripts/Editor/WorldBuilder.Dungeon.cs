@@ -883,44 +883,44 @@ namespace WaterRoad.EditorTools
             root.SetParent(fr, false);
             switch (f.index)
             {
-                case 0:   // the Cellars, 6-7
-                    DSpawnAt(root, f, 15, 3, "Cellar Dead", "bone_minion", 6, 6, 2, 2.5f, "d0_cellar");
-                    DSpawnAt(root, f, 25, 3, "Cistern Shade", "pale_shade", 6, 7, 1, 2f);
-                    DSpawnAt(root, f, 4, 11, "Ossuary Dead", "bone_minion", 6, 7, 2, 2.5f, "d0_ossuary");
+                case 0:   // the Cellars, 4-5 (Bruce 12-14; were 6-7)
+                    DSpawnAt(root, f, 15, 3, "Cellar Dead", "bone_minion", 4, 4, 2, 2.5f, "d0_cellar");
+                    DSpawnAt(root, f, 25, 3, "Cistern Shade", "pale_shade", 4, 5, 1, 2f);
+                    DSpawnAt(root, f, 4, 11, "Ossuary Dead", "bone_minion", 4, 5, 2, 2.5f, "d0_ossuary");
                     // Two singles on cots in the bunk room's far corners, off the north-south way through it:
                     // as one pair by the door they followed a player into the cellar room next door (4 on you).
-                    DSpawnAt(root, f, 10, 12, "Sleeper", "reborn_surgeon", 7, 7, 1, 1f);
-                    DSpawnAt(root, f, 16, 12, "Sleeper by the Wall", "reborn_surgeon", 7, 7, 1, 1f);
-                    DSpawnAt(root, f, 22, 11, "Grate Shade", "pale_shade", 7, 7, 1, 1.5f);
-                    DSpawnAt(root, f, 28, 10, "East Rat", "cellar_rat", 6, 6, 1, 1.5f);
-                    DSpawnAt(root, f, 23, 16, "Stair Guard", "bone_guard", 7, 7, 1, 1.5f, "d0_stair");
-                    DSpawnAt(root, f, 23, 16, "Stair Archer", "bone_archer", 7, 7, 1, 2.5f, "d0_stair");
-                    DSpawnAt(root, f, 8, 18, "South Hall Dead", "bone_minion", 7, 7, 1, 1.5f);
-                    DSpawnAt(root, f, 15, 17, "South Hall Rat", "cellar_rat", 6, 6, 1, 1.5f);
+                    DSpawnAt(root, f, 10, 12, "Sleeper", "reborn_surgeon", 5, 5, 1, 1f);
+                    DSpawnAt(root, f, 16, 12, "Sleeper by the Wall", "reborn_surgeon", 5, 5, 1, 1f);
+                    DSpawnAt(root, f, 22, 11, "Grate Shade", "pale_shade", 5, 5, 1, 1.5f);
+                    DSpawnAt(root, f, 28, 10, "East Rat", "cellar_rat", 4, 4, 1, 1.5f);
+                    DSpawnAt(root, f, 23, 16, "Stair Guard", "bone_guard", 5, 5, 1, 1.5f, "d0_stair");
+                    DSpawnAt(root, f, 23, 16, "Stair Archer", "bone_archer", 5, 5, 1, 2.5f, "d0_stair");
+                    DSpawnAt(root, f, 8, 18, "South Hall Dead", "bone_minion", 5, 5, 1, 1.5f);
+                    DSpawnAt(root, f, 15, 17, "South Hall Rat", "cellar_rat", 4, 4, 1, 1.5f);
                     // Two guards walking the whole outer hall, the same way round and half a lap apart, so
                     // now and then one walks in on a fight (Bruce 12-14: "added zest").
-                    DPatrol(root, f, "Hall Patrol", "bone_guard", 7, 7, 0,
+                    DPatrol(root, f, "Hall Patrol", "bone_guard", 5, 5, 0,
                         (9, 7), (16, 7), (27, 7), (27, 12), (27, 16), (16, 17), (6, 17), (6, 13), (6, 8));
-                    DPatrol(root, f, "Hall Patrol 2", "bone_guard", 7, 7, 4,
+                    DPatrol(root, f, "Hall Patrol 2", "bone_guard", 5, 5, 4,
                         (9, 7), (16, 7), (27, 7), (27, 12), (27, 16), (16, 17), (6, 17), (6, 13), (6, 8));
                     break;
-                case 1:   // the Stacks, 7-8
-                    DSpawnAt(root, f, 24, 3, "Readers", "bone_reader", 7, 8, 2, 2f, "d1_readers");
-                    DSpawnAt(root, f, 12, 10, "Reader", "bone_reader", 7, 8, 1, 1.5f);
-                    DSpawnAt(root, f, 25, 10, "Reader by the Wall", "bone_reader", 7, 8, 1, 1.5f);
-                    DSpawner(root, f, 'B', "The Librarian", "librarian", 9, 9, 1, 1.5f, null, "the Librarian", 1200f);
-                    DSpawnAt(root, f, 6, 12, "Hall Shade", "pale_shade", 8, 8, 1, 1.5f);
-                    DSpawnAt(root, f, 3, 16, "Reading Room", "bone_guard", 7, 8, 1, 1.5f, "d1_reading");
-                    DSpawnAt(root, f, 3, 16, "Reading Room Mage", "bone_mage", 8, 8, 1, 2.5f, "d1_reading");
-                    DSpawnAt(root, f, 16, 16, "Study", "bone_guard", 8, 8, 1, 1.5f, "d1_study");
-                    DSpawnAt(root, f, 16, 16, "Study Mage", "bone_mage", 8, 8, 1, 2.5f, "d1_study");
-                    DSpawnAt(root, f, 20, 13, "Hall Guard", "bone_guard", 7, 8, 1, 1.5f);
-                    DSpawnAt(root, f, 28, 13, "Hall Rat", "cellar_rat", 7, 7, 1, 1.5f);
-                    DSpawner(root, f, '7', "Surgeons", "reborn_surgeon", 8, 8, 2, 2.5f, "d1_lab");
+                case 1:   // the Stacks, 5-6 (were 7-8); the Librarian 6
+                    DSpawnAt(root, f, 24, 3, "Readers", "bone_reader", 5, 6, 2, 2f, "d1_readers");
+                    DSpawnAt(root, f, 12, 10, "Reader", "bone_reader", 5, 6, 1, 1.5f);
+                    DSpawnAt(root, f, 25, 10, "Reader by the Wall", "bone_reader", 5, 6, 1, 1.5f);
+                    DSpawner(root, f, 'B', "The Librarian", "librarian", 6, 6, 1, 1.5f, null, "the Librarian", 1200f);
+                    DSpawnAt(root, f, 6, 12, "Hall Shade", "pale_shade", 6, 6, 1, 1.5f);
+                    DSpawnAt(root, f, 3, 16, "Reading Room", "bone_guard", 5, 6, 1, 1.5f, "d1_reading");
+                    DSpawnAt(root, f, 3, 16, "Reading Room Mage", "bone_mage", 6, 6, 1, 2.5f, "d1_reading");
+                    DSpawnAt(root, f, 16, 16, "Study", "bone_guard", 6, 6, 1, 1.5f, "d1_study");
+                    DSpawnAt(root, f, 16, 16, "Study Mage", "bone_mage", 6, 6, 1, 2.5f, "d1_study");
+                    DSpawnAt(root, f, 20, 13, "Hall Guard", "bone_guard", 5, 6, 1, 1.5f);
+                    DSpawnAt(root, f, 28, 13, "Hall Rat", "cellar_rat", 5, 5, 1, 1.5f);
+                    DSpawner(root, f, '7', "Surgeons", "reborn_surgeon", 6, 6, 2, 2.5f, "d1_lab");
                     break;
-                case 2:   // the Basement gate, 8
-                    DSpawner(root, f, '1', "Basement Gate", "bone_guard", 8, 8, 1, 1.5f, "d2_gate");
-                    DSpawner(root, f, '1', "Basement Gate Mage", "bone_mage", 8, 8, 1, 2.5f, "d2_gate");
+                case 2:   // the Basement gate, 6 (was 8)
+                    DSpawner(root, f, '1', "Basement Gate", "bone_guard", 6, 6, 1, 1.5f, "d2_gate");
+                    DSpawner(root, f, '1', "Basement Gate Mage", "bone_mage", 6, 6, 1, 2.5f, "d2_gate");
                     break;
             }
         }

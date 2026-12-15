@@ -29,6 +29,7 @@ namespace WaterRoad.Data
                 case "bait": return 2;
                 case "warcry": return 3;
                 case "quick_wall": return 5;
+                case "field_mend": return 6;
                 case "fortify": return 7;
                 case "spark": return 1;
                 case "galvanic_snare": return 2;

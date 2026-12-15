@@ -80,6 +80,16 @@ namespace WaterRoad.World
         {
             Vector2 r = Random.insideUnitCircle.normalized * Random.Range(3f, 5f);
             Vector3 p = transform.position + new Vector3(r.x, 0, r.y);
+            // Underground the stone stands in a nook: take a spot on the floor's NavMesh, never in the rock.
+            if (underground)
+                for (int k = 0; k < 10; k++)
+                {
+                    Vector2 q = Random.insideUnitCircle.normalized * Random.Range(2.5f, 4.5f);
+                    Vector3 c = transform.position + new Vector3(q.x, 0, q.y);
+                    if (UnityEngine.AI.NavMesh.SamplePosition(c, out UnityEngine.AI.NavMeshHit nh, 0.8f, UnityEngine.AI.NavMesh.AllAreas)
+                        && Mathf.Abs(nh.position.y - transform.position.y) < 1.5f)
+                        return nh.position + Vector3.up * 0.1f;
+                }
             // Underground, look down from just under the ceiling, not from the sky.
             float from = underground ? 2.5f : 50f;
             if (Physics.Raycast(p + Vector3.up * from, Vector3.down, out RaycastHit hit, from + 50f, ~0, QueryTriggerInteraction.Ignore))

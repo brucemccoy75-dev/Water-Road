@@ -143,6 +143,7 @@ namespace WaterRoad
             chatW = Slider("Chat width", chatW, 320f, 900f, $"{chatW:F0}");
             chatH = Slider("Chat height", chatH, 140f, 600f, $"{chatH:F0}");
             if (a != hudScale || b != hudAlpha || c != winScale || d != winAlpha || f != chatW || g != chatH) { nextLayoutApply = 0f; layoutDirty = true; }
+            DrawCombatOptions();
             if (DrawFloatOptions()) layoutDirty = true;
             if (layoutDirty && Event.current.rawType == EventType.MouseUp) { layoutDirty = false; SaveLayout(); }
             UL.EndScrollView();
@@ -155,6 +156,20 @@ namespace WaterRoad
         }
         bool layoutDirty;
         Vector2 optionsScroll;
+
+        /// <summary>Combat (Bruce 12-14): start auto-attack by itself when something attacks you, or when you use an
+        /// offensive skill on a target. Kept on the character, on the server (opt:auto_hit, opt:auto_skill).</summary>
+        void DrawCombatOptions()
+        {
+            PlayerView v = PlayerView.Current;
+            UL.Space(6);
+            UL.Label("<b>Combat</b>");
+            bool hit = UL.Toggle(v.autoAttackHit, " Start attacking when something attacks me");
+            bool skill = UL.Toggle(v.autoAttackSkill, " Start attacking when I use an offensive skill");
+            if (hit != v.autoAttackHit) { v.autoAttackHit = hit; PlayerActions.Local?.CmdChat("/opt auto_hit " + (hit ? 1 : 0)); }
+            if (skill != v.autoAttackSkill) { v.autoAttackSkill = skill; PlayerActions.Local?.CmdChat("/opt auto_skill " + (skill ? 1 : 0)); }
+            UL.Space(6);
+        }
 
         /// <summary>Push the settings into the UI Toolkit HUD: panel scale, glass opacity, chat size.</summary>
         void ApplyLayout()

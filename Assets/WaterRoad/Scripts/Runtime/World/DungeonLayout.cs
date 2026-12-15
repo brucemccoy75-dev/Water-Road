@@ -160,8 +160,11 @@ namespace WaterRoad.World
         /// <summary>The rebirth stone in the Cellars' empty landing room (Bruce 12-14): bindable like any
         /// monolith, its safe ring only the room itself.</summary>
         public const string CellarStoneId = "cellar_stone";
-        public const float CellarStoneSafeRadius = 11f;
-        /// <summary>Between the landing room's cells (4,3) and (5,4): east of the stairs' foot, clear of the way out.</summary>
-        public static Vector3 CellarStone => Floors[0].origin + new Vector3(5f * Cell, 0f, -4f * Cell);
+        /// <summary>Only the nook it stands in (Bruce 12-14: at 11 m in the middle of the room the ring reached
+        /// the hall, and the patrolling guards' fights kept landing in it).</summary>
+        public const float CellarStoneSafeRadius = 6f;
+        /// <summary>In the landing room's north-east nook, beside the stairs' foot (between cells (5,1) and
+        /// (6,2)): 4 m off both walls, out of the way down to the hall and 20 m from it.</summary>
+        public static Vector3 CellarStone => Floors[0].origin + new Vector3(6f * Cell, 0f, -2f * Cell);
     }
 }

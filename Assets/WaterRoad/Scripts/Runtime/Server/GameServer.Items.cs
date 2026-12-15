@@ -225,6 +225,7 @@ namespace WaterRoad.Server
                     break;
                 }
                 case "give": GiveItem(s, slot); break;
+                case "sell": SellItem(s, slot); break;   // to the trader you asked (GameServer.Money.cs)
                 case "note": NoteAction(s, slot); break;   // the welcome note, from the Discovery Log
             }
         }
@@ -337,6 +338,7 @@ namespace WaterRoad.Server
                 if (UnityEngine.Random.value < chance) drops.Add((e.itemId, UnityEngine.Random.Range(e.min, e.max + 1)));
             }
             foreach (string it in npc.CarriedIds) drops.Add((it, 1));   // what you saw it fight with, it drops
+            RollBasicGear(members, npc, drops);                          // and a piece of plain gear near its level (GameServer.Money.cs)
             ExtraLoot(npc, drops);
             if (drops.Count == 0) return;
             // Round robin: each drop goes to the next member of the group in turn.

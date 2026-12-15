@@ -157,6 +157,7 @@ namespace WaterRoad.Server
             }
             foreach (var tr in Trades)
                 if (tr.talker == t.id) options.Add(("trade:" + tr.id, tr.label));
+            MoneyOpen(s, t, options);
         }
 
         /// <summary>The second greeter you hear say it: the same words, from a different mouth.</summary>
@@ -175,6 +176,7 @@ namespace WaterRoad.Server
 
         bool PeopleChoice(Session s, Talker t, string option)
         {
+            if (MoneyChoice(s, t, option)) return true;
             if (!option.StartsWith("trade:")) return false;
             string id = option.Substring(6);
             foreach (var tr in Trades)

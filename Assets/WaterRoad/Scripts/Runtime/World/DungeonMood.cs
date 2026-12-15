@@ -141,7 +141,7 @@ namespace WaterRoad.World
             float t = Time.time;
             if (below && t >= nextDrip)
             {
-                nextDrip = t + Random.Range(0.4f, 2.2f);
+                nextDrip = t + Random.Range(3f, 9f);   // Bruce 12-14: drips were far too frequent (every 0.4-2.2 s)
                 near.transform.position = p + new Vector3(Random.Range(-6f, 6f), 1f, Random.Range(-6f, 6f));
                 near.pitch = Random.Range(0.85f, 1.2f);
                 near.PlayOneShot(dripClips[Random.Range(0, dripClips.Length)], Random.Range(0.25f, 0.6f));
@@ -166,7 +166,7 @@ namespace WaterRoad.World
             main.loop = true; main.startLifetime = 0.9f; main.startSpeed = 0f; main.startSize = 0.02f;
             main.gravityModifier = 1.2f; main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = 60;
             main.startColor = new Color(0.75f, 0.85f, 0.9f, 0.4f);
-            var em = ps.emission; em.rateOverTime = 7f; em.enabled = false;
+            var em = ps.emission; em.rateOverTime = 2f; em.enabled = false;   // was 7 a second
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(16f, 0.1f, 16f);
             var r = go.GetComponent<ParticleSystemRenderer>();
             r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = 0.04f; r.lengthScale = 1.2f;

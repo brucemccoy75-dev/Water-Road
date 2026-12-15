@@ -204,10 +204,21 @@ namespace WaterRoad.Combat
         {
             if (!Alive || enemy == null || !enemy.Alive) return;
             Combatant cur = TargetCombatant;
-            if (cur == enemy) return;
-            bool busy = cur != null && cur.Alive && (Attacking.Value || (cur.Npc != null && cur.Npc.Mind == WaterRoad.Npc.State.Engaged));
-            if (!busy) SetTarget(enemy);
+            if (cur != enemy)
+            {
+                bool busy = cur != null && cur.Alive && (Attacking.Value || (cur.Npc != null && cur.Npc.Mind == WaterRoad.Npc.State.Engaged));
+                if (!busy) SetTarget(enemy);
+            }
+            // Options > Combat, "start attacking when something attacks me" (Bruce 12-14).
+            if (TargetCombatant == enemy && !Attacking.Value && WantsAutoAttackWhenHit != null && WantsAutoAttackWhenHit(this))
+            {
+                Attacking.Value = true;
+                nextSwing = Mathf.Max(nextSwing, Time.time + 0.4f);
+            }
         }
+
+        /// <summary>Set by the server: does this player want to swing back at once when attacked?</summary>
+        public static System.Func<Combatant, bool> WantsAutoAttackWhenHit;
 
         /// <summary>
         /// Server: take damage of a type from an attacker. Applies the Era trait, buffs, armour has

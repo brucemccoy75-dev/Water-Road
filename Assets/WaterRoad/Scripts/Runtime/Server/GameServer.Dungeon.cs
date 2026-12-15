@@ -309,7 +309,7 @@ namespace WaterRoad.Server
                 if (def == null) continue;
                 Vector3 p = points[Random.Range(0, points.Count)] + new Vector3(Random.Range(-1.2f, 1.2f), 0, Random.Range(-1.2f, 1.2f));
                 if (UnityEngine.AI.NavMesh.SamplePosition(p, out UnityEngine.AI.NavMeshHit hit, 4f, UnityEngine.AI.NavMesh.AllAreas)) p = hit.position;
-                Npc a = SpawnNpc(def, Random.Range(8, 10), p, null, "basement_wave");
+                Npc a = SpawnNpc(def, Random.Range(5, 7), p, null, "basement_wave");   // the basement is 5-6 (Bruce 12-14)
                 b.adds.Add(a);
                 if (here.Count > 0) a.AddHate(CombatantOf(here[Random.Range(0, here.Count)]), 2f, false);
             }
@@ -327,7 +327,7 @@ namespace WaterRoad.Server
             if (spot == null || def == null) { ResetBasement(b, 60f); return; }
             Vector3 p = spot.transform.position;
             if (UnityEngine.AI.NavMesh.SamplePosition(p, out UnityEngine.AI.NavMeshHit hit, 4f, UnityEngine.AI.NavMesh.AllAreas)) p = hit.position;
-            Npc e = SpawnNpc(def, 10, p, null, null, "a grey cat");
+            Npc e = SpawnNpc(def, 7, p, null, null, "a grey cat");   // Ezra is level 7 (Bruce 12-14; was 10)
             e.Form.Value = "cat";
             b.ezra = e;
             b.formStage = -1;
@@ -405,7 +405,7 @@ namespace WaterRoad.Server
                     {
                         b.nextRaise = t + 18f;
                         // Tops up to two risen at a time, never more.
-                        int up = RaiseDead(e, b.adds, 2, "bone_minion", 8, 7f);
+                        int up = RaiseDead(e, b.adds, 2, "bone_minion", 5, 7f);
                         if (up > 0) DungeonSay(e.transform.position, up == 1 ? "Ezra lifts one empty sleeve. One of the dead stands up out of the floor behind her." : "Ezra lifts one empty sleeve. Two of the dead stand up out of the floor behind her.", 60f);
                     }
                     return false;

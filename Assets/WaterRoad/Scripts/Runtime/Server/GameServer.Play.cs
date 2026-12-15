@@ -172,8 +172,26 @@ namespace WaterRoad.Server
 
         public void Teleport(Session s, Vector3 pos, float yaw)
         {
+            string from = ZoneOf(s.Player.transform.position);
             s.Player.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
             s.Actions.TargetTeleport(s.Conn, pos, yaw);
+            if (ZoneOf(pos) != from) ChangedZone(s);
+        }
+
+        /// <summary>The surface, or which floor under the hill.</summary>
+        static string ZoneOf(Vector3 p) => WaterRoad.World.DungeonLayout.FloorAt(p)?.id ?? "surface";
+
+        /// <summary>Stairs up or down, the hill door, the way out (Bruce 12-14): everything you left behind forgets
+        /// you. Hate lists drop you (they walk home and heal), you stop fighting, and for a few seconds nothing
+        /// at the other end notices you, so the guards at a stair foot don't come running the moment you appear.</summary>
+        void ChangedZone(Session s)
+        {
+            Combatant c = CombatantOf(s);
+            if (c == null) return;
+            foreach (Npc n in Npc.All.ToList()) n.RemoveHate(c);
+            if (c.IsServerInitialized) { c.SetTarget(null); c.Attacking.Value = false; }
+            Npc.GiveArrivalGrace(c, 4f);
+            Log($"{s.Name} changes zone: enemies forget them");
         }
 
         public static string DisplayName(GameObject go)

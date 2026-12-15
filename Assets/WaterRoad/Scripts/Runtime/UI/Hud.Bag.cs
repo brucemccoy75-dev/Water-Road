@@ -26,6 +26,15 @@ namespace WaterRoad
         static readonly Color BagSand = new Color(0.96f, 0.92f, 0.85f), Muted = new Color(0.87f, 0.83f, 0.74f, 1f), Cyan = new Color(0.37f, 0.95f, 1f);
         static readonly Color HudGold = new Color(1f, 0.82f, 0.48f);
 
+        /// <summary>The trader you asked to buy, if you are still standing by them (GameServer.Money.cs).</summary>
+        static WaterRoad.World.Talker TraderHere()
+        {
+            string id = PlayerView.Current.trader;
+            if (string.IsNullOrEmpty(id) || PlayerCharacter.Local == null) return null;
+            var t = WaterRoad.World.Talker.Find(id);
+            return t != null && Vector3.Distance(t.transform.position, PlayerCharacter.Local.transform.position) <= WaterRoad.World.Talker.TalkRange + 2.5f ? t : null;
+        }
+
         static bool FitsSocket(ItemDef d, string eqSlot) =>
             d != null && d.Equippable && (d.slot == EquipSlot.Ring ? eqSlot == "eq:Ring1" || eqSlot == "eq:Ring2" : eqSlot == "eq:" + d.slot);
 
@@ -91,7 +100,8 @@ namespace WaterRoad
             Cell over = cells.FirstOrDefault(x => x.rect.Contains(MouseP));
             if (e.type == EventType.MouseDown && over.slot != null)
             {
-                if (e.button == 1 && over.def != null) { Quick(over); e.Use(); }
+                if (e.button == 1 && over.def != null && e.shift && over.slot.StartsWith("bag") && TraderHere() != null) { PlayerActions.Local?.CmdItem("sell", over.slot, null); selectedSlot = null; e.Use(); }
+                else if (e.button == 1 && over.def != null) { Quick(over); e.Use(); }
                 else if (e.button == 0 && over.def != null) { pressSlot = over.slot; pressAt = MouseP; dragging = false; e.Use(); }
                 else if (e.button == 0) selectedSlot = null;
             }
@@ -134,6 +144,9 @@ namespace WaterRoad
                             int free = System.Array.IndexOf(v.hotbar, "");
                             PlayerActions.Local?.CmdSetHotbar(free >= 0 ? free : 5, "item:" + sel.def.id);
                         }
+                    if (TraderHere() is WaterRoad.World.Talker tr && sel.def.SellValue > 0
+                        && UL.Button($"Sell for {Money.Format((long)sel.def.SellValue * sel.count)}", UL.Width(150)))
+                    { PlayerActions.Local?.CmdItem("sell", sel.slot, null); selectedSlot = null; }
                     if (UL.Button("Give to target", UL.Width(120))) PlayerActions.Local?.CmdItem("give", sel.slot, null);
                     if (UL.Button("Throw away", UL.Width(100))) { PlayerActions.Local?.CmdItem("destroy", sel.slot, null); selectedSlot = null; }
                 }
@@ -141,6 +154,12 @@ namespace WaterRoad
             }
             else UL.Label("<size=14>Drag an item onto a socket to wear it, or onto a bag slot to move it or take it off.\nRight-click or double-click to wear, use or take off. Click to select.</size>");
             UL.EndArea();
+            // The purse, bottom right (gold and silver, GameServer.Money.cs), and who is buying.
+            var purse = new GUIStyle(UI.skin.label) { fontSize = 15, alignment = TextAnchor.UpperRight, richText = true };
+            purse.normal.textColor = HudGold;
+            var buyer = TraderHere();
+            UI.Label(new Rect(r.xMax - 340, r.yMax - foot + 4, 326, 22),
+                (buyer != null ? $"<color=#D8CCB4><size=13>{buyer.displayName} is buying.</size></color>   " : "") + $"<b>{Money.Format(v.coin)}</b>", purse);
 
             // ---- On top: the dragged item, or the tooltip ----
             if (dragging && held != null)
@@ -344,6 +363,7 @@ namespace WaterRoad
                 }
             }
             if (!string.IsNullOrEmpty(d.description)) sb.Append($"\n\n<i><color=#EADFC8>{d.description}</color></i>");
+            if (d.SellValue > 0) sb.Append($"\n\n<size=13><color=#FFD27A>Sells for {Money.Format(d.SellValue)}{(c.count > 1 ? $" each ({Money.Format((long)d.SellValue * c.count)} the lot)" : "")}</color>{(TraderHere() != null && c.slot.StartsWith("bag") ? "   <color=#D8CCB4>Shift + right-click to sell.</color>" : "")}</size>");
             int total = v.Count(d.id);
             string how = c.slot.StartsWith("eq:") ? "Right-click or drag to the bag to take off."
                 : d.Equippable ? "Right-click to wear, or drag onto its socket."

@@ -140,6 +140,7 @@ namespace WaterRoad
                 Range = Shoots ? d.rangedRange + 5f : 2.6f + 0.3f * d.size,
                 Ranged = Shoots, Type = d.damageType,
                 Armour = d.armour + (shield != null ? shield.armour : 0), Parry = d.canParry || shield != null,
+                Block = shield != null ? shield.block : 0f,
             };
             Vitals.SetPools(Mathf.RoundToInt(CombatRules.NpcHealth(d, Level.Value) * HealthScale), 100, true);
             Vitals.OnDied += OnDied;
@@ -467,15 +468,16 @@ namespace WaterRoad
         public bool Shoots => Def != null && Def.behaviour == Tactic.Ranged &&
             (Def.shape == EnemyShape.Robed || Def.model == "Skeleton_Mage" || !NeedsWeapon || CarriedWeapon != null);
 
-        /// <summary>Damage multiplier from what it carries. Bare hands 0.8 for a kind that needs a weapon; a
-        /// weapon 1.0, rare 1.2, ultra 1.4, plus 3% a level its item level is over the enemy's.</summary>
+        /// <summary>Damage multiplier from what it carries, read off the weapon itself (Bruce 12-14: its real stats,
+        /// not a flat bonus for holding one): the weapon's damage per second against an on-level common weapon's
+        /// (Balance.WeaponDps at the enemy's level), held between 0.75 and 1.6. A rare is better because its numbers
+        /// are. Bare hands 0.8 for a kind that needs a weapon. The shield's armour and block go in as they are.</summary>
         public float GearPower(ItemDef weapon, ItemDef shield)
         {
             if (!NeedsWeapon) return 1f;
             if (weapon == null) return Def.behaviour == Tactic.Ranged && Shoots ? 0.9f : 0.8f;
-            float p = weapon.ultra ? 1.4f : weapon.rare ? 1.2f : 1f;
-            p += 0.03f * Mathf.Max(0, weapon.itemLevel - Level.Value);
-            return p;
+            float onLevel = Balance.WeaponDps(Mathf.Max(1, Level.Value));
+            return Mathf.Clamp(weapon.Dps / Mathf.Max(0.5f, onLevel), 0.75f, 1.6f);
         }
 
         /// <summary>Its carried gear is a rare (or an ultra): worth a second look (the nameplate says so).</summary>
@@ -529,6 +531,11 @@ namespace WaterRoad
         };
 
         /// <summary>Hostile: attack inside the notice range. Wary: warn there, attack at half of it.</summary>
+        /// <summary>Players who just came up or down the stairs, unnoticed until the time given (GameServer.ChangedZone).</summary>
+        static readonly Dictionary<Combatant, float> arrivalGrace = new Dictionary<Combatant, float>();
+        public static void GiveArrivalGrace(Combatant who, float seconds) { if (who != null) arrivalGrace[who] = Time.time + seconds; }
+        static bool InArrivalGrace(Combatant c) => c != null && arrivalGrace.TryGetValue(c, out float until) && Time.time < until;
+
         Combatant NoticePlayer(out bool warnOnly)
         {
             warnOnly = false;
@@ -537,7 +544,7 @@ namespace WaterRoad
             Combatant best = null; float bestD = float.MaxValue;
             foreach (Combatant c in PlayerCombatants())
             {
-                if (!c.Alive || Monolith.InSafeZone(c.transform.position)) continue;
+                if (!c.Alive || Monolith.InSafeZone(c.transform.position) || InArrivalGrace(c)) continue;
                 // Far weaker players are beneath notice (grey con), unless it is fearful.
                 if (Def.disposition != Disposition.Fearful && CombatRules.Consider(c.Level, Level.Value) == Con.Grey) continue;
                 float d = Vector3.Distance(c.transform.position, transform.position);

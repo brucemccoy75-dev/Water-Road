@@ -107,6 +107,17 @@ namespace WaterRoad.EditorTools
                 case "reborn_adept": extra.Add(new LootEntry("glass_orb", 0.04f)); break;
                 case "reborn_warden": extra.Add(new LootEntry("glass_orb", 0.04f)); break;
                 case "reborn_keeper": extra.Add(new LootEntry("glass_orb", 0.25f)); break;
+                // Under the hill (Bruce 12-14: two clears of floor 1 and no light). The dead down there carried
+                // torches for the dark; the readers and shades hold the Reborn's cold glass. About one light a floor.
+                case "bone_minion": extra.Add(new LootEntry("torch", 0.06f)); break;
+                case "bone_guard": extra.Add(new LootEntry("torch", 0.07f)); break;
+                case "bone_archer": extra.Add(new LootEntry("torch", 0.06f)); break;
+                case "bone_mage": extra.Add(new LootEntry("glass_orb", 0.05f)); extra.Add(new LootEntry("torch", 0.04f)); break;
+                case "bone_reader": extra.Add(new LootEntry("glass_orb", 0.06f)); break;
+                case "pale_shade": extra.Add(new LootEntry("glass_orb", 0.06f)); break;
+                case "reborn_surgeon": extra.Add(new LootEntry("glass_orb", 0.06f)); extra.Add(new LootEntry("torch", 0.05f)); break;
+                case "librarian": extra.Add(new LootEntry("torch", 0.5f)); break;
+                case "skeleton": extra.Add(new LootEntry("torch", 0.03f)); break;
                 default: return;
             }
             var all = new List<LootEntry>(e.loot ?? System.Array.Empty<LootEntry>());

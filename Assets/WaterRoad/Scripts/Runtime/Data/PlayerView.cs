@@ -39,7 +39,7 @@ namespace WaterRoad.Data
         public bool noteRead;                  // its seal is broken
         /// <summary>Bump when the server and the client must come from the same build (the world layout,
         /// the gather flow...). A client that hears another number from its server says so on screen.</summary>
-        public const int Build = 4;
+        public const int Build = 5;
         public int build;
         public List<string> party = new List<string>();   // the other members of this player's group
         public bool crawl;                     // in a dungeon crawl: the kill counter shows while under the hill
@@ -47,6 +47,9 @@ namespace WaterRoad.Data
         public float crawlSeconds;             // how long the crawl has run (or took, once cleared)
         public bool crawlCleared;
         public int crawlDeaths;                // crawlers' deaths under the hill during it
+        public long coin;                      // the purse, in silver (Money: 100 to the gold)
+        public string trader = "";             // the trader you asked to sell to (a Talker id), "" if none
+        public bool autoAttackHit, autoAttackSkill;   // Options > Combat (GameServer.Money.cs keeps them in flags)
         public float receivedAt;               // client time it arrived (for the timers above)
 
         public static PlayerView Current { get; private set; } = new PlayerView();

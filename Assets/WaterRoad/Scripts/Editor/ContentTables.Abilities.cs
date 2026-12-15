@@ -41,6 +41,9 @@ namespace WaterRoad.EditorTools
             var fortify = A(dir, "fortify", "Fortify", "building", 3, 0.40f, 2f, 60f, AbilityTarget.Self,
                 "Everyone within 10 m gets +25% armour and resists for 15 s.", "Fo");
             fortify.duration = 15f; fortify.magnitude = 0.25f; fortify.radius = 10f;
+            // Mend (Bruce 12-14): the Warrior binds their own wounds. Its id is field_mend: "mend" is the Echo.
+            var fieldMend = A(dir, "field_mend", "Mend", "building", 3, 0.15f, 0f, 45f, AbilityTarget.Self,
+                "Bind your wounds: heal 20 to 50% of the health you are missing. Out of a fight it always works. In one it may fail (CON, and a little INT, make it surer), and with bad luck it goes wrong and costs you 20% of your health.", "Md");
 
             var spark = A(dir, "spark", "Spark", "electronics", 1, 0.10f, 1f, 6f, AbilityTarget.Enemy,
                 "Shock damage to one target.", "Sp");
@@ -66,10 +69,10 @@ namespace WaterRoad.EditorTools
             sight.duration = 30f; sight.radius = 40f;
 
             // Skills come with levels now (Classes.SkillLevel has the same table for old assets).
-            taunt.level = 1; kick.level = 1; bait.level = 2; brace.level = 2; warcry.level = 3; wall.level = 5; fortify.level = 7;
+            taunt.level = 1; kick.level = 1; bait.level = 2; brace.level = 2; warcry.level = 3; wall.level = 5; fieldMend.level = 6; fortify.level = 7;
             spark.level = 1; snare.level = 2; lamp.level = 4; arc.level = 6;
 
-            return new[] { taunt, kick, bait, brace, warcry, wall, fortify, spark, snare, lamp, arc, recall, mend, sight };
+            return new[] { taunt, kick, bait, brace, warcry, wall, fieldMend, fortify, spark, snare, lamp, arc, recall, mend, sight };
         }
     }
 }

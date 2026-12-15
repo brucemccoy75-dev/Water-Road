@@ -25,6 +25,7 @@ namespace WaterRoad.Server
             CombatEvents.Swung = OnSwung;
             CombatEvents.Hit = OnHitSystems;
             Npc.Killed += OnNpcKilled;
+            Combatant.WantsAutoAttackWhenHit = WantsAutoAttackWhenHit;
         }
 
         public Session SessionOf(Combatant c)
@@ -142,6 +143,12 @@ namespace WaterRoad.Server
 
         void OnNpcKilled(Npc npc, Combatant killer)
         {
+            // Bruce 12-14: a dead enemy is nobody's target any more (Tab or the next one to come at you picks a new one).
+            foreach (Session p in Playing)
+            {
+                Combatant pc = CombatantOf(p);
+                if (pc != null && pc.TargetCombatant == npc.Combatant) pc.SetTarget(null);
+            }
             // The kill belongs to whoever hated-most did the work (and their group).
             var credit = npc.Hate.Where(kv => kv.Key != null && kv.Key.IsPlayer).OrderByDescending(kv => kv.Value).Select(kv => kv.Key).FirstOrDefault()
                          ?? (killer != null && killer.IsPlayer ? killer : null);
