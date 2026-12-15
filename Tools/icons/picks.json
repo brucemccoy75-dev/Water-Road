@@ -15,5 +15,16 @@
   "lamp_of_clarity": 1, "arc_chain": 1, "recall": 1, "mend": 0, "sight_of_makers": 0,
   "greeter_1": 2, "greeter_2": 0, "greeter_3": 1, "builder": 2, "preacher": 0, "fisher": 1, "tinkerer": 0,
   "trader": 1, "watch": 1, "elder": 1, "dana": 2, "waker1": 1, "waker2": 1, "waker3": 1, "waker4": 0, "waker5": 0,
-  "kick": 2, "sit": 2, "gathering": 0, "making": 2, "magic_life": 2, "magic_death": 0, "magic_pain": 0
+  "kick": 2, "sit": 2, "gathering": 0, "making": 2, "magic_life": 2, "magic_death": 0, "magic_pain": 0,
+  "archivist_robe": 0, "auls_lancet": 1, "bandit_hood": 1, "bandit_sash": 1, "bear_pelt": 0, "bitter_tea": 0, "black_coffee": 1, "bone_bow": 1,
+  "bone_saw": 0, "burnt_staff": 1, "catching_rod": 1, "chain_hood": 1, "chosen_banner": 0, "creed_helm": 0, "dark_iron": 1, "deer_hide": 0,
+  "dim_candle": 1, "door_shield": 0, "ember_eye": 0, "ezra_needle": 1, "felt_boots": 0, "first_eye": 1, "g_spear": 1, "glass_orb": 1,
+  "grave_hook": 1, "gregs_tally": 0, "grey_cloak": 0, "grey_collar": 1, "hard_biscuit": 0, "heavy_crossbow": 1, "hint_book_eyes": 0, "hint_book_ezra": 0,
+  "hint_book_lab": 0, "hint_book_river": 1, "hint_book_stones": 0, "hobnail_boots": 1, "iron_bracers": 1, "iron_cap": 0, "iron_cleaver": 0, "iron_disc": 1,
+  "iron_gauntlets": 0, "iron_greaves": 1, "iron_knife": 1, "iron_mitts": 0, "iron_ring": 1, "iron_shield": 0, "iron_staff": 1, "keepers_key": 0,
+  "long_knife": 0, "long_room_bell": 1, "mail_shirt": 0, "mail_sleeves": 0, "nut_ring": 0, "old_bow": 0, "padded_gloves": 0, "phrase_list": 0,
+  "plated_trousers": 0, "purple_cloth": 1, "purple_hood": 0, "purple_robe": 0, "purple_sash": 0, "purple_trousers": 0, "rabbit_fur": 0, "reading_glass": 0,
+  "riveted_bracers": 0, "rusted_mace": 1, "scrap_vest": 0, "sealed_box": 1, "short_spear": 0, "small_beer": 0, "spiked_club": 0, "stamped_tin": 1,
+  "steel_toe_boots": 1, "stone_heart": 1, "takers_fists": 1, "tarnished_ring": 0, "the_index": 1, "the_splinter": 1, "tinned_meat": 0, "tool_belt": 0,
+  "torch": 0, "watcher_hood": 1, "weldless_plate": 1, "wide_belt": 1, "bait": 1, "field_mend": 1
 }
