@@ -854,6 +854,25 @@ namespace WaterRoad.EditorTools
             s.linkedCamp = camp != null; s.campId = camp; s.nameOverride = nameOverride; s.respawnSeconds = respawn;
         }
 
+        /// <summary>A lone walker on a beat of cells, spawned at point <paramref name="start"/> of it.</summary>
+        static void DPatrol(Transform root, DungeonLayout.Floor f, string name, string enemy, int minL, int maxL, int start,
+            params (int x, int y)[] cells)
+        {
+            var beat = new Vector3[cells.Length];
+            for (int i = 0; i < cells.Length; i++)
+            {
+                char c = f.At(cells[i].x, cells[i].y);
+                if (c == '#' || c == 'L' || c == 'X') Debug.LogWarning($"[WaterRoad] dungeon {f.id}: {name} beat point {cells[i]} is in rock");
+                beat[i] = f.CellCenter(cells[i].x, cells[i].y) + Vector3.up * 0.2f;
+            }
+            var go = new GameObject(name);
+            go.transform.SetParent(root, false);
+            go.transform.position = beat[start];
+            var s = go.AddComponent<NpcSpawner>();
+            s.enemyId = enemy; s.minLevel = minL; s.maxLevel = maxL; s.count = 1; s.radius = 1f; s.respawnSeconds = 600f;
+            s.patrol = beat;
+        }
+
         /// <summary>Who lives where. Bruce 12-13: no crowd control in the game yet, so never more than
         /// about two on you at once. Every spot holds one or two, spots sit 16 m+ apart (more than the
         /// 12 m the dead notice you from), the landing rooms are empty, and the dungeon's dead and
@@ -878,6 +897,12 @@ namespace WaterRoad.EditorTools
                     DSpawnAt(root, f, 23, 16, "Stair Archer", "bone_archer", 7, 7, 1, 2.5f, "d0_stair");
                     DSpawnAt(root, f, 8, 18, "South Hall Dead", "bone_minion", 7, 7, 1, 1.5f);
                     DSpawnAt(root, f, 15, 17, "South Hall Rat", "cellar_rat", 6, 6, 1, 1.5f);
+                    // Two guards walking the whole outer hall, the same way round and half a lap apart, so
+                    // now and then one walks in on a fight (Bruce 12-14: "added zest").
+                    DPatrol(root, f, "Hall Patrol", "bone_guard", 7, 7, 0,
+                        (9, 7), (16, 7), (27, 7), (27, 12), (27, 16), (16, 17), (6, 17), (6, 13), (6, 8));
+                    DPatrol(root, f, "Hall Patrol 2", "bone_guard", 7, 7, 4,
+                        (9, 7), (16, 7), (27, 7), (27, 12), (27, 16), (16, 17), (6, 17), (6, 13), (6, 8));
                     break;
                 case 1:   // the Stacks, 7-8
                     DSpawnAt(root, f, 24, 3, "Readers", "bone_reader", 7, 8, 2, 2f, "d1_readers");

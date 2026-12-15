@@ -315,32 +315,34 @@ namespace WaterRoad
             // Holders on the pelvis and the upper spine, placed in the character's frame now (the rig stands
             // upright under an identity root at creation, so its frame is the body's).
             Transform pelvis = mh.Bone("pelvis"), chest = mh.Bone("spine_03");
-            Transform root = transform;
+            // The body's own frame, from its shoulders (the body transform can face the other way from the rig).
+            Quaternion frame = BodyFrame(mh);
+            Vector3 Dir(Vector3 v) => frame * v;
             if (pelvis != null)
             {
                 hip = new GameObject("Sheath Hip").transform;
                 hip.SetParent(pelvis, false);
                 // The grip forward of the left hip, the blade down and back along the thigh (+Y of the holder).
-                hip.position = root.TransformPoint(new Vector3(-0.19f, 0f, 0.1f)) + Vector3.up * (pelvis.position.y - root.position.y - 0.02f);
-                hip.rotation = root.rotation * Quaternion.LookRotation(Vector3.left, new Vector3(0.08f, -0.72f, -0.69f).normalized);
+                hip.position = new Vector3(pelvis.position.x, pelvis.position.y - 0.02f, pelvis.position.z) + Dir(new Vector3(-0.19f, 0f, 0.1f));
+                hip.rotation = frame * Quaternion.LookRotation(Vector3.left, new Vector3(0.08f, -0.72f, -0.69f).normalized);
             }
             if (chest != null)
             {
                 // Shield: face out behind (+Z of the holder backwards), hung slightly low and tilted.
                 back = new GameObject("Sheath Back").transform;
                 back.SetParent(chest, false);
-                back.position = chest.position + root.TransformDirection(new Vector3(0f, -0.08f, -0.17f));
-                back.rotation = root.rotation * Quaternion.Euler(0f, 180f, 0f) * Quaternion.Euler(-8f, 0f, 0f);
+                back.position = chest.position + Dir(new Vector3(0f, -0.08f, -0.17f));
+                back.rotation = frame * Quaternion.Euler(0f, 180f, 0f) * Quaternion.Euler(-8f, 0f, 0f);
                 // A bow across the back, corner to corner (its stave runs along the holder's X).
                 bowBack = new GameObject("Sheath Bow").transform;
                 bowBack.SetParent(chest, false);
-                bowBack.position = chest.position + root.TransformDirection(new Vector3(0f, -0.05f, -0.2f));
-                bowBack.rotation = root.rotation * Quaternion.Euler(0f, 0f, 50f) * Quaternion.Euler(90f, 0f, 0f);
+                bowBack.position = chest.position + Dir(new Vector3(0f, -0.05f, -0.2f));
+                bowBack.rotation = frame * Quaternion.Euler(0f, 0f, 50f) * Quaternion.Euler(90f, 0f, 0f);
                 // A spear or long blade: the grip low on the left of the back, the shaft up over the right shoulder.
                 poleBack = new GameObject("Sheath Pole").transform;
                 poleBack.SetParent(chest, false);
-                poleBack.position = chest.position + root.TransformDirection(new Vector3(-0.16f, -0.38f, -0.2f));
-                poleBack.rotation = root.rotation * Quaternion.Euler(0f, 0f, -28f);
+                poleBack.position = chest.position + Dir(new Vector3(-0.16f, -0.38f, -0.2f));
+                poleBack.rotation = frame * Quaternion.Euler(0f, 0f, -28f);
             }
             // A body that has never fought starts with its weapon put away.
             Place(true);
@@ -434,6 +436,21 @@ namespace WaterRoad
         {
             upperL = mh.Bone("upperarm_l"); upperR = mh.Bone("upperarm_r");
             foreL = mh.Bone("lowerarm_l"); foreR = mh.Bone("lowerarm_r");
+            chestBone = mh.Bone("spine_03") ?? mh.Bone("pelvis");
+            if (chestBone != null) fwdInChest = chestBone.InverseTransformDirection(BodyFrame(mh) * Vector3.forward);
+        }
+
+        Transform chestBone;
+        Vector3 fwdInChest = Vector3.forward;
+
+        /// <summary>Which way the body faces, from its bones: right is from the left shoulder to the right one.</summary>
+        static Quaternion BodyFrame(ModularHuman mh)
+        {
+            Transform l = mh.Bone("upperarm_l"), r = mh.Bone("upperarm_r");
+            if (l == null || r == null) return mh.transform.rotation;
+            Vector3 right = Vector3.ProjectOnPlane(r.position - l.position, Vector3.up);
+            if (right.sqrMagnitude < 1e-6f) return mh.transform.rotation;
+            return Quaternion.LookRotation(Vector3.Cross(right.normalized, Vector3.up), Vector3.up);
         }
 
         void RelaxArms(float dt, bool dead)
@@ -444,7 +461,7 @@ namespace WaterRoad
                         Anim.GetCurrentAnimatorStateInfo(0).IsName("Move");
             relax = Mathf.MoveTowards(relax, calm ? 1f : 0f, dt * 4f);
             if (relax <= 0.001f) return;
-            Vector3 fwd = transform.forward;
+            Vector3 fwd = chestBone != null ? chestBone.TransformDirection(fwdInChest) : transform.forward;
             Turn(upperL, fwd, ArmIn * relax);
             Turn(upperR, fwd, -ArmIn * relax);
             if (foreL != null) Turn(foreL, fwd, -ForeOut * relax);

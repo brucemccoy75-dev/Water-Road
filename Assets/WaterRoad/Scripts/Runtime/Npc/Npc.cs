@@ -330,6 +330,11 @@ namespace WaterRoad
                 if ((transform.position - Home).sqrMagnitude < 64f) walkingHome = false;
                 return;
             }
+            if (Spawner != null && Spawner.patrol != null && Spawner.patrol.Length > 1)
+            {
+                Patrol(Spawner.patrol);
+                return;
+            }
             if (Time.time >= nextWander)
             {
                 nextWander = Time.time + UnityEngine.Random.Range(6f, 14f);
@@ -347,6 +352,40 @@ namespace WaterRoad
                 if (NavMesh.SamplePosition(p, out NavMeshHit hit, 4f, Mask) && !Monolith.InSafeZone(hit.position) && (!Def.waterOnly || InRiver(hit.position, 0f)))
                     agent.SetDestination(hit.position);
             }
+        }
+
+        // ---- A beat (Bruce 12-14) ----
+        // A patroller walks its spawner's points in order, round and round. Its home moves with it (the last
+        // point it passed), so a fight anywhere on the beat leashes from there and it picks the beat up again.
+
+        int patrolAt = -1;
+
+        void Patrol(Vector3[] beat)
+        {
+            agent.speed = Def.walkSpeed;
+            if (patrolAt < 0 || patrolAt >= beat.Length)
+            {
+                // Start at the point nearest where it stands, heading on to the next.
+                float best = float.MaxValue;
+                for (int i = 0; i < beat.Length; i++)
+                {
+                    float d = (beat[i] - transform.position).sqrMagnitude;
+                    if (d < best) { best = d; patrolAt = i; }
+                }
+            }
+            Vector3 to = beat[patrolAt];
+            Vector3 flat = to - transform.position; flat.y = 0f;
+            if (flat.sqrMagnitude < 4f)
+            {
+                Home = to;
+                patrolAt = (patrolAt + 1) % beat.Length;
+                to = beat[patrolAt];
+                if (NavMesh.SamplePosition(to, out NavMeshHit next, 3f, Mask)) agent.SetDestination(next.position);
+                return;
+            }
+            Vector3 dest = agent.destination; dest.y = to.y;
+            if ((!agent.hasPath && !agent.pathPending) || (dest - to).sqrMagnitude > 16f)
+                if (NavMesh.SamplePosition(to, out NavMeshHit hit, 3f, Mask)) agent.SetDestination(hit.position);
         }
 
         // ---- What it carries (Bruce 12-14) ----

@@ -14,7 +14,7 @@ namespace WaterRoad.Server
     /// or Crawl, with special rules:
     ///   - nothing that falls gets up again until the crawl ends (dungeon spawners stop respawning);
     ///   - a kill counter on screen: killed / everything in the dungeon, and the completion %;
-    ///   - 10% less XP from kills under the hill, and everything down there has 10% more health;
+    ///   - everything under the hill has 10% more health (no XP penalty since 12-14, Bruce);
     ///   - rewards: at half way some XP, at 100% a bigger XP bonus, a crawler's cache (one dungeon rare
     ///     for each crawler, a small ultra chance) and a server-wide line with the time it took.
     ///
@@ -31,7 +31,7 @@ namespace WaterRoad.Server
     public sealed partial class GameServer
     {
         public const string CrawlDialog = "crawl:hill";
-        const float CrawlXpScale = 0.9f, CrawlHealthScale = 1.1f;
+        const float CrawlXpScale = 1f, CrawlHealthScale = 1.1f;
         const float CrawlEmptySeconds = 300f;          // nobody under the hill this long: the crawl is over
         const double CrawlStartCooldownMinutes = 60;   // per character, for starting (not joining)
         const float CrawlHalfXp = 0.03f, CrawlClearXp = 0.10f;   // of the XP to the crawler's next level
@@ -105,7 +105,7 @@ namespace WaterRoad.Server
 
         static string CrawlRules() =>
             "  - Nothing you kill gets up again until the crawl is over.\n" +
-            "  - Everything down there has 10% more health, and you learn 10% less from killing it.\n" +
+            "  - Everything down there has 10% more health.\n" +
             "  - A tally on screen counts the dead. Clear it all for a crawler's cache.";
 
         string CrawlLine() => $"{crawl.killed} / {crawl.total}, {CrawlPercent()}%{(crawl.deaths > 0 ? $", {Deaths(crawl.deaths)}" : "")}";

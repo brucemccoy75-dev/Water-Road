@@ -4,7 +4,7 @@ using WaterRoad.Data;
 namespace WaterRoad.EditorTools
 {
     /// <summary>
-    /// The Reborn bank (levels 3 to 7): the Reborn themselves in purple robes with red eyes, the bound
+    /// The Reborn bank (levels 3 to 5; the dungeon under it is 6 to 9): the Reborn themselves in purple robes with red eyes, the bound
     /// skeletons some of them raise (Summon Corpse, from their level 4), the skeletons that walk the bank
     /// on their own, and what they carry. All of it is held to the curve: Water Road > Check Balance.
     /// Commons have plain names; the two rares come from the Stair Keeper (and, rarely, a warden).
@@ -35,7 +35,7 @@ namespace WaterRoad.EditorTools
             warden.aggression = 5; warden.courage = 8; warden.social = 3; warden.cunning = 6; warden.canParry = true;
             warden.considerText = "Iron plates under the robe, and a heavy cleaver it holds like a tool it uses every day. It has died before. It did not mind.";
 
-            // The named one at the stairs: a warden who never leaves the top step. A hard fight for one level 7.
+            // The named one at the stairs: a warden who never leaves the top step. A hard fight for one level 5.
             var keeper = E(dir, "reborn_keeper", "Reborn keeper", "reborn", EnemyShape.Robed, 0x47265E, 1.2f);
             keeper.healthScale = 2.4f; keeper.damageMin = 4; keeper.damageMax = 8; keeper.attackDelay = 2.8f; keeper.armour = 22;
             keeper.walkSpeed = 1.9f; keeper.runSpeed = 5.0f; keeper.behaviour = Tactic.Melee; keeper.disposition = Disposition.Hostile;
@@ -127,7 +127,7 @@ namespace WaterRoad.EditorTools
                     new LootEntry("bitter_tea", 0.05f), new LootEntry("stamped_tin", 0.06f) },
                 "reborn_warden" => new[] { new LootEntry("copper_ore", 0.25f), new LootEntry("dark_iron", 0.25f), new LootEntry("iron_cleaver", 0.08f), new LootEntry("iron_bracers", 0.07f),
                     new LootEntry("iron_mitts", 0.07f), new LootEntry("iron_disc", 0.06f), new LootEntry("purple_robe", 0.06f), new LootEntry("iron_ring", 0.05f),
-                    new LootEntry("ember_eye", 0.01f, 1, 1, 6), new LootEntry("weldless_plate", 0.01f, 1, 1, 6), new LootEntry("stamped_tin", 0.05f) },
+                    new LootEntry("ember_eye", 0.01f, 1, 1, 5), new LootEntry("weldless_plate", 0.01f, 1, 1, 5), new LootEntry("stamped_tin", 0.05f) },
                 "reborn_keeper" => new[] { new LootEntry("iron_bracers", 0.5f), new LootEntry("purple_robe", 0.4f), new LootEntry("iron_cleaver", 0.3f),
                     new LootEntry("keepers_key", 0.15f), new LootEntry("sealed_box", 0.25f), new LootEntry("dark_iron", 0.6f, 1, 3) },
                 "skeleton" => new[] { new LootEntry("bone", 0.7f, 1, 2), new LootEntry("rusty_bar", 0.05f), new LootEntry("bone_ring", 0.04f),

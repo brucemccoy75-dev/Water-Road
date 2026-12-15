@@ -14,7 +14,7 @@ namespace WaterRoad.EditorTools
     /// towers, cages, the architect mast (they built round it), the Quiet Stone in an iron-plated square,
     /// and at the back, where the ground rises into a hill, plain stone stairs going down to a shut door:
     /// the first dungeon, for later. Reborn walk the whole bank, some with a bound skeleton at heel, and
-    /// skeletons wander on their own. Levels 3 (outside) to 7 (the Stair Keeper).
+    /// skeletons wander on their own. Levels 3 (outside) to 5 (the Stair Keeper; Bruce 12-14).
     ///
     /// Art: Art/Blender/reborn.py -> Art/Reborn.fbx. Every piece falls back to blocks if the FBX is missing.
     /// Server side: GameServer.Reborn.cs; enemies and loot: ContentTables.Reborn.cs.
@@ -349,19 +349,20 @@ namespace WaterRoad.EditorTools
             R("Reborn East Woods 2", "reborn_acolyte", 872f, 290f, 4, 4, 1, 3f);
             R("Reborn Back Gate", "reborn_acolyte", RbX1 + 9f, BackGateZ + 2f, 4, 5, 1, 1.5f, null, 0.5f);
 
-            // Inside (levels 5 and 6): the square, the houses, the hall.
-            R("Reborn Square", "reborn_warden", QuietStone.x - 8f, QuietStone.y - 8f, 5, 6, 1, 1.5f, null, 0.3f);
+            // Inside (levels 4 and 5): the square, the houses, the hall. Bruce 12-14: the whole town is 3 to 5,
+            // so the dungeon under it (6 to 9) is the next step up.
+            R("Reborn Square", "reborn_warden", QuietStone.x - 8f, QuietStone.y - 8f, 5, 5, 1, 1.5f, null, 0.3f);
             R("Reborn Square Adepts", "reborn_adept", QuietStone.x + 8f, QuietStone.y + 8f, 5, 5, 1, 1.5f);
-            R("Reborn West Houses", "reborn_acolyte", 728f, 250f, 5, 5, 1, 2f, null, 0.5f);
-            R("Reborn West Houses 2", "reborn_acolyte", 730f, 222f, 5, 5, 1, 2f);
-            R("Reborn East Houses", "reborn_acolyte", 812f, 252f, 5, 5, 1, 2f, null, 0.5f);
-            R("Reborn East Adept", "reborn_adept", 812f, 214f, 5, 5, 1, 2f);
-            R("Reborn Hall", "reborn_warden", 744f, 187f, 6, 6, 1, 1.5f, "reborn_hall", 0.3f);
-            R("Reborn Hall 2", "reborn_warden", 760f, 187f, 6, 6, 1, 1.5f, "reborn_hall");
+            R("Reborn West Houses", "reborn_acolyte", 728f, 250f, 4, 5, 1, 2f, null, 0.5f);
+            R("Reborn West Houses 2", "reborn_acolyte", 730f, 222f, 4, 5, 1, 2f);
+            R("Reborn East Houses", "reborn_acolyte", 812f, 252f, 4, 5, 1, 2f, null, 0.5f);
+            R("Reborn East Adept", "reborn_adept", 812f, 214f, 4, 5, 1, 2f);
+            R("Reborn Hall", "reborn_warden", 744f, 187f, 5, 5, 1, 1.5f, "reborn_hall", 0.3f);
+            R("Reborn Hall 2", "reborn_warden", 760f, 187f, 5, 5, 1, 1.5f, "reborn_hall");
 
-            // The stairs (level 7): the Keeper never leaves the top step; one warden with him.
-            R("Stair Keeper", "reborn_keeper", StairTop.x, StairTop.y + 3f, 7, 7, 1, 1f, "reborn_stair", 0f, WaterRoad.Server.GameServer.StairKeeper, 600f);
-            R("Stair Wardens", "reborn_warden", StairTop.x, StairTop.y + 7f, 6, 6, 1, 1.5f, "reborn_stair");
+            // The stairs (level 5): the Keeper never leaves the top step; one warden with him.
+            R("Stair Keeper", "reborn_keeper", StairTop.x, StairTop.y + 3f, 5, 5, 1, 1f, "reborn_stair", 0f, WaterRoad.Server.GameServer.StairKeeper, 600f);
+            R("Stair Wardens", "reborn_warden", StairTop.x, StairTop.y + 7f, 5, 5, 1, 1.5f, "reborn_stair");
 
             // Skeletons wandering the bank on their own (levels 3 to 5), thicker toward the town.
             R("Skeletons Ford", "skeleton", 622f, 382f, 3, 3, 2, 18f);

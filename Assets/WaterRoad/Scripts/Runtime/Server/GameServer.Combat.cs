@@ -329,7 +329,7 @@ namespace WaterRoad.Server
                 {
                     Vector3 me = s.Player.transform.position;
                     var near = Npc.All.OrderBy(n => (n.transform.position - me).sqrMagnitude).Take(6)
-                        .Select(n => $"{n.DisplayName} L{n.Level.Value} {n.Mind} hp {n.Vitals.Health.Value}/{n.Vitals.MaxHealth.Value} at {Vector3.Distance(n.transform.position, me):F0}m");
+                        .Select(n => $"{n.DisplayName} L{n.Level.Value} {n.Mind} hp {n.Vitals.Health.Value}/{n.Vitals.MaxHealth.Value}{(string.IsNullOrEmpty(n.Carried.Value) ? "" : " carrying " + n.Carried.Value.Replace("|", "+"))} at {Vector3.Distance(n.transform.position, me):F0}m");
                     string line = $"{Npc.All.Count} npcs; nearest: " + string.Join("; ", near);
                     Log(line);
                     Tell(s, line);
