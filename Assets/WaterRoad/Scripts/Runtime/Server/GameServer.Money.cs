@@ -189,6 +189,12 @@ namespace WaterRoad.Server
         {
             if (OptionCommand(s, cmd, p)) return true;
             if (cmd != "coin") return false;
+            if (devMode && p.Length > 1 && p[1] == "sell")   // dev: /coin sell [slot] sells a bag slot (the first) as the Sell button would
+            {
+                string slot = p.Length > 2 ? p[2] : ItemsOf(s).Keys.Where(k => k.StartsWith("bag")).OrderBy(k => k).FirstOrDefault();
+                if (slot != null) SellItem(s, slot);
+                return true;
+            }
             if (devMode && p.Length > 1 && long.TryParse(p[1], out long n)) AddCoin(s, n);
             Tell(s, $"Purse: {Money.Words(Coin(s))}.");
             SendState(s);

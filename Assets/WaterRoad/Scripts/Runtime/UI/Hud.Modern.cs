@@ -430,6 +430,8 @@ namespace WaterRoad
 
         float nextPartyScan;
         readonly Dictionary<string, PlayerCharacter> partyChars = new Dictionary<string, PlayerCharacter>();
+        readonly Dictionary<string, Npc> partyNpcs = new Dictionary<string, Npc>();
+        static float Near(Npc n, PlayerCharacter me) => Vector3.Distance(n.transform.position, me.transform.position);
 
         void UpdateParty(PlayerCharacter me)
         {
@@ -440,6 +442,10 @@ namespace WaterRoad
                 partyChars.Clear();
                 foreach (PlayerCharacter pc in FindObjectsByType<PlayerCharacter>())
                     if (pc != me && pc.CharacterName.Value != null) partyChars[pc.CharacterName.Value] = pc;
+                partyNpcs.Clear();
+                foreach (Npc n in FindObjectsByType<Npc>())
+                    if (n.IsCompanion && !string.IsNullOrEmpty(n.NameOverride.Value) && (!partyNpcs.TryGetValue(n.NameOverride.Value, out Npc old) || Near(n, me) < Near(old, me)))
+                        partyNpcs[n.NameOverride.Value] = n;
             }
             while (partyRows.Count < party.Count)
             {
@@ -458,6 +464,13 @@ namespace WaterRoad
                     row.name.text = $"{party[i]}  <size=14>L{pc.Level.Value}</size>";
                     row.hp.Set(pc.Vitals.HealthFraction, pc.Vitals.Dead.Value ? "dead" : $"{pc.Vitals.Health.Value} / {pc.Vitals.MaxHealth.Value}");
                     row.box.EnableInClassList("far", (pc.transform.position - me.transform.position).sqrMagnitude > 80f * 80f);
+                }
+                else if (partyNpcs.TryGetValue(party[i], out Npc cn) && cn != null && cn.Vitals != null)
+                {
+                    // A companion (Juno, Bram): an NPC walking with you.
+                    row.name.text = $"{party[i]}  <size=14>L{cn.Level.Value}</size>";
+                    row.hp.Set(cn.Vitals.HealthFraction, cn.Vitals.Dead.Value ? "down" : $"{cn.Vitals.Health.Value} / {cn.Vitals.MaxHealth.Value}");
+                    row.box.EnableInClassList("far", Near(cn, me) > 80f);
                 }
                 else
                 {

@@ -180,11 +180,11 @@ The south side of the river past the Ford (levels 3 to 7) belongs to the Reborn.
 
 ## The Reborn dungeon: under the hill, and Ezra
 
-The stairs behind the Reborn town go down into three floors (levels 6 to 10). Code: `Runtime/World/DungeonLayout.cs`
+The stairs behind the Reborn town go down into three floors (levels 4 to 7 since 12-14; it was 6 to 10). Code: `Runtime/World/DungeonLayout.cs`
 (the maps; built off the map south of the valley), `Editor/WorldBuilder.Dungeon.cs` (the build), `Editor/ContentTables.Dungeon.cs`
 (enemies and loot), `Server/GameServer.Dungeon.cs` (the Librarian, the lab door, the basement and Ezra).
 
-- **The floors**: the Cellars (6-7), the Stacks (7-8, the Librarian 9) and the Basement (8-9, Ezra 10). Damp stone
+- **The floors**: the Cellars (4-5), the Stacks (5-6, the Librarian 6) and the Basement (5-6, Ezra 7). Damp stone
   and iron halls wide enough for a group of five, built from KayKit's CC0 dungeon kit (fetched on the PC by
   `Tools/fetch-kaykit.ps1`). E on a stairway takes you up or down. The zone label reads the floor's name.
 - **Light**: torches, candles and a working light (`DungeonMood`), with a lantern light round the player. Bitter tea
@@ -574,7 +574,8 @@ portrait otherwise. Test: `Tools\test-icons.ps1`.
   and `crawl_best` (seconds).
 - **The Cellar Stone** (`cellar_stone`): a bindable monolith in the Cellars' empty landing room, scaled to fit under
   the ceiling. Its safe ring is only the room (`Monolith.safeRadius` 11 m, same floor only); `underground` keeps it
-  out of `/tpm n` and place names.
+  out of `/tpm n` and place names. Since 12-14 it stands in the landing room's north-east nook by the stairs with a 6 m
+  ring, so the guard fights in the room are not inside its safe zone.
 - Code: GameServer.Crawl.cs. Dev: `/crawl [start|end|kill n]`, `/tpm cellar_stone`. Test: `Tools\test-play.ps1 -Test crawl`
   (needs Build World: the stone is new scenery).
 
@@ -605,3 +606,36 @@ portrait otherwise. Test: `Tools\test-icons.ps1`.
 - Test: `Tools\test-play.ps1 -Test swim` (sprint drain and refill, pushed back by the current, dive, drowning,
   the four bridges, fps by the river, camera in the woods and the dungeon). Bot commands: `stamina`, `tire on|off`,
   `dive <s>`.
+
+## Money, drops, dungeon tuning, Mend and companions (Bruce's end-of-day list, 12-14)
+
+- **Gold and silver** (`Money` in ItemDef.cs, GameServer.Money.cs): 100 silver to the gold, kept in the character
+  flag `coin` (in silver). People, robed folk and skeletons drop coin (65% x LUCK, 1-3 x level silver, split in
+  the group); animals don't. Every item has a `SellValue` (gear by item level, x4 rare, x6 boss, x12 ultra; quest
+  items 0). **Selling**: Nkem at the Edge and Sela at the Ford have "I've got things to sell" in their talk; it opens
+  the bag with a Sell button (and Shift+right-click) while you stand near them. They also sell candles, torches and
+  a ration. Dev: `/coin [n]`, `/coin sell [slot]`.
+- **Basic gear drops**: on top of the visible gear an enemy carries, a kill may drop one plain common piece of its
+  level (15% people and skeletons, 8% beasts from level 2, x LUCK). **Lights**: skeletons, readers, shades and the
+  Reborn surgeons under the hill drop candles, torches and orbs now (3-7% each, the Librarian 50%).
+- **Enemy gear works from its real numbers**: an armed enemy's damage scales by its weapon's DPS against the curve
+  for its level (0.75x to 1.6x), and a shield gives its block. No flat bonus for carrying things.
+- **Zones forget you**: going up or down stairs, through the hill door or out of the crawl drops every enemy's hate
+  for you, clears your target, and gives 4 s of grace before anything new notices you.
+- **Smaller things**: a dead enemy is cleared from everyone's target; dungeon drips are rarer; **Options** has two
+  combat toggles, "Start attacking when something hits me" and "Start attacking when I use an offensive skill"
+  (`/opt auto_hit|auto_skill 0|1`, kept with the character).
+- **Mend** (Warrior, level 6, `field_mend`): heals 20-50% of missing health. Out of combat it always works; in
+  combat the chance is 75% + 3%/CON + 1%/INT (35-95%), and a small LUCK roll (1-10%) fumbles it for 20% of max
+  health.
+- **Companions** (GameServer.Companions.cs, Npc.Companion.cs, ContentTables.Companions.cs): NPC "players" who walk
+  with you. They take your level, follow, catch up through stairs and long runs, fight what you fight or what comes
+  for either of you, get their breath back between fights, keep their own loot from shared kills and wear anything
+  better (said in the loot chat), and show in the party frame. Their kills count as yours. Talk to one to see what
+  they carry or send them away. If one goes down they catch you up 25 s later.
+  - **Juno**: after your first death she runs up and asks what got you, then offers to come along. Your next death
+    with her, she decides you are dangerous to be around and leaves.
+  - **Bram**: after you reach level 4, the next fight he runs in to help, then asks to join forces. He leaves at
+    level 5, or when told to.
+  - State is in flags `comp:a` / `comp:b` (met, with, gone, done) and their gear in `comp:a:gear` / `comp:b:gear`.
+    Dev: `/companion a|b [reset|with]`. Test: `Tools\test-play.ps1 -Test eod`.

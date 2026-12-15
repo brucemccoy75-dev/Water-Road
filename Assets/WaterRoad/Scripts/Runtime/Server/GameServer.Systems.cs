@@ -29,6 +29,7 @@ namespace WaterRoad.Server
             CancelReadying(s);
             CombatOnGone(s);
             MoneyGone(s);
+            CompanionsGone(s);
         }
 
         void BeforeSaveSystems(Session s) { }
@@ -44,6 +45,7 @@ namespace WaterRoad.Server
             CurioTick();
             WildsTick();
             DrownTick();
+            CompanionTick();
         }
 
         void OnPlayerDiedSystems(Session s, GameObject killer)
@@ -70,6 +72,7 @@ namespace WaterRoad.Server
             if (AbilityCommand(s, cmd, p)) return true;
             if (ItemCommand(s, cmd, p)) return true;
             if (MoneyCommand(s, cmd, p)) return true;
+            if (CompanionCommand(s, cmd, p)) return true;
             if (StoryCommand(s, cmd, p)) return true;
             return false;
         }
@@ -78,11 +81,12 @@ namespace WaterRoad.Server
         {
             RollLoot(owner, members, npc);
             RollCoin(owner, members, npc);
+            CompanionsOnKill(members, npc);
             StoryOnKill(owner, members, npc);
             DungeonOnKill(owner, members, npc);
         }
 
-        partial void OnLevelSystems(Session s) => SendState(s);
+        partial void OnLevelSystems(Session s) { CompanionsOnLevel(s); SendState(s); }
 
         void OnBound(Session s, Monolith m, bool first)
         {

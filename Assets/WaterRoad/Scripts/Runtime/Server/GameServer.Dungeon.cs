@@ -638,6 +638,7 @@ namespace WaterRoad.Server
             if (!(target is NpcTalk nt)) return false;
             Npc n = nt.GetComponent<Npc>();
             if (n == null || !NpcTalk.Talks(n)) return true;
+            if (CompanionTalk(s, n)) return true;
             NpcOpen(s, n);
             return true;
         }

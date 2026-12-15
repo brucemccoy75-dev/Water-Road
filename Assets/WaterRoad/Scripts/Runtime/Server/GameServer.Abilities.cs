@@ -552,6 +552,7 @@ namespace WaterRoad.Server
             NoteAsked(s, talker, option);
             if (StoneChoice(s, talker ?? "", option)) return;
             if (CrawlChoice(s, talker ?? "", option)) return;
+            if (CompanionChoice(s, talker ?? "", option)) return;
             if (NpcChoice(s, talker, option)) return;
             Talker t = Talker.Find(talker);
             if (t == null || !NearTalker(s, t)) return;
@@ -600,6 +601,7 @@ namespace WaterRoad.Server
             v.abilities = KnownAbilities(s).Select(d => d.id).ToList();
             v.build = PlayerView.Build;
             v.party = GroupOf(s).Where(m => m != s).Select(m => m.Name).ToList();
+            FillViewCompanions(s, v);
             v.magic = Flag(s, "magic") ?? "";
             FillViewMore(s, v);
             s.Actions.TargetState(s.Conn, v.ToBytes());

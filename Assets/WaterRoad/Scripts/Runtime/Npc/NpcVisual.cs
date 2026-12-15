@@ -123,6 +123,7 @@ namespace WaterRoad
 
         void Make()
         {
+            person = null;
             EnemyDef d = npc.Def;
             body = new GameObject("Body").transform;
             body.SetParent(transform, false);
@@ -428,6 +429,27 @@ namespace WaterRoad
                     plateHeight = 3.75f;
                     return true;
                 }
+                case "companion":
+                {
+                    // A player's companion (GameServer.Companions.cs): a person body like a player's, its look from
+                    // its name, dressed in what it has picked up and put on (Carried: every worn item).
+                    person = PersonBody.Attach(body, "companion:" + (npc.NameOverride.Value ?? ""), npc.DefId.Value == "companion_a" ? "f4410" : npc.DefId.Value == "companion_b" ? "m3231" : null);
+                    if (person != null && !string.IsNullOrEmpty(npc.Carried.Value))
+                    {
+                        GameData gd = GameData.Get();
+                        var worn = new ItemDef[HumanBodies.AppearanceSlots.Length];
+                        foreach (string id in npc.Carried.Value.Split('|'))
+                        {
+                            ItemDef it = gd.Item(id);
+                            int k = it != null ? System.Array.IndexOf(HumanBodies.AppearanceSlots, it.slot) : -1;
+                            if (k >= 0) worn[k] = it;
+                        }
+                        person.Dress(person.Look, worn);
+                    }
+                    if (person == null) Humanoid(new Color32(0x6E, 0x8F, 0xA0, 255), new Color32(0x3A, 0x3A, 0x3A, 255), 0f);
+                    plateHeight = 2.15f;
+                    return true;
+                }
                 case "woman":
                 {
                     // Someone small and ordinary, in grey, barefoot on the stone. A person body when the
@@ -575,8 +597,11 @@ namespace WaterRoad
         }
 
         /// <summary>A swing or a shot from the server (every client): play it once over the walk.</summary>
+        PersonBody person;   // a person body (a companion), which plays its own swing
+
         public void Act(string what)
         {
+            if (person != null) { person.Act(what == "shoot" ? "shoot" : "swing"); return; }
             if (ActBeast(what)) return;
             if (anim == null) return;
             AnimationState st = what == "shoot" ? aShoot : aSwing2 != null && Random.value < 0.4f ? aSwing2 : aSwing;

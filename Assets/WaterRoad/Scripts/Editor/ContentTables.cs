@@ -116,6 +116,7 @@ namespace WaterRoad.EditorTools
             all.AddRange(RebornEnemies(dir));
             all.AddRange(DungeonEnemies(dir));
             all.AddRange(BanditEnemies(dir));
+            all.AddRange(CompanionEnemies(dir));
             return all.ToArray();
         }
     }

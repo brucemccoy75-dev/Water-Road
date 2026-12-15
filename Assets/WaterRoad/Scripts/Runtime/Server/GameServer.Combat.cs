@@ -149,9 +149,11 @@ namespace WaterRoad.Server
                 Combatant pc = CombatantOf(p);
                 if (pc != null && pc.TargetCombatant == npc.Combatant) pc.SetTarget(null);
             }
-            // The kill belongs to whoever hated-most did the work (and their group).
-            var credit = npc.Hate.Where(kv => kv.Key != null && kv.Key.IsPlayer).OrderByDescending(kv => kv.Value).Select(kv => kv.Key).FirstOrDefault()
-                         ?? (killer != null && killer.IsPlayer ? killer : null);
+            if (npc.IsCompanion) { CompanionDied(npc); return; }
+            // The kill belongs to whoever hated-most did the work (and their group); a companion's work is its leader's.
+            var credit = npc.Hate.Where(kv => kv.Key != null).Select(kv => (who: CreditOf(kv.Key), hate: kv.Value)).Where(x => x.who != null && x.who.IsPlayer)
+                             .OrderByDescending(x => x.hate).Select(x => x.who).FirstOrDefault()
+                         ?? (CreditOf(killer) is Combatant k && k.IsPlayer ? k : null);
             Log($"{npc.DisplayName} L{npc.Level.Value} killed by {(credit != null ? credit.DisplayName : "nobody")}");
             if (credit == null) return;
             Session owner = SessionOf(credit);

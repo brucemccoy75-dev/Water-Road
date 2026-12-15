@@ -134,6 +134,7 @@ namespace WaterRoad.Server
             lastDeathCause.Remove(s);
 
             OnPlayerDiedSystems(s, killer);
+            CompanionsOnDeath(s, cause, killer != null);
             CrawlDeath(s, zone);
             (string flashTitle, string flashText) = RollFlash(s, zone);
             db.RecordDeath(s.Character.Id, zone, flashText != null);
@@ -160,6 +161,7 @@ namespace WaterRoad.Server
             Teleport(s, p, Random.Range(0f, 360f));
             Log($"{s.Name} wakes at {s.Character.BoundMonolith ?? "the riverbank"} ({p.x:F0},{p.z:F0})");
             GreetTheDead(s, p);
+            CompanionsOnRespawn(s);
         }
 
         Vector3 RespawnPoint(Session s)

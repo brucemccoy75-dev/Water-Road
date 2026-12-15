@@ -178,7 +178,9 @@ namespace WaterRoad
         public void AddHate(Combatant who, float amount, bool shareWithCamp = true)
         {
             if (who == null || !who.Alive || Mind == State.Dead || Mind == State.Returning) return;
-            if (!who.IsPlayer && (who.Npc == null || !Feud(Def, who.Npc.Def))) return;   // beasts fight each other only when one hunts the other
+            if (IsCompanion) return;   // companions choose their own fights (GameServer.Companions.cs)
+            // Beasts fight each other only when one hunts the other; anyone fights a player's companion that hits it.
+            if (!who.IsPlayer && (who.Npc == null || !(who.Npc.IsCompanion || Feud(Def, who.Npc.Def)))) return;
             hate.TryGetValue(who, out float h);
             hate[who] = h + Mathf.Max(0.01f, amount);
             if (Mind == State.Idle) BeginFight();

@@ -149,6 +149,12 @@ $tests = @{
     @('rue', 'moira:river777', 'Rue:modern:electronics',
       "waitintro; say /level 10; say /quest where_carvings; say /quest where_carvings step; say /quest where_carvings step; say /quest where_carvings step; say /echo mend; say /give copper_baton; equip copper_baton; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; spend INT; wait 4; say /join; wait 5; say /tp 1604 555; wait 9; say /heal; target greg; wait 6; fightwith greg 380 !arc_chain,!galvanic_snare,spark,mend; wake; say /log; quit")
   )
+  'eod' = @(
+    @('jun', 'jun:river1214', 'Jun:stone_age:building',
+      "waitintro; say /level 6; say /coin 250; say /give rusty_sword; say /give boar_hide 3; say /tp 924 458; wait 3; talk trader; wait 1; shot $logs\eod-trader.png; choose sell; wait 1; shot $logs\eod-sell.png; say /coin sell; say /coin sell; say /coin; wait 1; shot $logs\eod-sold.png; say /hurt 60; say /status; use field_mend; wait 1; say /status; say /tp 322 486; wait 3; say /spawn feral_boar 6; wait 1; fight feral_boar 60; say /coin; say /bag; say /die; wait 3; wake; wait 8; say /npcs; wait 6; shot $logs\eod-juno.png; choose comp:a:told; wait 1; shot $logs\eod-juno-ask.png; choose comp:a:yes; wait 1; choose bye; say /companion; say /tp 640 520; wait 6; say /npcs; say /spawn grey_wolf 6; say /spawn grey_wolf 6; wait 1; fight grey_wolf 60; wait 1; cam 150 5 10; wait 1; shot $logs\eod-juno-fight.png; cam off; fight grey_wolf 60; wait 2; say /npcs; say /die; wait 3; wake; wait 4; say /companion; say /npcs; quit"),
+    @('bram', 'bram:river1215', 'Brook:modern:building',
+      "waitintro; say /level 4; wait 2; say /tp 600 520; wait 3; say /spawn feral_boar 4; say /spawn feral_boar 4; wait 1; fight feral_boar 60; wait 2; say /npcs; fight feral_boar 60; wait 6; shot $logs\eod-bram.png; choose comp:b:yes; wait 1; choose bye; say /companion; wait 2; say /level 5; wait 3; say /companion; say /npcs; quit")
+  )
   'fordwalk' = @(
     ,@('tam', 'tam:river915', 'Tam:modern:building',
       "waitintro; say /level 7; say /god; say /tp 590 484; wait 3; walk 590 416 40; walk 578 350 40; walk 560 292 40; walk 640 250 40; walk 700 290 40; walk 770 300 40; stamina; face 180; cam 0 9 16; wait 1; shot $logs\fordwalk-gate.png; cam off; say /where; quit")
