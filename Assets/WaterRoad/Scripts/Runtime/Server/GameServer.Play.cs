@@ -49,6 +49,13 @@ namespace WaterRoad.Server
             Tell(s, text);
         }
 
+        /// <summary>Floating words over this player's head for something they got: white for loot, gold for experience (Bruce 12-15).</summary>
+        public void LootPop(Session s, string text, bool xp = false)
+        {
+            if (s?.Actions == null || s.Conn == null || string.IsNullOrEmpty(text)) return;
+            s.Actions.TargetLootPop(s.Conn, text, xp);
+        }
+
         public void TellAll(string text, ChatKind kind = ChatKind.System, string from = null) =>
             networkManager.ServerManager.Broadcast(new ChatMessage { Kind = kind, From = from, Text = text });
 

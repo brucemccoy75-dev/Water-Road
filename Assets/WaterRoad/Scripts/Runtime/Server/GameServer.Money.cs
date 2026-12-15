@@ -63,6 +63,7 @@ namespace WaterRoad.Server
             {
                 AddCoin(m, each);
                 Tell(m, near.Count > 1 ? $"Your share of the coin: {Money.Words(each)}." : $"You find {Money.Words(each)}.", ChatKind.Loot);
+                LootPop(m, Money.Words(each));
                 SendState(m);
             }
             Log($"coin {total} from {d.id} L{L} -> {string.Join(",", near.Select(m => m.Name))}");
