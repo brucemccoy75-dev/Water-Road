@@ -26,5 +26,6 @@
   "plated_trousers": 0, "purple_cloth": 1, "purple_hood": 0, "purple_robe": 0, "purple_sash": 0, "purple_trousers": 0, "rabbit_fur": 0, "reading_glass": 0,
   "riveted_bracers": 0, "rusted_mace": 1, "scrap_vest": 0, "sealed_box": 1, "short_spear": 0, "small_beer": 0, "spiked_club": 0, "stamped_tin": 1,
   "steel_toe_boots": 1, "stone_heart": 1, "takers_fists": 1, "tarnished_ring": 0, "the_index": 1, "the_splinter": 1, "tinned_meat": 0, "tool_belt": 0,
-  "torch": 0, "watcher_hood": 1, "weldless_plate": 1, "wide_belt": 1, "bait": 1, "field_mend": 1
+  "torch": 0, "watcher_hood": 1, "weldless_plate": 1, "wide_belt": 1, "bait": 1, "field_mend": 1,
+  "recharge": 1, "charge_skin": 0, "electrify": 2
 }
