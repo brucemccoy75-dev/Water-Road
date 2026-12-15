@@ -176,7 +176,7 @@ namespace WaterRoad
             hate.TryGetValue(who, out float h);
             hate[who] = h + Mathf.Max(0.01f, amount);
             if (Mind == State.Idle) BeginFight();
-            if (shareWithCamp && !string.IsNullOrEmpty(Camp))
+            if (shareWithCamp && !Lured && !string.IsNullOrEmpty(Camp))
                 foreach (Npc n in All)
                     if (n != this && n.Camp == Camp && n.Mind != State.Dead) n.AddHate(who, amount * 0.5f, false);
         }
@@ -211,7 +211,7 @@ namespace WaterRoad
             fled = false;
             agent.speed = Def.runSpeed;
             // Social: nearby kin join in.
-            float joinRadius = Meek ? 0f : Def.social * 2f;
+            float joinRadius = Meek || Lured ? 0f : Def.social * 2f;
             if (joinRadius > 0)
                 foreach (Npc n in All)
                     if (n != this && n.Mind == State.Idle && !n.Meek && n.Def != null && n.Def.group == Def.group &&
@@ -300,6 +300,12 @@ namespace WaterRoad
                     return;
                 }
             }
+            if (lureUntil >= 0f)
+            {
+                ThinkLured();
+                return;
+            }
+            if (Lured && (transform.position - Home).sqrMagnitude < 16f) Lured = false;   // home again: one of the camp once more
             if (Master != null)
             {
                 FollowMaster();
@@ -495,7 +501,7 @@ namespace WaterRoad
             }
             if (Def.howl && !howled && Time.time - engagedAt > 1.5f) Howl(target);
             // Pack: call nearby allies at 50% health.
-            if (!calledHelp && !Meek && Vitals.HealthFraction < 0.5f && (Def.behaviour == Tactic.Pack || Def.social >= 6))
+            if (!calledHelp && !Meek && !Lured && Vitals.HealthFraction < 0.5f && (Def.behaviour == Tactic.Pack || Def.social >= 6))
             {
                 calledHelp = true;
                 float r = 12f + Def.social * 3f;
@@ -589,6 +595,54 @@ namespace WaterRoad
             Vector3 end = path.corners[path.corners.Length - 1];
             Vector3 gap = tp - end; gap.y *= 0.5f;
             return gap.magnitude - target.Radius - Radius + 0.7f <= reach + 0.3f;
+        }
+
+        // ---- Bait (the Warrior's skill, Bruce 12-14) ----
+        // A coin tossed near an idle enemy: it walks over alone to look, stands over it a few seconds and goes
+        // home. While lured it fights alone: no camp shares its hate, no kin join, no call for help, and a reset
+        // takes only it home. That is the split: pull one of a pair while the other stays at its post.
+
+        /// <summary>Walking to a bait, or come away from its camp after one: fights on its own.</summary>
+        public bool Lured { get; private set; }
+        Vector3 lureSpot;
+        float lureUntil = -1f, lureLookUntil = -1f;
+
+        /// <summary>Can it be baited now (idle, its own mind, not a pet)?</summary>
+        public bool CanBeLured => Mind == State.Idle && Brain == null && Master == null && !Def.waterOnly;
+
+        /// <summary>Server: send it to look at `spot`. False when it cannot be.</summary>
+        public bool Lure(Vector3 spot)
+        {
+            if (!CanBeLured || !agent.enabled || !agent.isOnNavMesh) return false;
+            if (!NavMesh.SamplePosition(spot, out NavMeshHit h, 3f, Mask)) return false;
+            lureSpot = h.position;
+            Lured = true;
+            walkingHome = false;
+            lureUntil = Time.time + 14f;
+            lureLookUntil = -1f;
+            agent.speed = Def.walkSpeed * 1.3f;
+            agent.SetDestination(lureSpot);
+            return true;
+        }
+
+        void ThinkLured()
+        {
+            agent.speed = Def.walkSpeed * 1.3f;
+            bool there = (transform.position - lureSpot).sqrMagnitude < 2.25f || (!agent.pathPending && agent.remainingDistance < 1f);
+            if (there && lureLookUntil < 0f) { lureLookUntil = Time.time + 4f; agent.ResetPath(); }
+            if (lureLookUntil >= 0f)
+            {
+                // Looking at the coin: turn about a little.
+                transform.rotation *= Quaternion.Euler(0f, 40f * 0.25f * Mathf.Sin(Time.time * 1.3f), 0f);
+            }
+            if (Time.time > lureUntil || (lureLookUntil >= 0f && Time.time > lureLookUntil))
+            {
+                // Nothing there worth having: back to its post (still alone until it gets there).
+                lureUntil = -1f;
+                lureLookUntil = -1f;
+                walkingHome = true;
+                agent.SetDestination(Home);
+            }
         }
 
         /// <summary>Inside the river channel (eels never leave it); margin widens it for reaching onto the bank.</summary>
@@ -690,8 +744,9 @@ namespace WaterRoad
 
         public void ResetCamp(string why)
         {
+            bool alone = Lured;
             ResetSelf(why);
-            if (string.IsNullOrEmpty(Camp)) return;
+            if (alone || string.IsNullOrEmpty(Camp)) return;
             foreach (Npc n in All)
                 if (n != this && n.Camp == Camp && n.Mind != State.Dead && n.Mind != State.Returning) n.ResetSelf(why);
         }
@@ -702,6 +757,8 @@ namespace WaterRoad
             foreach (Combatant c in hate.Keys) if (c != null) CombatEvents.Tell?.Invoke(c, $"{TheName} {(why == "nobody left" ? "loses interest" : "gives up")} and heads home.");
             hate.Clear();
             warned.Clear();
+            Lured = false;
+            lureUntil = -1f;
             Combatant.SetTarget(null);
             Mind = State.Returning;
             Fx.ClearAll();

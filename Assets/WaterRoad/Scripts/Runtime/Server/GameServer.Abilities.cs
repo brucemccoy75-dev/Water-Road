@@ -270,6 +270,7 @@ namespace WaterRoad.Server
         static string BodyAction(Combatant me, AbilityDef d)
         {
             bool enemy = d.target == AbilityTarget.Enemy;
+            if (d.id == "bait") return null;   // a flick of the wrist, not a blow (and it must not draw the weapon)
             if (d.damageType != DamageType.Physical || d.expertise == "echo") return enemy ? "cast" : "castall";
             if (!enemy) return null;
             return me.Gear.Ranged ? "shoot" : me.Gear.Parry ? "swing" : "punch";
@@ -294,6 +295,9 @@ namespace WaterRoad.Server
                     target.Npc.Taunt(me);
                     Tell(s, $"You taunt {Det(target)}. It has eyes only for you.", ChatKind.Combat);
                     if (!me.Attacking.Value) me.Engage(target);
+                    break;
+                case "bait":
+                    Bait(s, me, target);
                     break;
                 case "brace":
                     s.Effects.Add(EffectIds.Brace, d.magnitude, d.duration);
@@ -381,6 +385,41 @@ namespace WaterRoad.Server
                     UseEcho(s, me, d, target);
                     break;
             }
+        }
+
+        /// <summary>The chance an enemy spots the Warrior throwing Bait: LUCK carries most of it, DEX some
+        /// (Bruce 12-14). About 1 in 3 at 10 and 10, down to 5% with good luck; a stronger enemy is sharper.</summary>
+        public static float BaitSpotChance(Combatant me, Combatant target)
+        {
+            Stats st = me.Stats;
+            float skill = 0.75f * (st.LUCK - 10) + 0.25f * (st.DEX - 10);
+            float above = Mathf.Max(0, target.Level - me.Level);
+            return Mathf.Clamp(0.33f - 0.025f * skill + 0.04f * above, 0.05f, 0.75f);
+        }
+
+        void Bait(Session s, Combatant me, Combatant target)
+        {
+            Npc npc = target.Npc;
+            if (npc == null || !npc.CanBeLured)
+            {
+                Tell(s, npc != null && npc.Mind != Npc.State.Idle ? $"{Cap(Det(target))} is past being curious about coins." : $"{Cap(Det(target))} pays the coin no mind.", ChatKind.Combat);
+                return;
+            }
+            // The coin lands between you, well clear of where it stood (and of any friends beside it).
+            Vector3 from = target.transform.position, to = me.transform.position;
+            Vector3 dir = to - from; dir.y = 0;
+            float d = dir.magnitude;
+            Vector3 spot = d > 0.1f ? from + dir / d * Mathf.Min(d * 0.6f, 14f) : from;
+            if (Random.value < BaitSpotChance(me, target))
+            {
+                Tell(s, $"The coin clinks on the ground, and {Det(target)} looks straight past it at you. It is not alone.", ChatKind.Combat);
+                npc.AddHate(me, 1f);   // seen: the camp comes too
+                Log($"{s.Name} bait spotted by {target.DisplayName}");
+                return;
+            }
+            if (!npc.Lure(spot)) { Tell(s, $"The coin rolls somewhere {Det(target)} cannot follow.", ChatKind.Combat); return; }
+            Tell(s, $"A coin clinks on the ground. {Cap(Det(target))} turns its head, and comes alone to look.", ChatKind.Combat);
+            Log($"{s.Name} baits {target.DisplayName}");
         }
 
         /// <summary>Damage from an ability: base roll scaled by level and INT (STR for a physical skill like Kick, WIS for Echoes), through armour or resists, can crit.</summary>
