@@ -27,7 +27,7 @@ namespace WaterRoad
         Vector3 lastPos;
         float bob;
         Renderer[] flicker;
-        string builtForm;
+        string builtForm, builtCarried;
         float plateHeight = -1f;
         Animation anim;
         AnimationState aIdle, aWalk, aRun, aSwing, aSwing2, aShoot, aDie, aWake;
@@ -106,6 +106,9 @@ namespace WaterRoad
             return go;
         }
 
+        /// <summary>The colour a carried weapon is drawn in: its item's (a rare one shows its colour), else the usual.</summary>
+        static Color Steel(ItemDef it, Color usual) => it != null && (it.rare || it.ultra) ? it.color : usual;
+
         GameObject Part(PrimitiveType t, Vector3 pos, Vector3 scale, Color c, Vector3 euler = default, Material m = null)
         {
             var go = GameObject.CreatePrimitive(t);
@@ -128,6 +131,8 @@ namespace WaterRoad
             Color c = d != null ? d.color : Color.gray;
             Color dark = Color.Lerp(c, Basalt, 0.45f);
             builtForm = npc.Form.Value ?? "";
+            builtCarried = npc.Carried.Value ?? "";
+            ItemDef wpn = npc.CarriedWeapon;   // only what it carries shows (Npc.RollCarried)
             plateHeight = -1f;
             flicker = null;
             anim = null;
@@ -186,8 +191,8 @@ namespace WaterRoad
                     Part(PrimitiveType.Cube, new Vector3(0.065f, 1.67f, 0.155f), new Vector3(0.055f, 0.03f, 0.03f), EyeRed, default, RedGlow());
                     if (d.behaviour == Tactic.Ranged)
                         Part(PrimitiveType.Sphere, new Vector3(0.38f, 0.95f, 0.32f), new Vector3(0.12f, 0.12f, 0.12f), EyeRed, default, RedGlow());   // the heat over its palm
-                    else
-                        Part(PrimitiveType.Cube, new Vector3(0.4f, 0.85f, 0.38f), new Vector3(0.09f, 0.12f, 0.62f), new Color32(0x3E, 0x3B, 0x40, 255), new Vector3(25, 0, 0));   // iron cleaver
+                    else if (wpn != null)
+                        Part(PrimitiveType.Cube, new Vector3(0.4f, 0.85f, 0.38f), new Vector3(0.09f, 0.12f, 0.62f), Steel(wpn, new Color32(0x3E, 0x3B, 0x40, 255)), new Vector3(25, 0, 0));   // its cleaver (or whatever it carries)
                     flicker = null;
                     break;
                 }
@@ -236,7 +241,8 @@ namespace WaterRoad
                         Color sash = new Color32(0xA8, 0x32, 0x2A, 255), steel = new Color32(0x8C, 0x8A, 0x82, 255), shaft = new Color32(0x6B, 0x4A, 0x32, 255);
                         Part(PrimitiveType.Cube, new Vector3(0, 0.98f, 0), new Vector3(0.52f, 0.1f, 0.36f), sash);
                         Part(PrimitiveType.Cube, new Vector3(-0.22f, 0.86f, 0.12f), new Vector3(0.08f, 0.24f, 0.04f), sash, new Vector3(0, 0, 12));
-                        if (d.behaviour == Tactic.Ranged)
+                        if (wpn == null) { }   // empty-handed: nothing to show
+                        else if (d.behaviour == Tactic.Ranged)
                             for (int k = 0; k < 3; k++)   // a bundle of throwing spears over the shoulder
                                 Part(PrimitiveType.Cube, new Vector3(-0.12f + k * 0.06f, 1.25f, -0.2f), new Vector3(0.03f, 1.2f, 0.03f), shaft, new Vector3(0, 0, 25 + k * 4));
                         else if (d.backstab >= 1.5f)
@@ -249,10 +255,12 @@ namespace WaterRoad
                             Part(PrimitiveType.Cube, new Vector3(-0.2f, 0.9f, -0.2f), new Vector3(0.04f, 0.04f, 0.3f), steel, new Vector3(-60, 0, 0));  // the knife at the back of the belt
                         }
                     }
-                    else if (d != null && d.behaviour == Tactic.Ranged)
-                        Part(PrimitiveType.Cube, new Vector3(0.35f, 1.1f, 0.15f), new Vector3(0.04f, 1.1f, 0.06f), new Color32(0x6B, 0x4A, 0x32, 255), new Vector3(0, 0, 8));
-                    else if (d != null && d.shape == EnemyShape.Humanoid)
-                        Part(PrimitiveType.Cube, new Vector3(0.38f, 0.95f, 0.25f), new Vector3(0.06f, 0.06f, 0.75f), new Color32(0x8C, 0x8A, 0x82, 255), new Vector3(30, 0, 0));
+                    else if (wpn != null && wpn.ranged)
+                        Part(PrimitiveType.Cube, new Vector3(0.35f, 1.1f, 0.15f), new Vector3(0.04f, 1.1f, 0.06f), Steel(wpn, new Color32(0x6B, 0x4A, 0x32, 255)), new Vector3(0, 0, 8));
+                    else if (wpn != null && d != null && d.shape == EnemyShape.Humanoid)
+                        Part(PrimitiveType.Cube, new Vector3(0.38f, 0.95f, 0.25f), new Vector3(0.06f, 0.06f, Mathf.Clamp(wpn.range * 0.3f, 0.5f, 1.6f)), Steel(wpn, new Color32(0x8C, 0x8A, 0x82, 255)), new Vector3(30, 0, 0));
+                    if (npc.CarriedShield is ItemDef sh && d != null && d.shape == EnemyShape.Humanoid)
+                        Part(PrimitiveType.Cylinder, new Vector3(-0.42f, 1.0f, 0.18f), new Vector3(0.5f, 0.03f, 0.5f), sh.color, new Vector3(0, 0, 90));
                     break;
             }
 
@@ -293,7 +301,7 @@ namespace WaterRoad
         private void LateUpdate()
         {
             if (npc == null || body == null) return;
-            if ((npc.Form.Value ?? "") != builtForm) Reshape();
+            if ((npc.Form.Value ?? "") != builtForm || (npc.Carried.Value ?? "") != builtCarried) Reshape();
             Vitals v = npc.Vitals;
             bool dead = v != null && v.Dead.Value;
             float speed = (transform.position - lastPos).magnitude / Mathf.Max(Time.deltaTime, 0.001f);
@@ -495,12 +503,12 @@ namespace WaterRoad
             go.transform.localPosition = Vector3.zero;
             go.transform.localRotation = Quaternion.identity;
             foreach (Collider col in go.GetComponentsInChildren<Collider>()) Destroy(col);
-            // Only a weapon this one can drop stays in its hand (Bruce 12-14): a town skeleton too young for
-            // the old sword, or KayKit's stand-in axe and crossbow, put theirs away.
+            // Only what this one carries stays in its hand (Bruce 12-14: rolled at spawn, and always dropped);
+            // KayKit's stand-in axe and crossbow are nobody's.
             foreach (Transform t in go.GetComponentsInChildren<Transform>(true))
             {
                 string item = Npc.HeldItem(t.name);
-                if (item != null && !Npc.Drops(npc != null ? npc.Def : null, npc != null ? npc.Level.Value : 1, item)) t.gameObject.SetActive(false);
+                if (item != null && (npc == null || !npc.Carries(item))) t.gameObject.SetActive(false);
             }
             anim = go.GetComponentInChildren<Animation>();
             if (anim != null)

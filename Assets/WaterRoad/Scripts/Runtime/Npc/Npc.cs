@@ -26,6 +26,8 @@ namespace WaterRoad
         public readonly SyncVar<string> NameOverride = new SyncVar<string>();
         /// <summary>A body other than its def's (Ezra: "cat", "robe", "golem", "woman"); null for the usual one.</summary>
         public readonly SyncVar<string> Form = new SyncVar<string>();
+        /// <summary>The weapons and shield it rolled at spawn, '|'-separated item ids (see Carry).</summary>
+        public readonly SyncVar<string> Carried = new SyncVar<string>("");
 
         public const float LeashDistance = 60f;
         public const float LeashSeconds = 8f;
@@ -127,14 +129,17 @@ namespace WaterRoad
             base.OnStartServer();
             All.Add(this);
             EnemyDef d = Def;
+            RollCarried();
+            ItemDef weapon = CarriedWeapon, shield = CarriedShield;
+            float power = GearPower(weapon, shield);
             Combatant.Gear = new CombatGear
             {
-                WeaponName = SkeletonWeapon(d, Level.Value)?.weapon ?? (d.behaviour == Tactic.Ranged ? (d.shape == EnemyShape.Robed ? "ember" : "bow") : d.shape == EnemyShape.Humanoid || d.shape == EnemyShape.Robed ? "blade"
-                    : d.shape == EnemyShape.Husk || d.shape == EnemyShape.Skeleton ? "hands" : "claws"),
-                Min = d.damageMin, Max = d.damageMax, Delay = d.attackDelay,
-                Range = d.behaviour == Tactic.Ranged ? d.rangedRange + 5f : 2.6f + 0.3f * d.size,
-                Ranged = d.behaviour == Tactic.Ranged, Type = d.damageType,
-                Armour = d.armour, Parry = d.canParry,
+                WeaponName = SkeletonWeapon(d)?.weapon ?? (weapon != null ? weapon.displayName.ToLowerInvariant() : Shoots ? (d.shape == EnemyShape.Robed ? "ember" : "bow")
+                    : NeedsWeapon ? "fists" : d.shape == EnemyShape.Husk || d.shape == EnemyShape.Skeleton ? "hands" : "claws"),
+                Min = Mathf.Max(1, Mathf.RoundToInt(d.damageMin * power)), Max = Mathf.Max(1, Mathf.RoundToInt(d.damageMax * power)), Delay = d.attackDelay,
+                Range = Shoots ? d.rangedRange + 5f : 2.6f + 0.3f * d.size,
+                Ranged = Shoots, Type = d.damageType,
+                Armour = d.armour + (shield != null ? shield.armour : 0), Parry = d.canParry || shield != null,
             };
             Vitals.SetPools(Mathf.RoundToInt(CombatRules.NpcHealth(d, Level.Value) * HealthScale), 100, true);
             Vitals.OnDied += OnDied;
@@ -344,9 +349,102 @@ namespace WaterRoad
             }
         }
 
-        /// <summary>What a skeleton holds (WorldBuilder.Dungeon gives each body only what it can drop), as
-        /// the gear name and the combat line's verb: "The skeleton guard clubs you for 5." Null for the rest.</summary>
-        public static (string weapon, string hits)? SkeletonWeapon(EnemyDef d, int level = 99)
+        // ---- What it carries (Bruce 12-14) ----
+        // Weapons and shields are rolled when it spawns, from its own loot table at the loot chances: what it
+        // rolled it shows, fights with and always drops; what it did not, it has not got, and it fights with
+        // its hands. The gear powers it: an armed one hits harder than a bare-handed one, a rare or ultra
+        // weapon harder still, a shield adds its armour and lets it parry. So a well-armed enemy you can see
+        // coming is a harder fight with a sure prize.
+
+        /// <summary>Kinds that fight with something in their hands (people and skeletons). Beasts don't.</summary>
+        public bool NeedsWeapon => Def != null && (Def.shape == EnemyShape.Humanoid || Def.shape == EnemyShape.Robed || Def.shape == EnemyShape.Skeleton);
+
+        /// <summary>The loot entries it may carry: a skeleton body the weapons its model holds; anyone else who
+        /// needs a weapon any weapon or shield in its loot.</summary>
+        public static IEnumerable<LootEntry> GearCandidates(EnemyDef d)
+        {
+            if (d == null || d.loot == null) yield break;
+            string[] held = ModelHolds(d.model);
+            GameData gd = GameData.Get();
+            foreach (LootEntry e in d.loot)
+            {
+                if (e.chance <= 0f || string.IsNullOrEmpty(e.itemId)) continue;
+                if (held != null) { if (Array.IndexOf(held, e.itemId) >= 0) yield return e; continue; }
+                if (!(d.shape == EnemyShape.Humanoid || d.shape == EnemyShape.Robed || d.shape == EnemyShape.Skeleton)) continue;
+                ItemDef it = gd != null ? gd.Item(e.itemId) : null;
+                if (it != null && (it.slot == EquipSlot.MainHand || it.slot == EquipSlot.OffHand)) yield return e;
+            }
+        }
+
+        /// <summary>The items a skeleton model can be seen holding (WorldBuilder.Dungeon); null: not one of those.</summary>
+        static string[] ModelHolds(string model) => model switch
+        {
+            "Skeleton_Minion" => new[] { "rusted_mace" },
+            "Skeleton_Warrior" => new[] { "rusted_mace", "iron_shield" },
+            "Skeleton_Rogue" => new[] { "old_bow" },
+            "Skeleton_Mage" => new[] { "burnt_staff" },
+            "Skeleton_Town" => new[] { "rusty_sword" },
+            "Skeleton_Bare" or "Skeleton_Bound" => new string[0],
+            _ => null,
+        };
+
+        /// <summary>Server, at spawn: roll each weapon and shield in its loot (at most one of each hand).</summary>
+        void RollCarried()
+        {
+            var got = new List<string>();
+            bool main = false, off = false;
+            GameData gd = GameData.Get();
+            foreach (LootEntry e in GearCandidates(Def))
+            {
+                if (Level.Value < e.minLevel || UnityEngine.Random.value >= e.chance) continue;
+                ItemDef it = gd.Item(e.itemId);
+                bool isOff = it != null && it.slot == EquipSlot.OffHand;
+                if (isOff ? off : main) continue;
+                if (isOff) off = true; else main = true;
+                got.Add(e.itemId);
+            }
+            Carried.Value = string.Join("|", got);
+        }
+
+        public bool Carries(string item) => !string.IsNullOrEmpty(item) && !string.IsNullOrEmpty(Carried.Value) && Array.IndexOf(Carried.Value.Split('|'), item) >= 0;
+
+        IEnumerable<ItemDef> CarriedItems()
+        {
+            if (string.IsNullOrEmpty(Carried.Value)) yield break;
+            GameData gd = GameData.Get();
+            foreach (string id in Carried.Value.Split('|')) { ItemDef it = gd != null ? gd.Item(id) : null; if (it != null) yield return it; }
+        }
+
+        public ItemDef CarriedWeapon => CarriedItems().FirstOrDefault(i => i.slot == EquipSlot.MainHand);
+        public ItemDef CarriedShield => CarriedItems().FirstOrDefault(i => i.slot == EquipSlot.OffHand);
+
+        /// <summary>Server, for the loot roll: the carried items (always dropped) and whether an entry was
+        /// already decided at spawn (so it is not rolled twice).</summary>
+        public IEnumerable<string> CarriedIds => string.IsNullOrEmpty(Carried.Value) ? Array.Empty<string>() : Carried.Value.Split('|');
+        public bool DecidedAtSpawn(LootEntry e) => GearCandidates(Def).Any(c => c.itemId == e.itemId);
+
+        /// <summary>Shooters need a weapon in hand (an archer without its bow closes in and fights hand to hand);
+        /// casters (robed ones, the skeleton mage) cast with or without one.</summary>
+        public bool Shoots => Def != null && Def.behaviour == Tactic.Ranged &&
+            (Def.shape == EnemyShape.Robed || Def.model == "Skeleton_Mage" || !NeedsWeapon || CarriedWeapon != null);
+
+        /// <summary>Damage multiplier from what it carries. Bare hands 0.8 for a kind that needs a weapon; a
+        /// weapon 1.0, rare 1.2, ultra 1.4, plus 3% a level its item level is over the enemy's.</summary>
+        public float GearPower(ItemDef weapon, ItemDef shield)
+        {
+            if (!NeedsWeapon) return 1f;
+            if (weapon == null) return Def.behaviour == Tactic.Ranged && Shoots ? 0.9f : 0.8f;
+            float p = weapon.ultra ? 1.4f : weapon.rare ? 1.2f : 1f;
+            p += 0.03f * Mathf.Max(0, weapon.itemLevel - Level.Value);
+            return p;
+        }
+
+        /// <summary>Its carried gear is a rare (or an ultra): worth a second look (the nameplate says so).</summary>
+        public bool CarriesRare => CarriedItems().Any(i => i.rare || i.ultra);
+
+        /// <summary>What a skeleton holds, as the gear name and the combat line's verb: "The skeleton guard clubs
+        /// you for 5." Null for the rest.</summary>
+        public (string weapon, string hits)? SkeletonWeapon(EnemyDef d)
         {
             if (d == null) return null;
             (string weapon, string hits, string item)? w = d.model switch
@@ -359,8 +457,8 @@ namespace WaterRoad
                 _ => null,
             };
             if (w == null) return null;
-            // Bruce 12-14: armed only with what it can drop. One too young for its weapon fights bare-handed.
-            if (w.Value.item != null && !Drops(d, level, w.Value.item)) return ("claws", "claws you");
+            // Bruce 12-14: armed only with what it carries (and will drop). Without it, bare bones.
+            if (w.Value.item != null && !Carries(w.Value.item)) return ("claws", "claws you");
             return (w.Value.weapon, w.Value.hits);
         }
 
@@ -377,16 +475,8 @@ namespace WaterRoad
             _ => null,   // not a weapon
         };
 
-        /// <summary>This kind, at this level, can drop the item.</summary>
-        public static bool Drops(EnemyDef d, int level, string item)
-        {
-            if (d == null || d.loot == null || string.IsNullOrEmpty(item)) return false;
-            foreach (LootEntry e in d.loot) if (e.itemId == item && e.chance > 0f && level >= e.minLevel) return true;
-            return false;
-        }
-
         /// <summary>The verb of a landed hit on a player, if this kind has its own ("clubs you").</summary>
-        public string HitPhrase => SkeletonWeapon(Def, Level.Value)?.hits;
+        public string HitPhrase => SkeletonWeapon(Def)?.hits;
 
         string WarnVerb() => Def.shape switch
         {
@@ -455,7 +545,7 @@ namespace WaterRoad
             }
             else if (top != null && target != top)
             {
-                float threshold = Def.behaviour == Tactic.Ranged ? 1.3f : 1.1f;
+                float threshold = Shoots ? 1.3f : 1.1f;
                 if (hate[top] > hate[target] * threshold) target = top;
             }
             // High cunning sometimes goes for the weakest instead (a caster or the wounded).
@@ -479,7 +569,7 @@ namespace WaterRoad
 
             // Never into a safe zone; an unreachable target resets it within 3 s (no free kills from a rock).
             bool unreachable = Monolith.InSafeZone(target.transform.position) || (Def.waterOnly && !InRiver(target.transform.position, 4f));
-            if (!unreachable && !inReach && Def.behaviour != Tactic.Ranged) unreachable = !CanGetAt(target, reach);
+            if (!unreachable && !inReach && !Shoots) unreachable = !CanGetAt(target, reach);
             if (unreachable)
             {
                 if (unreachableSince < 0) unreachableSince = Time.time;
@@ -520,7 +610,7 @@ namespace WaterRoad
         void Move(Combatant target, bool inReach)
         {
             Vector3 tp = target.transform.position;
-            if (Def.behaviour == Tactic.Ranged)
+            if (Shoots)
             {
                 float d = Vector3.Distance(transform.position, tp);
                 if (d < 9f && !StandsGround)

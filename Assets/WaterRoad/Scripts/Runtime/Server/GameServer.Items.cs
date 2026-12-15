@@ -332,9 +332,11 @@ namespace WaterRoad.Server
             foreach (LootEntry e in def.loot ?? Array.Empty<LootEntry>())
             {
                 if (npc.Level.Value < e.minLevel) continue;
+                if (npc.DecidedAtSpawn(e)) continue;   // its weapon and shield were rolled at spawn (Npc.RollCarried)
                 float chance = e.chance * (1f + 0.01f * Mathf.Max(0, members.Max(m => m.Pc.Effective().LUCK) - 10));
                 if (UnityEngine.Random.value < chance) drops.Add((e.itemId, UnityEngine.Random.Range(e.min, e.max + 1)));
             }
+            foreach (string it in npc.CarriedIds) drops.Add((it, 1));   // what you saw it fight with, it drops
             ExtraLoot(npc, drops);
             if (drops.Count == 0) return;
             // Round robin: each drop goes to the next member of the group in turn.
