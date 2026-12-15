@@ -7,7 +7,7 @@ namespace WaterRoad
 {
     /// <summary>
     /// The dungeon crawl's tally (GameServer.Crawl): top centre, under the compass (the target frame steps down beneath it), only while you are
-    /// in a crawl and under the hill. "CRAWL  12 / 30  ·  40%", a bar, and the time it has run.
+    /// in a crawl and under the hill. "CRAWL  12 / 30  ·  40%", a bar, the time it has run and the crawlers' deaths.
     /// </summary>
     public sealed partial class Hud
     {
@@ -39,7 +39,7 @@ namespace WaterRoad
             crawlTitle.text = v.crawlCleared ? "CRAWL CLEARED" : "CRAWL";
             crawlBar.Set(frac, $"{v.crawlKilled} / {v.crawlTotal}  ·  {pct}%");
             int secs = Mathf.Max(0, Mathf.RoundToInt(v.crawlSeconds + (v.crawlCleared ? 0f : Time.time - v.receivedAt)));
-            crawlTime.text = $"{secs / 60}:{secs % 60:00}";
+            crawlTime.text = $"{secs / 60}:{secs % 60:00}" + (v.crawlDeaths > 0 ? $"   {v.crawlDeaths} {(v.crawlDeaths == 1 ? "death" : "deaths")}" : "");
         }
     }
 }

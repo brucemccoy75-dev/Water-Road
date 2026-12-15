@@ -134,6 +134,7 @@ namespace WaterRoad.Server
             lastDeathCause.Remove(s);
 
             OnPlayerDiedSystems(s, killer);
+            CrawlDeath(s, zone);
             (string flashTitle, string flashText) = RollFlash(s, zone);
             db.RecordDeath(s.Character.Id, zone, flashText != null);
 

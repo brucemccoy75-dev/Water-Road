@@ -46,6 +46,7 @@ namespace WaterRoad.Data
         public int crawlKilled, crawlTotal;
         public float crawlSeconds;             // how long the crawl has run (or took, once cleared)
         public bool crawlCleared;
+        public int crawlDeaths;                // crawlers' deaths under the hill during it
         public float receivedAt;               // client time it arrived (for the timers above)
 
         public static PlayerView Current { get; private set; } = new PlayerView();

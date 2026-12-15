@@ -41,6 +41,7 @@ namespace WaterRoad.Server
         {
             public bool active;
             public int total, killed;
+            public int deaths;   // crawlers who died under the hill during it (Bruce 12-14: track deaths too)
             public float startedAt, emptySince = -1f, clearedAt = -1f;
             public bool ezraCounts, ezraCounted, halfDone;
             public string startedBy;
@@ -107,7 +108,18 @@ namespace WaterRoad.Server
             "  - Everything down there has 10% more health, and you learn 10% less from killing it.\n" +
             "  - A tally on screen counts the dead. Clear it all for a crawler's cache.";
 
-        string CrawlLine() => $"{crawl.killed} / {crawl.total}, {CrawlPercent()}%";
+        string CrawlLine() => $"{crawl.killed} / {crawl.total}, {CrawlPercent()}%{(crawl.deaths > 0 ? $", {Deaths(crawl.deaths)}" : "")}";
+
+        static string Deaths(int n) => n == 1 ? "1 death" : $"{n} deaths";
+
+        /// <summary>A crawler died under the hill: the crawl counts it, and everyone in it sees the tally.</summary>
+        void CrawlDeath(Session s, string zone)
+        {
+            if (!crawl.active || crawl.Cleared || zone != "underground" || s.Character == null) return;
+            crawl.crawlers.Add(s.Character.Id);
+            crawl.deaths++;
+            foreach (Session m in Crawlers.ToList()) SendState(m);
+        }
 
         int CrawlPercent() => crawl.total > 0 ? Mathf.FloorToInt(100f * crawl.killed / crawl.total) : 0;
 
@@ -173,6 +185,7 @@ namespace WaterRoad.Server
 
             crawl.active = true;
             crawl.killed = 0;
+            crawl.deaths = 0;
             crawl.startedAt = Time.time;
             crawl.emptySince = -1f;
             crawl.clearedAt = -1f;
@@ -214,7 +227,7 @@ namespace WaterRoad.Server
                 n.HealthScale = 1f;
                 n.Vitals.SetPools(CombatRules.NpcHealth(n.Def, n.Level.Value), n.Vitals.MaxEnergy.Value, false);
             }
-            Log($"crawl ends ({why}): {crawl.killed}/{crawl.total} in {crawl.Seconds:F0} s");
+            Log($"crawl ends ({why}): {crawl.killed}/{crawl.total} in {crawl.Seconds:F0} s, {Deaths(crawl.deaths)}");
             foreach (Session o in Playing.Where(o => o.Character != null && crawl.crawlers.Contains(o.Character.Id))) SendState(o);
             crawl.spawners.Clear();
             crawl.crawlers.Clear();
@@ -276,7 +289,7 @@ namespace WaterRoad.Server
             string[] ultras = LibrarianUltras.Concat(EzraUltras).ToArray();
             foreach (Session m in here)
             {
-                Toast(m, $"Crawl cleared in {time}!");
+                Toast(m, $"Crawl cleared in {time}{(crawl.deaths == 0 ? ", deathless!" : $", {Deaths(crawl.deaths)}.")}");
                 Tell(m, "Nothing under the hill moves. In a niche by the stairs, where there was nothing before, a crawler's cache is waiting for each of you.", ChatKind.Story);
                 AddXp(m, Mathf.RoundToInt(Rules.XpToNext(m.Pc.Level.Value) * CrawlClearXp), "crawl cleared");
                 // Each crawler's own cache: one of the dungeon's rares, and a small chance at an ultra.
@@ -295,8 +308,8 @@ namespace WaterRoad.Server
                 Save(m, "crawl cleared");
             }
             string names = here.Count > 0 ? string.Join(", ", here.Select(m => m.Name)) : "Someone";
-            TellAll($"{names} cleared the dungeon under the Reborn town on a crawl, in {time}.", ChatKind.Story);
-            Log($"crawl cleared in {secs} s by {names}");
+            TellAll($"{names} cleared the dungeon under the Reborn town on a crawl, in {time}{(crawl.deaths == 0 ? " without a death" : $" with {Deaths(crawl.deaths)}")}.", ChatKind.Story);
+            Log($"crawl cleared in {secs} s by {names}, {Deaths(crawl.deaths)}");
         }
 
         // ---- What the client sees ----
@@ -309,6 +322,7 @@ namespace WaterRoad.Server
             v.crawlTotal = crawl.total;
             v.crawlSeconds = crawl.Seconds;
             v.crawlCleared = crawl.Cleared;
+            v.crawlDeaths = crawl.deaths;
         }
 
         // ---- Testing ----
