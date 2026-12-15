@@ -21,6 +21,8 @@ Shader "WaterRoad/Stylized"
         _SwaySpeed ("Wind speed", Float) = 1.3
         _Dye ("Dye (colour; alpha = how much)", Color) = (1, 1, 1, 0)
         _DyeMid ("Dye: the texture's mean luminance", Float) = 0.2
+        _Mute ("Mute toward the earthy world palette", Range(0, 1)) = 0
+        _Grime ("Fabric grain and dirt (texture-space noise)", Range(0, 1)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull (Off for leaf cards)", Float) = 2
         [HideInInspector] _DitherFade ("Camera see-through (set per object by CameraFade)", Range(0, 1)) = 0
     }
@@ -32,6 +34,7 @@ Shader "WaterRoad/Stylized"
     float4 _BaseMap_ST;
     half4 _BaseColor, _EmissionColor, _RimColor, _Dye;
     half _DyeMid;
+    half _Mute, _Grime;
     half _Smoothness, _Cutoff, _GradeHeight, _GradeDark, _RimStrength, _RimPower, _Sway, _SwaySpeed;
     half _DitherFade;
     CBUFFER_END
@@ -55,6 +58,32 @@ Shader "WaterRoad/Stylized"
         if (_DitherFade <= 0) return;
         uint2 p = (uint2)positionCS.xy % 4;
         clip(kBayer4[p.y * 4 + p.x] + 1.0 / 32 - _DitherFade);
+    }
+
+    // People blending into the world: Mute pulls colours toward a warm, greyed earth tone (the terrain's
+    // palette), Grime breaks flat painted areas with a fine fabric grain and soft dirt blotches. Both
+    // work in texture space so the pattern stays put on the cloth while the figure animates.
+    float WRHash(float2 p) { p = frac(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return frac(p.x * p.y); }
+    float WRNoise(float2 p)
+    {
+        float2 i = floor(p), f = frac(p);
+        f = f * f * (3 - 2 * f);
+        return lerp(lerp(WRHash(i), WRHash(i + float2(1, 0)), f.x), lerp(WRHash(i + float2(0, 1)), WRHash(i + 1), f.x), f.y);
+    }
+    half3 BlendIn(half3 c, float2 uv)
+    {
+        if (_Grime > 0)
+        {
+            float grain = WRNoise(uv * 420) * 0.6 + WRNoise(uv * 160) * 0.4;   // weave-sized speckle
+            float dirt = WRNoise(uv * 9) * 0.65 + WRNoise(uv * 23) * 0.35;      // soft stains
+            c *= 1 + _Grime * ((grain - 0.5) * 0.22 - smoothstep(0.45, 0.85, dirt) * 0.22);
+        }
+        if (_Mute > 0)
+        {
+            half lum = dot(c, half3(0.2126, 0.7152, 0.0722));
+            c = lerp(c, lum * half3(1.1, 1.0, 0.8), _Mute);
+        }
+        return c;
     }
 
     // Wind: a slow lean plus a quicker flutter, phase from where the object stands.
@@ -136,6 +165,7 @@ Shader "WaterRoad/Stylized"
                 half lum = dot(tex.rgb, half3(0.2126, 0.7152, 0.0722));
                 albedo.rgb = lerp(albedo.rgb, saturate(min(lum / max(_DyeMid, 0.005), 2.2) * _Dye.rgb), _Dye.a);
                 clip(albedo.a - _Cutoff);
+                albedo.rgb = BlendIn(albedo.rgb, v.uv);
                 albedo.rgb *= lerp(1 - _GradeDark, 1, v.grade);
 
                 float3 n = normalize(v.normal) * (front ? 1 : -1);

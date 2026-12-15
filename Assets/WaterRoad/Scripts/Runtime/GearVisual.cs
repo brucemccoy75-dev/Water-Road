@@ -92,9 +92,9 @@ namespace WaterRoad
         }
 
         /// <summary>
-        /// The Light slot (12-14): what you carry lights the dark round you. A small glowing thing at your
-        /// hip (a candle in a tin cup, a torch, a glass orb) and a light over your shoulder whose reach
-        /// grows with its strength. Candles and torches flicker; an orb does not. Everyone sees everyone's.
+        /// The Light slot (12-14): what you carry lights the dark round you. No model is shown (Bruce 12-15:
+        /// no floating candle/torch/orb), only a light over your shoulder whose reach and brightness grow
+        /// with its strength. Candles and torches flicker; an orb does not. Everyone sees everyone's.
         /// </summary>
         void CarryLight(ItemDef light)
         {
@@ -102,24 +102,6 @@ namespace WaterRoad
             int k = Mathf.Clamp(light.light, 1, 3);
             bool orb = k >= 3;
             Color glow = orb ? new Color(0.78f, 0.72f, 1f) : k == 2 ? new Color(1f, 0.66f, 0.36f) : new Color(1f, 0.84f, 0.6f);
-            var holder = new GameObject("Gear Light").transform;
-            holder.SetParent(root, false);
-            holder.localPosition = new Vector3(-0.3f, 0.98f, 0.12f);
-            Transform keep = root;
-            root = holder;
-            if (k == 1)
-            {
-                Part(PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.12f, 0.04f, 0.12f), new Color(0.55f, 0.55f, 0.52f));
-                Part(PrimitiveType.Cylinder, new Vector3(0, 0.07f, 0), new Vector3(0.05f, 0.05f, 0.05f), light.color);
-                Glow(new Vector3(0, 0.15f, 0), new Vector3(0.035f, 0.05f, 0.035f), glow);
-            }
-            else if (k == 2)
-            {
-                Part(PrimitiveType.Cylinder, new Vector3(0, 0.05f, 0), new Vector3(0.05f, 0.28f, 0.05f), new Color(0.36f, 0.25f, 0.17f));
-                Glow(new Vector3(0, 0.38f, 0), new Vector3(0.1f, 0.14f, 0.1f), glow);
-            }
-            else Glow(new Vector3(0, 0.08f, 0), new Vector3(0.15f, 0.15f, 0.15f), glow, PrimitiveType.Sphere);
-            root = keep;
 
             var lg = new GameObject("Carried Light");
             lg.transform.SetParent(root, false);
@@ -130,25 +112,6 @@ namespace WaterRoad
             l.intensity = k == 1 ? 1.1f : k == 2 ? 1.8f : 2.4f;
             if (!orb) lg.AddComponent<Flicker>().baseIntensity = l.intensity;
         }
-
-        void Glow(Vector3 pos, Vector3 scale, Color c, PrimitiveType t = PrimitiveType.Cube)
-        {
-            var go = GameObject.CreatePrimitive(t);
-            Destroy(go.GetComponent<Collider>());
-            go.transform.SetParent(root, false);
-            go.transform.localPosition = pos;
-            go.transform.localScale = scale;
-            if (!glowMats.TryGetValue(c, out Material m) || m == null)
-            {
-                m = WaterRoad.World.Look.Make(c, 0.1f, WaterRoad.World.Look.Kind.Prop);
-                m.EnableKeyword("_EMISSION");
-                m.SetColor("_EmissionColor", c * 2.6f);
-                glowMats[c] = m;
-            }
-            go.GetComponent<Renderer>().sharedMaterial = m;
-        }
-
-        static readonly Dictionary<Color, Material> glowMats = new Dictionary<Color, Material>();
 
         /// <summary>A flame's unsteady light.</summary>
         sealed class Flicker : MonoBehaviour
