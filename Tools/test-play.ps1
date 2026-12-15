@@ -94,9 +94,9 @@ $tests = @{
   )
   'floats' = @(
     ,@('sol', 'sol:river818', 'Sol:modern:electronics',
-      "waitintro; say /level 10; say /tp 330 470; wait 4; say /despawn 30; wait 1; floatsample; wait 0.8; shot $logs\floats-sample.png; wait 3; say /spawn feral_boar 10; wait 1.5; fight feral_boar 5; shot $logs\floats-fight.png; wait 1.2; shot $logs\floats-fight2.png; fight feral_boar 30; wait 1; floats; chat 6; quit")
+      "waitintro; say /level 10; say /tp 330 470; wait 4; say /despawn 30; wait 1; floatsample; wait 0.8; shot $logs\floats-sample.png; wait 0.9; shot $logs\floats-sample2.png; wait 2; floats; say /spawn feral_boar 10; wait 1.5; fight feral_boar 5; shot $logs\floats-fight.png; wait 1.2; shot $logs\floats-fight2.png; say /killall 15; say /xp 60; say /give bone 2; wait 0.4; shot $logs\floats-kill.png; wait 0.5; shot $logs\floats-kill2.png; wait 0.6; shot $logs\floats-kill3.png; wait 1.5; floats; chat 6; quit")
     ,@('tam', 'tam:river819', 'Tam:stone_age:building',
-      "waitintro; say /level 10; say /god; say /tp 331 471; wait 11; fight feral_boar 25; wait 1; floats; quit")
+      "waitintro; say /level 10; say /god; say /tp 331 471; wait 11; fight feral_boar 25; wait 0.4; shot $logs\floats-tam-kill.png; wait 2; floats; quit")
   )
   'animals' = @(
     ,@('bob', 'bob:river919', 'Bob:modern:building',

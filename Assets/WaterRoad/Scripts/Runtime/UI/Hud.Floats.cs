@@ -27,7 +27,7 @@ namespace WaterRoad
             new Color32(0x6E, 0xE8, 0x5C, 255),   // green
             new Color32(0xF6, 0xF2, 0xEA, 255),   // white
             new Color32(0xFF, 0xFF, 0xFF, 255),   // white (loot words)
-            new Color32(0xF2, 0xB8, 0x30, 255),   // gold (experience)
+            new Color32(0xF5, 0xA6, 0x23, 255),   // gold (experience): deeper than the yellow of my damage, so the two never read alike
         };
         const float FloatBaseLife = 2.2f;   // seconds on screen at speed 100%
         const float FloatBaseFont = 38f;    // px at size 100% (was 22 px)
@@ -39,6 +39,7 @@ namespace WaterRoad
         {
             public Label label; public Vector3 world; public Vector2 dir;
             public float born, life, reach, lift;
+            public bool words;   // loot and experience: rise straight up at a steady speed, so a queue keeps its spacing
         }
         readonly List<FloatText> floats = new List<FloatText>();
         // Enemies this player is fighting: hit by them, or hitting them, in the last 15 seconds.
@@ -48,7 +49,10 @@ namespace WaterRoad
         // Loot words wait their turn, so a kill's coin and drops rise one after another instead of piling up.
         readonly Queue<(string text, FloatKind kind)> lootQueue = new Queue<(string, FloatKind)>();
         float lootNextAt;
-        const float LootGap = 0.38f;    // seconds between loot words (at speed 100%)
+        const float LootFont = 0.72f;      // words are longer than numbers, so a little smaller
+        const float LootLife = 1.35f;      // and stay longer (x the base life)
+        const float LootReach = 190f;      // px risen over that life, at size 100%
+        const float LootLine = 1.3f;       // the gap between words, in line heights
         bool floatsHooked;
 
         static void LoadFloatPrefs()
@@ -101,8 +105,13 @@ namespace WaterRoad
             PlayerCharacter me = PlayerCharacter.Local;
             if (me == null) return;
             var (text, kind) = lootQueue.Dequeue();
+            // Set before spawning: SpawnWords runs UpdateFloats, which comes back here (it used to empty the
+            // whole queue in one frame, every word on the same spot). The next word waits until this one has
+            // risen a line and a bit, whatever the size and speed settings.
+            float sizeLerp = Mathf.Lerp(1f, floatSize, 0.6f);
+            float risePerSec = LootReach * sizeLerp / (FloatBaseLife * LootLife / Mathf.Max(0.2f, floatSpeed));
+            lootNextAt = Time.unscaledTime + LootLine * FloatBaseFont * LootFont * floatSize / risePerSec;
             SpawnWords(me.transform.position + Vector3.up * 2.2f, text, kind, 0f);
-            lootNextAt = Time.unscaledTime + LootGap / Mathf.Max(0.2f, floatSpeed);
         }
 
         bool InMyParty(NetworkObject who)
@@ -167,7 +176,8 @@ namespace WaterRoad
                 Camera cam = Camera.main;
                 if (cam == null || Vector3.Distance(cam.transform.position, at) > 45f) return;
             }
-            SpawnFloat(at, change, kind);
+            // Numbers on me fan out at least 32 degrees off straight up: that column is the loot and experience words'.
+            SpawnFloat(at, change, kind, onMe ? -floatSide * Random.Range(32f, 62f) : float.NaN);
         }
 
         void SpawnFloat(Vector3 world, int change, FloatKind kind, float angleDeg = float.NaN)
@@ -184,8 +194,8 @@ namespace WaterRoad
             Label l = L(root, "float", text);
             l.style.color = FloatColors[(int)kind];
             // Words are longer than numbers, so a little smaller; they rise straight up, slower, and stay longer.
-            l.style.fontSize = Mathf.Round(FloatBaseFont * (kind == FloatKind.Mine ? 1.12f : loot ? 0.72f : 1f) * floatSize);
-            if (loot) l.style.whiteSpace = WhiteSpace.NoWrap;
+            l.style.fontSize = Mathf.Round(FloatBaseFont * (kind == FloatKind.Mine ? 1.12f : loot ? LootFont : 1f) * floatSize);
+            if (loot) { l.style.whiteSpace = WhiteSpace.NoWrap; l.style.unityTextOutlineWidth = 1.6f; }
             // Radiating out: alternate left and right of straight up, so a burst fans out instead of stacking.
             floatSide = -floatSide;
             float ang = (float.IsNaN(angleDeg) ? floatSide * Random.Range(14f, 58f) : angleDeg) * Mathf.Deg2Rad;
@@ -195,8 +205,9 @@ namespace WaterRoad
                 world = world,
                 dir = new Vector2(Mathf.Sin(ang), -Mathf.Cos(ang)),   // panel y runs down
                 born = Time.unscaledTime,
-                life = FloatBaseLife * (loot ? 1.35f : 1f) / Mathf.Max(0.2f, floatSpeed),
-                reach = (loot ? 130f : Random.Range(85f, 120f)) * Mathf.Lerp(1f, floatSize, 0.6f),
+                life = FloatBaseLife * (loot ? LootLife : 1f) / Mathf.Max(0.2f, floatSpeed),
+                reach = (loot ? LootReach : Random.Range(85f, 120f)) * Mathf.Lerp(1f, floatSize, 0.6f),
+                words = loot,
                 // Born a little above the anchor, clear of the nameplate's name and level lines.
                 lift = 26f * Mathf.Lerp(1f, floatSize, 0.6f),
             });
@@ -215,12 +226,14 @@ namespace WaterRoad
                 if (cam.WorldToViewportPoint(f.world).z <= 0) { f.label.style.display = DisplayStyle.None; continue; }
                 f.label.style.display = DisplayStyle.Flex;
                 float t = age / f.life;
-                float ease = 1f - (1f - t) * (1f - t) * (1f - t);   // quick burst out, then a slow drift
+                // Numbers: a quick burst out, then a slow drift. Words: a steady rise (an eased one let each word
+                // catch up with the one before it, and they all ended stacked at the top).
+                float ease = f.words ? t : 1f - (1f - t) * (1f - t) * (1f - t);
                 Vector2 pp = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, f.world, cam) + f.dir * f.reach * ease + new Vector2(0f, -f.lift);   // panel y runs down
                 f.label.style.left = pp.x; f.label.style.top = pp.y;
                 f.label.style.opacity = t < 0.6f ? 1f : 1f - (t - 0.6f) / 0.4f;
                 float pop = Mathf.Clamp01(age / 0.18f);
-                f.label.style.scale = new Scale(Vector3.one * Mathf.Lerp(1.5f, 1f, pop));
+                f.label.style.scale = new Scale(Vector3.one * Mathf.Lerp(f.words ? 1.2f : 1.5f, 1f, pop));
             }
         }
 
@@ -236,8 +249,9 @@ namespace WaterRoad
             if (PlayerCharacter.Local == null || root == null || root.panel == null) return;
             Vector3 at = PlayerCharacter.Local.transform.position + Vector3.up * 2.2f;
             int[] amounts = { -24, -11, 9, -7 };
-            float[] angles = { -54f, -18f, 18f, 54f };   // spread out, so each colour can be read
+            float[] angles = { -62f, -34f, 34f, 62f };   // spread out, so each colour can be read, and clear of the words going straight up
             for (int i = 0; i < amounts.Length; i++) SpawnFloat(at, amounts[i], (FloatKind)i, angles[i]);
+            lootNextAt = Mathf.Max(lootNextAt, Time.unscaledTime + 0.5f);   // the numbers fan out first, then the words rise
             lootQueue.Enqueue(("+42 XP", FloatKind.Xp));
             lootQueue.Enqueue(("12 silver", FloatKind.Loot));
             lootQueue.Enqueue(("Cloth shirt", FloatKind.Loot));
