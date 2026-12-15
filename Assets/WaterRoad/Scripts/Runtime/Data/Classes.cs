@@ -32,6 +32,7 @@ namespace WaterRoad.Data
                 case "field_mend": return 6;
                 case "fortify": return 7;
                 case "spark": return 1;
+                case "recharge": return 1;
                 case "galvanic_snare": return 2;
                 case "charge_skin": return 3;
                 case "lamp_of_clarity": return 4;

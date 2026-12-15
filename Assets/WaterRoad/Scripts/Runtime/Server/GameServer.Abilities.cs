@@ -167,6 +167,7 @@ namespace WaterRoad.Server
             { Tell(s, $"{d.displayName} is ready again in {Mathf.CeilToInt(until - Time.time)} s.", ChatKind.Combat); return; }
             int cost = EnergyCost(s, d);
             if (s.Vitals.Energy.Value < cost) { Tell(s, $"Not enough {EnergyName(s)} for {d.displayName}.", ChatKind.Combat); return; }
+            if (d.id == "recharge" && !CanRecharge(s)) return;
             Combatant me = CombatantOf(s);
             Combatant target = null;
             if (d.target == AbilityTarget.Enemy && !ValidEnemy(s, me, d, out target)) return;
@@ -388,11 +389,35 @@ namespace WaterRoad.Server
                 case "charge_skin":
                     ChargeSkin(s, me, d);
                     break;
+                case "recharge":
+                    Recharge(s, d);
+                    break;
                 default:
                     UseEcho(s, me, d, target);
                     break;
             }
             AutoAttackAfterSkill(s, me, d, target);   // Options > Combat (GameServer.Money.cs)
+        }
+
+        /// <summary>Recharge (Bruce 12-15): 10% of full health becomes 5% (magnitude) of full Charge.</summary>
+        public static int RechargeHealthCost(int maxHealth) => Mathf.Max(1, Mathf.RoundToInt(maxHealth * 0.1f));
+
+        bool CanRecharge(Session s)
+        {
+            var v = s.Vitals;
+            if (v.Energy.Value >= v.MaxEnergy.Value) { Tell(s, $"Your {EnergyName(s)} is already full.", ChatKind.Combat); return false; }
+            if (v.Health.Value <= RechargeHealthCost(v.MaxHealth.Value)) { Tell(s, "You are too hurt to give any more of yourself.", ChatKind.Combat); return false; }
+            return true;
+        }
+
+        void Recharge(Session s, AbilityDef d)
+        {
+            var v = s.Vitals;
+            int hurt = RechargeHealthCost(v.MaxHealth.Value);
+            int gain = Mathf.Max(1, Mathf.RoundToInt(v.MaxEnergy.Value * d.magnitude));
+            int taken = v.TakeDamage(hurt, s.Player.gameObject);
+            v.RestoreEnergy(gain);
+            Tell(s, $"You push {taken} health into the cells and gain {gain} {EnergyName(s)}.", ChatKind.Combat);
         }
 
         /// <summary>Charge Skin (Bruce 12-15): the Inventor's damage shield, INT/5 rounded up. It goes on the friend you

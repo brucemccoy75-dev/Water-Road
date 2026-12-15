@@ -57,6 +57,10 @@ namespace WaterRoad.EditorTools
             var arc = A(dir, "arc_chain", "Arc Chain", "electronics", 3, 0.40f, 2.5f, 30f, AbilityTarget.Enemy,
                 "Shock damage to up to 3 enemies within 8 m of each other; the first is stunned for 2 s.", "AC");
             arc.damageType = DamageType.Shock; arc.damageMin = 10; arc.damageMax = 16; arc.duration = 2f; arc.radius = 8f;
+            // Recharge (Bruce 12-15): the Inventor's own blood for current. 10% of full health for 5% of full Charge.
+            var recharge = A(dir, "recharge", "Recharge", "electronics", 1, 0f, 0f, 15f, AbilityTarget.Self,
+                "Push your own body into the cells: lose 10% of your full health and gain 5% of your full Charge. It won't take your last health.", "Rg");
+            recharge.magnitude = 0.05f;
             // Charge Skin (Bruce 12-15): a damage shield. Cast on the friend you target (a player or a companion), else yourself.
             var chargeSkin = A(dir, "charge_skin", "Charge Skin", "electronics", 2, 0.15f, 1f, 8f, AbilityTarget.Self,
                 "Wrap yourself, or the friend you target, in crackling charge for 3 minutes: anything that strikes them up close takes shock damage back, INT/5 (rounded up) every hit.", "CS");
@@ -74,9 +78,9 @@ namespace WaterRoad.EditorTools
 
             // Skills come with levels now (Classes.SkillLevel has the same table for old assets).
             taunt.level = 1; kick.level = 1; bait.level = 2; brace.level = 2; warcry.level = 3; wall.level = 5; fieldMend.level = 6; fortify.level = 7;
-            spark.level = 1; snare.level = 2; chargeSkin.level = 3; lamp.level = 4; arc.level = 6;
+            spark.level = 1; recharge.level = 1; snare.level = 2; chargeSkin.level = 3; lamp.level = 4; arc.level = 6;
 
-            return new[] { taunt, kick, bait, brace, warcry, wall, fieldMend, fortify, spark, snare, chargeSkin, lamp, arc, recall, mend, sight };
+            return new[] { taunt, kick, bait, brace, warcry, wall, fieldMend, fortify, spark, recharge, snare, chargeSkin, lamp, arc, recall, mend, sight };
         }
     }
 }
