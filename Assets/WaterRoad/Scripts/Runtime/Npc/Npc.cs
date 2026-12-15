@@ -54,6 +54,9 @@ namespace WaterRoad
         /// no fleeing. Wolves still hunt them (that stays on Calm, the newcomers' ground only).</summary>
         public const int MeekLevel = 3;
         public bool Meek => Calm || (Def != null && Def.animal && Level.Value <= MeekLevel);
+        /// <summary>Under the hill (the Reborn dungeon): nothing there runs away (Bruce 12-14) - no fleeing when
+        /// hurt, no shying from a player, no shooters backing off to keep their range.</summary>
+        public bool StandsGround => DungeonLayout.Inside(Home);
         public string Camp;
         /// <summary>Summon Corpse: the Reborn's bound skeleton follows its master, fights beside it (same camp),
         /// and falls apart when the master dies. Null for everyone else.</summary>
@@ -286,7 +289,7 @@ namespace WaterRoad
             Combatant seen = NoticePlayer(out bool warnOnly);
             if (seen != null)
             {
-                if (Def.disposition == Disposition.Fearful) { FleeFrom(seen.transform.position); return; }
+                if (Def.disposition == Disposition.Fearful) { if (!StandsGround) FleeFrom(seen.transform.position); return; }
                 if (warnOnly)
                 {
                     if (warned.Add(seen)) CombatEvents.Tell?.Invoke(seen, $"{TheName} {WarnVerb()} a warning at you.");
@@ -463,18 +466,14 @@ namespace WaterRoad
             float reach = Combatant.Gear.Range;
             // Shooters and casters need a clear line too: behind a wall they close in instead.
             bool inReach = Combatant.InReach(target, reach) && (!Combatant.Gear.Ranged || Combatant.Sees(Combatant, target));
-            if (inReach) lastProgress = Time.time;
+            // Underground the halls are narrow: one waiting behind another at a door is still in the fight, so
+            // close by counts as progress there (it gave up, healed and ran off home, which reads as fleeing).
+            if (inReach || StandsGround && Combatant.DistanceTo(target) < 10f) lastProgress = Time.time;
             if (Time.time - lastProgress > (Feuding ? LeashSeconds * 2.5f : LeashSeconds)) { ResetCamp("gave up"); return; }
 
             // Never into a safe zone; an unreachable target resets it within 3 s (no free kills from a rock).
             bool unreachable = Monolith.InSafeZone(target.transform.position) || (Def.waterOnly && !InRiver(target.transform.position, 4f));
-            if (!unreachable && !inReach && Def.behaviour != Tactic.Ranged)
-            {
-                var path = new NavMeshPath();
-                if (!NavMesh.SamplePosition(target.transform.position, out NavMeshHit th, 2.5f, Mask) ||
-                    !agent.CalculatePath(th.position, path) || path.status != NavMeshPathStatus.PathComplete)
-                    unreachable = true;
-            }
+            if (!unreachable && !inReach && Def.behaviour != Tactic.Ranged) unreachable = !CanGetAt(target, reach);
             if (unreachable)
             {
                 if (unreachableSince < 0) unreachableSince = Time.time;
@@ -484,13 +483,14 @@ namespace WaterRoad
 
             // Courage: flee to kin when badly hurt (once), then come back with them.
             float fleeAt = (10 - Def.courage) * 0.03f;
-            if (!fled && !Meek && !Feuding && Def.courage < 10 && Vitals.HealthFraction < fleeAt)
+            if (!fled && !Meek && !Feuding && !StandsGround && Def.courage < 10 && Vitals.HealthFraction < fleeAt)
             {
                 fled = true;
                 fleeTo = NearestKin(40f);
                 Mind = State.Fleeing;
                 Combatant.Attacking.Value = false;
                 CombatEvents.Tell?.Invoke(target, $"{TheName} turns to flee!");
+                Debug.Log($"[WaterRoad] npc: {DisplayName} (lv {Level.Value}) flees at {Vitals.HealthFraction:P0}");
                 return;
             }
             if (Def.howl && !howled && Time.time - engagedAt > 1.5f) Howl(target);
@@ -517,7 +517,7 @@ namespace WaterRoad
             if (Def.behaviour == Tactic.Ranged)
             {
                 float d = Vector3.Distance(transform.position, tp);
-                if (d < 9f)
+                if (d < 9f && !StandsGround)
                 {
                     // Step back to regain range when it can; fight in melee if cornered.
                     Vector3 away = (transform.position - tp); away.y = 0;
@@ -568,8 +568,27 @@ namespace WaterRoad
                 }
             }
             if (inReach && (goal - tp).sqrMagnitude < 0.01f) { agent.ResetPath(); return; }
-            if (NavMesh.SamplePosition(goal, out NavMeshHit gh, 2.5f, Mask) && !Monolith.InSafeZone(gh.position) && (!Def.waterOnly || InRiver(gh.position, 0f)))
+            if (NavMesh.SamplePosition(goal, out NavMeshHit gh, 4f, Mask) && !Monolith.InSafeZone(gh.position) && (!Def.waterOnly || InRiver(gh.position, 0f)))
                 agent.SetDestination(gh.position);
+        }
+
+        /// <summary>
+        /// Can it walk to somewhere it can hit the target from? A partial path still counts when it ends within
+        /// reach: in the woods a player often stands where the NavMesh has a hole (between trunks, on a root,
+        /// against a thicket), and demanding a complete path to that exact spot made the Reborn in the east woods
+        /// "give up and head home" three seconds into every fight, which looks like running away (Bruce 12-14).
+        /// </summary>
+        bool CanGetAt(Combatant target, float reach)
+        {
+            Vector3 tp = target.transform.position;
+            if (!NavMesh.SamplePosition(tp, out NavMeshHit th, 4f, Mask)) return false;
+            var path = new NavMeshPath();
+            if (!agent.CalculatePath(th.position, path) || path.status == NavMeshPathStatus.PathInvalid) return false;
+            if (path.status == NavMeshPathStatus.PathComplete && (th.position - tp).sqrMagnitude < 2.5f * 2.5f) return true;
+            if (path.corners.Length == 0) return false;
+            Vector3 end = path.corners[path.corners.Length - 1];
+            Vector3 gap = tp - end; gap.y *= 0.5f;
+            return gap.magnitude - target.Radius - Radius + 0.7f <= reach + 0.3f;
         }
 
         /// <summary>Inside the river channel (eels never leave it); margin widens it for reaching onto the bank.</summary>
@@ -679,6 +698,7 @@ namespace WaterRoad
 
         void ResetSelf(string why)
         {
+            if (hate.Count > 0) Debug.Log($"[WaterRoad] npc: {DisplayName} (lv {Level.Value}) resets: {why} at {transform.position:F0}");
             foreach (Combatant c in hate.Keys) if (c != null) CombatEvents.Tell?.Invoke(c, $"{TheName} {(why == "nobody left" ? "loses interest" : "gives up")} and heads home.");
             hate.Clear();
             warned.Clear();

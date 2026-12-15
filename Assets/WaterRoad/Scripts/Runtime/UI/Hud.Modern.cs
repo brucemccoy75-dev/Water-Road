@@ -604,9 +604,19 @@ namespace WaterRoad
         int trackerVersion = -1;
         float trackerAt = -1f;
 
+        /// <summary>The Discovery Log tracker on the HUD is a toggle (J; Bruce 12-14: "always open, should be a
+        /// toggle"). Remembered between runs; hidden while the full log (L) is open.</summary>
+        public static bool TrackerShown
+        {
+            get => (trackerPref ??= PlayerPrefs.GetInt("wr.tracker", 1) != 0).Value;
+            set { trackerPref = value; PlayerPrefs.SetInt("wr.tracker", value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+        static bool? trackerPref;
+
         void UpdateTracker()
         {
             PlayerView v = PlayerView.Current;
+            tracker.style.display = TrackerShown && !IsOpen(Window.Log) ? DisplayStyle.Flex : DisplayStyle.None;
             if (v.receivedAt == trackerAt) return;
             trackerAt = v.receivedAt;
             trackerList.Clear();
@@ -620,7 +630,6 @@ namespace WaterRoad
             if (quests.Count == 0) L(trackerList, "quest-step dim", "Nothing to chase. Explore, or press L.");
             suspicionBar.Set(Mathf.Clamp01(v.suspicion / 12f));
             suspicionBar.el.style.display = v.suspicion > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            tracker.style.display = DisplayStyle.Flex;
         }
 
         void UpdateHotbar(PlayerCharacter me)

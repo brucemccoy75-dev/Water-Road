@@ -86,7 +86,7 @@ namespace WaterRoad.EditorTools
             foreach (string f in new[] { "Speed", "MoveRate", "VSpeed" }) ctrl.AddParameter(f, AnimatorControllerParameterType.Float);
             foreach (string b in new[] { "Grounded", "Sit", "Dead", "Gathering" }) ctrl.AddParameter(b, AnimatorControllerParameterType.Bool);
             ctrl.AddParameter("Variant", AnimatorControllerParameterType.Int);
-            foreach (string t in new[] { "Swing", "Punch", "Shoot", "Cast", "CastAll", "Hit" }) ctrl.AddParameter(t, AnimatorControllerParameterType.Trigger);
+            foreach (string t in new[] { "Swing", "Punch", "Shoot", "Cast", "CastAll", "Hit", "Sheathe", "Unsheathe" }) ctrl.AddParameter(t, AnimatorControllerParameterType.Trigger);
             var ps = ctrl.parameters;
             foreach (var p in ps) if (p.name == "Grounded") p.defaultBool = true;
             foreach (var p in ps) if (p.name == "MoveRate") p.defaultFloat = 1f;
@@ -163,6 +163,9 @@ namespace WaterRoad.EditorTools
             Action(am, empty, "Cast", -1, Male + "Combat/Spellcasting/MagicAttacks/Directional/HumanM@MagicAttackDirect1H01_R.fbx");
             Action(am, empty, "CastAll", -1, Male + "Combat/Spellcasting/MagicAttacks/Omnidirectional/HumanM@MagicAttackOmni01.fbx");
             Action(am, empty, "Hit", -1, Male + "Combat/HumanM@Damage01.fbx");
+            // Putting the weapon away at the hip and drawing it (PersonBody moves the weapon part-way through).
+            Action(am, empty, "Sheathe", -1, Male + "Misc/Unsheathe/HumanM@SheatheHips01_R.fbx");
+            Action(am, empty, "Unsheathe", -1, Male + "Misc/Unsheathe/HumanM@UnsheatheHips01_R.fbx");
             EditorUtility.SetDirty(ctrl);
             return ctrl;
         }

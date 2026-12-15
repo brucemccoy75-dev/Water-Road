@@ -46,6 +46,7 @@ namespace WaterRoad
         public HumanLook Look { get; private set; }
 
         Transform owner, handR, handL, head;
+        Combatant combatant;
         SkinnedMeshRenderer skin;
         MaterialPropertyBlock mpb;
         Vitals vitals;
@@ -153,6 +154,7 @@ namespace WaterRoad
             Human = mh;
             Anim = mh.Anim;
             vitals = o.GetComponent<Vitals>();
+            combatant = o.GetComponent<Combatant>();
             var (blade, shield) = HumanBodies.Mounts(mh, l.Female);
             // GearVisual builds a held weapon along +Y from the grip (the old rig's hand-prop bones): a holder
             // turned so that +Y runs out along the blade mount's +Z, the tip.
@@ -167,6 +169,8 @@ namespace WaterRoad
             head = mh.Bone("Head") ?? transform;
             Wrap = Color.white;
             lastPos = o.position;
+            SetupSheaths(mh);
+            SetupArms(mh);
         }
 
         /// <summary>Dress the modular body for the look and the visible gear (AppearanceSlots order).</summary>
@@ -208,6 +212,12 @@ namespace WaterRoad
         public void Act(string what)
         {
             if (Anim == null || (vitals != null && vitals.Dead.Value && what != "gatherstop")) return;
+            switch (what)
+            {
+                // A blow drawn straight from the sheath plays its own swing: the weapon is simply in hand.
+                case "swing": case "punch": case "shoot": Fought(true); break;
+                case "cast": case "castall": case "hit": Fought(false); break;
+            }
             switch (what)
             {
                 case "swing": Anim.SetInteger("Variant", variant = (variant + 1) % 3); Anim.SetTrigger("Swing"); break;
@@ -268,6 +278,179 @@ namespace WaterRoad
                 }
                 lastHealth = hp;
             }
+            UpdateSheath(dead);
+            RelaxArms(dt, dead);
         }
+
+        // ------------------------------------------------------------------ sheathing (Bruce 12-14)
+        // Out of a fight the blade goes to the left hip and the shield (or a bow) onto the back; a fight
+        // (auto-attack on, a swing, a cast, a hit taken) draws them again. The swap happens part-way through
+        // the pack's sheathe / unsheathe clips when the controller has them (Build People), at once otherwise.
+
+        /// <summary>Seconds after the last blow, given or taken, before the weapon goes away.</summary>
+        public const float SheatheAfter = 7f;
+
+        Transform hip, back, bowBack, poleBack, handRHome, handLHome;
+        int placedKind = -1;   // what the right hand's holder was put away as: 0 at the hip, 1 a bow, 2 a long weapon
+        Vector3 handRPos, handLPos, handLScale;
+        Quaternion handRRot, handLRot;
+        bool sheathed;
+        float lastFight = -99f, swapAt = -1f;
+        bool swapTo;    // the state the pending swap puts the gear in (true = sheathed)
+        static readonly int SheatheHash = Animator.StringToHash("Sheathe"), UnsheatheHash = Animator.StringToHash("Unsheathe");
+        bool? hasSheatheClips;
+
+        void Fought(bool instant)
+        {
+            lastFight = Time.time;
+            if (!sheathed && !(swapAt >= 0f && swapTo)) return;
+            if (instant) { swapAt = -1f; Place(false); }
+            else Draw(true);
+        }
+
+        void SetupSheaths(ModularHuman mh)
+        {
+            handRHome = handR.parent; handRPos = handR.localPosition; handRRot = handR.localRotation;
+            handLHome = handL.parent; handLPos = handL.localPosition; handLRot = handL.localRotation; handLScale = handL.localScale;
+            // Holders on the pelvis and the upper spine, placed in the character's frame now (the rig stands
+            // upright under an identity root at creation, so its frame is the body's).
+            Transform pelvis = mh.Bone("pelvis"), chest = mh.Bone("spine_03");
+            Transform root = transform;
+            if (pelvis != null)
+            {
+                hip = new GameObject("Sheath Hip").transform;
+                hip.SetParent(pelvis, false);
+                // The grip forward of the left hip, the blade down and back along the thigh (+Y of the holder).
+                hip.position = root.TransformPoint(new Vector3(-0.19f, 0f, 0.1f)) + Vector3.up * (pelvis.position.y - root.position.y - 0.02f);
+                hip.rotation = root.rotation * Quaternion.LookRotation(Vector3.left, new Vector3(0.08f, -0.72f, -0.69f).normalized);
+            }
+            if (chest != null)
+            {
+                // Shield: face out behind (+Z of the holder backwards), hung slightly low and tilted.
+                back = new GameObject("Sheath Back").transform;
+                back.SetParent(chest, false);
+                back.position = chest.position + root.TransformDirection(new Vector3(0f, -0.08f, -0.17f));
+                back.rotation = root.rotation * Quaternion.Euler(0f, 180f, 0f) * Quaternion.Euler(-8f, 0f, 0f);
+                // A bow across the back, corner to corner (its stave runs along the holder's X).
+                bowBack = new GameObject("Sheath Bow").transform;
+                bowBack.SetParent(chest, false);
+                bowBack.position = chest.position + root.TransformDirection(new Vector3(0f, -0.05f, -0.2f));
+                bowBack.rotation = root.rotation * Quaternion.Euler(0f, 0f, 50f) * Quaternion.Euler(90f, 0f, 0f);
+                // A spear or long blade: the grip low on the left of the back, the shaft up over the right shoulder.
+                poleBack = new GameObject("Sheath Pole").transform;
+                poleBack.SetParent(chest, false);
+                poleBack.position = chest.position + root.TransformDirection(new Vector3(-0.16f, -0.38f, -0.2f));
+                poleBack.rotation = root.rotation * Quaternion.Euler(0f, 0f, -28f);
+            }
+            // A body that has never fought starts with its weapon put away.
+            Place(true);
+        }
+
+        bool InFight =>
+            (combatant != null && combatant.Attacking.Value) || Time.time - lastFight < SheatheAfter;
+
+        /// <summary>What the right hand holds, from the shapes GearVisual made: 1 a bow (a wide stave), 2 a long
+        /// weapon (over a metre), 0 anything else.</summary>
+        int HeldKind()
+        {
+            Transform g = handR.Find("Gear Main");
+            if (g == null || g.childCount == 0) return 0;
+            Vector3 sc = g.GetChild(0).localScale;
+            return sc.x > 0.5f ? 1 : sc.y > 1f ? 2 : 0;
+        }
+
+        void UpdateSheath(bool dead)
+        {
+            if (hip == null || back == null) return;
+            bool want = !dead && !InFight;
+            if (sheathed && swapAt < 0f && HeldKind() != placedKind) Place(true);   // the gear changed while put away
+            if (swapAt >= 0f)
+            {
+                if (Time.time >= swapAt) { swapAt = -1f; Place(swapTo); }
+                return;
+            }
+            if (want != sheathed) Draw(!want);
+        }
+
+        /// <summary>Start drawing (true) or putting away (false), with the clip if there is one.</summary>
+        void Draw(bool draw)
+        {
+            if (hip == null || back == null) return;
+            bool clips = Anim != null && (hasSheatheClips ??= HasParam(Anim, "Sheathe") && HasParam(Anim, "Unsheathe")).Value;
+            bool any = handR.Find("Gear Main") != null || handL.Find("Gear Off") != null;
+            if (!clips || !any || !isActiveAndEnabled) { swapAt = -1f; Place(!draw); return; }
+            Anim.ResetTrigger(draw ? SheatheHash : UnsheatheHash);
+            Anim.SetTrigger(draw ? UnsheatheHash : SheatheHash);
+            swapTo = !draw;
+            // The hand reaches the hip about a third into the draw, and halfway through the put-away.
+            swapAt = Time.time + (draw ? 0.28f : 0.55f);
+        }
+
+        static bool HasParam(Animator a, string name)
+        {
+            foreach (AnimatorControllerParameter p in a.parameters) if (p.name == name) return true;
+            return false;
+        }
+
+        void Place(bool away)
+        {
+            sheathed = away;
+            if (hip == null || back == null) return;
+            if (away)
+            {
+                placedKind = HeldKind();
+                handR.SetParent(placedKind == 1 ? bowBack : placedKind == 2 ? poleBack : hip, false);
+                handR.localPosition = Vector3.zero;
+                handR.localRotation = Quaternion.identity;
+                handL.SetParent(back, false);
+                handL.localPosition = Vector3.zero;
+                handL.localRotation = Quaternion.identity;
+            }
+            else
+            {
+                handR.SetParent(handRHome, false);
+                handR.localPosition = handRPos; handR.localRotation = handRRot;
+                handL.SetParent(handLHome, false);
+                handL.localPosition = handLPos; handL.localRotation = handLRot; handL.localScale = handLScale;
+            }
+        }
+
+        /// <summary>For tests: is the gear put away now?</summary>
+        public bool Sheathed => sheathed;
+
+        // ------------------------------------------------------------------ arms at rest (Bruce 12-14)
+        // The pack's idle was made on a slim mannequin; on the broad Quaternius bodies the same muscle values
+        // hold the arms out from the sides, bowed. A small correction after the Animator brings the upper arms
+        // in and the forearms back a little, full while standing or walking with nothing playing on the arms,
+        // and none during an action (a swing, a cast) or while sitting, gathering or dead.
+
+        /// <summary>Upper arm toward the body, forearm back out (degrees, about the body's forward axis).</summary>
+        public static float ArmIn = 9f, ForeOut = 4f;
+
+        Transform upperL, upperR, foreL, foreR;
+        float relax;
+
+        void SetupArms(ModularHuman mh)
+        {
+            upperL = mh.Bone("upperarm_l"); upperR = mh.Bone("upperarm_r");
+            foreL = mh.Bone("lowerarm_l"); foreR = mh.Bone("lowerarm_r");
+        }
+
+        void RelaxArms(float dt, bool dead)
+        {
+            if (upperL == null || upperR == null || Anim == null) return;
+            bool calm = !dead && !Anim.GetBool("Sit") && !Anim.GetBool("Gathering") && Anim.layerCount > 1 &&
+                        Anim.GetCurrentAnimatorStateInfo(1).IsName("Empty") && !Anim.IsInTransition(1) &&
+                        Anim.GetCurrentAnimatorStateInfo(0).IsName("Move");
+            relax = Mathf.MoveTowards(relax, calm ? 1f : 0f, dt * 4f);
+            if (relax <= 0.001f) return;
+            Vector3 fwd = transform.forward;
+            Turn(upperL, fwd, ArmIn * relax);
+            Turn(upperR, fwd, -ArmIn * relax);
+            if (foreL != null) Turn(foreL, fwd, -ForeOut * relax);
+            if (foreR != null) Turn(foreR, fwd, ForeOut * relax);
+        }
+
+        static void Turn(Transform bone, Vector3 axis, float deg) => bone.rotation = Quaternion.AngleAxis(deg, axis) * bone.rotation;
     }
 }

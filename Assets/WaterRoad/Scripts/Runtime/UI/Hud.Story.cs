@@ -95,6 +95,7 @@ namespace WaterRoad
         partial void KeysStory(Keyboard kb)
         {
             if (kb.lKey.wasPressedThisFrame) Toggle(Window.Log);
+            if (kb.jKey.wasPressedThisFrame) TrackerShown = !TrackerShown;
         }
 
         bool noteShown;   // the log opened itself once for the unread note this session
