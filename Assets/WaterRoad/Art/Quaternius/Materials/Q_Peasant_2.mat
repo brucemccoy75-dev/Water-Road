@@ -32,11 +32,13 @@ Material:
     - _Cull: 2
     - _Cutoff: 0
     - _DyeMid: 0.08405173
-    - _GradeDark: 0.18
+    - _Grime: 0.6
+    - _GradeDark: 0.24
     - _GradeHeight: 1.8
-    - _RimPower: 2.6
-    - _RimStrength: 0.55
-    - _Smoothness: 0.1
+    - _Mute: 0.35
+    - _RimPower: 3.5
+    - _RimStrength: 0.12
+    - _Smoothness: 0.04
     - _Sway: 0
     - _SwaySpeed: 1.3
     m_Colors:

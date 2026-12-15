@@ -87,7 +87,7 @@ namespace WaterRoad.EditorTools
 
             cat.skinMale = SkinMat(false); cat.skinFemale = SkinMat(true);
             cat.hair1 = HairMat(1); cat.hair2 = HairMat(2);
-            cat.eye = Mat("Q_Eye", "T_Eye_Brown");
+            cat.eye = Mat("Q_Eye", "T_Eye_Brown", 0.1f, 0f);
             cat.skinMean = SkinMean; cat.hairMean = HairMean;
             for (int tex = 1; tex <= 3; tex++)
             {

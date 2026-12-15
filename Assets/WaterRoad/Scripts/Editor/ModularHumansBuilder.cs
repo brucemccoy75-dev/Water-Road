@@ -72,7 +72,7 @@ namespace WaterRoad.EditorTools
 
         // ------------------------------------------------------------------ materials
 
-        static Material Mat(string name, string tex)
+        static Material Mat(string name, string tex, float mute, float grime)
         {
             Directory.CreateDirectory(MatDir);
             string path = MatDir + name + ".mat";
@@ -81,15 +81,15 @@ namespace WaterRoad.EditorTools
             m.shader = WaterRoad.World.Look.Shader();
             m.SetColor("_BaseColor", Color.white);
             m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Dir + "Textures/" + tex + ".png"));
-            m.SetFloat("_Smoothness", 0.1f);
             WaterRoad.World.Look.Apply(m, WaterRoad.World.Look.Kind.Person);
+            WaterRoad.World.Look.BlendIn(m, mute, grime);
             EditorUtility.SetDirty(m);
             return m;
         }
 
-        public static Material SkinMat(bool female) => Mat("Q_Skin_" + Sex(female), $"T_Superhero_{Sex(female)}_Light");
-        public static Material HairMat(int n) => Mat("Q_Hair_" + n, "T_Hair_" + n);
-        public static Material OutfitMat(string outfit, int tex) => Mat($"Q_{outfit}_{tex}", $"T_{outfit}_{tex}");
+        public static Material SkinMat(bool female) => Mat("Q_Skin_" + Sex(female), $"T_Superhero_{Sex(female)}_Light", 0.15f, 0.2f);
+        public static Material HairMat(int n) => Mat("Q_Hair_" + n, "T_Hair_" + n, 0.25f, 0.3f);
+        public static Material OutfitMat(string outfit, int tex) => Mat($"Q_{outfit}_{tex}", $"T_{outfit}_{tex}", 0.35f, 0.6f);
 
         // ------------------------------------------------------------------ parts
 
@@ -211,7 +211,7 @@ namespace WaterRoad.EditorTools
             SkinnedMeshRenderer body = FullBody(v.female);
             mh.Equip(Slot.Head, HeadMesh(v.female), BoneNames(body), skin, TintFor(v.skin, SkinTexMean));
             SkinnedMeshRenderer eyes = BodyPart(v.female, "Eyes"), brows = BodyPart(v.female, "Eyebrows");
-            if (eyes != null) mh.Equip(Slot.Eyes, eyes, new[] { Mat("Q_Eye", "T_Eye_Brown") });
+            if (eyes != null) mh.Equip(Slot.Eyes, eyes, new[] { Mat("Q_Eye", "T_Eye_Brown", 0.1f, 0f) });
             Color hairTint = TintFor(v.hair, HairTexMean);
             if (brows != null) mh.Equip(Slot.Brows, brows, new[] { HairMat(v.female ? 2 : 1) }, hairTint);
             if (v.hairStyle != null)
