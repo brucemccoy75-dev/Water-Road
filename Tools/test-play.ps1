@@ -165,7 +165,7 @@ $tests = @{
   )
   'seecircle' = @(
     ,@('kai', 'kai:river914', 'Kai:modern:electronics',
-      "waitintro; say /level 3; say /god; say /tp 700 530; wait 4; face 0; cam 0 8 14; wait 1.5; stamina; shot $logs\see-woods-0.png; cam 90 8 14; wait 1.5; stamina; shot $logs\see-woods-90.png; cam 180 8 14; wait 1.5; stamina; shot $logs\see-woods-180.png; cam 270 8 14; wait 1.5; stamina; shot $logs\see-woods-270.png; cam 0 12 6; wait 1.5; stamina; shot $logs\see-woods-low.png; cam off; say /tp 760 560; wait 3; face 90; cam 45 7 12; wait 1.5; stamina; shot $logs\see-woods-b1.png; cam 225 7 12; wait 1.5; stamina; shot $logs\see-woods-b2.png; cam off; walk 760 600 8; walk 720 600 8; stamina; fps 5; quit")
+      "waitintro; say /level 3; say /god; say /tp 700 530; wait 4; face 0; cam 0 8 14; wait 1.5; stamina; shot $logs\see-woods-0.png; fades; cam 90 8 14; wait 1.5; stamina; shot $logs\see-woods-90.png; fades line; cam 90 3 14; wait 1.5; shot $logs\see-woods-90-near.png; cam 180 8 14; wait 1.5; stamina; shot $logs\see-woods-180.png; fades line; cam 270 8 14; wait 1.5; stamina; shot $logs\see-woods-270.png; fades; cam 0 12 6; wait 1.5; stamina; shot $logs\see-woods-low.png; fades; cam off; say /tp 760 560; wait 3; face 90; cam 45 7 12; wait 1.5; stamina; shot $logs\see-woods-b1.png; fades; cam 225 7 12; wait 1.5; stamina; shot $logs\see-woods-b2.png; fades; cam off; walk 760 600 8; walk 720 600 8; stamina; fps 5; quit")
   )
 }
 

@@ -44,6 +44,34 @@ namespace WaterRoad.World
         public static int Eligible { get; private set; }
         public static int Faded => fading.Count;
 
+        /// <summary>Dev: what is see-through right now, with its circle and lens amounts and distance from a point.</summary>
+        public static string Describe(Vector3 from)
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var kv in fading)
+                if (kv.Key != null)
+                    sb.Append($"{kv.Key.name} c{kv.Value.circle:F2} l{kv.Value.lens:F2} {Vector3.Distance(from, kv.Key.bounds.center):F1}m; ");
+            return sb.Length > 0 ? sb.ToString() : "nothing";
+        }
+
+        /// <summary>Dev: every renderer whose box the line from..to crosses, and whether CameraFade knows it.</summary>
+        public static string OnLine(Vector3 from, Vector3 to)
+        {
+            var known = new HashSet<Renderer>();
+            foreach (var l in grid.Values) foreach (var r in l) known.Add(r);
+            Vector3 d = to - from;
+            var ray = new Ray(from, d.normalized);
+            var sb = new System.Text.StringBuilder();
+            foreach (Renderer r in Object.FindObjectsByType<Renderer>())
+            {
+                if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
+                if (!r.bounds.IntersectRay(ray, out float hit) || hit > d.magnitude) continue;
+                Material m = r.sharedMaterial;
+                sb.Append($"{r.name}[{r.GetType().Name},{(m != null ? m.shader.name : "-")},{(known.Contains(r) ? "known" : "NOT")},vis {r.isVisible}] at {hit:F1}m size {r.bounds.size.x:F0}x{r.bounds.size.y:F0}x{r.bounds.size.z:F0}; ");
+            }
+            return sb.ToString();
+        }
+
         /// <summary>Does this collider stop the camera (pull it in) rather than fade?</summary>
         public static bool Blocks(Collider c)
         {

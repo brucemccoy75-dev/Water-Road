@@ -142,6 +142,11 @@ namespace WaterRoad
                             $" camera {sm.CameraDistanceNow:F1} m, fading {WaterRoad.World.CameraFade.Faded} of {WaterRoad.World.CameraFade.Eligible}{(PlayerMotor.CameraUnderwater ? ", underwater" : "")}");
                         break;
                     }
+                    case "fades":   // list what the camera see-through is thinning, distances from the camera
+                        Log("fades " + WaterRoad.World.CameraFade.Describe(Camera.main != null ? Camera.main.transform.position : me.transform.position));
+                        if (p.Length > 1 && p[1] == "line" && Camera.main != null)
+                            Log("on line " + WaterRoad.World.CameraFade.OnLine(Camera.main.transform.position, me.transform.position + Vector3.up));
+                        break;
                     case "tire":   // tire on: running on land costs this bot stamina too (off by default for old tests)
                         PlayerMotor.BotTires = p.Length > 1 && p[1] == "on";
                         break;

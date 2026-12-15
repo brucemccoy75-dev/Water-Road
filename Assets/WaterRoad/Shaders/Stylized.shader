@@ -72,8 +72,10 @@ Shader "WaterRoad/Stylized"
         float3 vf = TransformWorldToView(world);
         float3 vp = TransformWorldToView(_WRSeeAt.xyz);
         float df = max(0.05, -vf.z), dp = max(0.05, -vp.z);
-        // Only what stands between the camera and you; the trunk behind you stays.
-        half front = saturate((dp - df - 0.15) / 0.6);
+        // Only what stands between the camera and you; the trunk behind you stays. Leaves level with
+        // your chest still thin (you often stand inside a canopy or a bush), fully from 0.15 m in front,
+        // and nothing from 0.35 m behind (a trunk you stand against keeps its bark).
+        half front = saturate((dp - df + 0.35) / 0.5);
         // Offset from the chest on screen, in metres at your distance; a little taller than wide.
         float2 o = vf.xy * (dp / df) - vp.xy;
         o.y *= 0.8;
