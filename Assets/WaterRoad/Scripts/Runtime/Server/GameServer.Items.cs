@@ -71,11 +71,14 @@ namespace WaterRoad.Server
                 left -= put;
             }
             int got = count - left;
-            if (tell && got > 0) Tell(s, $"You {how} {Count(def, got)}.", ChatKind.Loot);
+            if (tell && got > 0) { Tell(s, $"You {how} {Count(def, got)}.", ChatKind.Loot); LootPop(s, PopWords(def, got)); }
             if (left > 0 && tell) Tell(s, $"Your bag is full. {Cap(Count(def, left))} {(left == 1 && !def.Stackable ? "is" : "are")} left behind.", ChatKind.Loot);
             if (got > 0) { OnGotItem(s, item, got); SendState(s); }
             return left;
         }
+
+        /// <summary>The floating words for an item: "Rabbit pelt", or "Rabbit pelt x3" for a stack.</summary>
+        static string PopWords(ItemDef d, int n) => n == 1 ? d.displayName : $"{d.displayName} x{n}";
 
         static string Count(ItemDef d, int n) => n == 1 ? (d.Stackable ? "1 " + d.displayName.ToLower() : AOrAn(d.displayName)) : $"{n} {d.displayName.ToLower()}";
         static string AOrAn(string name)
@@ -420,6 +423,7 @@ namespace WaterRoad.Server
             s.Character.LastDawn = dawn;
             s.Pc.RationReady.Value = false;
             Toast(s, $"You take {AOrAn(data.Item(kind).displayName)} from {m.displayName}.");
+            LootPop(s, data.Item(kind).displayName);
             Tell(s, $"You take {AOrAn(data.Item(kind).displayName)} from the cylinder. Next dawn in {Mathf.CeilToInt(SecondsToDawn / 60f)} minutes.", ChatKind.Loot);
             Save(s, "ration");
             SendState(s);

@@ -43,8 +43,9 @@ namespace WaterRoad.World
             switch (kind)
             {
                 case Kind.Person:
-                    m.SetFloat("_RimStrength", 0.55f); m.SetFloat("_RimPower", 2.6f);
-                    m.SetFloat("_GradeHeight", 1.8f); m.SetFloat("_GradeDark", 0.18f); m.SetFloat("_Sway", 0f);
+                    // A faint rim only, like props: the old 0.55 read as a glowing outline (Bruce 12-15).
+                    m.SetFloat("_RimStrength", 0.12f); m.SetFloat("_RimPower", 3.5f);
+                    m.SetFloat("_GradeHeight", 1.8f); m.SetFloat("_GradeDark", 0.24f); m.SetFloat("_Sway", 0f);
                     break;
                 case Kind.Foliage:
                     m.SetFloat("_RimStrength", 0.12f); m.SetFloat("_RimPower", 3f);
@@ -65,6 +66,16 @@ namespace WaterRoad.World
                     break;
             }
             m.enableInstancing = true;
+        }
+
+        /// <summary>Settle a textured person material into the world: matte, colours muted toward the earthy
+        /// palette, fabric grain and dirt over flat painted areas.</summary>
+        public static void BlendIn(Material m, float mute, float grime, float smoothness = 0.04f)
+        {
+            if (m == null) return;
+            m.SetFloat("_Smoothness", smoothness);
+            m.SetFloat("_Mute", mute);
+            m.SetFloat("_Grime", grime);
         }
 
         public static Material Make(Color c, float smooth, Kind kind)

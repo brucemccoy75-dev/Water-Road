@@ -17,6 +17,7 @@ namespace WaterRoad
 
         /// <summary>Client events the HUD listens to.</summary>
         public static event Action<string> Toast;
+        public static event Action<string, bool> LootPop;         // floating words over you: an item or coin you got (white), or experience (gold, xp true)
         public static event Action<string, string> Died;
         public static event Action<string, string> Flash;         // a flash without dying (the finale)          // flash title, flash text (empty if no flash)
         public static event Action<string, string> Dialog;        // speaker, text with options
@@ -75,6 +76,8 @@ namespace WaterRoad
         }
 
         [TargetRpc] public void TargetToast(NetworkConnection conn, string text) => Toast?.Invoke(text);
+        /// <summary>Loot (white) or experience (gold) floating over your head, like the combat numbers but in words (Hud.Floats).</summary>
+        [TargetRpc] public void TargetLootPop(NetworkConnection conn, string text, bool xp) => LootPop?.Invoke(text, xp);
         [TargetRpc] public void TargetDied(NetworkConnection conn, string flashTitle, string flashText) => Died?.Invoke(flashTitle, flashText);
         [TargetRpc] public void TargetFlash(NetworkConnection conn, string title, string text) => Flash?.Invoke(title, text);
         [TargetRpc] public void TargetDialog(NetworkConnection conn, string speaker, string text) => Dialog?.Invoke(speaker, text);
