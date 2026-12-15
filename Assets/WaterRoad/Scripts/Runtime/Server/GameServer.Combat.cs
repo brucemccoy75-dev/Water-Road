@@ -184,9 +184,10 @@ namespace WaterRoad.Server
         {
             if (amount <= 0 || s.Pc == null) return;
             if (s.Effects.Has(EffectIds.RationXp)) amount = Mathf.RoundToInt(amount * 1.25f);
-            if (s.Pc.Level.Value >= Rules.MaxLevel) { Tell(s, $"You gain {amount} experience (max level).", ChatKind.Xp); return; }
+            if (s.Pc.Level.Value >= Rules.MaxLevel) { Tell(s, $"You gain {amount} experience (max level).", ChatKind.Xp); LootPop(s, $"+{amount} XP", true); return; }
             s.Character.Xp += amount;
             Tell(s, $"You gain {amount} experience.", ChatKind.Xp);
+            LootPop(s, $"+{amount} XP", true);
             bool levelled = false;
             int before = s.Character.Level;
             while (s.Character.Level < Rules.MaxLevel && s.Character.Xp >= Rules.XpToNext(s.Character.Level))

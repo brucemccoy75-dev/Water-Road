@@ -13,24 +13,27 @@ namespace WaterRoad
     /// take, green for healing, white for your group's or anyone else's damage on an enemy you are
     /// fighting. Numbers burst out from the body in a fan and drift slowly. The Interface window (O)
     /// sets their size and speed and which kinds show; the settings are kept between sessions.
+    /// Loot (Bruce 12-15): items and coin you get float up over your head as white words, one after another.
     /// </summary>
     public sealed partial class Hud
     {
-        enum FloatKind { Mine, Taken, Heal, Others }
-        static readonly string[] FloatKindNames = { "My damage (yellow)", "Damage to me (red)", "Healing (green)", "Group and others on my enemy (white)" };
-        static readonly string[] FloatKindKeys = { "Mine", "Taken", "Heal", "Others" };
+        enum FloatKind { Mine, Taken, Heal, Others, Loot, Xp }
+        static readonly string[] FloatKindNames = { "My damage (yellow)", "Damage to me (red)", "Healing (green)", "Group and others on my enemy (white)", "Loot and coin (white words)", "Experience (gold words)" };
+        static readonly string[] FloatKindKeys = { "Mine", "Taken", "Heal", "Others", "Loot", "Xp" };
         static readonly Color[] FloatColors =
         {
             new Color32(0xFF, 0xD8, 0x3A, 255),   // yellow
             new Color32(0xFF, 0x46, 0x3A, 255),   // red
             new Color32(0x6E, 0xE8, 0x5C, 255),   // green
             new Color32(0xF6, 0xF2, 0xEA, 255),   // white
+            new Color32(0xFF, 0xFF, 0xFF, 255),   // white (loot words)
+            new Color32(0xF2, 0xB8, 0x30, 255),   // gold (experience)
         };
         const float FloatBaseLife = 2.2f;   // seconds on screen at speed 100%
         const float FloatBaseFont = 38f;    // px at size 100% (was 22 px)
 
         static float floatSize = 1f, floatSpeed = 1f;
-        static readonly bool[] floatShow = { true, true, true, true };
+        static readonly bool[] floatShow = { true, true, true, true, true, true };
 
         sealed class FloatText
         {
@@ -41,7 +44,11 @@ namespace WaterRoad
         // Enemies this player is fighting: hit by them, or hitting them, in the last 15 seconds.
         readonly Dictionary<Vitals, float> fightingUntil = new Dictionary<Vitals, float>();
         int floatSide = 1;
-        readonly int[] floatCounts = new int[4];
+        readonly int[] floatCounts = new int[6];
+        // Loot words wait their turn, so a kill's coin and drops rise one after another instead of piling up.
+        readonly Queue<(string text, FloatKind kind)> lootQueue = new Queue<(string, FloatKind)>();
+        float lootNextAt;
+        const float LootGap = 0.38f;    // seconds between loot words (at speed 100%)
         bool floatsHooked;
 
         static void LoadFloatPrefs()
@@ -69,6 +76,7 @@ namespace WaterRoad
             if (floatsHooked) return;
             floatsHooked = true;
             Vitals.ClientHealthPop += OnHealthPop;
+            PlayerActions.LootPop += OnLootPop;
         }
 
         void UnhookFloats()
@@ -76,6 +84,25 @@ namespace WaterRoad
             if (!floatsHooked) return;
             floatsHooked = false;
             Vitals.ClientHealthPop -= OnHealthPop;
+            PlayerActions.LootPop -= OnLootPop;
+        }
+
+        void OnLootPop(string text, bool xp)
+        {
+            FloatKind kind = xp ? FloatKind.Xp : FloatKind.Loot;
+            if (this == null || string.IsNullOrEmpty(text) || !floatShow[(int)kind]) return;
+            if (lootQueue.Count < 12) lootQueue.Enqueue((text, kind));
+        }
+
+        /// <summary>Lets the next waiting loot word rise over the player's head.</summary>
+        void ReleaseLoot()
+        {
+            if (lootQueue.Count == 0 || Time.unscaledTime < lootNextAt || root == null || root.panel == null) return;
+            PlayerCharacter me = PlayerCharacter.Local;
+            if (me == null) return;
+            var (text, kind) = lootQueue.Dequeue();
+            SpawnWords(me.transform.position + Vector3.up * 2.2f, text, kind, 0f);
+            lootNextAt = Time.unscaledTime + LootGap / Mathf.Max(0.2f, floatSpeed);
         }
 
         bool InMyParty(NetworkObject who)
@@ -145,12 +172,20 @@ namespace WaterRoad
 
         void SpawnFloat(Vector3 world, int change, FloatKind kind, float angleDeg = float.NaN)
         {
-            if (floats.Count > 48) { floats[0].label.RemoveFromHierarchy(); floats.RemoveAt(0); }
             int n = Mathf.Abs(change);
+            SpawnWords(world, change > 0 ? "+" + n : n.ToString(), kind, angleDeg);
+        }
+
+        void SpawnWords(Vector3 world, string text, FloatKind kind, float angleDeg = float.NaN)
+        {
+            if (floats.Count > 48) { floats[0].label.RemoveFromHierarchy(); floats.RemoveAt(0); }
+            bool loot = kind == FloatKind.Loot || kind == FloatKind.Xp;
             floatCounts[(int)kind]++;
-            Label l = L(root, "float", change > 0 ? "+" + n : n.ToString());
+            Label l = L(root, "float", text);
             l.style.color = FloatColors[(int)kind];
-            l.style.fontSize = Mathf.Round(FloatBaseFont * (kind == FloatKind.Mine ? 1.12f : 1f) * floatSize);
+            // Words are longer than numbers, so a little smaller; they rise straight up, slower, and stay longer.
+            l.style.fontSize = Mathf.Round(FloatBaseFont * (kind == FloatKind.Mine ? 1.12f : loot ? 0.72f : 1f) * floatSize);
+            if (loot) l.style.whiteSpace = WhiteSpace.NoWrap;
             // Radiating out: alternate left and right of straight up, so a burst fans out instead of stacking.
             floatSide = -floatSide;
             float ang = (float.IsNaN(angleDeg) ? floatSide * Random.Range(14f, 58f) : angleDeg) * Mathf.Deg2Rad;
@@ -160,8 +195,8 @@ namespace WaterRoad
                 world = world,
                 dir = new Vector2(Mathf.Sin(ang), -Mathf.Cos(ang)),   // panel y runs down
                 born = Time.unscaledTime,
-                life = FloatBaseLife / Mathf.Max(0.2f, floatSpeed),
-                reach = Random.Range(85f, 120f) * Mathf.Lerp(1f, floatSize, 0.6f),
+                life = FloatBaseLife * (loot ? 1.35f : 1f) / Mathf.Max(0.2f, floatSpeed),
+                reach = (loot ? 130f : Random.Range(85f, 120f)) * Mathf.Lerp(1f, floatSize, 0.6f),
                 // Born a little above the anchor, clear of the nameplate's name and level lines.
                 lift = 26f * Mathf.Lerp(1f, floatSize, 0.6f),
             });
@@ -170,6 +205,7 @@ namespace WaterRoad
 
         void UpdateFloats()
         {
+            ReleaseLoot();
             Camera cam = Camera.main;
             for (int i = floats.Count - 1; i >= 0; i--)
             {
@@ -191,7 +227,7 @@ namespace WaterRoad
         /// <summary>Bot: how many numbers of each kind have shown, and the settings.</summary>
         partial void BotFloats()
         {
-            Debug.Log($"[WaterRoad] bot: floats mine {floatCounts[0]} taken {floatCounts[1]} heal {floatCounts[2]} others {floatCounts[3]} on screen {floats.Count} size {floatSize:F2} speed {floatSpeed:F2}");
+            Debug.Log($"[WaterRoad] bot: floats mine {floatCounts[0]} taken {floatCounts[1]} heal {floatCounts[2]} others {floatCounts[3]} loot {floatCounts[4]} xp {floatCounts[5]} on screen {floats.Count} size {floatSize:F2} speed {floatSpeed:F2}");
         }
 
         /// <summary>Bot: one number of each kind over the player, as the options' sample button does.</summary>
@@ -202,6 +238,10 @@ namespace WaterRoad
             int[] amounts = { -24, -11, 9, -7 };
             float[] angles = { -54f, -18f, 18f, 54f };   // spread out, so each colour can be read
             for (int i = 0; i < amounts.Length; i++) SpawnFloat(at, amounts[i], (FloatKind)i, angles[i]);
+            lootQueue.Enqueue(("+42 XP", FloatKind.Xp));
+            lootQueue.Enqueue(("12 silver", FloatKind.Loot));
+            lootQueue.Enqueue(("Cloth shirt", FloatKind.Loot));
+            lootQueue.Enqueue(("Rabbit pelt x2", FloatKind.Loot));
         }
 
         /// <summary>The Interface window's section for floating combat text. Returns true when something changed.</summary>
