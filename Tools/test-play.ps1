@@ -183,6 +183,92 @@ $tests = @{
   )
 }
 
+# Hype shots (promo screenshots, no HUD): run at -Width 1920 -Height 1080 -Builds Test; shots land in Builds\Logs\hype.
+# 'hypescout' looks around every location at low resolution first (four directions, high camera).
+$hype = Join-Path $logs 'hype'
+New-Item -ItemType Directory -Force $hype | Out-Null
+function Look([string]$name) { "face 0; cam 0 16 22; wait 1.2; shot $hype\scout-$name-n.png; cam 90 16 22; wait 1.2; shot $hype\scout-$name-e.png; cam 180 16 22; wait 1.2; shot $hype\scout-$name-s.png; cam 270 16 22; wait 1.2; shot $hype\scout-$name-w.png; cam off" }
+$tests['hypescout'] = @(
+  ,@('sol', 'sol:river1601', 'Sol:modern:building',
+    "waitintro; hud off; say /level 10; say /god; say /where; $(Look 'wake'); say /tpm 1; wait 3; say /where; $(Look 'stone1'); say /time 18; say /tp 590 470; wait 4; say /where; $(Look 'ford'); say /tp 640 486; wait 3; walk 640 440 9; say /where; $(Look 'swim'); say /tp 1491 546; wait 4; say /where; $(Look 'bridgehead'); say /tp 1566 551; wait 4; say /where; say /npcs; $(Look 'greg'); say /tp 1606 553; wait 3; say /where; $(Look 'tent'); say /tp 1520 470; wait 3; $(Look 'rock'); say /time 23; say /tpm 2; wait 3; say /where; $(Look 'stone2'); say /tpm 3; wait 3; $(Look 'stone3'); say /dng 0; wait 4; say /where; $(Look 'dng0'); say /dng 1; wait 4; $(Look 'dng1'); say /dng ezra; wait 3; say /where; $(Look 'ezra'); quit")
+)
+
+function Gear([string]$items) { ($items -split ' ' | ForEach-Object { "say /give $_; equip $_" }) -join '; ' }
+function Shot([string]$name) { "wait 1.2; shot $hype\$name.png 2" }
+$warGear = Gear 'iron_cap mail_shirt mail_sleeves iron_greaves hobnail_boots iron_gauntlets grey_cloak'
+$invGear = Gear 'welding_mask work_jacket cargo_pants boots galvanic_gauntlets rope_belt'
+$walkGear = Gear 'hide_cap stalker_vest hide_leggings boots work_gloves reed_cloak'
+# Sol takes the pictures (HUD off); Ada and Moss wake as strangers at the Waking Stone, then gear up and
+# join each fight when Sol says the cue in chat.
+$tests['hype'] = @(
+  ,@('sol', 'sol:river1601', 'Sol:modern:building',
+    ("waitintro; hud off; say /level 10; say /god; say /time 6.4; $(Gear 'cloth_shirt cloth_pants cloth_wraps'); " +
+     # waking: the Waking Stone at (150,484), the sea to the south
+     "say /tp 138 477; wait 3; face 90; cam 0 8 2; $(Shot 'waking'); cam 25 9 4; $(Shot 'waking_2'); say /tp 160 478; wait 2; face 270; cam 0 8 2; $(Shot 'waking_3'); faceat 150 484; cam 0 5 -8; $(Shot 'waking_4'); faceat 140 440; cam 180 6 -2; $(Shot 'waking_5'); " +
+     "say cue-gear; $walkGear; say /give rusty_sword; equip rusty_sword; " +
+     # river: sunset along the river, the Ford bridge (x 590)
+     "say /time 20.2; say /tp 650 476; wait 3; face 270; cam 0 18 8; $(Shot 'river'); say /tp 622 470; wait 2; face 270; cam 0 12 6; $(Shot 'river_2'); cam 330 16 12; $(Shot 'river_3'); " +
+     # swim
+     "say /time 19.6; say /tp 640 486; wait 3; walk 640 440 6; cam 20 3.5 -2; $(Shot 'swim'); cam 300 4 2; $(Shot 'swim_2'); cam 160 4 0; $(Shot 'swim_3'); cam off; " +
+     # Greg's town on the rock, from the bridgehead
+     "say /time 19.6; say /tp 1475 540; wait 4; face 85; cam 0 30 6; $(Shot 'greg_town'); cam 20 40 10; $(Shot 'greg_town_2'); say /tp 1440 520; wait 3; faceat 1594 552; cam 0 25 4; $(Shot 'greg_town_3'); cam off; " +
+     # companions along the bank (the Sea side)
+     "say /time 19.8; say /tp 280 482; wait 3; say /companion a reset; say /companion b reset; say /companion a with; say /companion b with; wait 3; faceat 330 482; go 330 482; wait 3; cam 155 9 5; $(Shot 'companions'); cam 205 9 5; $(Shot 'companions_2'); wait 1; cam 140 12 9; $(Shot 'companions_3'); cam off; say /companion a reset; say /companion b reset; " +
+     # night at the Ford Stone (500,467), a torch
+     "say /give torch; equip torch; say /time 23.5; say /tpm 2; wait 4; faceat 500 467; cam 0 7 -6; $(Shot 'night'); cam 40 9 2; $(Shot 'night_2'); face 0; cam 270 14 12; $(Shot 'night_3'); cam off; " +
+     # warrior: two swords against raiders in Greg's town
+     "say /class warrior; $warGear; say /give rusty_sword; equip rusty_sword; say /time 19.4; say /tp 1566 551; wait 4; say /spawn raider 9; say /spawn raider 9; say cue-raid; target raider; attack; walk target 2.5; attack; wait 1.5; cam 120 3.5 4; $(Shot 'warrior'); cam 60 3.5 6; $(Shot 'warrior_2'); cam 200 4 2; $(Shot 'warrior_3'); fight raider 6; cam off; " +
+     # Greg and his Commanders in the big tent
+     "say /quest where_carvings; say /quest where_carvings step; say /quest where_carvings step; say /quest where_carvings step; say /tp 1606 553; wait 3; say /npcs; say cue-greg; target greg; attack; walk target 2.5; attack; wait 2; cam 150 6 8; $(Shot 'greg_fight'); cam 60 5 6; $(Shot 'greg_fight_2'); cam 250 6 10; $(Shot 'greg_fight_3'); fight greg 5; cam 0 7 12; $(Shot 'greg_fight_4'); cam off; " +
+     # inventor: Electrify and Arc Chain on wolves
+     "say /class inventor; $invGear; say /give copper_baton; equip copper_baton; say /give glass_orb; equip glass_orb; say /time 19.2; say /tp 640 520; wait 3; say /despawn 30; say /spawn grey_wolf 8; say /spawn grey_wolf 8; say /spawn grey_wolf 8; wait 1.5; target grey_wolf; use electrify; wait 1.2; cam 140 6 6; shot $hype\inventor.png 2; use arc_chain; wait 2.6; cam 140 6 6; shot $hype\inventor_2.png 2; wait 0.3; cam 60 6 4; shot $hype\inventor_3.png 2; wait 4; use electrify; wait 0.8; cam 200 6 5; shot $hype\inventor_4.png 2; use arc_chain; wait 2.7; shot $hype\inventor_5.png 2; fightwith grey_wolf 20 arc_chain,electrify,spark; cam off; " +
+     # dungeon hallway with lights, skeletons ahead
+     "say /class warrior; say /give torch; equip torch; say /dng 0; wait 4; say /despawn 40; face 0; say /spawn bone_minion 6; say /spawn bone_guard 6; say /spawn bone_archer 6; say cue-dng; wait 1; target bone_guard; face target; cam 0 5 4; $(Shot 'dungeon'); cam 25 4 2; $(Shot 'dungeon_2'); cam 170 4 4; $(Shot 'dungeon_3'); fight bone_guard 4; cam 90 4 3; $(Shot 'dungeon_4'); cam off; " +
+     # Ezra
+     "say /dng ezra; wait 2; say /dng cat; wait 6; interact; wait 1; choose ezra:pet; wait 3; choose bye; say cue-ezra; target ezra; attack; wait 2; cam 60 7 10; $(Shot 'ezra'); cam 200 6 6; $(Shot 'ezra_2'); say /dng phase 2; wait 4; cam 60 10 12; $(Shot 'ezra_golem'); cam 160 9 6; $(Shot 'ezra_golem_2'); say /dng phase 3; wait 4; cam 60 7 10; $(Shot 'ezra_3'); cam off; " +
+     # with the HUD: the world map, and a death that dreams
+     "hud on; say /tp 640 480; wait 3; window Map; wait 2; shot $hype\map.png 2; close Map; say /god; say /flash; wait 1; say /die; wait 1.2; shot $hype\deathflash.png 2; wait 1.5; shot $hype\deathflash_2.png 2; wait 2; shot $hype\deathflash_3.png 2; wait 3; shot $hype\deathflash_4.png 2; say cue-done; wait 2; quit"))
+  ,@('ada', 'ada:river1602', 'Ada:stone_age:building',
+    "waitintro; say /level 10; say /god; waitchat cue-gear 300; $warGear; say /give rusted_mace; equip rusted_mace; say /give iron_shield; equip iron_shield; say /give torch; equip torch; waitchat cue-raid 600; say /tpto Sol; wait 1; fight raider 15; waitchat cue-greg 300; say /tpto Sol; wait 1; fight bandit_commander 20; waitchat cue-dng 300; say /tpto Sol; wait 1; fight bone_minion 12; waitchat cue-ezra 300; say /tpto Sol; wait 1; fight ezra 40; wait 1; quit")
+  ,@('moss', 'moss:river1603', 'Moss:modern:electronics',
+    "waitintro; say /level 10; say /god; waitchat cue-gear 300; $invGear; say /give iron_staff; equip iron_staff; say /give glass_orb; equip glass_orb; waitchat cue-raid 600; say /tpto Sol; wait 1; fightwith raider 15 electrify,spark; waitchat cue-greg 300; say /tpto Sol; wait 1; fightwith greg 20 arc_chain,electrify; waitchat cue-dng 300; say /tpto Sol; wait 1; fightwith bone_archer 12 arc_chain,spark; waitchat cue-ezra 300; say /tpto Sol; wait 1; fightwith ezra 40 arc_chain,electrify; wait 1; quit")
+)
+
+# Retakes: 'hype2' redoes the shots that needed another angle, light or moment (bursts catch the swings).
+function Burst([string]$name, [int]$n = 4) { (1..$n | ForEach-Object { "shot $hype\$name-$_.png 2; wait 0.35" }) -join '; ' }
+$tests['hype2'] = @(
+  ,@('sol', 'sol:river1611', 'Sol:modern:building',
+    ("waitintro; hud off; say /level 10; say /god; say /time 6.4; $(Gear 'cloth_shirt cloth_pants cloth_wraps'); say /tp 139 477; wait 3; face 90; cam 0 5 0; $(Shot 'waking_6'); cam 345 6 -4; $(Shot 'waking_7'); " +
+     "say cue-gear; $walkGear; say /give rusty_sword; equip rusty_sword; " +
+     "say /time 20.2; say /tp 632 486; wait 3; faceat 590 470; cam 0 10 6; $(Shot 'river_4'); cam 20 14 8; $(Shot 'river_5'); say /tp 660 490; wait 2; faceat 590 470; cam 0 16 7; $(Shot 'river_6'); " +
+     "say /time 19.8; say /tp 640 486; wait 3; walk 640 424 9; cam 20 3.5 -2; $(Shot 'swim_4'); cam 300 4 1; $(Shot 'swim_5'); cam 170 4 0; $(Shot 'swim_6'); cam off; " +
+     "say /time 20.0; say /tp 1491 546; wait 4; face 90; cam 0 14 8; $(Shot 'greg_town_4'); cam 0 22 14; $(Shot 'greg_town_5'); cam 335 18 6; $(Shot 'greg_town_6'); cam off; " +
+     "say /time 20.0; say /tp 1190 378; wait 3; say /companion a reset; say /companion b reset; say /companion a with; say /companion b with; wait 5; faceat 1240 378; go 1240 378; wait 3; cam 155 7 4; $(Shot 'companions_4'); cam 210 7 4; $(Shot 'companions_5'); wait 1; cam 180 9 6; $(Shot 'companions_6'); say /tp 1190 378; wait 2; faceat 1240 378; go 1240 378; wait 4; cam 160 6 2; $(Shot 'companions_7'); cam off; say /companion a reset; say /companion b reset; " +
+     "say /give glass_orb; equip glass_orb; say /time 22; say /tp 500 456; wait 4; face 180; cam 180 6 -3; $(Shot 'night_4'); wait 3; shot $hype\night_5.png 2; wait 3; shot $hype\night_6.png 2; face 0; cam 0 7 -5; $(Shot 'night_7'); wait 3; shot $hype\night_8.png 2; say /tpm 2; wait 3; face 0; cam 270 14 12; $(Shot 'night_9'); wait 3; shot $hype\night_10.png 2; wait 3; shot $hype\night_11.png 2; wait 3; shot $hype\night_12.png 2; cam off; " +
+     "say /class warrior; $warGear; say /give rusty_sword; equip rusty_sword; say /time 19.6; say /tp 1566 551; wait 4; say /spawn raider 9; say /spawn raider 9; say cue-raid; target raider; attack; walk target 2.2; attack; wait 1; cam 140 3 3; $(Burst 'warrior_b'); cam 70 3.5 5; $(Burst 'warrior_c'); fight raider 5; cam off; " +
+     "say /tp 622 382; wait 4; say /time 19.6; say /despawn 40; say /spawn skeleton 8; say /spawn skeleton 8; say cue-skel; target skeleton; attack; walk target 2.2; attack; wait 1; cam 130 3 3; $(Burst 'warrior_d'); cam 230 3.5 4; $(Burst 'warrior_e'); fight skeleton 6; cam off; " +
+     "say /class inventor; $invGear; say /give copper_baton; equip copper_baton; say /time 20.4; say /tp 1200 390; wait 3; say /despawn 40; use lamp_of_clarity; wait 3; say /spawn grey_wolf 8; say /spawn grey_wolf 8; say /spawn grey_wolf 8; wait 2; target grey_wolf; face target; use electrify; wait 1; cam 150 6 5; $(Shot 'inventor_6'); use arc_chain; wait 1.5; cam 40 6 4; $(Shot 'inventor_7'); wait 1.5; hud on; use spark; wait 0.6; cam 150 7 6; shot $hype\inventor_hud.png 2; use arc_chain; wait 1.4; shot $hype\inventor_hud_2.png 2; wait 1.4; shot $hype\inventor_hud_3.png 2; hud off; fightwith grey_wolf 20 arc_chain,electrify,spark; cam off; " +
+     "say /class warrior; say /give torch; equip torch; say /dng 0; wait 4; say /despawn 40; face 90; say /spawn bone_minion 6; say /spawn bone_guard 6; say /spawn bone_archer 6; wait 0.5; say cue-dng; wait 1.5; cam 0 5 3; $(Shot 'dungeon_5'); cam 20 4 1; $(Shot 'dungeon_6'); target bone_guard; attack; walk target 2.2; cam 120 3.5 3; $(Burst 'dungeon_b'); cam 0 5 3; $(Shot 'dungeon_7'); fight bone_guard 6; cam off; " +
+     "say /dng ezra; wait 2; say /dng cat; wait 6; interact; wait 1; choose ezra:pet; wait 3; choose bye; say cue-ezra; target ezra; attack; walk target 2.5; wait 2; cam 60 6 4; $(Shot 'ezra_4'); cam 200 5 3; $(Shot 'ezra_5'); say /dng phase 2; wait 4; cam 40 8 2; $(Shot 'ezra_golem_3'); cam 150 7 3; $(Shot 'ezra_golem_4'); say /dng phase 3; wait 4; cam 60 6 4; $(Shot 'ezra_6'); cam off; " +
+     "say cue-done; wait 2; quit"))
+  ,@('ada', 'ada:river1612', 'Ada:stone_age:building',
+    "waitintro; say /level 10; say /god; waitchat cue-gear 300; $warGear; say /give rusted_mace; equip rusted_mace; say /give iron_shield; equip iron_shield; say /give torch; equip torch; waitchat cue-raid 900; say /tpto Sol; wait 1; fight raider 12; waitchat cue-skel 300; say /tpto Sol; wait 1; fight skeleton 12; waitchat cue-dng 400; say /tpto Sol; wait 1; fight bone_minion 12; waitchat cue-ezra 300; say /tpto Sol; wait 1; fight ezra 40; wait 1; quit")
+  ,@('moss', 'moss:river1613', 'Moss:modern:electronics',
+    "waitintro; say /level 10; say /god; waitchat cue-gear 300; $invGear; say /give iron_staff; equip iron_staff; say /give glass_orb; equip glass_orb; waitchat cue-raid 900; say /tpto Sol; wait 1; fightwith raider 12 electrify,spark; waitchat cue-skel 300; say /tpto Sol; wait 1; fightwith skeleton 12 spark; waitchat cue-dng 400; say /tpto Sol; wait 1; fightwith bone_archer 12 arc_chain,spark; waitchat cue-ezra 300; say /tpto Sol; wait 1; fightwith ezra 40 arc_chain,electrify; wait 1; quit")
+)
+
+# 'hype3': the dungeon and Ezra again, closer, letting the skeletons come to the party first.
+$tests['hype3'] = @(
+  ,@('sol', 'sol:river1621', 'Sol:modern:building',
+    ("waitintro; hud off; say /level 10; say /god; say cue-gear; say /class warrior; $warGear; say /give rusty_sword; equip rusty_sword; say /give rusty_sword; equip rusty_sword; say /give torch; equip torch; " +
+     "say /dng 0; wait 5; say /despawn 40; face 90; say /spawn bone_minion 6; say /spawn bone_guard 6; say /spawn bone_minion 6; say cue-dng; wait 3.5; face 90; cam 0 4 2; $(Shot 'dungeon_8'); cam 20 3.5 0; $(Shot 'dungeon_9'); target bone_guard; attack; walk target 2.2; attack; cam 140 3 2; $(Burst 'dungeon_c'); cam 0 4 3; $(Burst 'dungeon_d' 2); fight bone_guard 8; cam off; " +
+     "say /dng ezra; wait 2; say /dng cat; wait 6; interact; wait 1; choose ezra:pet; wait 3; choose bye; say cue-ezra; target ezra; attack; walk target 2.2; attack; wait 2; cam 50 4 2; $(Shot 'ezra_7'); cam 300 4 2; $(Shot 'ezra_8'); say /dng phase 2; wait 4; walk target 2.5; cam 30 5 -2; $(Shot 'ezra_golem_5'); cam 320 5 -2; $(Shot 'ezra_golem_6'); say /dng phase 3; wait 4; walk target 2.2; cam 50 4 2; $(Shot 'ezra_9'); say cue-done; wait 2; quit"))
+  ,@('ada', 'ada:river1622', 'Ada:stone_age:building',
+    "waitintro; say /level 10; say /god; waitchat cue-gear 300; $warGear; say /give rusted_mace; equip rusted_mace; say /give iron_shield; equip iron_shield; say /give torch; equip torch; waitchat cue-dng 400; say /tpto Sol; wait 1; fight bone_minion 12; waitchat cue-ezra 300; say /tpto Sol; wait 1; fight ezra 40; wait 1; quit")
+  ,@('moss', 'moss:river1623', 'Moss:modern:electronics',
+    "waitintro; say /level 10; say /god; waitchat cue-gear 300; $invGear; say /give iron_staff; equip iron_staff; say /give glass_orb; equip glass_orb; waitchat cue-dng 400; say /tpto Sol; wait 1; fightwith bone_minion 12 arc_chain,spark; waitchat cue-ezra 300; say /tpto Sol; wait 1; fightwith ezra 40 arc_chain,electrify; wait 1; quit")
+)
+
 $bots = $tests[$Test]
 if (-not $bots) { throw "no test named $Test" }
 if (-not $ServerDir) { $ServerDir = Join-Path $root "Builds\Server$Builds" }

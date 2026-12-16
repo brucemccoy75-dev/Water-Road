@@ -115,9 +115,29 @@ namespace WaterRoad
                         act.CmdSit(!me.Vitals.Sitting.Value);
                         yield return new WaitForSeconds(0.3f);
                         break;
-                    case "shot":
-                        ScreenCapture.CaptureScreenshot(p[1]);
+                    case "shot":   // shot a.png [2]: the optional number is the supersize (2 = twice the window's resolution)
+                        ScreenCapture.CaptureScreenshot(p[1], Mathf.Max(1, (int)F(p, 2, 1f)));
                         yield return new WaitForSeconds(0.5f);
+                        break;
+                    case "go":   // go 150 470: start walking there and carry on (walk waits until it arrives)
+                        me.GetComponent<PlayerMotor>().BotGoal = new Vector3(F(p, 1, 0), 0, F(p, 2, 0));
+                        yield return null;
+                        break;
+                    case "waitchat":   // waitchat cue1 [seconds]: wait for a chat line containing that text (bots in step)
+                    {
+                        string want = p.Length > 1 ? p[1] : "";
+                        bool heard = false;
+                        System.Action<WaterRoad.Net.ChatMessage> on = m => { if (m.Text != null && m.Text.Contains(want)) heard = true; };
+                        Hud.ChatArrived += on;
+                        float until = Time.time + F(p, 2, 600f);
+                        while (!heard && Time.time < until) yield return null;
+                        Hud.ChatArrived -= on;
+                        Log(heard ? "heard " + want : "waitchat " + want + " timed out");
+                        break;
+                    }
+                    case "hud":   // hud off: draw no HUD at all (clean screenshots); hud on: back
+                        Hud.Hidden = p.Length > 1 && p[1] == "off";
+                        yield return new WaitForSeconds(0.2f);
                         break;
                     case "cam":   // cam 180 4 10: camera at yaw 180 from facing, 4 m, pitch 10; cam off
                         PlayerMotor.BotCam = p.Length > 1 && p[1] == "off" ? (Vector3?)null : new Vector3(F(p, 1, 0f), F(p, 2, 5f), F(p, 3, 12f));
@@ -179,6 +199,13 @@ namespace WaterRoad
                         else me.transform.rotation = Quaternion.Euler(0, F(p, 1, 0f), 0);
                         yield return new WaitForSeconds(0.2f);
                         break;
+                    case "faceat":   // faceat 150 484: turn the character toward a point on the map
+                    {
+                        Vector3 d = new Vector3(F(p, 1, 0f), 0f, F(p, 2, 0f)) - me.transform.position; d.y = 0f;
+                        if (d.sqrMagnitude > 0.01f) me.transform.rotation = Quaternion.LookRotation(d);
+                        yield return new WaitForSeconds(0.2f);
+                        break;
+                    }
                     case "client":
                         Log($"hp {me.Vitals.Health.Value}/{me.Vitals.MaxHealth.Value} dead {me.Vitals.Dead.Value} pos ({me.transform.position.x:F1},{me.transform.position.y:F1},{me.transform.position.z:F1}) bound {me.BoundMonolith.Value}");
                         break;

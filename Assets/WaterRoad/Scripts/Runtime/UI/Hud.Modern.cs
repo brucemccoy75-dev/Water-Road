@@ -372,7 +372,7 @@ namespace WaterRoad
         {
             if (!Modern || root == null) return;
             PlayerCharacter me = PlayerCharacter.Local;
-            bool show = me != null && !IntroPlaying;
+            bool show = me != null && !IntroPlaying && !Hidden;
             root.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
             if (!show) { PointerOverHud = false; if (ring != null) ShowRing(false); return; }
 

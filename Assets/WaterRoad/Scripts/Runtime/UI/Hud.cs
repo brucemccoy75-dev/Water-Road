@@ -154,9 +154,37 @@ namespace WaterRoad
 
         // ---- Drawing ----
 
+        /// <summary>Bot "hud off": nothing of the HUD is drawn (windows, bars, plates, floats, ring, map,
+        /// chat, the dev panel), for clean screenshots. "hud on" brings it back.</summary>
+        public static bool Hidden;
+        readonly List<MeshRenderer> hiddenPlates = new List<MeshRenderer>();
+        float nextHideScan;
+
+        // While hidden, the world-space nameplates (TextMesh "Nameplate", which the modern HUD only swaps
+        // for its own plates while it is showing) are switched off too; the old HUD gets them back after.
+        private void LateUpdate()
+        {
+            if (Hidden)
+            {
+                if (Time.unscaledTime < nextHideScan) return;
+                nextHideScan = Time.unscaledTime + 0.2f;
+                foreach (TextMesh tm in FindObjectsByType<TextMesh>(FindObjectsSortMode.None))
+                {
+                    if (tm.gameObject.name != "Nameplate") continue;
+                    var r = tm.GetComponent<MeshRenderer>();
+                    if (r != null && r.enabled) { r.enabled = false; hiddenPlates.Add(r); }
+                }
+            }
+            else if (hiddenPlates.Count > 0)
+            {
+                if (!Modern) foreach (MeshRenderer r in hiddenPlates) if (r != null) r.enabled = true;
+                hiddenPlates.Clear();
+            }
+        }
+
         private void OnGUI()
         {
-            if (NetworkBootstrap.IsHeadless) return;
+            if (NetworkBootstrap.IsHeadless || Hidden) return;
             if (white == null) { white = new Texture2D(1, 1); white.SetPixel(0, 0, Color.white); white.Apply(); }
             if (Modern) GUI.skin = Skin();
             GUI.skin.label.wordWrap = true;

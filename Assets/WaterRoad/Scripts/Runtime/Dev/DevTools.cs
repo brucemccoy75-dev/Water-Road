@@ -109,7 +109,7 @@ namespace WaterRoad
 
         private void OnGUI()
         {
-            if (NetworkBootstrap.IsHeadless || Companion.Active) return;
+            if (NetworkBootstrap.IsHeadless || Companion.Active || Hud.Hidden) return;
             if (!panelOpen || PlayerCharacter.Local == null) { Hud.DevPanelRect = Rect.zero; return; }
             var buttons = DevConfig.Panel.buttons;
             Rect r = new Rect(Screen.width - 342, 90, 330, Mathf.Min(Screen.height - 160, 600));

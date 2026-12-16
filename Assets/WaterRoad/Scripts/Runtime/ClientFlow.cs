@@ -249,7 +249,7 @@ namespace WaterRoad
         private void OnGUI()
         {
             if (NetworkBootstrap.IsHeadless) return;
-            if (screen == Screen.Playing) { PlayingScreen(); return; }
+            if (screen == Screen.Playing) { if (!Hud.Hidden) PlayingScreen(); return; }
             Styles();
             float scale = Mathf.Min(UnityEngine.Screen.width / W, UnityEngine.Screen.height / H);
             Matrix4x4 old = GUI.matrix;
