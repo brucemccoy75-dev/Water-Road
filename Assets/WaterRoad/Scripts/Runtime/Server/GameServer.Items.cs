@@ -644,7 +644,7 @@ namespace WaterRoad.Server
                     return true;
                 case "gear":
                     Combatant c = CombatantOf(s);
-                    Log($"gear {s.Name}: {c.Gear.WeaponName} {c.Gear.Min}-{c.Gear.Max}/{c.Gear.Delay} armour {c.Gear.Armour} block {c.Gear.Block:0.00} shock {c.Gear.ResistShock} stats {s.Pc.GearStats.Value.STR}/{s.Pc.GearStats.Value.CON}/{s.Pc.GearStats.Value.DEX}/{s.Pc.GearStats.Value.INT}/{s.Pc.GearStats.Value.WIS}/{s.Pc.GearStats.Value.LUCK}");
+                    Log($"gear {s.Name}: {c.Gear.WeaponName} {c.Gear.Min}-{c.Gear.Max}/{c.Gear.Delay}{(c.Gear.DualWielding ? $" + off {c.Gear.OffName} {c.Gear.OffMin}-{c.Gear.OffMax}/{c.Gear.OffDelay:0.00} x{CombatRules.OffhandScale(s.Pc.Effective().DEX):0.00}" : "")} armour {c.Gear.Armour} block {c.Gear.Block:0.00} shock {c.Gear.ResistShock} stats {s.Pc.GearStats.Value.STR}/{s.Pc.GearStats.Value.CON}/{s.Pc.GearStats.Value.DEX}/{s.Pc.GearStats.Value.INT}/{s.Pc.GearStats.Value.WIS}/{s.Pc.GearStats.Value.LUCK}");
                     return true;
             }
             return false;
