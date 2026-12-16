@@ -159,3 +159,5 @@ InitTestScene*.unity*
 
 # Slimming pass scratch (dumps in and out of Blender); the meshes it makes live under Art/Quaternius/Slim
 /Slim/
+Tools/hype/out/
+Tools/hype/shots/

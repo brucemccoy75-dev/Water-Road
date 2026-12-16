@@ -1,0 +1,95 @@
+[
+ {
+  "id": "01-water-road",
+  "shot": "waking_2.jpg",
+  "style": "key",
+  "grade": "warm",
+  "focus_y": 0.4,
+  "tag": "A new online RPG",
+  "title": "Water Road",
+  "sub": "You died. Then everyone who ever lived woke up on the same endless river. Nobody knows who brought you back, or why."
+ },
+ {
+  "id": "02-the-stones",
+  "shot": "night_2.jpg",
+  "align": "left",
+  "grade": "night",
+  "focus": 0.75,
+  "tag": "The Waking Stones",
+  "title": "They always\nbring you back.",
+  "sub": "Bind to the ancient monoliths along the river. Fall in battle and you wake beside your stone, ready for round two."
+ },
+ {
+  "id": "03-death-flashes",
+  "shot": "night_3.jpg",
+  "style": "quote",
+  "grade": "night",
+  "bright": 0.45,
+  "tag": "Death flashes",
+  "quote_title": "The Quilt",
+  "quote": "You dreamed of your grandmother's spare room. Her quilt was on the bed, the one with the spiral pattern, and the spiral was pulsing, slow, like a heartbeat. You wake knowing you have seen that spiral since. Here.",
+  "title": "Some deaths remember.",
+  "sub": "About one death in ten shows you a flash of your old life. Every flash is a clue to where you really are.",
+  "blur": 6
+ },
+ {
+  "id": "04-the-river",
+  "shot": "swim.jpg",
+  "align": "left",
+  "grade": "warm",
+  "tag": "Swimming and bridges",
+  "title": "The river\nnever ends.",
+  "sub": "Swim it if you dare. The current is strong, your stamina is not, and the only safe way across is a bridge."
+ },
+ {
+  "id": "05-companions",
+  "shot": "companions_3.jpg",
+  "align": "right",
+  "grade": "warm",
+  "tag": "Companions",
+  "title": "You won't\nwalk it alone.",
+  "sub": "Strangers turn into allies. Juno and Bram fight at your side, pick their own loot, and wait at your stone when you need a break."
+ },
+ {
+  "id": "06-warrior",
+  "shot": "warrior_2.jpg",
+  "align": "right",
+  "grade": "cool",
+  "bright": 1.15,
+  "focus": 0.4,
+  "tag": "Warrior",
+  "title": "Two blades.\nZero patience.",
+  "sub": "At level 6 Warriors learn Dual Wield. Good thing, too: the woods are full of things that refuse to stay dead."
+ },
+ {
+  "id": "07-inventor",
+  "shot": "inventor.jpg",
+  "align": "left",
+  "grade": "cool",
+  "focus": 0.6,
+  "tag": "Inventor",
+  "title": "Bring a lamp.\nBring lightning.",
+  "sub": "Inventors fight with Spark, Electrify and Arc Chain, then patch themselves up with a Mechanical Med Kit."
+ },
+ {
+  "id": "08-gregs-town",
+  "shot": "greg_town.jpg",
+  "align": "left",
+  "grade": "warm",
+  "focus": 0.6,
+  "tag": "Greg's Chosen",
+  "title": "Greg wants\na word.",
+  "sub": "Cross the bridge to the bandit town on the rock. Watch your back, his people love a backstab. Then face Greg and his two Commanders."
+ },
+ {
+  "id": "09-the-dungeon",
+  "shot": "ezra_2.jpg",
+  "align": "left",
+  "grade": "cool",
+  "bright": 1.35,
+  "focus": 0.6,
+  "tag": "The Reborn Dungeon",
+  "title": "Something\nwaits below.",
+  "sub": "Three floors under the Reborn town: skeletons, a Librarian, a locked lab. At the very bottom sits a cat named Ezra. Ezra is not a cat."
+ }
+]
