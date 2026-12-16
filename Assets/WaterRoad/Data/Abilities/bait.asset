@@ -30,6 +30,7 @@ MonoBehaviour:
   radius: 0
   hate: 0
   iconText: Ba
+  passive: 0
   description: 'Toss a coin near an enemy that hasn''t seen you: it wanders over
     alone to look, and if you take it on there its friends stay put. It may spot
     you as you throw (less likely with LUCK, and a little with DEX).'

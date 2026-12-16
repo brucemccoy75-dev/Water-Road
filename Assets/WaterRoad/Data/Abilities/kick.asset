@@ -30,5 +30,6 @@ MonoBehaviour:
   radius: 0
   hate: 3
   iconText: Ki
+  passive: 0
   description: 'A hard kick to an enemy within reach: physical damage (more with
     STR), through their armour.'

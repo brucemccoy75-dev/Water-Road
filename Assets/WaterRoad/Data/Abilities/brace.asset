@@ -30,4 +30,5 @@ MonoBehaviour:
   radius: 0
   hate: 0
   iconText: Br
+  passive: 0
   description: Take 30% less damage and block 15% more for 6 s.

@@ -30,5 +30,6 @@ MonoBehaviour:
   radius: 0
   hate: 0
   iconText: El
+  passive: 0
   description: 'A small shock, then current that builds on the target for 20 s: every
     2 s it hurts a little more than before (shock damage, more with INT).'

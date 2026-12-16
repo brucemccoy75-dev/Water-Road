@@ -30,4 +30,5 @@ MonoBehaviour:
   radius: 10
   hate: 0
   iconText: Fo
+  passive: 0
   description: Everyone within 10 m gets +25% armour and resists for 15 s.

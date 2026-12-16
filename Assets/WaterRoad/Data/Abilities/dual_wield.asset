@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 291dda983fc095c4a964e05b9ea20588, type: 3}
+  m_Name: dual_wield
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.AbilityDef
+  id: dual_wield
+  displayName: Dual Wield
+  expertise: building
+  rank: 3
+  level: 6
+  cost: 0
+  readying: 0
+  cooldown: 0
+  target: 0
+  range: 0
+  damageType: 0
+  damageMin: 0
+  damageMax: 0
+  duration: 0
+  magnitude: 0
+  radius: 0
+  hate: 0
+  iconText: DW
+  passive: 1
+  description: Passive. Carry a one-handed weapon in your off hand (no shield then).
+    It swings on its own, 20% slower than it would in your main hand, hits for half
+    (1% more for every 2 DEX over 10, up to 10% more) and misses 10% more often.
+    Its stats count at half.

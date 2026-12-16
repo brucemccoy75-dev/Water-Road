@@ -35,8 +35,11 @@ Material:
     - _DyeMid: 0.2
     - _GradeDark: 0.22
     - _GradeHeight: 3
+    - _Grime: 0
+    - _Mute: 0
     - _RimPower: 3.5
     - _RimStrength: 0.15
+    - _SeeCircle: 0
     - _Smoothness: 0.06
     - _Sway: 0
     - _SwaySpeed: 1.3

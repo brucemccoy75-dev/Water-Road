@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 291dda983fc095c4a964e05b9ea20588, type: 3}
+  m_Name: med_kit
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.AbilityDef
+  id: med_kit
+  displayName: Mechanical Med Kit
+  expertise: electronics
+  rank: 2
+  level: 3
+  cost: 0.5
+  readying: 1.5
+  cooldown: 60
+  target: 0
+  range: 30
+  damageType: 0
+  damageMin: 0
+  damageMax: 0
+  duration: 0
+  magnitude: 0.5
+  radius: 0
+  hate: 0
+  iconText: MK
+  passive: 0
+  description: 'Unfold a clicking kit of clamps, wire stitches and a jolt to the
+    heart: heal yourself, or the friend you target, for 50% of their full health.
+    Costs half your Charge.'
