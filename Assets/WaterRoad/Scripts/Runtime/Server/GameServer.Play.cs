@@ -15,7 +15,7 @@ namespace WaterRoad.Server
     /// </summary>
     public sealed partial class GameServer
     {
-        public const float RespawnDelay = 1.6f;   // the white fade on the client covers this
+        public const float RespawnDelay = 1.6f;   // the death fade on the client covers this
 
         // ---- Spawn / logout hooks ----
 
