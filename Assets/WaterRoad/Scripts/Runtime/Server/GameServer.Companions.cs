@@ -41,6 +41,8 @@ namespace WaterRoad.Server
             public Vector3 lastLeaderPos;
             public float lastLeaderAt = -1f;
             public float leaderSpeed;
+            public Vector3 stuckFrom;           // where they were when the stuck clock started
+            public float stuckSince = -1f;
             public readonly Dictionary<EquipSlot, ItemDef> worn = new Dictionary<EquipSlot, ItemDef>();
         }
 
@@ -217,11 +219,12 @@ namespace WaterRoad.Server
             if (!me.Vitals.InCombat.Value && me.Vitals.Health.Value < me.Vitals.MaxHealth.Value) me.Vitals.Heal(Mathf.CeilToInt(me.Vitals.MaxHealth.Value * 0.01f));
 
             // Stairs, a fall, a long way behind: catch up.
+            // Bruce 12-16: stuck (behind a rock, up a bank, lost a path) or far behind: warp to the leader.
             bool otherZone = DungeonLayout.FloorAt(lp)?.id != DungeonLayout.FloorAt(mp)?.id;
-            if (!leaderDead && (otherZone || (lp - mp).sqrMagnitude > 70f * 70f))
+            if (!leaderDead && (otherZone || (lp - mp).sqrMagnitude > 45f * 45f || CompanionStuck(c, lp, mp)))
             {
                 Vector3 behind = lp - s.Player.transform.forward * 2.5f;
-                if (me.CompanionWarp(behind)) { mine.SetTarget(null); return true; }
+                if (me.CompanionWarp(behind)) { mine.SetTarget(null); c.stuckSince = -1f; return true; }
             }
 
             if (leaderDead) { if (mine.TargetCombatant != null) mine.SetTarget(null); me.CompanionStop(); return true; }
@@ -256,6 +259,16 @@ namespace WaterRoad.Server
 
             CompanionStory(c);
             return true;
+        }
+
+        /// <summary>More than 10 m from the leader and hardly moved (under 1.5 m) for 4 s while not fighting:
+        /// stuck. A companion trading blows stands still on purpose, so a fight doesn't count.</summary>
+        bool CompanionStuck(Companion c, Vector3 lp, Vector3 mp)
+        {
+            bool fighting = c.npc.Combatant.TargetCombatant != null && Time.time >= c.fleeUntil;
+            if (fighting || (lp - mp).sqrMagnitude < 10f * 10f) { c.stuckSince = -1f; return false; }
+            if (c.stuckSince < 0f || (mp - c.stuckFrom).sqrMagnitude > 1.5f * 1.5f) { c.stuckSince = Time.time; c.stuckFrom = mp; return false; }
+            return Time.time - c.stuckSince > 4f;
         }
 
         /// <summary>Is the leader running from the fight: not swinging, moving at a run, and well clear of the foe
