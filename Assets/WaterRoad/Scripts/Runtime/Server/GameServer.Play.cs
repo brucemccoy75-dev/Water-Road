@@ -15,12 +15,13 @@ namespace WaterRoad.Server
     /// </summary>
     public sealed partial class GameServer
     {
-        public const float RespawnDelay = 1.6f;   // the white fade on the client covers this
+        public const float RespawnDelay = 1.6f;   // the death fade on the client covers this
 
         // ---- Spawn / logout hooks ----
 
         void OnSpawned(Session s)
         {
+            s.Vitals.ClearDiedListeners();   // a pooled body: drop the last session's hook (12-16)
             s.Vitals.OnDied += (v, killer) => OnPlayerDied(s, killer);
             RestoreEffects(s);
             TidyKit(s);
@@ -272,7 +273,7 @@ namespace WaterRoad.Server
             switch (cmd)
             {
                 case "help":
-                    Tell(s, "Commands: /who, /where, /status, /sit, /invite name, /leave" + (devMode ? ". Test: /hurt n, /die, /heal, /tp x z, /tpm n, /level n, /xp n, /give item [n], /spawn enemy [level], /flash, /dawn, /quest id, /kill. More: /devhelp" : "") + ". Group chat: /p text");
+                    Tell(s, "Commands: /who, /where, /status, /sit, /invite name, /leave" + (devMode ? ". Test: /hurt n, /die, /heal, /tp x z, /tpm n, /level n, /xp n, /give item [n], /spawn enemy [level], /flash, /dawn, /time hh, /quest id, /kill. More: /devhelp" : "") + ". Group chat: /p text");
                     return;
                 case "who":
                     Tell(s, "Playing: " + string.Join(", ", Playing.Select(x => $"{x.Name} ({x.Pc.Level.Value})")));

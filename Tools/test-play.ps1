@@ -34,6 +34,12 @@ $tests = @{
     @('lux', 'fran:river678', 'Lux:modern:electronics',
       "wait 3; view; say /tp 326 490; wait 3; fightwith feral_boar 70 spark,galvanic_snare; say /level 6; view; say /skills; say /tp 640 520; wait 2; say /spawn grey_wolf 3; say /spawn grey_wolf 3; say /spawn grey_wolf 3; wait 2; use lamp_of_clarity; wait 3; say /energy; target grey_wolf; use arc_chain; wait 3; shot $logs\m5-lux-arc.png; fightwith grey_wolf 60 spark,galvanic_snare,arc_chain; client; say /status; quit")
   )
+  'later' = @(
+    @('tess', 'tess:river919', 'Tess:stone_age',
+      "waitintro; say /class warrior; say /level 6; view; say /skills; say /give rusty_sword; say /give raider_machete; wait 1; equip rusty_sword; equip raider_machete; wait 1; say /gear; view; window bag; wait 1; shot $logs\later-dual-bag.png; window bag; say /tp 322 486; wait 3; fight feral_boar 70; say /status; say /time 12; wait 2; shot $logs\later-noon.png; say /time 20:30; wait 2; shot $logs\later-sunset.png; say /time 1; wait 2; shot $logs\later-night.png; say /time 12; say /companion a with; wait 4; sheet Followers; wait 1; shot $logs\later-followers.png; window bag; say /follower remove a; wait 2; say /follower add a; wait 4; say /tpm 1; wait 1; say /tpm 2; wait 1; window map; wait 1; shot $logs\later-map.png; close map; say /tpm 1; wait 2; say /maprecall forest_2; wait 3; say /where; say /maprecall forest_2; say /log; quit"),
+    @('ivo', 'ivo:river920', 'Ivo:modern',
+      "waitintro; say /class inventor; say /level 3; view; say /skills; say /hurt 40; wait 1; say /status; use med_kit; wait 3; say /status; use med_kit; say /tp 322 486; wait 3; fight feral_boar 70; say /status; quit")
+  )
   'sheet' = @(
     ,@('sela', 'sela:river818', 'Sela:stone_age',
       "waitintro; say /class warrior; say /level 7; say /echo mend; say /magic death; wait 1; view; sheet Gear; wait 1; shot $logs\sheet-gear.png; sheet Stats; wait 1; shot $logs\sheet-stats.png; sheet Skills Abilities; hover sk:kick; wait 1; shot $logs\sheet-abilities.png; hover; sheet Skills Special; hover sk:magic; wait 1; shot $logs\sheet-special.png; hover; sheet Skills Skills; hover sk:making; wait 1; shot $logs\sheet-skills.png; hover; sheet Skills Actions; hover sk:sit; wait 1; shot $logs\sheet-actions.png; hover; hotbar 6 act:sit; wait 1; view; slot 6; wait 1; say /status; slot 6; window Options; wait 1; shot $logs\sheet-options.png; window Character; wait 1; shot $logs\sheet-c.png; quit")

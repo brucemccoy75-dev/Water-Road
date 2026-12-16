@@ -139,6 +139,17 @@ namespace WaterRoad
                 h.SetParent(bone, false);
                 return h;
             }
+            if (off != null && off.IsWeapon)
+            {
+                // Dual Wield: a second blade in the left fist, built like the main one.
+                Transform hand = Holder(body.OffWeaponHand, "Gear Off Weapon");
+                gearParts.Add(hand.gameObject);
+                Transform keep = root;
+                root = hand;
+                Part(PrimitiveType.Cube, new Vector3(0, 0.75f * 0.38f, 0), new Vector3(0.055f, 0.75f, 0.055f), off.color);
+                root = keep;
+                off = null;
+            }
             if (main != null)
             {
                 Transform hand = Holder(body.Hand(true), "Gear Main");

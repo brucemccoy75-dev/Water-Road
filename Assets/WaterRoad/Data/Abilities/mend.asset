@@ -30,5 +30,6 @@ MonoBehaviour:
   radius: 0
   hate: 0
   iconText: Me
+  passive: 0
   description: 'Hum the three notes: heal 30% of your health over 12 s (more with
     WIS).'

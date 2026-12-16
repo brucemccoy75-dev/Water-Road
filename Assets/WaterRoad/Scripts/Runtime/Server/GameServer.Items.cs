@@ -114,24 +114,45 @@ namespace WaterRoad.Server
             return Eq(d.slot.ToString());
         }
 
-        /// <summary>Whether this item may go in that socket ("eq:Ring2"...).</summary>
-        static bool Fits(ItemDef d, string eqSlot) =>
-            d.slot == EquipSlot.Ring ? eqSlot == Eq("Ring1") || eqSlot == Eq("Ring2") : eqSlot == Eq(d.slot.ToString());
+        /// <summary>Whether this item may go in that socket ("eq:Ring2"...). With Dual Wield a one-handed weapon
+        /// also goes in the off hand.</summary>
+        bool Fits(Session s, ItemDef d, string eqSlot) =>
+            d.slot == EquipSlot.Ring ? eqSlot == Eq("Ring1") || eqSlot == Eq("Ring2")
+            : eqSlot == Eq(d.slot.ToString()) || (eqSlot == Eq("OffHand") && CanOffhand(s, d));
+
+        /// <summary>Dual Wield (Warrior, level 6): may this weapon go in the off hand now? Not beside a two-handed one.</summary>
+        bool CanOffhand(Session s, ItemDef d)
+        {
+            if (d == null || !d.OneHanded || !KnowsDualWield(s)) return false;
+            ItemDef main = ItemAt(s, Eq("MainHand"));
+            return main == null || !main.TwoHanded;
+        }
+
+        bool KnowsDualWield(Session s) => data.Ability("dual_wield") is AbilityDef dw && Knows(s, dw);
 
         void Equip(Session s, string bagSlot, string want = null)
         {
             ItemDef d = ItemAt(s, bagSlot);
             if (d == null || !d.Equippable || bagSlot == null || !bagSlot.StartsWith("bag")) return;
-            if (!string.IsNullOrEmpty(want) && !Fits(d, want)) { Tell(s, $"The {d.displayName.ToLower()} does not go there."); return; }
+            if (!string.IsNullOrEmpty(want) && !Fits(s, d, want)) { Tell(s, $"The {d.displayName.ToLower()} does not go there."); return; }
             if (d.slot == EquipSlot.Implant && !s.Character.Flags.ContainsKey("implant_unlocked"))
             { Tell(s, "There is nowhere on you that this could go. Not yet."); return; }
             string target = string.IsNullOrEmpty(want) ? EquipTarget(s, d) : want;
+            // Dual Wield: a second one-handed weapon goes to the empty off hand by itself.
+            if (string.IsNullOrEmpty(want) && target == Eq("MainHand") && ItemAt(s, Eq("MainHand")) is ItemDef inMain && inMain.OneHanded
+                && ItemAt(s, Eq("OffHand")) == null && CanOffhand(s, d))
+                target = Eq("OffHand");
             var items = ItemsOf(s);
             ItemCount worn = items.TryGetValue(target, out ItemCount w) ? w : default;
             items[target] = new ItemCount(d.id, 1);
             if (worn.count > 0) items[bagSlot] = worn; else items.Remove(bagSlot);
+            // A two-handed weapon in the main hand leaves no hand for an off-hand weapon: it goes back in the bag.
+            if (target == Eq("MainHand") && d.TwoHanded && ItemAt(s, Eq("OffHand")) is ItemDef offW && offW.IsWeapon)
+            {
+                if (FreeBagSlots(s) > 0) { items.Remove(Eq("OffHand")); AddItem(s, offW.id, 1, false); Tell(s, $"You need both hands for the {d.displayName.ToLower()}: the {offW.displayName.ToLower()} goes in your bag.", ChatKind.Loot); }
+            }
             ApplyGear(s);
-            Tell(s, $"You equip {AOrAn(d.displayName)}.", ChatKind.Loot);
+            Tell(s, $"You equip {AOrAn(d.displayName)}{(target == Eq("OffHand") && d.IsWeapon ? " in your off hand" : "")}.", ChatKind.Loot);
             Log($"{s.Name} equips {d.id} in {target}");
             SendState(s);
         }
@@ -145,7 +166,7 @@ namespace WaterRoad.Server
             if (!string.IsNullOrEmpty(toBag) && toBag.StartsWith("bag") && int.TryParse(toBag.Substring(3), out int bi) && bi >= 0 && bi < 24)
             {
                 ItemDef there = ItemAt(s, toBag);
-                if (there != null && there.Equippable && Fits(there, eqSlot)) { Equip(s, toBag, eqSlot); return; }
+                if (there != null && there.Equippable && Fits(s, there, eqSlot)) { Equip(s, toBag, eqSlot); return; }
                 if (there == null)
                 {
                     items.Remove(eqSlot);
@@ -170,6 +191,7 @@ namespace WaterRoad.Server
             CombatGear g = CombatGear.BareHands;
             Stats st = default;
             var look = new string[HumanBodies.AppearanceSlots.Length];
+            ItemDef offWeapon = null;
             foreach (string slot in EquipSlots)
             {
                 ItemDef d = ItemAt(s, Eq(slot));
@@ -178,6 +200,15 @@ namespace WaterRoad.Server
                 {
                     g.WeaponName = d.displayName; g.Min = d.damageMin; g.Max = d.damageMax; g.Delay = d.delay;
                     g.Range = d.range; g.Ranged = d.ranged; g.Type = d.damageType; g.Parry = !d.ranged;
+                }
+                if (slot == "OffHand" && d.IsWeapon)
+                {
+                    // Dual Wield: its stats count at half; it swings on its own (below). Without the skill it is just carried.
+                    offWeapon = d;
+                    st = st + HalfStats(d.stats);
+                    int oli = System.Array.IndexOf(HumanBodies.AppearanceSlots, EquipSlot.OffHand);
+                    if (oli >= 0 && look[oli] == null) look[oli] = d.id;
+                    continue;
                 }
                 g.Armour += d.armour;
                 g.Block += d.block;
@@ -188,11 +219,26 @@ namespace WaterRoad.Server
                 if (li >= 0 && look[li] == null) look[li] = d.id;
             }
             // Era traits: Stone Age Thick Hide is in Combatant; Modern gets nothing physical here.
-            c.Gear = g;
             s.Pc.GearStats.Value = st;
+            if (offWeapon != null && KnowsDualWield(s) && !g.Ranged && (ItemAt(s, Eq("MainHand")) is not ItemDef mh || !mh.TwoHanded))
+            {
+                g.OffName = offWeapon.displayName; g.OffMin = offWeapon.damageMin; g.OffMax = offWeapon.damageMax;
+                g.OffDelay = offWeapon.delay * CombatRules.OffhandDelayFactor; g.OffType = offWeapon.damageType;
+                g.OffScale = CombatRules.OffhandScale(s.Pc.Effective().DEX);   // re-read after Recompute below
+                g.Parry = true;
+            }
+            c.Gear = g;
             s.Pc.Appearance.Value = string.Join("|", look.Select(x => x ?? ""));
             s.Pc.Recompute(false);
+            if (c.Gear.DualWielding) c.Gear.OffScale = CombatRules.OffhandScale(s.Pc.Effective().DEX);
         }
+
+        static Stats HalfStats(Stats x) => new Stats
+        {
+            STR = Mathf.FloorToInt(x.STR * CombatRules.OffhandStatShare), CON = Mathf.FloorToInt(x.CON * CombatRules.OffhandStatShare),
+            DEX = Mathf.FloorToInt(x.DEX * CombatRules.OffhandStatShare), INT = Mathf.FloorToInt(x.INT * CombatRules.OffhandStatShare),
+            WIS = Mathf.FloorToInt(x.WIS * CombatRules.OffhandStatShare), LUCK = Mathf.FloorToInt(x.LUCK * CombatRules.OffhandStatShare),
+        };
 
         // ---- Item actions ----
 
@@ -382,9 +428,25 @@ namespace WaterRoad.Server
 
         // ---- Dawn rations ----
 
-        public long DawnIndex => (long)Math.Floor(DateTimeOffset.UtcNow.ToUnixTimeSeconds() / DawnSeconds) + DawnOffset;
+        // The dawn is the day/night clock's (DayNight): real time, plus a shift only dev /time sets.
+        public long DawnIndex => (long)Math.Floor(WorldClock() / DawnSeconds) + DawnOffset;
         long DawnOffset => long.TryParse(db.WorldValue("dawn_offset"), out long o) ? o : 0;
-        float SecondsToDawn => (float)(DawnSeconds - DateTimeOffset.UtcNow.ToUnixTimeSeconds() % DawnSeconds);
+        float SecondsToDawn => (float)(DawnSeconds - ((WorldClock() % DawnSeconds) + DawnSeconds) % DawnSeconds);
+
+        bool clockLoaded;
+        bool wasNight;
+
+        /// <summary>The world's day/night clock in seconds (real time plus the saved dev shift).</summary>
+        double WorldClock()
+        {
+            if (!clockLoaded)
+            {
+                clockLoaded = true;
+                DayNight.SetShift(double.TryParse(db.WorldValue("clock_shift"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double sh) ? sh : 0);
+                wasNight = DayNight.IsNight;
+            }
+            return DayNight.Clock;
+        }
         static readonly string[] RationKinds = { "ration_xp", "ration_speed", "ration_recovery" };
         long lastDawnSeen = -1;
         float nextDawnCheck;
@@ -396,12 +458,20 @@ namespace WaterRoad.Server
             long dawn = DawnIndex;
             bool newDawn = lastDawnSeen >= 0 && dawn != lastDawnSeen;
             lastDawnSeen = dawn;
+            // Sunset (DayNight): say so, once, to everyone above ground.
+            bool night = DayNight.IsNight;
+            if (night && !wasNight)
+                foreach (Session s in Playing)
+                    if (s.Player != null && DungeonLayout.FloorAt(s.Player.transform.position) == null)
+                        Tell(s, "The sun goes down behind the valley wall. The river turns to pewter, then to ink.", ChatKind.Story);
+            wasNight = night;
             foreach (Session s in Playing)
             {
                 bool ready = !string.IsNullOrEmpty(s.Character.BoundMonolith) && s.Character.LastDawn < dawn;
                 if (ready && !s.Pc.RationReady.Value && newDawn)
                     Tell(s, $"Dawn. Far off, {Monolith.Find(s.Character.BoundMonolith)?.displayName ?? "your monolith"} hums: a ration is waiting in its cylinder.", ChatKind.Story);
                 s.Pc.RationReady.Value = ready;
+                if (newDawn) SendState(s);   // the map's daily stone trip comes back at dawn
             }
         }
 
@@ -522,6 +592,7 @@ namespace WaterRoad.Server
             }
             v.recipes = KnownRecipes(s).Select(r => r.id).ToList();
             v.nextDawn = SecondsToDawn;
+            v.worldClock = WorldClock();
             v.rations = s.Pc.RationReady.Value ? 1 : 0;
             foreach (var kv in depleted)
                 if (kv.Key.Item1 == s.Character.Id && kv.Value > Time.time) { v.depleted.Add(kv.Key.Item2); v.depletedLeft.Add(kv.Value - Time.time); }
@@ -546,6 +617,25 @@ namespace WaterRoad.Server
                     AddItem(s, d.id, p.Length > 2 && int.TryParse(p[2], out int n) ? n : 1);
                     return true;
                 }
+                case "time":
+                {
+                    // /time hh[:mm] on the 24-hour face (dawn is 6:00): moves the day/night clock for everyone.
+                    if (p.Length < 2) { WorldClock(); Tell(s, $"It is {DayNight.HourText} ({(DayNight.IsNight ? "night" : "day")}). /time hh[:mm] to set it."); return true; }
+                    string[] hm = p[1].Split(':');
+                    if (!float.TryParse(hm[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float hh)) { Tell(s, "/time hh[:mm]"); return true; }
+                    if (hm.Length > 1 && int.TryParse(hm[1], out int mm)) hh += mm / 60f;
+                    WorldClock();
+                    float want = (((hh - 6f) / 24f) % 1f + 1f) % 1f;
+                    double shift = DayNight.Shift + (want - DayNight.Phase) * DayNight.DaySeconds;
+                    DayNight.SetShift(shift);
+                    db.SetWorldValue("clock_shift", shift.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                    lastDawnSeen = DawnIndex;   // a jump is not a dawn
+                    wasNight = DayNight.IsNight;
+                    foreach (Session o in Playing) SendState(o);
+                    Tell(s, $"The sky lurches: it is {DayNight.HourText}.");
+                    Log($"time set to {DayNight.HourText} by command");
+                    return true;
+                }
                 case "dawn":
                     db.SetWorldValue("dawn_offset", (DawnOffset + 1).ToString());
                     nextDawnCheck = 0;
@@ -554,7 +644,7 @@ namespace WaterRoad.Server
                     return true;
                 case "gear":
                     Combatant c = CombatantOf(s);
-                    Log($"gear {s.Name}: {c.Gear.WeaponName} {c.Gear.Min}-{c.Gear.Max}/{c.Gear.Delay} armour {c.Gear.Armour} block {c.Gear.Block:0.00} shock {c.Gear.ResistShock} stats {s.Pc.GearStats.Value.STR}/{s.Pc.GearStats.Value.CON}/{s.Pc.GearStats.Value.DEX}/{s.Pc.GearStats.Value.INT}/{s.Pc.GearStats.Value.WIS}/{s.Pc.GearStats.Value.LUCK}");
+                    Log($"gear {s.Name}: {c.Gear.WeaponName} {c.Gear.Min}-{c.Gear.Max}/{c.Gear.Delay}{(c.Gear.DualWielding ? $" + off {c.Gear.OffName} {c.Gear.OffMin}-{c.Gear.OffMax}/{c.Gear.OffDelay:0.00} x{CombatRules.OffhandScale(s.Pc.Effective().DEX):0.00}" : "")} armour {c.Gear.Armour} block {c.Gear.Block:0.00} shock {c.Gear.ResistShock} stats {s.Pc.GearStats.Value.STR}/{s.Pc.GearStats.Value.CON}/{s.Pc.GearStats.Value.DEX}/{s.Pc.GearStats.Value.INT}/{s.Pc.GearStats.Value.WIS}/{s.Pc.GearStats.Value.LUCK}");
                     return true;
             }
             return false;

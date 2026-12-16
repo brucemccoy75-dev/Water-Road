@@ -30,5 +30,6 @@ MonoBehaviour:
   radius: 0
   hate: 0
   iconText: QW
+  passive: 0
   description: Raise a 4 m barricade in front of you for 10 s. It blocks movement
     and arrows; enemies must go around.

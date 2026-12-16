@@ -229,6 +229,12 @@ namespace WaterRoad
             meArrow.generateVisualContent += DrawArrow;
             mapCircle.Add(meArrow);
             coordLabel = L(mapBox, "clock");
+            // The world map (Bruce 12-16): click the minimap, or the line under it, or press M.
+            mapCircle.RegisterCallback<ClickEvent>(_ => Toggle(Window.Map));
+            var mapButton = L(mapBox, "clock", "World map  (M)");
+            mapButton.pickingMode = PickingMode.Position;
+            mapButton.style.color = KitGold;
+            mapButton.RegisterCallback<ClickEvent>(_ => Toggle(Window.Map));
 
             // Compass strip: headings slide past as you turn; a gold diamond marks where the needle points.
             BuildCrawl(root);
@@ -521,8 +527,14 @@ namespace WaterRoad
         {
             PlayerView v = PlayerView.Current;
             bool on = v.compass;
+            // A waypoint picked on the world map wins over the story's needle until you get there.
+            if (MapWaypoint != null && (new Vector2(MapWaypoint.Value.x - me.transform.position.x, MapWaypoint.Value.z - me.transform.position.z)).sqrMagnitude < 8f * 8f)
+            { MapWaypoint = null; ShowToast($"You've reached {MapWaypointLabel}."); }
+            bool hasTarget = MapWaypoint != null || v.hasCompassTarget;
+            Vector3 target = MapWaypoint ?? v.compassTarget;
+            string targetLabel = MapWaypoint != null ? MapWaypointLabel : v.compassLabel;
             compassStrip.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
-            compassTargetText.style.display = on && v.hasCompassTarget ? DisplayStyle.Flex : DisplayStyle.None;
+            compassTargetText.style.display = on && hasTarget ? DisplayStyle.Flex : DisplayStyle.None;
             if (!on) return;
             float ppd = CompassWidth / 180f;   // the strip shows 90 degrees either side
             foreach (var (label, deg) in compassMarks)
@@ -532,16 +544,16 @@ namespace WaterRoad
                 label.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
                 if (show) label.style.left = CompassWidth * 0.5f + d * ppd;
             }
-            compassTarget.style.display = v.hasCompassTarget ? DisplayStyle.Flex : DisplayStyle.None;
-            if (!v.hasCompassTarget) return;
-            Vector3 to = v.compassTarget - me.transform.position;
+            compassTarget.style.display = hasTarget ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!hasTarget) return;
+            Vector3 to = target - me.transform.position;
             float bearing = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
             float off = Mathf.Clamp(Mathf.DeltaAngle(yaw, bearing), -86f, 86f);
             compassTarget.style.left = CompassWidth * 0.5f + off * ppd;
             float metres = new Vector2(to.x, to.z).magnitude;
             string side = off <= -86f ? "< " : "";
             string side2 = off >= 86f ? " >" : "";
-            compassTargetText.text = $"{side}{v.compassLabel}  {metres:0} m{side2}";
+            compassTargetText.text = $"{side}{targetLabel}  {metres:0} m{side2}";
         }
 
         void UpdateMap(PlayerCharacter me)
@@ -602,7 +614,7 @@ namespace WaterRoad
             string zone = floor != null ? floor.name : WorldLayout.BiomeName(WorldLayout.BiomeAt(p));
             Monolith near = floor != null ? null : Monolith.Nearest(p, Monolith.SafeRadius);
             zoneLabel.text = near != null ? Cap(near.displayName) : floor != null ? Cap(zone) : zone;
-            coordLabel.text = floor != null ? $"under the hill, floor {floor.index + 1}" : PlayerView.Current.nextDawn > 0 ? $"dawn in {Mathf.CeilToInt(Mathf.Max(0, PlayerView.Current.nextDawn - (Time.time - PlayerView.Current.receivedAt)) / 60f)} min" : "";
+            coordLabel.text = floor != null ? $"under the hill, floor {floor.index + 1}" : PlayerView.Current.nextDawn > 0 ? $"{WaterRoad.World.DayNight.HourText}  ·  dawn in {Mathf.CeilToInt(Mathf.Max(0, PlayerView.Current.nextDawn - (Time.time - PlayerView.Current.receivedAt)) / 60f)} min" : "";
             if (zone != lastZone)
             {
                 if (lastZone != null || true) { zoneTitle.text = zone.ToUpperInvariant(); zoneSub.text = floor != null ? (floor.index == 0 ? "Cold, wet, and not empty" : floor.index == 1 ? "Someone kept these books" : "Nothing down here sleeps") : zone == "the Plains" ? "Wide grass, raiders, and the last stones" : "Where everyone wakes"; zoneTitleUntil = Time.unscaledTime + 4.5f; }

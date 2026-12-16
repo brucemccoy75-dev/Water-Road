@@ -15,6 +15,8 @@ namespace WaterRoad.World
         const float RevealDistance = 18f;  // how far along a trail you can see in the woods
 
         Texture2D baseMap, painted;
+        /// <summary>The valley picture with the trails found so far (the world map draws it too), or null.</summary>
+        public static Texture2D Current { get; private set; }
         bool[][] seen;
         string character;
         float nextScan, nextSave;
@@ -56,6 +58,7 @@ namespace WaterRoad.World
                 dirty = true;
             }
             mapImage.style.backgroundImage = new StyleBackground(painted);
+            Current = painted;
             return true;
         }
 

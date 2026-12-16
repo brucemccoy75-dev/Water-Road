@@ -30,6 +30,7 @@ MonoBehaviour:
   radius: 0
   hate: 0
   iconText: Md
+  passive: 0
   description: 'Bind your wounds: heal 20 to 50% of the health you are missing. Out
     of a fight it always works. In one it may fail (CON, and a little INT, make it
     surer), and with bad luck it goes wrong and costs you 20% of your health.'

@@ -30,6 +30,7 @@ MonoBehaviour:
   radius: 0
   hate: 0
   iconText: CS
+  passive: 0
   description: 'Wrap yourself, or the friend you target, in crackling charge for
     3 minutes: anything that strikes them up close takes shock damage back, INT/5
     (rounded up) every hit.'

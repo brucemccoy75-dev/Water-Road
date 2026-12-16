@@ -30,5 +30,6 @@ MonoBehaviour:
   radius: 0
   hate: 8
   iconText: GS
+  passive: 0
   description: Root the target for 6 s (damage can break it after 2 s) and pull its
     attention to you.

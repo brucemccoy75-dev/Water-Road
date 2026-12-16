@@ -12,7 +12,7 @@ namespace WaterRoad
 {
     /// <summary>
     /// The in-game HUD (IMGUI until the art pass): health, energy and XP bars, effects with
-    /// timers, toasts, the interact prompt, chat, and the white fade on death with the clue flash.
+    /// timers, toasts, the interact prompt, chat, and the dark fade on death with the clue flash.
     /// Keys: E interact, X sit, Enter chat.
     /// </summary>
     public sealed partial class Hud : MonoBehaviour
@@ -36,7 +36,7 @@ namespace WaterRoad
         bool chatOpen, focusChat;
         string toast; float toastUntil;
 
-        // Death: fade to white, hold (with the flash text if one played), fade back.
+        // Death: fade to dark (white until 12-16), hold (with the flash text if one played), fade back.
         float fade;              // 0..1 white
         float fadeHoldUntil;
         string flashTitle, flashText;
@@ -345,15 +345,18 @@ namespace WaterRoad
             }
         }
 
+        static readonly Color DeathDark = new Color(0.035f, 0.035f, 0.045f), DeathInk = new Color(0.93f, 0.9f, 0.82f);
+
         void DrawFade()
         {
             if (fade <= 0.001f) return;
-            Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(FogWhite.r, FogWhite.g, FogWhite.b, fade));
+            // Bruce 12-16: dark, not white, so the mouse shows on the flash screen.
+            Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(DeathDark.r, DeathDark.g, DeathDark.b, fade));
             if (!flashShowing || fade < 0.95f) return;
             var title = new GUIStyle(GUI.skin.label) { fontSize = 26, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Italic };
-            title.normal.textColor = Ink;
+            title.normal.textColor = DeathInk;
             var body = new GUIStyle(GUI.skin.label) { fontSize = 19, alignment = TextAnchor.UpperCenter, wordWrap = true };
-            body.normal.textColor = Ink;
+            body.normal.textColor = DeathInk;
             float w = Mathf.Min(760, Screen.width - 80);
             float textH = body.CalcHeight(new GUIContent(flashText), w);
             float top = Mathf.Max(16f, (Screen.height - (56 + textH + 90)) / 2f);
@@ -361,7 +364,7 @@ namespace WaterRoad
             GUI.Label(new Rect((Screen.width - w) / 2, top + 56, w, textH + 4), flashText, body);
             float below = Mathf.Min(top + 56 + textH + 24, Screen.height - 70);
             var hint = new GUIStyle(GUI.skin.label) { fontSize = 13, alignment = TextAnchor.MiddleCenter };
-            hint.normal.textColor = new Color(Ink.r, Ink.g, Ink.b, 0.6f);
+            hint.normal.textColor = new Color(DeathInk.r, DeathInk.g, DeathInk.b, 0.6f);
             GUI.Label(new Rect(0, below, Screen.width, 24), "Press Enter to wake", hint);
             if (GUI.Button(new Rect(Screen.width / 2f - 60, below + 28, 120, 28), "Wake")) flashShowing = false;
         }

@@ -50,6 +50,18 @@ namespace WaterRoad.Data
         [Header("Light (the Light slot)")]
         [Range(0, 3)] public int light;   // 1 a dim candle, 2 a torch, 3 an orb: carried, it lights the dark round you
 
+        /// <summary>Weapons that take both hands: bows and crossbows, staffs, spears and pole blades (Dual Wield, Bruce 12-15).
+        /// Kept as a list here so old item assets need no new field.</summary>
+        static readonly System.Collections.Generic.HashSet<string> TwoHandedIds = new System.Collections.Generic.HashSet<string>
+        {
+            "stone_spear", "short_spear", "g_spear", "bone_glaive", "burnt_staff", "iron_staff", "grave_hook", "sampling_arm",
+        };
+
+        public bool IsWeapon => slot == EquipSlot.MainHand && damageMax > 0;
+        public bool TwoHanded => IsWeapon && (ranged || range > 3.1f || TwoHandedIds.Contains(id));
+        /// <summary>A one-handed weapon: the kind a Warrior with Dual Wield can carry in the off hand.</summary>
+        public bool OneHanded => IsWeapon && !TwoHanded;
+
         public bool Stackable => stack > 1;
         public bool Equippable => slot != EquipSlot.None;
         public float Dps => damageMax > 0 ? (damageMin + damageMax) * 0.5f / Mathf.Max(0.5f, delay) : 0f;

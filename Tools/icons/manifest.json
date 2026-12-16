@@ -187,7 +187,9 @@
     "magic_pain":        ["a crimson thorned needle radiating sharp red pulse waves", "warm"],
     "bait":              ["a fishing lure dangling on a line in front of a snarling beast", "warm"],
     "field_mend":        ["a bandaged arm with a warm healing glow and a needle and thread", "warm"],
-    "charge_skin":       ["a human forearm wrapped in crackling blue-white electric arcs, sparks dancing over the skin", "cyan"]
+    "charge_skin":       ["a human forearm wrapped in crackling blue-white electric arcs, sparks dancing over the skin", "cyan"],
+    "dual_wield":        ["two short iron swords crossed, one held in each hand, motion lines of a double strike", "warm"],
+    "med_kit":           ["an open hinged metal medical kit with clamps, coiled copper wire stitches and a small glowing battery cell, a faint blue spark", "cyan"]
   },
   "faces": {
     "greeter_1":  ["Ruth, a kind brisk middle-aged woman with greying hair tied back, a stack of folded pale undyed cloth over one arm, wearing a plain pale linen shirt", "warm"],

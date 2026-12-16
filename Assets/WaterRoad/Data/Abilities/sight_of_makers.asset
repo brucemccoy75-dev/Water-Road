@@ -30,5 +30,6 @@ MonoBehaviour:
   radius: 40
   hate: 0
   iconText: Si
+  passive: 0
   description: For 30 s (longer with WIS) see the architects' hidden markings within
     40 m.

@@ -30,5 +30,6 @@ MonoBehaviour:
   radius: 8
   hate: 0
   iconText: La
+  passive: 0
   description: 'Set down a lamp for 15 s: everyone within 8 m regains energy twice
     as fast and resists shock. Its light shows hidden things.'

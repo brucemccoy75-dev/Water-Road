@@ -21,6 +21,14 @@ namespace WaterRoad.Combat
         public float Block;            // shield block chance
         public bool Parry;             // holding a melee weapon
         public int ResistShock, ResistFire, ResistPoison, ResistNanite;
+        // Dual Wield (Bruce 12-15): a weapon in the off hand, on its own timer. OffMax 0 = none.
+        public string OffName;
+        public int OffMin, OffMax;
+        public float OffDelay;          // already 20% slower than the weapon's own
+        public DamageType OffType;
+        public float OffScale;          // its share of a normal hit: 0.5, plus DEX (CombatRules.OffhandScale)
+
+        public bool DualWielding => OffMax > 0 && !Ranged;
 
         public static CombatGear BareHands => new CombatGear { WeaponName = "bare hands", Min = 3, Max = 7, Delay = 2.4f, Range = 2.8f };
 
@@ -55,7 +63,7 @@ namespace WaterRoad.Combat
         /// <summary>Server: fired after every hit this combatant lands (amount, defender).</summary>
         public event Action<int, Combatant> DealtDamage;
 
-        float nextSwing;
+        float nextSwing, nextOffSwing;
         float lastOutOfRangeWarn;
 
         public bool IsPlayer => Pc != null;
@@ -138,7 +146,9 @@ namespace WaterRoad.Combat
             if (Fx != null && (Fx.Stunned || Fx.Has(EffectIds.Returning))) return;
             Combatant t = TargetCombatant;
             if (t == null || !t.Alive) { Attacking.Value = false; return; }
-            if (Time.time < nextSwing) return;
+            bool mainDue = Time.time >= nextSwing;
+            bool offDue = Gear.DualWielding && Time.time >= nextOffSwing;
+            if (!mainDue && !offDue) return;
             float range = Gear.Ranged ? Gear.Range : Gear.Range;
             if (!InReach(t, range))
             {
@@ -167,9 +177,25 @@ namespace WaterRoad.Combat
                 }
                 return;
             }
-            nextSwing = Time.time + SwingDelay();
-            CombatRules.Swing(this, t);
-            RpcSwung(Gear.Ranged ? 2 : Gear.Parry ? 1 : 0);
+            if (mainDue)
+            {
+                nextSwing = Time.time + SwingDelay();
+                CombatRules.Swing(this, t);
+                RpcSwung(Gear.Ranged ? 2 : Gear.Parry ? 1 : 0);
+            }
+            if (offDue && t.Alive)
+            {
+                nextOffSwing = Time.time + OffSwingDelay();
+                CombatRules.Swing(this, t, true);
+                if (!mainDue) RpcSwung(1);
+            }
+        }
+
+        /// <summary>Server: the off-hand weapon's delay with haste/slow effects.</summary>
+        public float OffSwingDelay()
+        {
+            float haste = Fx != null ? Fx.Magnitude("haste") : 0f;
+            return Mathf.Max(0.6f, Gear.OffDelay / (1f + haste));
         }
 
         /// <summary>Every client: a player swung (0 bare hands, 1 a weapon, 2 a bow), for the body to show it.</summary>
@@ -193,6 +219,8 @@ namespace WaterRoad.Combat
             SetTarget(t);
             Attacking.Value = true;
             nextSwing = Mathf.Max(nextSwing, Time.time + 0.4f);
+            // The off hand comes in half a beat after the main hand, so the two don't land together.
+            if (Gear.DualWielding) nextOffSwing = Mathf.Max(nextOffSwing, nextSwing + 0.5f * Gear.OffDelay);
             if (Npc != null && t != null && t.IsPlayer) t.AttackedBy(this);
         }
 
@@ -214,6 +242,7 @@ namespace WaterRoad.Combat
             {
                 Attacking.Value = true;
                 nextSwing = Mathf.Max(nextSwing, Time.time + 0.4f);
+                if (Gear.DualWielding) nextOffSwing = Mathf.Max(nextOffSwing, nextSwing + 0.5f * Gear.OffDelay);
             }
         }
 

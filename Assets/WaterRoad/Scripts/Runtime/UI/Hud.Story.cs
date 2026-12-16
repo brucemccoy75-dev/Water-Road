@@ -96,6 +96,7 @@ namespace WaterRoad
         {
             if (kb.lKey.wasPressedThisFrame) Toggle(Window.Log);
             if (kb.jKey.wasPressedThisFrame) TrackerShown = !TrackerShown;
+            if (kb.mKey.wasPressedThisFrame) Toggle(Window.Map);
         }
 
         bool noteShown;   // the log opened itself once for the unread note this session
@@ -109,6 +110,7 @@ namespace WaterRoad
                 if (!IsOpen(Window.Log)) Toggle(Window.Log);
             }
             if (IsOpen(Window.Log)) DrawLog();
+            if (IsOpen(Window.Map)) DrawMap(me);
         }
 
         void DrawLog()

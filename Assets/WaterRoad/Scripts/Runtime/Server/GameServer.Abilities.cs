@@ -87,7 +87,7 @@ namespace WaterRoad.Server
             }
             foreach (AbilityDef d in KnownAbilities(s))
             {
-                if (bar.Contains(d.id)) continue;
+                if (d.passive || bar.Contains(d.id)) continue;
                 if (s.Character.Flags.ContainsKey("hotbar_removed:" + d.id)) continue;
                 int free = System.Array.IndexOf(bar, "");
                 if (free < 0) break;
@@ -111,6 +111,7 @@ namespace WaterRoad.Server
             string[] bar = Hotbar(s);
             entry ??= "";
             if (entry.Length > 0 && data.Ability(entry) == null && !IsHotbarItem(s, entry) && !IsHotbarAction(entry)) return;
+            if (entry.Length > 0 && data.Ability(entry) is AbilityDef pd && pd.passive) { Tell(s, $"{pd.displayName} is always on: it has no place on the hotbar."); return; }
             if (bar[slot].Length > 0 && entry.Length == 0) s.Character.Flags["hotbar_removed:" + bar[slot]] = "1";
             if (entry.Length > 0)
             {
@@ -161,6 +162,7 @@ namespace WaterRoad.Server
             AbilityDef d = data.Ability(abilityId);
             if (s == null || d == null || s.Vitals.Dead.Value) return;
             if (!Knows(s, d)) { Tell(s, $"You don't know {d.displayName}."); return; }
+            if (d.passive) { Tell(s, $"{d.displayName} is always with you: there is nothing to use."); return; }
             if (s.Effects.Stunned) { Tell(s, "You can't act while stunned.", ChatKind.Combat); return; }
             if (s.ReadyRoutine != null) { Tell(s, $"You are already readying {data.Ability(s.ReadyingId)?.displayName}.", ChatKind.Combat); return; }
             if (Time.time < s.GcdUntil) return;
@@ -169,6 +171,7 @@ namespace WaterRoad.Server
             int cost = EnergyCost(s, d);
             if (s.Vitals.Energy.Value < cost) { Tell(s, $"Not enough {EnergyName(s)} for {d.displayName}.", ChatKind.Combat); return; }
             if (d.id == "recharge" && !CanRecharge(s)) return;
+            if (d.id == "med_kit" && !CanMedKit(s, d)) return;
             Combatant me = CombatantOf(s);
             Combatant target = null;
             if (d.target == AbilityTarget.Enemy && !ValidEnemy(s, me, d, out target)) return;
@@ -393,6 +396,9 @@ namespace WaterRoad.Server
                 case "recharge":
                     Recharge(s, d);
                     break;
+                case "med_kit":
+                    MedKit(s, me, d);
+                    break;
                 case "electrify":
                     Electrify(s, me, target, d);
                     if (!me.Attacking.Value && target.Alive) me.Engage(target);
@@ -480,6 +486,38 @@ namespace WaterRoad.Server
             if (!friend) { Tell(s, $"Your skin prickles with charge. Anything that hits you takes {dmg} back.", ChatKind.Combat); return; }
             Tell(s, $"You wrap {who.DisplayName} in crackling charge ({dmg} back per hit).", ChatKind.Combat);
             if (who.IsPlayer) Tell(SessionOf(who), $"{s.Name} wraps you in crackling charge. Anything that hits you takes {dmg} back.", ChatKind.Combat);
+        }
+
+        /// <summary>Who a friendly skill lands on: the friend you target (another player or your companion, alive,
+        /// in reach and in sight), else yourself. Charge Skin and the Med Kit.</summary>
+        Combatant FriendOrSelf(Combatant me, AbilityDef d)
+        {
+            Combatant t = me.TargetCombatant;
+            bool friend = t != null && t != me && t.Alive && t.Vitals != null &&
+                          (t.IsPlayer || (t.Npc != null && CompanionOf(t.Npc) != null)) &&
+                          me.InReach(t, d.range) && LineOfSight(me, t);
+            return friend ? t : me;
+        }
+
+        /// <summary>Mechanical Med Kit (Bruce 12-15): don't spend half your Charge on someone who is already whole.</summary>
+        bool CanMedKit(Session s, AbilityDef d)
+        {
+            Combatant who = FriendOrSelf(CombatantOf(s), d);
+            if (who.Vitals.Health.Value < who.Vitals.MaxHealth.Value) return true;
+            Tell(s, who.IsPlayer && who.Pc == s.Pc ? "You are not hurt." : $"{who.DisplayName} is not hurt.", ChatKind.Combat);
+            return false;
+        }
+
+        /// <summary>Mechanical Med Kit: heal the friend you target (or yourself) for magnitude (50%) of their full health.</summary>
+        void MedKit(Session s, Combatant me, AbilityDef d)
+        {
+            Combatant who = FriendOrSelf(me, d);
+            int amount = Mathf.Max(1, Mathf.RoundToInt(who.Vitals.MaxHealth.Value * (d.magnitude > 0f ? d.magnitude : 0.5f)));
+            int healed = who.Vitals.Heal(amount);
+            Log($"{s.Name} med kit on {who.DisplayName}: +{healed}");
+            if (who == me) { Tell(s, $"Clamps bite, wire stitches pull tight, and a jolt kicks your heart. You heal {healed}.", ChatKind.Combat); return; }
+            Tell(s, $"You work the med kit on {who.DisplayName}: clamps, stitches, a jolt. They heal {healed}.", ChatKind.Combat);
+            if (who.IsPlayer) Tell(SessionOf(who), $"{s.Name} works a clicking med kit over you. You heal {healed}.", ChatKind.Combat);
         }
 
         bool reflecting;
@@ -713,6 +751,7 @@ namespace WaterRoad.Server
             v.build = PlayerView.Build;
             v.party = GroupOf(s).Where(m => m != s).Select(m => m.Name).ToList();
             FillViewCompanions(s, v);
+            FillViewMap(s, v);
             v.magic = Flag(s, "magic") ?? "";
             FillViewMore(s, v);
             s.Actions.TargetState(s.Conn, v.ToBytes());

@@ -30,5 +30,6 @@ MonoBehaviour:
   radius: 8
   hate: 0
   iconText: AC
+  passive: 0
   description: Shock damage to up to 3 enemies within 8 m of each other; the first
     is stunned for 2 s.

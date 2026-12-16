@@ -29,6 +29,7 @@ namespace WaterRoad.Data
         public List<string> depleted = new List<string>();     // gather nodes this player has emptied
         public List<float> depletedLeft = new List<float>();   // seconds until each refills
         public float nextDawn;                 // seconds until the next dawn
+        public double worldClock;              // the server's day/night clock when this was sent (DayNight)
         public bool introSeen = true;
         public int suspicion;
         public bool compass;                   // the welcome kit's compass: minimap and compass strip on
@@ -42,6 +43,13 @@ namespace WaterRoad.Data
         public const int Build = 5;
         public int build;
         public List<string> party = new List<string>();   // the other members of this player's group
+        /// <summary>Followers met so far (the sheet's Followers tab, Bruce 12-16).</summary>
+        [Serializable] public struct Follower { public string key; public string name; public string status; public bool with; public bool canAdd; public bool canRemove; public string reason; }
+        public List<Follower> followers = new List<Follower>();
+        /// <summary>The world map's pins (Bruce 12-16): kind quest / clue / stone / bound; id is the stone's id for stones.</summary>
+        [Serializable] public struct MapPin { public string id; public string kind; public string title; public string text; public Vector3 pos; public bool below; }
+        public List<MapPin> pins = new List<MapPin>();
+        public bool recallReady;               // the map's once-a-day trip to a stone is free
         public bool crawl;                     // in a dungeon crawl: the kill counter shows while under the hill
         public int crawlKilled, crawlTotal;
         public float crawlSeconds;             // how long the crawl has run (or took, once cleared)
@@ -61,6 +69,7 @@ namespace WaterRoad.Data
         {
             Current = JsonUtility.FromJson<PlayerView>(Encoding.UTF8.GetString(bytes)) ?? new PlayerView();
             Current.receivedAt = Time.time;
+            WaterRoad.World.DayNight.Sync(Current.worldClock);
             Changed?.Invoke();
         }
 

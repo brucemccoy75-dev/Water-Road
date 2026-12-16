@@ -33,6 +33,10 @@ namespace WaterRoad.Combat
 
         /// <summary>Server: raised once when health reaches 0. Arg: who dealt the blow (may be null).</summary>
         public event Action<Vitals, GameObject> OnDied;
+
+        /// <summary>Server: forget every OnDied listener. Player bodies are pooled: a reused body must not keep
+        /// telling the last session about its deaths.</summary>
+        public void ClearDiedListeners() => OnDied = null;
         /// <summary>Server: raised on every hit taken. Args: amount, source.</summary>
         public event Action<int, GameObject> OnDamaged;
 

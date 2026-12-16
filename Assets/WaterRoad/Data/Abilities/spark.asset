@@ -30,4 +30,5 @@ MonoBehaviour:
   radius: 0
   hate: 0
   iconText: Sp
+  passive: 0
   description: Shock damage to one target.

@@ -7,7 +7,7 @@ using WaterRoad.Data;
 namespace WaterRoad
 {
     /// <summary>The character sheet's tabs.</summary>
-    public enum SheetTab { Gear, Stats, Skills, Options }
+    public enum SheetTab { Gear, Stats, Skills, Followers, Options }
 
     /// <summary>The Skills tab's own tabs.</summary>
     public enum SkillTab { Skills, Abilities, Special, Actions }
@@ -58,9 +58,9 @@ namespace WaterRoad
         void SheetHeader(PlayerCharacter me, Rect r, GUIStyle title)
         {
             PlayerView v = PlayerView.Current;
-            string[] names = { "Gear", "Stats", "Skills", "Options" };
-            string[] keys = { "I", "C", "K", "O" };
-            const float tw = 96f, gap = 4f;
+            string[] names = { "Gear", "Stats", "Skills", "Followers", "Options" };
+            string[] keys = { "I", "C", "K", "", "O" };
+            const float tw = 88f, gap = 4f;
             float tabsX = r.xMax - 92f - names.Length * (tw + gap);
             string extra = sheetTab == SheetTab.Gear ? $"   bag {v.bag.Count}/24" : "";
             UI.Label(new Rect(r.x + 12, r.y + 3, Mathf.Max(60f, tabsX - r.x - 16), 28),
@@ -92,7 +92,57 @@ namespace WaterRoad
             Rect body = new Rect(r.x + 12, r.y + 36, r.width - 24, r.height - 46);
             if (sheetTab == SheetTab.Stats) DrawStatsTab(me, body);
             else if (sheetTab == SheetTab.Options) DrawOptionsTab(body);
+            else if (sheetTab == SheetTab.Followers) DrawFollowersTab(body);
             else DrawSkillsTab(me, body);
+        }
+
+        // ---- Followers (Bruce 12-16) ----
+
+        /// <summary>Everyone you've met who would walk with you: in your group or not, Add / Remove, and when one
+        /// can't join right now, why (the button stays off).</summary>
+        void DrawFollowersTab(Rect body)
+        {
+            PlayerView v = PlayerView.Current;
+            var name = new GUIStyle(UI.skin.label) { fontSize = 18, richText = true };
+            var small = new GUIStyle(UI.skin.label) { fontSize = 13, richText = true, wordWrap = true };
+            small.normal.textColor = Muted;
+            if (v.followers == null || v.followers.Count == 0)
+            {
+                UI.Label(new Rect(body.x, body.y + 6, body.width, 60), "Nobody walks with you yet. People you meet on the river who would come along will show here.", small);
+                return;
+            }
+            UI.Label(new Rect(body.x, body.y, body.width, 22), "They follow you and fight beside you, and keep what they find. Sent away, they wait at your stone.", small);
+            float y = body.y + 30f;
+            const float rowH = 64f;
+            foreach (PlayerView.Follower f in v.followers)
+            {
+                Rect row = new Rect(body.x, y, body.width, rowH - 6f);
+                Fill(row, new Color(0.05f, 0.04f, 0.04f, 0.55f));
+                if (f.with) Fill(new Rect(row.x, row.y, 3f, row.height), HudGold);
+                // A letter for a face until there are plates.
+                Rect face = new Rect(row.x + 10, row.y + 8, row.height - 16, row.height - 16);
+                Fill(face, new Color(0.18f, 0.15f, 0.12f, 0.9f));
+                var letter = new GUIStyle(UI.skin.label) { fontSize = 22, alignment = TextAnchor.MiddleCenter };
+                letter.normal.textColor = HudGold;
+                UI.Label(face, f.name.Substring(0, 1), letter);
+                float tx = face.xMax + 12, bw = 110f;
+                UI.Label(new Rect(tx, row.y + 6, row.width - (tx - row.x) - bw - 20, 26), $"<b><color=#FFD27A>{f.name}</color></b>", name);
+                string line = f.status + (!f.with && !f.canAdd && !string.IsNullOrEmpty(f.reason) ? $"  <color=#d9826b>Can't join now: {f.reason}</color>" : "");
+                UI.Label(new Rect(tx, row.y + 32, row.width - (tx - row.x) - bw - 20, 24), line, small);
+                Rect b = new Rect(row.xMax - bw - 10, row.y + (row.height - 30) / 2f, bw, 30);
+                bool was = UI.enabled;
+                if (f.with)
+                {
+                    if (UI.Button(b, "Remove")) PlayerActions.Local?.CmdChat($"/follower remove {f.key}");
+                }
+                else
+                {
+                    UI.enabled = was && f.canAdd;
+                    if (UI.Button(b, "Add to group")) PlayerActions.Local?.CmdChat($"/follower add {f.key}");
+                    UI.enabled = was;
+                }
+                y += rowH;
+            }
         }
 
         // ---- Stats ----
@@ -206,13 +256,13 @@ namespace WaterRoad
                         if (d == null || (d.expertise == "echo") != (tab == SkillTab.Special)) continue;
                         list.Add(new SkillTile
                         {
-                            entry = d.id, key = d.id, name = d.displayName, icon = Icons.Skill(d.id),
+                            entry = d.passive ? null : d.id, key = d.id, name = d.displayName, icon = Icons.Skill(d.id),
                             face = string.IsNullOrEmpty(d.iconText) ? Short(d.displayName) : d.iconText,
                             tint = d.expertise == "echo" || d.expertise == Classes.Inventor ? SpecialTint : WarriorTint,
                             tip = HotbarTip(d.id, me),
                         });
                     }
-                    if (tab == SkillTab.Abilities) list = list.OrderBy(t => Classes.SkillLevel(gd.Ability(t.entry), me != null ? me.Expertise.Value : null)).ToList();
+                    if (tab == SkillTab.Abilities) list = list.OrderBy(t => Classes.SkillLevel(gd.Ability(t.key), me != null ? me.Expertise.Value : null)).ToList();
                     if (tab == SkillTab.Special && !string.IsNullOrEmpty(v.magic))
                     {
                         string school = Cap(v.magic);

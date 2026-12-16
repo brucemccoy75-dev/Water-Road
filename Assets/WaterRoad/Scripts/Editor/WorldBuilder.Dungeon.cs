@@ -763,6 +763,21 @@ namespace WaterRoad.EditorTools
             return foot;
         }
 
+        /// <summary>A NavMesh link (both ways) for stairs the baked NavMesh can't climb, so NPCs can follow
+        /// people up and down them.</summary>
+        internal static void StairLink(Transform parent, string name, Vector3 from, Vector3 to, float width)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = from;
+            var link = go.AddComponent<NavMeshLink>();
+            link.startPoint = go.transform.InverseTransformPoint(from);
+            link.endPoint = go.transform.InverseTransformPoint(to);
+            link.width = width;
+            link.bidirectional = true;
+            link.autoUpdate = false;
+        }
+
         /// <summary>A stairwell going down: a pit with stairs from the open side, railings on the rest,
         /// and at the bottom the way on. You walk down it; E at the bottom.</summary>
         static void StairsDown(DungeonLayout.Floor f, (Vector3 center, int minX, int minY, int maxX, int maxY) b, Transform props, Transform lights, Transform fr)
@@ -814,6 +829,9 @@ namespace WaterRoad.EditorTools
                     }
                 }
             Vector3 bottom = b.center + downDir * 1.6f + Vector3.down * depth;
+            // Bruce 12-16: companions stuck at the top. The kit's steps are too steep for the NavMesh, so a link
+            // carries NPCs (followers) between the floor at the top and the pit floor at the bottom, both ways.
+            StairLink(fr, "Stairwell Link " + f.index, top - downDir * 1.2f, bottom, 3f);
             PointLight(lights, bottom + Vector3.up * 2f, new Color(1f, 0.62f, 0.34f), 12f, 6f, true);
             var go = new GameObject("Stairs down_" + f.index);
             go.transform.SetParent(fr, false);

@@ -44,6 +44,10 @@ namespace WaterRoad.EditorTools
             // Mend (Bruce 12-14): the Warrior binds their own wounds. Its id is field_mend: "mend" is the Echo.
             var fieldMend = A(dir, "field_mend", "Mend", "building", 3, 0.15f, 0f, 45f, AbilityTarget.Self,
                 "Bind your wounds: heal 20 to 50% of the health you are missing. Out of a fight it always works. In one it may fail (CON, and a little INT, make it surer), and with bad luck it goes wrong and costs you 20% of your health.", "Md");
+            // Dual Wield (Bruce 12-15): a Warrior passive. The numbers live in CombatRules (Off*).
+            var dualWield = A(dir, "dual_wield", "Dual Wield", "building", 3, 0f, 0f, 0f, AbilityTarget.Self,
+                "Passive. Carry a one-handed weapon in your off hand (no shield then). It swings on its own, 20% slower than it would in your main hand, hits for half (1% more for every 2 DEX over 10, up to 10% more) and misses 10% more often. Its stats count at half.", "DW");
+            dualWield.passive = true;
 
             var spark = A(dir, "spark", "Spark", "electronics", 1, 0.10f, 1f, 6f, AbilityTarget.Enemy,
                 "Shock damage to one target.", "Sp");
@@ -69,6 +73,10 @@ namespace WaterRoad.EditorTools
             var chargeSkin = A(dir, "charge_skin", "Charge Skin", "electronics", 2, 0.15f, 1f, 8f, AbilityTarget.Self,
                 "Wrap yourself, or the friend you target, in crackling charge for 3 minutes: anything that strikes them up close takes shock damage back, INT/5 (rounded up) every hit.", "CS");
             chargeSkin.range = 30f; chargeSkin.duration = 180f; chargeSkin.damageType = DamageType.Shock;
+            // Mechanical Med Kit (Bruce 12-15): a big heal on yourself or the friend you target, at a big Charge price.
+            var medKit = A(dir, "med_kit", "Mechanical Med Kit", "electronics", 2, 0.50f, 1.5f, 60f, AbilityTarget.Self,
+                "Unfold a clicking kit of clamps, wire stitches and a jolt to the heart: heal yourself, or the friend you target, for 50% of their full health. Costs half your Charge.", "MK");
+            medKit.range = 30f; medKit.magnitude = 0.5f;
 
             // Echoes: architect nanite tech, learned from Memory Threads (any Era, any expertise). WIS powers them.
             var recall = A(dir, "recall", "Recall", "echo", 0, 0.20f, 4f, 600f, AbilityTarget.Self,
@@ -81,10 +89,10 @@ namespace WaterRoad.EditorTools
             sight.duration = 30f; sight.radius = 40f;
 
             // Skills come with levels now (Classes.SkillLevel has the same table for old assets).
-            taunt.level = 1; kick.level = 1; bait.level = 2; brace.level = 2; warcry.level = 3; wall.level = 5; fieldMend.level = 6; fortify.level = 7;
-            spark.level = 1; recharge.level = 1; snare.level = 2; chargeSkin.level = 3; lamp.level = 4; electrify.level = 5; arc.level = 6;
+            taunt.level = 1; kick.level = 1; bait.level = 2; brace.level = 2; warcry.level = 3; wall.level = 5; fieldMend.level = 6; dualWield.level = 6; fortify.level = 7;
+            spark.level = 1; recharge.level = 1; snare.level = 2; chargeSkin.level = 3; medKit.level = 3; lamp.level = 4; electrify.level = 5; arc.level = 6;
 
-            return new[] { taunt, kick, bait, brace, warcry, wall, fieldMend, fortify, spark, recharge, snare, chargeSkin, lamp, electrify, arc, recall, mend, sight };
+            return new[] { taunt, kick, bait, brace, warcry, wall, fieldMend, dualWield, fortify, spark, recharge, snare, chargeSkin, medKit, lamp, electrify, arc, recall, mend, sight };
         }
     }
 }

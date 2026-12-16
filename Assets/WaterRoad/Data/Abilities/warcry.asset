@@ -30,5 +30,6 @@ MonoBehaviour:
   radius: 10
   hate: 6
   iconText: Wc
+  passive: 0
   description: Deal 30% more damage but have 20% less armour and block for 10 s;
     enemies fighting within 10 m turn on you.

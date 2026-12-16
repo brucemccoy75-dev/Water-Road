@@ -65,28 +65,64 @@ namespace WaterRoad.Combat
             return Mathf.Clamp01(b);
         }
 
-        /// <summary>One auto-attack swing, resolved and applied.</summary>
-        public static void Swing(Combatant a, Combatant d)
+        // ---- Dual Wield (Bruce 12-15, approved math) ----
+
+        /// <summary>The off hand's own timer is 20% slower than the weapon's delay.</summary>
+        public const float OffhandDelayFactor = 1.2f;
+        /// <summary>The off hand misses 10% more often.</summary>
+        public const float OffhandHitPenalty = 0.10f;
+        /// <summary>The off-hand weapon's stats count at half.</summary>
+        public const float OffhandStatShare = 0.5f;
+
+        /// <summary>An off-hand hit's share of a normal hit: 50%, plus 1% per 2 DEX over 10, up to +10%.</summary>
+        public static float OffhandScale(int dex) => 0.5f + Mathf.Clamp(Mathf.Floor((dex - 10) / 2f) * 0.01f, 0f, 0.10f);
+
+        // ---- Hits from behind (Bruce 12-15) ----
+
+        /// <summary>Any melee hit from behind (the back third) lands harder, both ways: an enemy hitting a player's
+        /// back, or a player hitting the back of an enemy that is busy with someone else. Backstabbers (Greg's
+        /// bandits and Commanders) use their own bigger bonus instead of this one.</summary>
+        public const float BehindBonus = 0.25f;
+
+        /// <summary>Set by Swing: was the last swing a hit from behind (the server's chat lines read it)?</summary>
+        public static bool LastFromBehind;
+
+        /// <summary>The bonus for where the attacker stands: a backstabber's own (EnemyDef.backstab) or the plain
+        /// from-behind bonus, whichever is bigger; 0 from the front or the sides, and for anything ranged.</summary>
+        public static float BehindScale(Combatant a, Combatant d)
         {
-            if (Random.value > HitChance(a, d)) { Report(a, d, "miss", 0); return; }
+            if (a.Gear.Ranged || !IsBehind(a.transform.position, d.transform)) return 0f;
+            return Mathf.Max(BehindBonus, Backstab(a, d));
+        }
+
+        /// <summary>One auto-attack swing, resolved and applied. offhand: the Dual Wield off-hand weapon.</summary>
+        public static void Swing(Combatant a, Combatant d, bool offhand = false)
+        {
+            LastFromBehind = false;
+            float hitChance = HitChance(a, d) - (offhand ? OffhandHitPenalty : 0f);
+            if (Random.value > hitChance) { Report(a, d, "miss", 0); return; }
             if (Random.value < DodgeChance(d)) { Report(a, d, "dodge", 0); return; }
             if (!a.Gear.Ranged && d.Gear.Parry && Random.value < 0.04f + 0.002f * Eff(d, d.Stats.DEX)) { Report(a, d, "parry", 0); return; }
             if (Random.value < BlockChance(d)) { Report(a, d, "block", 0); return; }
 
-            float roll = Random.Range(a.Gear.Min, a.Gear.Max + 1);
-            float scale = a.IsPlayer ? PlayerDamageScale(a.Level, a.Gear.Type == DamageType.Physical ? a.Stats.STR : a.Stats.INT) : NpcDamageScale(a.Level);
+            DamageType type = offhand ? a.Gear.OffType : a.Gear.Type;
+            float roll = offhand ? Random.Range(a.Gear.OffMin, a.Gear.OffMax + 1) : Random.Range(a.Gear.Min, a.Gear.Max + 1);
+            float scale = a.IsPlayer ? PlayerDamageScale(a.Level, type == DamageType.Physical ? a.Stats.STR : a.Stats.INT) : NpcDamageScale(a.Level);
+            if (offhand) scale *= a.IsPlayer ? OffhandScale(a.Stats.DEX) : a.Gear.OffScale > 0f ? a.Gear.OffScale : 0.5f;
             if (a.Fx != null && a.Fx.Has(EffectIds.Warcry)) scale *= 1.3f;
             if (a.Fx != null) scale *= 1f + a.Fx.Magnitude(EffectIds.Howl);   // Pack Howl: +20 % while it lasts
             if (a.Fx != null) scale *= 1f + a.Fx.Magnitude(EffectIds.FoodAttack);
-            // Backstab (Greg's bandits): from behind, a knife finds the gaps.
+            // From behind: anyone's melee hit lands 25% harder; Greg's bandits' backstab (a knife finding the gaps) more.
             bool backstab = Backstab(a, d) > 0f;
-            if (backstab) scale *= 1f + Backstab(a, d);
+            float behind = BehindScale(a, d);
+            if (behind > 0f) scale *= 1f + behind;
+            LastFromBehind = behind > 0f && !backstab;
             float dmg = roll * scale;
             bool crit = !backstab && Random.value < CritChance(a);   // a backstab is its own big hit: it never crits too
             if (crit) dmg *= 2f;
-            if (a.Gear.Type == DamageType.Physical) dmg *= 1f - Mitigation(EffectiveArmour(d), a.Level);
-            else dmg = ResistedDamage(a, d, dmg, a.Gear.Type, false);
-            int taken = d.ReceiveDamage(a, Mathf.Max(1, Mathf.RoundToInt(dmg)), a.Gear.Type);
+            if (type == DamageType.Physical) dmg *= 1f - Mitigation(EffectiveArmour(d), a.Level);
+            else dmg = ResistedDamage(a, d, dmg, type, false);
+            int taken = d.ReceiveDamage(a, Mathf.Max(1, Mathf.RoundToInt(dmg)), type);
             if (backstab && taken > 0 && d.IsPlayer) CombatEvents.Tell?.Invoke(d, $"{a.Npc.TheName} gets behind you and stabs you in the back!");
             if (LogHits && taken > 0 && d.IsPlayer && a.Npc != null)   // for the play tests (dev servers only): who hurt whom, and how hard
                 Debug.Log($"[WaterRoad] hit {a.DisplayName} -> {d.DisplayName} {taken}{(crit ? " crit" : "")}{(backstab ? " BACKSTAB" : "")}, {d.Vitals.Health.Value}/{d.Vitals.MaxHealth.Value} left");

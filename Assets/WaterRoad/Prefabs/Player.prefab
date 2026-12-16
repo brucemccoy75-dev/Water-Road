@@ -452,6 +452,12 @@ MonoBehaviour:
     ResistFire: 0
     ResistPoison: 0
     ResistNanite: 0
+    OffName: 
+    OffMin: 0
+    OffMax: 0
+    OffDelay: 0
+    OffType: 0
+    OffScale: 0
 --- !u!114 &6138175078549543777
 MonoBehaviour:
   m_ObjectHideFlags: 0
