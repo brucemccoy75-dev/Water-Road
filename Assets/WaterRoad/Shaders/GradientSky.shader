@@ -1,5 +1,6 @@
 // A stylized sky: a three-stop gradient (zenith, horizon, below the horizon) with a soft glow
-// and a small disc around the sun. Atmosphere drives the colours per biome on a runtime copy.
+// and a small disc around the sun (the moon at night), and stars at night. Atmosphere drives the
+// colours per biome and time of day on a runtime copy.
 Shader "WaterRoad/GradientSky"
 {
     Properties
@@ -13,6 +14,7 @@ Shader "WaterRoad/GradientSky"
         _GlowSize ("Glow size", Range(1, 64)) = 7
         _GlowStrength ("Glow strength", Range(0, 2)) = 0.55
         _DiscSize ("Disc size", Range(100, 5000)) = 1400
+        _Stars ("Stars (night)", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -28,7 +30,7 @@ Shader "WaterRoad/GradientSky"
             CBUFFER_START(UnityPerMaterial)
             half4 _Top, _Horizon, _Bottom, _SunColor;
             float4 _SunDir;
-            half _HorizonSharp, _GlowSize, _GlowStrength, _DiscSize;
+            half _HorizonSharp, _GlowSize, _GlowStrength, _DiscSize, _Stars;
             CBUFFER_END
 
             struct A { float4 pos : POSITION; };
@@ -55,6 +57,17 @@ Shader "WaterRoad/GradientSky"
                 float cs = saturate(dot(d, s));
                 c += _SunColor.rgb * pow(cs, _GlowSize) * _GlowStrength;
                 c += _SunColor.rgb * smoothstep(1 - 1.0 / _DiscSize, 1 - 0.6 / _DiscSize, cs) * 1.6;
+                // Stars at night (Atmosphere fades them in with the dark): one in a few hundred cells of a fine
+                // grid over the sky holds a small soft point, fading out toward the horizon.
+                if (_Stars > 0.001 && up > 0)
+                {
+                    float3 p = d * 260.0;
+                    float3 ip = floor(p);
+                    float3 fp = frac(p) - 0.5;
+                    float hsh = frac(sin(dot(ip, float3(12.9898, 78.233, 37.719))) * 43758.5453);
+                    float star = step(0.9965, hsh) * saturate(1 - length(fp) * 2.6);
+                    c += star * _Stars * saturate(up * 4) * (0.55 + 0.45 * frac(hsh * 91.7));
+                }
                 return half4(c, 1);
             }
             ENDHLSL

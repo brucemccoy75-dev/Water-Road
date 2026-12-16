@@ -7,6 +7,8 @@ namespace WaterRoad.World
     /// the Forest has a warm low sun and river fog, the Plains a higher bright light, cool
     /// shadows and haze on the mountains. The fog is the sky's horizon colour, so distant
     /// mountains sink into the sky instead of standing out against it. Client only.
+    /// Day and night (Bruce 12-15): DayNight moves the sun across the sky, warms the light at sunrise and
+    /// sunset, and at night gives the sky to a dim blue moon.
     /// </summary>
     public sealed class Atmosphere : MonoBehaviour
     {
@@ -32,6 +34,16 @@ namespace WaterRoad.World
             ambSky = new Color(0.62f, 0.66f, 0.7f), ambEq = new Color(0.52f, 0.52f, 0.48f), ambGround = new Color(0.24f, 0.27f, 0.33f),
             fog = 0.0075f, sunI = 1.5f, pitch = 48f, yaw = -10f,
         };
+
+        // Night (Bruce 12-15, DayNight): moonlight, a deep blue sky and fog, ambient low but never black (the
+        // Light slot's candle, torch and orb matter now). Gamma colours, like the dungeon's: 0.07 reads black.
+        static readonly Color NightTop = new Color(0.035f, 0.05f, 0.11f), NightBottom = new Color(0.05f, 0.06f, 0.09f);
+        static readonly Color NightFog = new Color(0.075f, 0.09f, 0.14f), MoonGlow = new Color(0.78f, 0.82f, 0.95f);
+        static readonly Color NightAmbSky = new Color(0.30f, 0.34f, 0.48f), NightAmbEq = new Color(0.21f, 0.23f, 0.30f), NightAmbGround = new Color(0.10f, 0.11f, 0.14f);
+        static readonly Color MoonLight = new Color(0.62f, 0.70f, 0.95f);
+        const float MoonIntensity = 0.38f;
+        // Sunrise and sunset: low orange sun, a warm horizon.
+        static readonly Color SunsetSun = new Color(1f, 0.6f, 0.34f), SunsetSky = new Color(0.95f, 0.62f, 0.45f), SunsetGlow = new Color(1f, 0.55f, 0.3f);
 
         Material sky;
         float open = -1f;
@@ -60,17 +72,37 @@ namespace WaterRoad.World
             float t = Mathf.SmoothStep(0f, 1f, open);
             Profile a = Forest, b = Plains;
 
-            RenderSettings.fogColor = Color.Lerp(a.horizon, b.horizon, t);
-            RenderSettings.fogDensity = Mathf.Lerp(a.fog, b.fog, t);
+            // The time of day (DayNight): the sun crosses from east to west and sets; the moon has the night.
+            float phase = DayNight.Phase, h = DayNight.SunHeight(phase), arc = DayNight.ArcAt(phase);
+            float day = DayNight.Step(-0.12f, 0.2f, h);
+            float golden = (1f - DayNight.Step(0f, 0.4f, Mathf.Abs(h))) * DayNight.Step(-0.25f, 0.02f, h);   // near the horizon
+            float sunUp = DayNight.Step(-0.02f, 0.25f, h), moonUp = DayNight.Step(0.02f, -0.25f, h);
+
+            Color dayFog = Color.Lerp(Color.Lerp(a.horizon, b.horizon, t), SunsetSky, golden * 0.5f);
+            RenderSettings.fogColor = Color.Lerp(NightFog, dayFog, day);
+            RenderSettings.fogDensity = Mathf.Lerp(a.fog, b.fog, t) * Mathf.Lerp(1.25f, 1f, day);
             if (sun != null)
             {
-                sun.color = Color.Lerp(a.sun, b.sun, t);
-                sun.intensity = Mathf.Lerp(a.sunI, b.sunI, t);
-                sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(a.pitch, b.pitch, t), Mathf.Lerp(a.yaw, b.yaw, t), 0f);
+                if (h >= 0f)
+                {
+                    // Low in the morning and evening, the biome's own height at noon; yaw -90 shines west (morning sun in the east).
+                    float pitch = Mathf.Lerp(4f, Mathf.Lerp(a.pitch, b.pitch, t), h);
+                    sun.color = Color.Lerp(Color.Lerp(a.sun, b.sun, t), SunsetSun, golden * 0.75f);
+                    sun.intensity = Mathf.Lerp(a.sunI, b.sunI, t) * sunUp;
+                    sun.transform.rotation = Quaternion.Euler(pitch, Mathf.Lerp(-90f, 90f, arc), 0f);
+                }
+                else
+                {
+                    sun.color = MoonLight;
+                    sun.intensity = MoonIntensity * moonUp;
+                    sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(10f, 46f, -h), Mathf.Lerp(-70f, 70f, arc), 0f);
+                }
             }
-            RenderSettings.ambientSkyColor = Color.Lerp(a.ambSky, b.ambSky, t);
-            RenderSettings.ambientEquatorColor = Color.Lerp(a.ambEq, b.ambEq, t);
-            RenderSettings.ambientGroundColor = Color.Lerp(a.ambGround, b.ambGround, t);
+            Color warm = new Color(1.1f, 0.92f, 0.8f);
+            Color daySky = Color.Lerp(a.ambSky, b.ambSky, t), dayEq = Color.Lerp(a.ambEq, b.ambEq, t);
+            RenderSettings.ambientSkyColor = Color.Lerp(NightAmbSky, Color.Lerp(daySky, daySky * warm, golden * 0.4f), day);
+            RenderSettings.ambientEquatorColor = Color.Lerp(NightAmbEq, Color.Lerp(dayEq, dayEq * warm, golden * 0.4f), day);
+            RenderSettings.ambientGroundColor = Color.Lerp(NightAmbGround, Color.Lerp(a.ambGround, b.ambGround, t), day);
 
             // Under the canopy: greener, closer fog and less light from the sky (ForestMood smooths it).
             float c = ForestMood.Canopy;
@@ -91,11 +123,12 @@ namespace WaterRoad.World
             }
             if (sky != null)
             {
-                sky.SetColor("_Top", Color.Lerp(a.top, b.top, t));
+                sky.SetColor("_Top", Color.Lerp(NightTop, Color.Lerp(a.top, b.top, t), day));
                 sky.SetColor("_Horizon", RenderSettings.fogColor);
-                sky.SetColor("_Bottom", Color.Lerp(a.bottom, b.bottom, t));
-                sky.SetColor("_SunColor", Color.Lerp(a.glow, b.glow, t));
+                sky.SetColor("_Bottom", Color.Lerp(NightBottom, Color.Lerp(a.bottom, b.bottom, t), day));
+                sky.SetColor("_SunColor", h >= 0f ? Color.Lerp(Color.Lerp(a.glow, b.glow, t), SunsetGlow, golden * 0.7f) : MoonGlow * moonUp);
                 if (sun != null) sky.SetVector("_SunDir", -sun.transform.forward);
+                if (sky.HasProperty("_Stars")) sky.SetFloat("_Stars", Mathf.Clamp01(1f - day * 1.4f));
             }
             if (Camera.main != null) Camera.main.backgroundColor = RenderSettings.fogColor;
         }

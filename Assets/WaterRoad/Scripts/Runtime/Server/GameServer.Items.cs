@@ -428,9 +428,25 @@ namespace WaterRoad.Server
 
         // ---- Dawn rations ----
 
-        public long DawnIndex => (long)Math.Floor(DateTimeOffset.UtcNow.ToUnixTimeSeconds() / DawnSeconds) + DawnOffset;
+        // The dawn is the day/night clock's (DayNight): real time, plus a shift only dev /time sets.
+        public long DawnIndex => (long)Math.Floor(WorldClock() / DawnSeconds) + DawnOffset;
         long DawnOffset => long.TryParse(db.WorldValue("dawn_offset"), out long o) ? o : 0;
-        float SecondsToDawn => (float)(DawnSeconds - DateTimeOffset.UtcNow.ToUnixTimeSeconds() % DawnSeconds);
+        float SecondsToDawn => (float)(DawnSeconds - ((WorldClock() % DawnSeconds) + DawnSeconds) % DawnSeconds);
+
+        bool clockLoaded;
+        bool wasNight;
+
+        /// <summary>The world's day/night clock in seconds (real time plus the saved dev shift).</summary>
+        double WorldClock()
+        {
+            if (!clockLoaded)
+            {
+                clockLoaded = true;
+                DayNight.SetShift(double.TryParse(db.WorldValue("clock_shift"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double sh) ? sh : 0);
+                wasNight = DayNight.IsNight;
+            }
+            return DayNight.Clock;
+        }
         static readonly string[] RationKinds = { "ration_xp", "ration_speed", "ration_recovery" };
         long lastDawnSeen = -1;
         float nextDawnCheck;
@@ -442,6 +458,13 @@ namespace WaterRoad.Server
             long dawn = DawnIndex;
             bool newDawn = lastDawnSeen >= 0 && dawn != lastDawnSeen;
             lastDawnSeen = dawn;
+            // Sunset (DayNight): say so, once, to everyone above ground.
+            bool night = DayNight.IsNight;
+            if (night && !wasNight)
+                foreach (Session s in Playing)
+                    if (s.Player != null && DungeonLayout.FloorAt(s.Player.transform.position) == null)
+                        Tell(s, "The sun goes down behind the valley wall. The river turns to pewter, then to ink.", ChatKind.Story);
+            wasNight = night;
             foreach (Session s in Playing)
             {
                 bool ready = !string.IsNullOrEmpty(s.Character.BoundMonolith) && s.Character.LastDawn < dawn;
@@ -568,6 +591,7 @@ namespace WaterRoad.Server
             }
             v.recipes = KnownRecipes(s).Select(r => r.id).ToList();
             v.nextDawn = SecondsToDawn;
+            v.worldClock = WorldClock();
             v.rations = s.Pc.RationReady.Value ? 1 : 0;
             foreach (var kv in depleted)
                 if (kv.Key.Item1 == s.Character.Id && kv.Value > Time.time) { v.depleted.Add(kv.Key.Item2); v.depletedLeft.Add(kv.Value - Time.time); }
@@ -590,6 +614,25 @@ namespace WaterRoad.Server
                     ItemDef d = p.Length > 1 ? data.Item(p[1]) : null;
                     if (d == null) { Tell(s, "Give what? " + string.Join(", ", data.items.Select(i => i.id))); return true; }
                     AddItem(s, d.id, p.Length > 2 && int.TryParse(p[2], out int n) ? n : 1);
+                    return true;
+                }
+                case "time":
+                {
+                    // /time hh[:mm] on the 24-hour face (dawn is 6:00): moves the day/night clock for everyone.
+                    if (p.Length < 2) { WorldClock(); Tell(s, $"It is {DayNight.HourText} ({(DayNight.IsNight ? "night" : "day")}). /time hh[:mm] to set it."); return true; }
+                    string[] hm = p[1].Split(':');
+                    if (!float.TryParse(hm[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float hh)) { Tell(s, "/time hh[:mm]"); return true; }
+                    if (hm.Length > 1 && int.TryParse(hm[1], out int mm)) hh += mm / 60f;
+                    WorldClock();
+                    float want = (((hh - 6f) / 24f) % 1f + 1f) % 1f;
+                    double shift = DayNight.Shift + (want - DayNight.Phase) * DayNight.DaySeconds;
+                    DayNight.SetShift(shift);
+                    db.SetWorldValue("clock_shift", shift.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                    lastDawnSeen = DawnIndex;   // a jump is not a dawn
+                    wasNight = DayNight.IsNight;
+                    foreach (Session o in Playing) SendState(o);
+                    Tell(s, $"The sky lurches: it is {DayNight.HourText}.");
+                    Log($"time set to {DayNight.HourText} by command");
                     return true;
                 }
                 case "dawn":

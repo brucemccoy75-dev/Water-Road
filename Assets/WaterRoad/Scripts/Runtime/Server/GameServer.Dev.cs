@@ -21,7 +21,7 @@ namespace WaterRoad.Server
             "/respawn [m|all] - clear and refill every spawner (all)",
             "/summon - pull your group to you;  /healgroup - heal your group",
             "/spawn enemy [level];  /npcs;  /level n;  /xp n;  /give item [n]",
-            "/tp x z;  /tpto name;  /tpm n;  /heal;  /hurt n;  /die;  /dawn",
+            "/tp x z;  /tpto name;  /tpm n;  /heal;  /hurt n;  /die;  /dawn;  /time hh[:mm]",
             "/spawnhidden enemy [level] - spawn one out of your sight behind a wall, rooted 40 s;  /sees - line of sight to your target",
         };
 

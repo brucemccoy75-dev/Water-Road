@@ -29,6 +29,7 @@ namespace WaterRoad.Data
         public List<string> depleted = new List<string>();     // gather nodes this player has emptied
         public List<float> depletedLeft = new List<float>();   // seconds until each refills
         public float nextDawn;                 // seconds until the next dawn
+        public double worldClock;              // the server's day/night clock when this was sent (DayNight)
         public bool introSeen = true;
         public int suspicion;
         public bool compass;                   // the welcome kit's compass: minimap and compass strip on
@@ -61,6 +62,7 @@ namespace WaterRoad.Data
         {
             Current = JsonUtility.FromJson<PlayerView>(Encoding.UTF8.GetString(bytes)) ?? new PlayerView();
             Current.receivedAt = Time.time;
+            WaterRoad.World.DayNight.Sync(Current.worldClock);
             Changed?.Invoke();
         }
 

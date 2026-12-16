@@ -639,3 +639,26 @@ portrait otherwise. Test: `Tools\test-icons.ps1`.
     level 5, or when told to.
   - State is in flags `comp:a` / `comp:b` (met, with, gone, done) and their gear in `comp:a:gear` / `comp:b:gear`.
     Dev: `/companion a|b [reset|with]`. Test: `Tools\test-play.ps1 -Test eod`.
+
+## Later list (12-16)
+
+- **Day and night** (`World/DayNight.cs`, `Atmosphere.cs`, sky shader stars): one day per ration dawn, 2 real hours;
+  the sun is up about 62% of it (sunrise 6:00, sunset near 21:00 on the 24-hour face). The sun crosses east to west,
+  warms at sunrise and sunset; at night a dim blue moon, stars and low ambient (never black; carried lights matter).
+  The server's clock is sent with the player state so every client matches. A line in chat at sunset. Dev: `/time`
+  shows it, `/time hh[:mm]` moves it for everyone (saved as world value `clock_shift`).
+- **Dual Wield** (Warrior passive, level 6; ability `dual_wield`, `AbilityDef.passive`): a one-handed weapon in the off
+  hand (not beside a two-handed one: bows, staffs, spears, pole blades, anything with reach over 3.1 m,
+  `ItemDef.TwoHanded`). It swings on its own timer 20% slower, hits for 50% (+1% per 2 DEX over 10, max +10%), 10%
+  less likely to hit, and its stats count at half (`CombatRules.Offhand*`). A second one-handed weapon goes to the
+  empty off hand by itself; drag works too. Passives show in K with "Passive" and never go on the hotbar.
+- **Hits from behind** (`CombatRules.BehindScale`): any melee hit in the back third lands 25% harder, both ways.
+  Greg's bandits and Commanders keep their own bigger backstab (0.8 / 1.6) instead, and still can't crit with it.
+  Chat says "from behind".
+- **Companions** (Juno, Bram): they only follow for now. When you run from a fight (running, not swinging, 9 m+ from
+  the foe) they break off and run with you. They never leave for good: turned down, sent away ("Wait for me at my
+  stone") or left unanswered, they wait at your bound stone (state `waiting`; old `gone` / `done` read the same) and
+  come back with you when asked there. Juno no longer leaves after your next death; Bram no longer leaves at level 5.
+- **Mechanical Med Kit** (Inventor, level 3, `med_kit`): heals you or the friend you target (player or companion) for
+  50% of their full health; half your Charge, 1.5 s to ready, 60 s cooldown. Icon prompt in `Tools/icons/manifest.json`.
+- The death fade and flash screen are dark instead of white (the mouse shows).
