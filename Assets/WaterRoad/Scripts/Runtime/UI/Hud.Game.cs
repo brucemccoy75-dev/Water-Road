@@ -18,7 +18,7 @@ namespace WaterRoad
     {
         const string HelpLine = "Tab target  Q attack  1-6 hotbar  E use  Shift run  Ctrl dive  X sit  I gear  C stats  K skills  O options  L log  J tracker  Enter chat  F11 full screen";
 
-        public enum Window { Character, Bag, Expertise, Log, Craft, Dialog, Options }
+        public enum Window { Character, Bag, Expertise, Log, Craft, Dialog, Options, Map }
         static readonly List<Window> open = new List<Window>();
         static Hud instance;
 

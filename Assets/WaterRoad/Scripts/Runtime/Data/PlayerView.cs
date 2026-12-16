@@ -46,6 +46,10 @@ namespace WaterRoad.Data
         /// <summary>Followers met so far (the sheet's Followers tab, Bruce 12-16).</summary>
         [Serializable] public struct Follower { public string key; public string name; public string status; public bool with; public bool canAdd; public bool canRemove; public string reason; }
         public List<Follower> followers = new List<Follower>();
+        /// <summary>The world map's pins (Bruce 12-16): kind quest / clue / stone / bound; id is the stone's id for stones.</summary>
+        [Serializable] public struct MapPin { public string id; public string kind; public string title; public string text; public Vector3 pos; public bool below; }
+        public List<MapPin> pins = new List<MapPin>();
+        public bool recallReady;               // the map's once-a-day trip to a stone is free
         public bool crawl;                     // in a dungeon crawl: the kill counter shows while under the hill
         public int crawlKilled, crawlTotal;
         public float crawlSeconds;             // how long the crawl has run (or took, once cleared)

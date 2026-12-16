@@ -471,6 +471,7 @@ namespace WaterRoad.Server
                 if (ready && !s.Pc.RationReady.Value && newDawn)
                     Tell(s, $"Dawn. Far off, {Monolith.Find(s.Character.BoundMonolith)?.displayName ?? "your monolith"} hums: a ration is waiting in its cylinder.", ChatKind.Story);
                 s.Pc.RationReady.Value = ready;
+                if (newDawn) SendState(s);   // the map's daily stone trip comes back at dawn
             }
         }
 

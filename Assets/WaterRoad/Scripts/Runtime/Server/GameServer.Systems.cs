@@ -46,6 +46,7 @@ namespace WaterRoad.Server
             WildsTick();
             DrownTick();
             CompanionTick();
+            MapTick();
         }
 
         void OnPlayerDiedSystems(Session s, GameObject killer)
@@ -73,6 +74,7 @@ namespace WaterRoad.Server
             if (ItemCommand(s, cmd, p)) return true;
             if (MoneyCommand(s, cmd, p)) return true;
             if (CompanionCommand(s, cmd, p)) return true;
+            if (MapCommand(s, cmd, p)) return true;
             if (StoryCommand(s, cmd, p)) return true;
             return false;
         }
