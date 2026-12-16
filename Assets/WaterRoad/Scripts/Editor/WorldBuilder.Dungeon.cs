@@ -257,7 +257,7 @@ namespace WaterRoad.EditorTools
 
                 foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true))
                 {
-                    if (r.name == "Eye" || r is MeshRenderer && r.sharedMaterial != null && r.sharedMaterial.name.StartsWith("Skeleton")) continue;
+                    if (r.name == "Eye" || r is MeshRenderer && r.sharedMaterial != null && (r.sharedMaterial.name.StartsWith("Skeleton") || r.sharedMaterial.name.StartsWith("Weapon") || r.sharedMaterial.name.StartsWith("Staff"))) continue;
                     var mats = new Material[Mathf.Max(1, r.sharedMaterials.Length)];
                     for (int i = 0; i < mats.Length; i++) mats[i] = r is SkinnedMeshRenderer ? bone : dBone;
                     r.sharedMaterials = mats;
@@ -284,6 +284,20 @@ namespace WaterRoad.EditorTools
                 g.transform.localPosition = pos; g.transform.localScale = scale; g.transform.localEulerAngles = euler;
                 g.GetComponent<Renderer>().sharedMaterial = m;
                 return g;
+            }
+            // The modelled weapons (Art/Blender/weapons.py) when they are built: the same sword, mace and staff
+            // the players hold.
+            string modelled = weapon switch { "mace" => "Mace", "Skeleton_Staff" => "Staff", "Skeleton_Blade" => "Sword", _ => null };
+            var model = modelled != null ? AssetDatabase.LoadAssetAtPath<GameObject>($"{Root}/Resources/Weapons/{modelled}.prefab") : null;
+            if (model != null)
+            {
+                var mi = (GameObject)PrefabUtility.InstantiatePrefab(model);
+                PrefabUtility.UnpackPrefabInstance(mi, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                mi.name = modelled;
+                mi.transform.SetParent(holder.transform, false);
+                mi.transform.localPosition = Vector3.zero;
+                mi.transform.localRotation = Quaternion.identity;
+                return holder;
             }
             switch (weapon)
             {

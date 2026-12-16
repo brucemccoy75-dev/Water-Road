@@ -392,6 +392,9 @@ namespace WaterRoad
         {
             Transform g = handR.Find("Gear Main");
             if (g == null || g.childCount == 0) return 0;
+            // A modelled weapon (WeaponModels) says by its name; the blocked-out ones by their shape.
+            string n = g.GetChild(0).name;
+            if (n.StartsWith("Model")) return n == "Model Long" ? 2 : 0;
             Vector3 sc = g.GetChild(0).localScale;
             return sc.x > 0.5f ? 1 : sc.y > 1f ? 2 : 0;
         }

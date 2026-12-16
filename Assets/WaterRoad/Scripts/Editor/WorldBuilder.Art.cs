@@ -14,7 +14,7 @@ namespace WaterRoad.EditorTools
     {
         public const string HutsFbx = "Assets/WaterRoad/Art/Huts.fbx", DockFbx = "Assets/WaterRoad/Art/Dock.fbx",
                             RocksFbx = "Assets/WaterRoad/Art/Rocks.fbx", CuriosFbx = "Assets/WaterRoad/Art/Curios.fbx",
-                            MouthWallFbx = "Assets/WaterRoad/Art/MouthWall.fbx";
+                            MouthWallFbx = "Assets/WaterRoad/Art/MouthWall.fbx", WeaponsFbx = "Assets/WaterRoad/Art/Weapons.fbx";
 
         static Vector3 CairnSpot => WorldLayout.OnBank(WorldLayout.StartX + 13f, 23f);
         static Vector3 HaloSpot => WorldLayout.OnBank(392f, 112f);
@@ -47,6 +47,17 @@ namespace WaterRoad.EditorTools
             Need("Reborn Rust", Hex(0x6A3F2E), 0.1f);
             Need("Reborn Purple", Hex(0x4A2A5C), 0.05f);
             Need("Reborn Ember", Hex(0xE0402A), 0f, 3f);
+            // The held weapons (Art/Blender/weapons.py): matte, worn metal and earthy wood/leather (12-16).
+            Need("Weapon Steel", Hex(0x8E918D), 0.42f);
+            Need("Weapon Edge", Hex(0xB4B6AE), 0.45f);
+            Need("Weapon Fuller", Hex(0x737670), 0.4f);
+            Need("Weapon Iron", Hex(0x4F4C48), 0.3f);
+            Need("Weapon Bronze", Hex(0x7A5E3A), 0.35f);
+            Need("Weapon Leather", Hex(0x5A3D29), 0.08f);
+            Need("Weapon Cord", Hex(0xA88F58), 0.05f);
+            Need("Weapon Wood", Hex(0x6E4E33), 0.1f);
+            Need("Weapon Ash", Hex(0x8C7457), 0.1f);
+            Need("Staff Stone", Hex(0x7FD6CF), 0.5f, 0.9f);
             // Every palette material onto the stylized shader (opaque ones; glass and water stay as they are).
             foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { $"{Root}/Materials" }))
             {
@@ -61,8 +72,37 @@ namespace WaterRoad.EditorTools
             // The Reborn's ember stays red when it blooms: little green or blue, or the tonemapper turns it peach.
             var ember = AssetDatabase.LoadAssetAtPath<Material>($"{Root}/Materials/Reborn Ember.mat");
             if (ember != null) { ember.EnableKeyword("_EMISSION"); ember.SetColor("_EmissionColor", new Color(1f, 0.1f, 0.04f) * 2.4f); EditorUtility.SetDirty(ember); }
+            // The staff's river stone: a faint inner light, not a lamp.
+            var stone = AssetDatabase.LoadAssetAtPath<Material>($"{Root}/Materials/Staff Stone.mat");
+            if (stone != null) { stone.EnableKeyword("_EMISSION"); stone.SetColor("_EmissionColor", Hex(0x7FD6CF) * 0.9f); EditorUtility.SetDirty(stone); }
             AssetDatabase.SaveAssets();
             ArtImport.ReimportAll();
+            BuildWeaponPrefabs();
+        }
+
+        /// <summary>The held weapon models (Art/Blender/weapons.py) as Resources/Weapons/{Sword,Mace,Staff}
+        /// prefabs: each stands along +Y with the middle of its grip at the origin, the way GearVisual and
+        /// the skeletons hold a weapon. Missing FBX: nothing is made and the blocked-out sticks stay.</summary>
+        [MenuItem("Water Road/Build Weapon Models")]
+        public static void BuildWeaponPrefabs()
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(WeaponsFbx) == null) { Debug.LogWarning("[WaterRoad] no " + WeaponsFbx + ": run Art/Blender/weapons.py"); return; }
+            string dir = $"{Root}/Resources/Weapons";
+            System.IO.Directory.CreateDirectory(dir);
+            foreach (string kind in WaterRoad.WeaponModels.Kinds)
+            {
+                var go = ArtPiece(WeaponsFbx, "Weapon_" + kind, null, kind);
+                if (go == null) continue;
+                foreach (var r in go.GetComponentsInChildren<Renderer>())
+                {
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                    r.receiveShadows = true;
+                }
+                PrefabUtility.SaveAsPrefabAsset(go, $"{dir}/{kind}.prefab");
+                Object.DestroyImmediate(go);
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("[WaterRoad] weapon models built: " + ArtImport.Describe(WeaponsFbx));
         }
 
         /// <summary>A copy of one mesh object out of an art FBX, materials and all; null if it is not there.</summary>
