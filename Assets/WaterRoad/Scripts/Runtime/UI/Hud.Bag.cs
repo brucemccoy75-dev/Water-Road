@@ -36,7 +36,16 @@ namespace WaterRoad
         }
 
         static bool FitsSocket(ItemDef d, string eqSlot) =>
-            d != null && d.Equippable && (d.slot == EquipSlot.Ring ? eqSlot == "eq:Ring1" || eqSlot == "eq:Ring2" : eqSlot == "eq:" + d.slot);
+            d != null && d.Equippable && (d.slot == EquipSlot.Ring ? eqSlot == "eq:Ring1" || eqSlot == "eq:Ring2" : eqSlot == "eq:" + d.slot || (eqSlot == "eq:OffHand" && OffhandOk(d)));
+
+        /// <summary>Dual Wield (Warrior, level 6): a one-handed weapon may go in the off hand, unless the main hand holds a two-handed one.</summary>
+        static bool OffhandOk(ItemDef d)
+        {
+            PlayerView v = PlayerView.Current;
+            if (d == null || !d.OneHanded || v == null || v.abilities == null || !v.abilities.Contains("dual_wield")) return false;
+            ItemDef main = GameData.Get().Item(v.equipped.FirstOrDefault(x => x.slot == "eq:MainHand").item);
+            return main == null || !main.TwoHanded;
+        }
 
         void DrawBag(PlayerCharacter me)
         {

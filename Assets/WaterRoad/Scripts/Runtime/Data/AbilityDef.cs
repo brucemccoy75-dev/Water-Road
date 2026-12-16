@@ -28,6 +28,7 @@ namespace WaterRoad.Data
         public float radius;              // area abilities
         public float hate;                // flat hate burst (scaled by level)
         public string iconText;           // two letters on the hotbar until there are icons
+        public bool passive;              // always on once learned (Dual Wield): not used, never on the hotbar
         [TextArea] public string description;
     }
 }

@@ -206,13 +206,13 @@ namespace WaterRoad
                         if (d == null || (d.expertise == "echo") != (tab == SkillTab.Special)) continue;
                         list.Add(new SkillTile
                         {
-                            entry = d.id, key = d.id, name = d.displayName, icon = Icons.Skill(d.id),
+                            entry = d.passive ? null : d.id, key = d.id, name = d.displayName, icon = Icons.Skill(d.id),
                             face = string.IsNullOrEmpty(d.iconText) ? Short(d.displayName) : d.iconText,
                             tint = d.expertise == "echo" || d.expertise == Classes.Inventor ? SpecialTint : WarriorTint,
                             tip = HotbarTip(d.id, me),
                         });
                     }
-                    if (tab == SkillTab.Abilities) list = list.OrderBy(t => Classes.SkillLevel(gd.Ability(t.entry), me != null ? me.Expertise.Value : null)).ToList();
+                    if (tab == SkillTab.Abilities) list = list.OrderBy(t => Classes.SkillLevel(gd.Ability(t.key), me != null ? me.Expertise.Value : null)).ToList();
                     if (tab == SkillTab.Special && !string.IsNullOrEmpty(v.magic))
                     {
                         string school = Cap(v.magic);

@@ -111,12 +111,13 @@ namespace WaterRoad.Server
 
         void OnSwung(Combatant a, Combatant d, string outcome, int dmg)
         {
+            string behind = CombatRules.LastFromBehind && (outcome == "hit" || outcome == "crit") ? " from behind" : "";
             if (a.IsPlayer)
             {
                 string text = outcome switch
                 {
-                    "hit" => $"You hit {Det(d)} for {dmg}.",
-                    "crit" => $"You score a critical hit on {Det(d)} for {dmg}!",
+                    "hit" => $"You hit {Det(d)}{behind} for {dmg}.",
+                    "crit" => $"You score a critical hit on {Det(d)}{behind} for {dmg}!",
                     "miss" => $"You try to hit {Det(d)}, but miss.",
                     _ => $"{Cap(Det(d))} {outcome}{(outcome == "dodge" ? "s" : "s")} your attack.",
                 };
@@ -127,8 +128,8 @@ namespace WaterRoad.Server
                 string who = Cap(Det(a));
                 string text = outcome switch
                 {
-                    "hit" => $"{who} {a.Npc?.HitPhrase ?? "hits you"} for {dmg}.",
-                    "crit" => $"{who} lands a crushing blow on you for {dmg}!",
+                    "hit" => $"{who} {a.Npc?.HitPhrase ?? "hits you"}{behind} for {dmg}.",
+                    "crit" => $"{who} lands a crushing blow on you{behind} for {dmg}!",
                     "miss" => $"{who} tries to hit you, but misses.",
                     _ => $"You {outcome} {Det(a)}'s attack.",
                 };

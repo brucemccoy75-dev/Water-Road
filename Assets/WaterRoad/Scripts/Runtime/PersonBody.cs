@@ -46,6 +46,7 @@ namespace WaterRoad
         public HumanLook Look { get; private set; }
 
         Transform owner, handR, handL, head;
+        Transform handOff;   // Dual Wield: the off-hand weapon's holder (the left fist; the old body uses handL)
         Combatant combatant;
         SkinnedMeshRenderer skin;
         MaterialPropertyBlock mpb;
@@ -166,6 +167,15 @@ namespace WaterRoad
             handL.SetParent(shield, false);
             handL.localPosition = new Vector3(0, 0, 0.026f);
             handL.localScale = Vector3.one * 0.82f;
+            // Dual Wield (Bruce 12-15): a blade mount in the left fist, the right one mirrored across the body.
+            Transform offMount = mh.Socket("hand_l", "Mount Blade L");
+            if (offMount != null && blade != null)
+            {
+                MirrorAcross(offMount, blade, mh);
+                handOff = new GameObject("Hand Off Blade").transform;
+                handOff.SetParent(offMount, false);
+                handOff.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            }
             head = mh.Bone("Head") ?? transform;
             Wrap = Color.white;
             lastPos = o.position;
@@ -183,6 +193,21 @@ namespace WaterRoad
         }
 
         public Transform Hand(bool right) => right ? handR : handL;
+        /// <summary>Where an off-hand weapon is held (Dual Wield): the left fist, else the old body's left hand.</summary>
+        public Transform OffWeaponHand => handOff != null ? handOff : handL;
+
+        /// <summary>Put dst where src would be on the other side of the body (mirrored across the body's middle,
+        /// left for right). Done at creation, while the rig stands in its symmetric rest pose.</summary>
+        static void MirrorAcross(Transform dst, Transform src, ModularHuman mh)
+        {
+            Quaternion frame = BodyFrame(mh), inv = Quaternion.Inverse(frame);
+            Transform l = mh.Bone("upperarm_l"), r = mh.Bone("upperarm_r");
+            Vector3 centre = l != null && r != null ? (l.position + r.position) * 0.5f : mh.transform.position;
+            Vector3 lp = inv * (src.position - centre); lp.x = -lp.x;
+            Quaternion lr = inv * src.rotation;
+            dst.position = centre + frame * lp;
+            dst.rotation = frame * new Quaternion(lr.x, -lr.y, -lr.z, lr.w);
+        }
         public Transform Head => head;
 
         public void Tint(Color skinColour, Color cloth, Color wrap)
@@ -291,6 +316,9 @@ namespace WaterRoad
         public const float SheatheAfter = 7f;
 
         Transform hip, back, bowBack, poleBack, handRHome, handLHome;
+        Transform hipR, handOffHome;   // Dual Wield: the off-hand blade sheathes on the right hip
+        Vector3 handOffPos;
+        Quaternion handOffRot;
         int placedKind = -1;   // what the right hand's holder was put away as: 0 at the hip, 1 a bow, 2 a long weapon
         Vector3 handRPos, handLPos, handLScale;
         Quaternion handRRot, handLRot;
@@ -325,6 +353,13 @@ namespace WaterRoad
                 // The grip forward of the left hip, the blade down and back along the thigh (+Y of the holder).
                 hip.position = new Vector3(pelvis.position.x, pelvis.position.y - 0.02f, pelvis.position.z) + Dir(new Vector3(-0.19f, 0f, 0.1f));
                 hip.rotation = frame * Quaternion.LookRotation(Vector3.left, new Vector3(0.08f, -0.72f, -0.69f).normalized);
+                if (handOff != null)
+                {
+                    hipR = new GameObject("Sheath Hip R").transform;
+                    hipR.SetParent(pelvis, false);
+                    MirrorAcross(hipR, hip, mh);
+                    handOffHome = handOff.parent; handOffPos = handOff.localPosition; handOffRot = handOff.localRotation;
+                }
             }
             if (chest != null)
             {
@@ -407,6 +442,12 @@ namespace WaterRoad
                 handL.SetParent(back, false);
                 handL.localPosition = Vector3.zero;
                 handL.localRotation = Quaternion.identity;
+                if (handOff != null && hipR != null)
+                {
+                    handOff.SetParent(hipR, false);
+                    handOff.localPosition = Vector3.zero;
+                    handOff.localRotation = Quaternion.identity;
+                }
             }
             else
             {
@@ -414,6 +455,11 @@ namespace WaterRoad
                 handR.localPosition = handRPos; handR.localRotation = handRRot;
                 handL.SetParent(handLHome, false);
                 handL.localPosition = handLPos; handL.localRotation = handLRot; handL.localScale = handLScale;
+                if (handOff != null && handOffHome != null)
+                {
+                    handOff.SetParent(handOffHome, false);
+                    handOff.localPosition = handOffPos; handOff.localRotation = handOffRot;
+                }
             }
         }
 

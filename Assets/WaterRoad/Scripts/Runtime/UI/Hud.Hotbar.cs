@@ -29,6 +29,9 @@ namespace WaterRoad
             ExpertiseDef cls = gd.Expertise(d.expertise);
             string kind = d.expertise == "echo" ? "<color=#5ff2ff>Echo</color>" : cls != null ? $"{cls.displayName}, level {Classes.SkillLevel(d)}" : "";
             string mine = me != null ? me.Expertise.Value : null;
+            if (d.passive)
+                return $"<b>{d.displayName}</b>   <size=13><color=#a8987f>{(cls != null ? $"{cls.displayName}, level {Classes.SkillLevel(d)}" : "")}</color></size>\n" +
+                       "<size=14><color=#ffd27a>Passive</color>: always on</size>\n" + d.description;
             if (d.expertise != "echo" && d.expertise != mine && Classes.ForClass(d, mine))   // a shared skill: say when your class gets it
             {
                 ExpertiseDef own = gd.Expertise(mine);
