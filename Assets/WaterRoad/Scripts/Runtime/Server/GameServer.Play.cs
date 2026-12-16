@@ -21,6 +21,7 @@ namespace WaterRoad.Server
 
         void OnSpawned(Session s)
         {
+            s.Vitals.ClearDiedListeners();   // a pooled body: drop the last session's hook (12-16)
             s.Vitals.OnDied += (v, killer) => OnPlayerDied(s, killer);
             RestoreEffects(s);
             TidyKit(s);

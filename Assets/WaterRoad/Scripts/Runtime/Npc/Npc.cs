@@ -143,6 +143,9 @@ namespace WaterRoad
                 Block = shield != null ? shield.block : 0f,
             };
             Vitals.SetPools(Mathf.RoundToInt(CombatRules.NpcHealth(d, Level.Value) * HealthScale), 100, true);
+            // Pooled NPCs come through here every time they are reused: subscribe once, or every kill of a reused
+            // body fires Killed again (double XP, double loot: Bruce 12-16 saw two XP lines per kill).
+            Vitals.OnDied -= OnDied;
             Vitals.OnDied += OnDied;
             agent.enabled = true;
             agent.Warp(transform.position);

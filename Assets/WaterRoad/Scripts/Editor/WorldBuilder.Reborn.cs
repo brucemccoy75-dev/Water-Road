@@ -252,6 +252,9 @@ namespace WaterRoad.EditorTools
             var door = new GameObject("Reborn Stair Door");
             door.transform.SetParent(stair, false);
             door.transform.position = top + new Vector3(0, -StairSteps * StairRise, -(StairLength + 0.6f));
+            // Bruce 12-16: followers stuck on stairs. A NavMesh link from the top to the landing by the door,
+            // in case the baked steps don't join up.
+            StairLink(stair, "Reborn Stairs Link", top + new Vector3(0, 0, 1.5f), door.transform.position + new Vector3(0, 0, 1.4f), 2.4f);
             var dl = new GameObject("Stair Glow").AddComponent<Light>();
             dl.transform.SetParent(door.transform, false);
             dl.transform.localPosition = new Vector3(0, 1.6f, 1.2f);

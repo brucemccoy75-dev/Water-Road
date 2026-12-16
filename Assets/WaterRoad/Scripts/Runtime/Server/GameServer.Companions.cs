@@ -261,12 +261,15 @@ namespace WaterRoad.Server
             return true;
         }
 
-        /// <summary>More than 10 m from the leader and hardly moved (under 1.5 m) for 4 s while not fighting:
+        /// <summary>More than 10 m from the leader (or a storey up or down) and hardly moved (under 1.5 m) for 4 s while not fighting:
         /// stuck. A companion trading blows stands still on purpose, so a fight doesn't count.</summary>
         bool CompanionStuck(Companion c, Vector3 lp, Vector3 mp)
         {
             bool fighting = c.npc.Combatant.TargetCombatant != null && Time.time >= c.fleeUntil;
-            if (fighting || (lp - mp).sqrMagnitude < 10f * 10f) { c.stuckSince = -1f; return false; }
+            // Far off on the level, or a storey away (down a stairwell) and not right beside: either counts.
+            Vector3 flat = lp - mp; float dy = Mathf.Abs(flat.y); flat.y = 0f;
+            bool away = flat.sqrMagnitude > 10f * 10f || (dy > 2.5f && flat.sqrMagnitude + dy * dy > 4f * 4f);
+            if (fighting || !away) { c.stuckSince = -1f; return false; }
             if (c.stuckSince < 0f || (mp - c.stuckFrom).sqrMagnitude > 1.5f * 1.5f) { c.stuckSince = Time.time; c.stuckFrom = mp; return false; }
             return Time.time - c.stuckSince > 4f;
         }
