@@ -659,6 +659,7 @@ portrait otherwise. Test: `Tools\test-icons.ps1`.
   the foe) they break off and run with you. They never leave for good: turned down, sent away ("Wait for me at my
   stone") or left unanswered, they wait at your bound stone (state `waiting`; old `gone` / `done` read the same) and
   come back with you when asked there. Stuck (barely moved for 4 s, 10 m+ away) or 45 m+ behind, they warp to you. Juno no longer leaves after your next death; Bram no longer leaves at level 5.
+- **Followers tab** (character sheet, between Skills and Options): everyone met so far, in your group or waiting; Add to group / Remove from anywhere (`/follower add|remove a|b`). A follower who cannot join shows why with the button off: dead, mid-fight (checked on Add), or a story bar set by the flag `comp:<key>:busy` = reason.
 - **Mechanical Med Kit** (Inventor, level 3, `med_kit`): heals you or the friend you target (player or companion) for
   50% of their full health; half your Charge, 1.5 s to ready, 60 s cooldown. Icon prompt in `Tools/icons/manifest.json`.
 - The death fade and flash screen are dark instead of white (the mouse shows).

@@ -43,6 +43,9 @@ namespace WaterRoad.Data
         public const int Build = 5;
         public int build;
         public List<string> party = new List<string>();   // the other members of this player's group
+        /// <summary>Followers met so far (the sheet's Followers tab, Bruce 12-16).</summary>
+        [Serializable] public struct Follower { public string key; public string name; public string status; public bool with; public bool canAdd; public bool canRemove; public string reason; }
+        public List<Follower> followers = new List<Follower>();
         public bool crawl;                     // in a dungeon crawl: the kill counter shows while under the hill
         public int crawlKilled, crawlTotal;
         public float crawlSeconds;             // how long the crawl has run (or took, once cleared)

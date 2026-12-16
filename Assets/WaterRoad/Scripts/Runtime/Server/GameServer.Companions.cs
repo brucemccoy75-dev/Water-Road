@@ -564,11 +564,78 @@ namespace WaterRoad.Server
         {
             foreach (Companion c in companions)
                 if (c.leader == s && CompanionState(s, c.key) == "with") v.party.Add(CompanionName(c.key));
+            // The Followers tab: everyone met so far, whether they can join now, and why not.
+            foreach (var k in CompanionKinds)
+            {
+                string st = CompanionState(s, k.key);
+                if (st == null || (k.key == "a" && pendingJuno.ContainsKey(s))) continue;
+                Companion c = CompanionOf(s, k.key);
+                bool with = st == "with";
+                string status = with
+                    ? (c != null && c.npc == null && c.respawnAt > Time.time ? $"Down: catching you up in {Mathf.CeilToInt(c.respawnAt - Time.time)} s" : "In your group")
+                    : st == "met" ? "Waiting for your answer" : "Waiting at your stone";
+                string why = with ? null : FollowerBlocked(s, k.key, false);
+                v.followers.Add(new PlayerView.Follower { key = k.key, name = k.name, status = status, with = with, canAdd = !with && why == null, canRemove = with, reason = why ?? "" });
+            }
+        }
+
+        /// <summary>Why a follower can't join right now, or null if they can. Story can bar one for a while with the
+        /// flag "comp:&lt;key&gt;:busy" = the reason to show (Bruce 12-16: some followers won't always be free).
+        /// fighting: also check the leader isn't mid-fight (asked when they press Add; the tab isn't refreshed for it).</summary>
+        string FollowerBlocked(Session s, string key, bool fighting)
+        {
+            string busy = Flag(s, $"comp:{key}:busy");
+            if (!string.IsNullOrEmpty(busy)) return busy;
+            if (s.Vitals.Dead.Value) return "Not while you're dead.";
+            if (fighting && s.Vitals.InCombat.Value) return "Not in the middle of a fight.";
+            return null;
+        }
+
+        /// <summary>The Followers tab's Add / Remove: "/follower add|remove a|b".</summary>
+        bool FollowerCommand(Session s, string cmd, string[] p)
+        {
+            if (cmd != "follower") return false;
+            string verb = p.Length > 1 ? p[1] : "";
+            string key = p.Length > 2 && CompanionKinds.Any(k => k.key == p[2]) ? p[2] : null;
+            if (key == null || s.Player == null) { Tell(s, "/follower add|remove a|b"); return true; }
+            string name = CompanionName(key), st = CompanionState(s, key);
+            if (st == null) { Tell(s, $"You haven't met anyone called {name}."); return true; }
+            Companion c = CompanionOf(s, key);
+            if (verb == "add")
+            {
+                if (st == "with") { Tell(s, $"{name} is already with you."); return true; }
+                string why = FollowerBlocked(s, key, true);
+                if (why != null) { Tell(s, $"{name} can't join you now. {why}"); return true; }
+                SetFlag(s, "comp:" + key, "with");
+                waitReadyAt.Remove((s, key));
+                if (c != null) { c.waiting = false; c.waitingAt = null; c.fleeUntil = -1f; c.stuckSince = -1f; }
+                Tell(s, c != null && c.npc != null && Vector3.Distance(c.npc.transform.position, s.Player.transform.position) < 20f
+                    ? $"{name} joins your group." : $"{name} joins your group and is on {(key == "a" ? "her" : "his")} way to you.", ChatKind.Story);
+                Log($"{s.Name}: {name} added from the Followers tab");
+            }
+            else if (verb == "remove")
+            {
+                if (st != "with") { Tell(s, $"{name} isn't in your group."); return true; }
+                string line = key == "a" ? "\"Right. I'll wait at your stone.\"" : "\"Fair enough. I'll be at your stone.\"";
+                if (c != null && c.npc != null) DismissCompanion(c, "waiting", line);
+                else
+                {
+                    if (c != null) companions.Remove(c);
+                    SetFlag(s, "comp:" + key, "waiting");
+                    waitReadyAt[(s, key)] = Time.time + 20f;
+                    Tell(s, $"{name}: {line}", ChatKind.Say);
+                }
+                Log($"{s.Name}: {name} removed from the Followers tab");
+            }
+            else { Tell(s, "/follower add|remove a|b"); return true; }
+            SendState(s);
+            return true;
         }
 
         /// <summary>Dev: /companion a|b [reset].</summary>
         bool CompanionCommand(Session s, string cmd, string[] p)
         {
+            if (FollowerCommand(s, cmd, p)) return true;
             if (cmd != "companion" || !devMode) return false;
             string key = p.Length > 1 && (p[1] == "a" || p[1] == "b") ? p[1] : null;
             if (key == null) { Tell(s, "companion a|b [reset|with]; state a=" + CompanionState(s, "a") + " b=" + CompanionState(s, "b")); return true; }
