@@ -146,7 +146,8 @@ namespace WaterRoad
                 gearParts.Add(hand.gameObject);
                 Transform keep = root;
                 root = hand;
-                Part(PrimitiveType.Cube, new Vector3(0, 0.75f * 0.38f, 0), new Vector3(0.055f, 0.75f, 0.055f), off.color);
+                if (WeaponModels.Attach(off, hand) == null)
+                    Part(PrimitiveType.Cube, new Vector3(0, 0.75f * 0.38f, 0), new Vector3(0.055f, 0.75f, 0.055f), off.color);
                 root = keep;
                 off = null;
             }
@@ -162,7 +163,7 @@ namespace WaterRoad
                     Part(PrimitiveType.Cube, Vector3.zero, new Vector3(1.15f, 0.045f, 0.06f), main.color, new Vector3(0, 0, 0));
                     Part(PrimitiveType.Cube, new Vector3(0, -0.12f, 0), new Vector3(1.05f, 0.008f, 0.008f), new Color32(0xC9, 0xB4, 0x6A, 255));
                 }
-                else
+                else if (WeaponModels.Attach(main, hand) == null)
                 {
                     float len = main.range > 3f ? 1.7f : 0.75f;
                     Part(PrimitiveType.Cube, new Vector3(0, len * 0.38f, 0), new Vector3(0.055f, len, 0.055f), main.color);
