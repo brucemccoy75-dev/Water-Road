@@ -200,9 +200,14 @@ namespace WaterRoad
             Event e = Event.current;
             Rect header = new Rect(r.x, r.y, r.width - 34, HeaderH);   // leaves the x button alone
             Rect grip = new Rect(r.xMax - Grip, r.yMax - Grip, Grip, Grip);
+            // A drag whose button-up went to someone else (another OnGUI used it, or it happened outside the
+            // window) must not stay live, or the next drag anywhere would fling the panel.
+            if ((dragging || sizing) && e.type == EventType.Repaint && Mouse.current != null && !Mouse.current.leftButton.isPressed)
+                EndDrag();
             switch (e.type)
             {
                 case EventType.MouseDown when e.button == 0:
+                    dragging = sizing = false;
                     if (grip.Contains(e.mousePosition)) { sizing = true; grabOffset = new Vector2(r.xMax, r.yMax) - e.mousePosition; e.Use(); }
                     else if (header.Contains(e.mousePosition)) { dragging = true; grabOffset = e.mousePosition - r.position; e.Use(); }
                     break;
@@ -216,13 +221,19 @@ namespace WaterRoad
                     }
                     e.Use();
                     break;
-                case EventType.MouseUp when dragging || sizing:
-                    dragging = sizing = false;
-                    place = PanelRect();
-                    SavePlace();
-                    e.Use();
-                    break;
             }
+            if (e.rawType == EventType.MouseUp && (dragging || sizing))
+            {
+                EndDrag();
+                if (e.type == EventType.MouseUp) e.Use();
+            }
+        }
+
+        void EndDrag()
+        {
+            dragging = sizing = false;
+            place = PanelRect();
+            SavePlace();
         }
 
         void SavePlace()
@@ -248,12 +259,13 @@ namespace WaterRoad
         void DrawTimeOfDay()
         {
             GUILayout.Label("<b>Time of day</b>");
-            float shown = heldHour ?? World.DayNight.Hour;
+            // Kept inside the slider's range: at 23:59.9 a value past the end made the knob vanish.
+            float shown = Mathf.Repeat(heldHour ?? World.DayNight.Hour, 24f);
             GUILayout.BeginHorizontal();
             GUILayout.Label(HourText(shown) + (World.DayNight.IsNight ? "  night" : "  day"), GUILayout.Width(84));
-            float moved = GUILayout.HorizontalSlider(shown, 0f, 23.99f);
+            float moved = GUILayout.HorizontalSlider(shown, 0f, 24f);
             GUILayout.EndHorizontal();
-            if (!Mathf.Approximately(moved, shown)) heldHour = moved;
+            if (!Mathf.Approximately(moved, shown)) heldHour = Mathf.Min(moved, 23.99f);
 
             // While the knob is held the sky follows a few times a second; letting go sends the last value.
             bool held = GUIUtility.hotControl != 0 && Mouse.current != null && Mouse.current.leftButton.isPressed;
@@ -285,7 +297,7 @@ namespace WaterRoad
         static string HourText(float h)
         {
             h = ((h % 24f) + 24f) % 24f;
-            int m = Mathf.FloorToInt(h * 60f + 0.5f) % (24 * 60);
+            int m = Mathf.FloorToInt(h * 60f) % (24 * 60);   // floor: 23:59.9 reads 23:59, not 00:00
             return $"{m / 60:00}:{m % 60:00}";
         }
 
