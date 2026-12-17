@@ -27,8 +27,11 @@ float WR_FogAmount(float3 world, out half3 col)
     // The Sea (WorldLayout.Sea: full west of x 420, gone by 580, south of the river; and all water off the map there).
     float sea = (1.0 - smoothstep(420.0, 580.0, world.x)) * step(world.z, WR_RiverZ(world.x));
     sea = max(sea, (1.0 - smoothstep(500.0, 750.0, world.x)) * step(world.z, 0.0));
-    sea *= step(4.0, world.y);   // not the dungeon, which lies under the map's edge there
-    aerial = max(aerial, (1.0 - exp(-d * _WRFog2.z)) * sea * 0.97);
+    // Seen from far up the valley, the whole west end (the wall across the river's mouth and the range
+    // behind it) goes into the same sea mist, north of the river as well as south: no lit half-wall.
+    float west = (1.0 - smoothstep(80.0, 260.0, world.x)) * smoothstep(600.0, 1000.0, d);
+    sea = max(sea * 0.97, west) * step(4.0, world.y);   // not the dungeon, which lies under the map's edge there
+    aerial = max(aerial, (1.0 - exp(-d * _WRFog2.z)) * sea);
     float mie = saturate((dot(dv / d, _WRFogSun.xyz) + 0.2) / 1.2);
     mie *= mie * mie;
     half3 acol = lerp(_WRFogCool.rgb, _WRFogWarm.rgb, mie);

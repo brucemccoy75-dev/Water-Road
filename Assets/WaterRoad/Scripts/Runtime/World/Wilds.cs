@@ -217,7 +217,7 @@ namespace WaterRoad.World
 
         /// <summary>How far the hill reaches from its summit in this direction: a long gentle south face for
         /// the trail, a short west side down to the raiders, the north run into the mountains, the east a cliff.</summary>
-        static float HillReach(float ang)
+        public static float HillReach(float ang)
         {
             float s = Mathf.Sin(ang), c = Mathf.Cos(ang);
             float south = Mathf.Max(0f, -s), north = Mathf.Max(0f, s), east = Mathf.Max(0f, c), west = Mathf.Max(0f, -c);

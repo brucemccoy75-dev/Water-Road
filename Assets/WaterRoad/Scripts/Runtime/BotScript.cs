@@ -187,6 +187,77 @@ namespace WaterRoad
                         Log($"fps {1000f / ms:F0} ({ms:F1} ms, worst {worst * 1000f:F0} ms) at ({me.transform.position.x:F0},{me.transform.position.z:F0})");
                         break;
                     }
+                    case "stats":   // stats 2: render counters averaged over that many seconds (batches, triangles, shadow casters)
+                    {
+                        string[] names = { "SetPass Calls Count", "Draw Calls Count", "Batches Count", "Triangles Count", "Shadow Casters Count", "Visible Skinned Meshes Count" };
+                        var recs = names.Select(n => Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, n)).ToArray();
+                        float secs = F(p, 1, 2f), t0 = Time.realtimeSinceStartup;
+                        var sums = new double[names.Length];
+                        int frames = 0;
+                        yield return null;
+                        while (Time.realtimeSinceStartup - t0 < secs) { yield return null; frames++; for (int k = 0; k < recs.Length; k++) sums[k] += recs[k].Valid ? recs[k].LastValue : -1; }
+                        var statLine = string.Join(", ", names.Select((n, k) => $"{n.Replace(" Count", "").ToLowerInvariant()} {sums[k] / Mathf.Max(1, frames):F0}"));
+                        foreach (var r in recs) r.Dispose();
+                        Log($"stats {statLine} (lodBias {QualitySettings.lodBias:F2}, canopy {ForestMood.Canopy:F2}) at ({me.transform.position.x:F0},{me.transform.position.z:F0})");
+                        break;
+                    }
+                    case "lodbias":   // lodbias 0.7: QualitySettings.lodBias (lower culls far trees sooner)
+                        QualitySettings.lodBias = F(p, 1, 1f);
+                        Log($"lodBias {QualitySettings.lodBias:F2}");
+                        break;
+                    case "shadows":   // shadows off|on: the sun's shadows, for A/B frame times
+                        foreach (var l in FindObjectsByType<Light>())
+                            if (l.type == LightType.Directional) l.shadows = p.Length > 1 && p[1] == "off" ? LightShadows.None : LightShadows.Soft;
+                        Log($"shadows {(p.Length > 1 ? p[1] : "on")}");
+                        break;
+                    case "hide":   // hide Far Valley: switch off every scene object of that name (spaces allowed), to find what draws what
+                    {
+                        string n = string.Join(" ", p.Skip(1));
+                        int c = 0;
+                        foreach (var t in FindObjectsByType<Transform>()) if (t.name == n) { t.gameObject.SetActive(false); c++; }
+                        Log($"hid {c} x {n}");
+                        break;
+                    }
+                    case "visible":   // visible: the skinned meshes on screen, by what they belong to, with distances
+                    {
+                        var cam = Camera.main;
+                        var groups = FindObjectsByType<SkinnedMeshRenderer>().Where(r => r.isVisible)
+                            .GroupBy(r => { var t = r.transform; while (t.parent != null && t.parent.parent != null) t = t.parent; return t.name.Split('(')[0].Trim(); })
+                            .Select(g => $"{g.Key} x{g.Count()} {g.Min(r => Vector3.Distance(cam.transform.position, r.bounds.center)):F0}-{g.Max(r => Vector3.Distance(cam.transform.position, r.bounds.center)):F0} m");
+                        Log("visible skinned: " + string.Join("; ", groups));
+                        break;
+                    }
+                    case "lodcull":   // lodcull 1.6: scale the last (cull) transition of every LODGroup, to try a cull distance without a rebuild
+                    {
+                        float f = F(p, 1, 1f);
+                        int c = 0;
+                        foreach (var g in FindObjectsByType<LODGroup>())
+                        {
+                            var lods = g.GetLODs();
+                            if (lods.Length == 0) continue;
+                            lods[lods.Length - 1].screenRelativeTransitionHeight = Mathf.Min(0.99f, lods[lods.Length - 1].screenRelativeTransitionHeight * f);
+                            if (lods.Length > 1 && lods[lods.Length - 1].screenRelativeTransitionHeight >= lods[lods.Length - 2].screenRelativeTransitionHeight) continue;
+                            g.SetLODs(lods); c++;
+                        }
+                        Log($"lodcull x{f} on {c} groups");
+                        break;
+                    }
+                    case "tris":   // tris: triangles of the visible mesh renderers, by mesh, the heaviest first
+                    {
+                        var cam = Camera.main;
+                        var rows = FindObjectsByType<MeshRenderer>().Where(r => r.isVisible && !r.forceRenderingOff)
+                            .Select(r => (r, mf: r.GetComponent<MeshFilter>())).Where(x => x.mf != null && x.mf.sharedMesh != null)
+                            .GroupBy(x => x.mf.sharedMesh.name.Split(' ')[0])
+                            .Select(g => (name: g.Key, n: g.Count(), tris: g.Sum(x => { long t = 0; var m = x.mf.sharedMesh; for (int k = 0; k < m.subMeshCount; k++) t += (long)m.GetIndexCount(k) / 3; return t; }),
+                                far: g.Max(x => Vector3.Distance(cam.transform.position, x.r.bounds.center))))
+                            .OrderByDescending(x => x.tris).Take(14);
+                        Log("tris: " + string.Join("; ", rows.Select(x => $"{x.name} x{x.n} {x.tris / 1000}k to {x.far:F0} m")));
+                        break;
+                    }
+                    case "meshlod":   // meshlod 4: QualitySettings.meshLodThreshold (higher picks coarser mesh LODs sooner)
+                        QualitySettings.meshLodThreshold = F(p, 1, 1f);
+                        Log($"meshLodThreshold {QualitySettings.meshLodThreshold:F2}");
+                        break;
                     case "face":   // face 90: turn the character to a compass yaw; face target: turn toward the current target
                         if (p.Length > 1 && p[1] == "target")
                         {

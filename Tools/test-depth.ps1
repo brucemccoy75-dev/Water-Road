@@ -36,6 +36,8 @@ $s = @(
   'say /tp 1131.3 190.9; wait 4; walk 1161.0 194.5 40; client'
   'say /tp 1126.8 285.8; wait 4; walk 1147.1 291.2 30; client'
   'say /tp 1176 454; wait 4; walk 1203 530 60; walk 1213 556 20; client; shot ' + "$shots\$Tag-walk-butte-top.png"
+  'say /tp 1331.3 587.4; wait 4; walk 1380.3 645.8 60; walk 1388 655 15; client'
+  'say /tp 1594.1 660; wait 4; walk 1685 660 60; walk 1700 660 20; client; shot ' + "$shots\$Tag-walk-butte-east.png"
   'say /tp 1010 402; wait 4; walk 1010 330 45; client'
   'say /tp 1335 402; wait 4; walk 1335 328 45; client'
   'say /tp 1765 398; wait 4; walk 1765 326 45; client'
