@@ -108,6 +108,7 @@ Shader "WaterRoad/Ground"
             #pragma multi_compile_fragment _ _LIGHT_COOKIES
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "WRFog.hlsl"
+            #include "WRCarry.hlsl"
 
             struct A { float4 pos : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; };
             struct V
@@ -296,6 +297,8 @@ Shader "WaterRoad/Ground"
                         color += albedo * l.color * l.distanceAttenuation * l.shadowAttenuation * saturate(dot(n, l.direction));
                     LIGHT_LOOP_END
                 #endif
+
+                color += albedo * WR_CarryLight(v.world, n) * lerp(0.7, 1, ao);   // the light you carry
 
                 color = WR_ApplyFog(color, v.world);
                 return half4(color, 1);

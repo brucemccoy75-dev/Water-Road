@@ -156,6 +156,7 @@ Shader "WaterRoad/Stylized"
             #pragma multi_compile_fragment _ _LIGHT_COOKIES
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "WRFog.hlsl"
+            #include "WRCarry.hlsl"
 
             struct A { float4 pos : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V
@@ -238,6 +239,8 @@ Shader "WaterRoad/Stylized"
                         color += albedo.rgb * l.color * l.distanceAttenuation * l.shadowAttenuation * saturate(dot(n, l.direction));
                     LIGHT_LOOP_END
                 #endif
+
+                color += albedo.rgb * WR_CarryLight(v.world, n) * lerp(0.7, 1, ao);   // the light you carry
 
                 // Rim: a warm edge where the surface turns away from the eye, brighter on the lit side.
                 half rim = pow(1 - saturate(dot(n, view)), _RimPower) * _RimStrength;

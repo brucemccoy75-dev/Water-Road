@@ -85,6 +85,7 @@ Shader "WaterRoad/Grass"
             #pragma multi_compile_fragment _ _LIGHT_COOKIES
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "WRFog.hlsl"
+            #include "WRCarry.hlsl"
 
             struct V
             {
@@ -142,6 +143,7 @@ Shader "WaterRoad/Grass"
                 float3 view = normalize(GetWorldSpaceViewDir(v.world));
                 half back = pow(saturate(dot(-view, sun.direction)), 4) * _Translucency * v.color.a;
                 color += albedo * lit * back;
+                color += albedo * WR_CarryLight(v.world, n) * ao;   // the light you carry
                 color = WR_ApplyFog(color, v.world);
                 return half4(color, 1);
             }
