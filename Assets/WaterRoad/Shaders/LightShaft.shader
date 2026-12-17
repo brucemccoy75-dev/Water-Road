@@ -22,6 +22,7 @@ Shader "WaterRoad/LightShaft"
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "WRFog.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Color;
@@ -50,7 +51,7 @@ Shader "WaterRoad/LightShaft"
                 half near = saturate((distance(v.ws, _WorldSpaceCameraPos) - 1.5) / _NearFade);
                 half a = _Color.a * v.col.a * across * near;
                 half3 c = _Color.rgb * a;
-                c = MixFogColor(c, half3(0, 0, 0), v.fog);
+                c *= WR_FogFade(v.ws);
                 return half4(c, 0);
             }
             ENDHLSL

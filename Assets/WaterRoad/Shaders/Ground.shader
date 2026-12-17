@@ -56,6 +56,12 @@ Shader "WaterRoad/Ground"
         _SheenB ("Sheen, layers 4-5", Vector) = (0, 0, 0, 0)
         _SheenPower ("Sheen tightness", Float) = 40
         _Sparkle ("Sparkle on bright layers", Range(0, 4)) = 0
+        _Strata ("Rock bands: x from, x full, band height m, strength", Vector) = (0, 0, 6, 0)
+        _StrataA ("Band colour A", Color) = (0.66, 0.38, 0.23, 1)
+        _StrataB ("Band colour B", Color) = (0.73, 0.48, 0.30, 1)
+        _StrataC ("Band colour C", Color) = (0.79, 0.63, 0.44, 1)
+        _StrataD ("Band colour D", Color) = (0.58, 0.34, 0.23, 1)
+        _StrataE ("Band colour E", Color) = (0.75, 0.56, 0.41, 1)
     }
 
     HLSLINCLUDE
@@ -70,6 +76,8 @@ Shader "WaterRoad/Ground"
     half _Fray, _NormalStrength, _RimDark, _RimWidth;
     half4 _CavityTint, _SheenA, _SheenB;
     half _SheenPower, _Sparkle;
+    float4 _Strata;
+    half4 _StrataA, _StrataB, _StrataC, _StrataD, _StrataE;
     CBUFFER_END
 
     TEXTURE2D(_Ctrl0); SAMPLER(sampler_Ctrl0);
@@ -99,6 +107,7 @@ Shader "WaterRoad/Ground"
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_fragment _ _LIGHT_COOKIES
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "WRFog.hlsl"
 
             struct A { float4 pos : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; };
             struct V
@@ -182,6 +191,19 @@ Shader "WaterRoad/Ground"
                 half3 avg[6] = { _Avg0.rgb, _Avg1.rgb, _Avg2.rgb, _Avg3.rgb, _Avg4.rgb, _Avg5.rgb };
                 half live[6] = { _LiveA.x, _LiveA.y, _LiveA.z, _LiveA.w, _LiveB.x, _LiveB.y };
                 half sheen[6] = { _SheenA.x, _SheenA.y, _SheenA.z, _SheenA.w, _SheenB.x, _SheenB.y };
+                // Badlands (12-17): on the Plains the rock is layered sediment, bands that run level with world
+                // height, wavering a little, each its own shade of rust, ochre and cream.
+                half sx = smoothstep(_Strata.x, max(_Strata.y, _Strata.x + 1), v.world.x) * _Strata.w;
+                if (sx > 0.001 && w[4] > 0.01)
+                {
+                    float yb = v.world.y + (WR_Noise(xz / 23.0) - 0.5) * 4.0 + (WR_Noise(xz / 5.0) - 0.5) * 0.8;
+                    float band = floor(yb / max(_Strata.z, 0.5));
+                    half hh = frac(sin(band * 12.9898 + 4.1) * 43758.5453);
+                    half3 bc = hh < 0.2 ? _StrataA.rgb : hh < 0.4 ? _StrataB.rgb : hh < 0.6 ? _StrataC.rgb : hh < 0.8 ? _StrataD.rgb : _StrataE.rgb;
+                    half detail = Luminance(t[4].rgb) / max(Luminance(avg[4]), 0.05);
+                    t[4].rgb = lerp(t[4].rgb, bc * detail, sx);
+                    avg[4] = lerp(avg[4], bc, sx);
+                }
 
                 // Height blend: a layer wins where its own height (texture alpha) plus its paint is
                 // highest; the others fall away over _HeightDepth. A breakup noise keeps edges ragged.
@@ -272,7 +294,7 @@ Shader "WaterRoad/Ground"
                     LIGHT_LOOP_END
                 #endif
 
-                color = MixFog(color, v.fog);
+                color = WR_ApplyFog(color, v.world);
                 return half4(color, 1);
             }
             ENDHLSL

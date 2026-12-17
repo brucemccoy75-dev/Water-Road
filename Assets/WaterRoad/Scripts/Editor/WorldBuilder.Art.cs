@@ -58,6 +58,24 @@ namespace WaterRoad.EditorTools
             Need("Weapon Wood", Hex(0x6E4E33), 0.1f);
             Need("Weapon Ash", Hex(0x8C7457), 0.1f);
             Need("Staff Stone", Hex(0x7FD6CF), 0.5f, 0.9f);
+            // The temple ruins and the hoodoos (Art/Blender/ruins.py, Bruce 12-17).
+            Need("Ruin Stone", Hex(0x8C8574), 0.12f);
+            Need("Ruin Stone Dark", Hex(0x6B665B), 0.1f);
+            Need("Ruin Stone Warm", Hex(0x978A70), 0.12f);
+            Need("Ruin Lichen", Hex(0xA6A68A), 0.08f);
+            Need("Ruin Block", Hex(0xA39983), 0.15f);
+            Need("Ruin Moss", Hex(0x58733B), 0.05f);
+            Need("Ruin Moss Dark", Hex(0x3D5A2D), 0.05f);
+            Need("Ruin Paint", Hex(0x8E4A36), 0.1f);
+            Need("Ruin Paint Teal", Hex(0x4C7A74), 0.1f);
+            Need("Ruin Earth", Hex(0x866848), 0.05f);
+            Need("Ruin Root", Hex(0x5A4431), 0.08f);
+            Need("Ruin Vine", Hex(0x3F5B2B), 0.05f);
+            Need("Badland Rust", Hex(0xA8603A), 0.05f);
+            Need("Badland Ochre", Hex(0xB97A4C), 0.05f);
+            Need("Badland Cream", Hex(0xCBA676), 0.05f);
+            Need("Badland Deep", Hex(0x8F543A), 0.05f);
+            Need("Badland Cap", Hex(0x6E5A4A), 0.08f);
             // Every palette material onto the stylized shader (opaque ones; glass and water stay as they are).
             foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { $"{Root}/Materials" }))
             {

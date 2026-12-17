@@ -16,8 +16,8 @@ namespace WaterRoad.World
 
         struct Profile
         {
-            public Color top, horizon, bottom, sun, glow, ambSky, ambEq, ambGround;
-            public float fog, sunI, pitch, yaw;
+            public Color top, horizon, bottom, sun, glow, ambSky, ambEq, ambGround, warm, cool;
+            public float fog, aerial, sunI, pitch, yaw;
         }
 
         static readonly Profile Forest = new Profile
@@ -25,14 +25,16 @@ namespace WaterRoad.World
             top = new Color32(0x5E, 0x8F, 0xBE, 255), horizon = new Color32(0xC6, 0xD0, 0xCC, 255), bottom = new Color32(0x9A, 0xA7, 0xA6, 255),
             sun = new Color32(0xFF, 0xDC, 0xB0, 255), glow = new Color32(0xFF, 0xCF, 0x8E, 255),
             ambSky = new Color(0.66f, 0.6f, 0.5f), ambEq = new Color(0.48f, 0.47f, 0.42f), ambGround = new Color(0.22f, 0.25f, 0.31f),
-            fog = 0.0105f, sunI = 1.35f, pitch = 34f, yaw = -35f,
+            warm = new Color32(0xF2, 0xD3, 0xA6, 255), cool = new Color32(0xB4, 0xC4, 0xC2, 255),
+            fog = 0.0105f, aerial = 0.00115f, sunI = 1.35f, pitch = 26f, yaw = -35f,
         };
         static readonly Profile Plains = new Profile
         {
             top = new Color32(0x4F, 0x87, 0xC4, 255), horizon = new Color32(0xC4, 0xD6, 0xDF, 255), bottom = new Color32(0x9C, 0xAE, 0xB8, 255),
             sun = new Color32(0xFF, 0xEC, 0xD2, 255), glow = new Color32(0xFF, 0xE2, 0xB0, 255),
             ambSky = new Color(0.62f, 0.66f, 0.7f), ambEq = new Color(0.52f, 0.52f, 0.48f), ambGround = new Color(0.24f, 0.27f, 0.33f),
-            fog = 0.0075f, sunI = 1.5f, pitch = 48f, yaw = -10f,
+            warm = new Color32(0xF4, 0xDD, 0xB4, 255), cool = new Color32(0xB2, 0xC4, 0xD0, 255),
+            fog = 0.0075f, aerial = 0.0009f, sunI = 1.5f, pitch = 32f, yaw = -10f,
         };
 
         // Night (Bruce 12-15, DayNight): moonlight, a deep blue sky and fog, ambient low but never black (the
@@ -47,6 +49,15 @@ namespace WaterRoad.World
 
         Material sky;
         float open = -1f;
+
+        // Water Road's own fog (Shaders/WRFog.hlsl, 12-17): aerial perspective, not one flat wall.
+        static readonly int FogId = Shader.PropertyToID("_WRFog"), Fog2Id = Shader.PropertyToID("_WRFog2"),
+            WarmId = Shader.PropertyToID("_WRFogWarm"), CoolId = Shader.PropertyToID("_WRFogCool"),
+            CloseId = Shader.PropertyToID("_WRFogClose"), FogSunId = Shader.PropertyToID("_WRFogSun");
+        const float HazeHeight = 220f, ValleyFloor = 10f, ClearDay = 40f, ClearNight = 12f, MostDay = 0.86f, MostNight = 0.96f;
+        const float SeaHazeDay = 0.0045f, SeaHazeNight = 0.008f;
+        static readonly Color CanopyFog = new Color(0.36f, 0.43f, 0.37f), UnderwaterFog = new Color(0.14f, 0.28f, 0.29f);
+        static readonly Color SunsetHaze = new Color(1f, 0.72f, 0.5f);
 
         private void Start()
         {
@@ -75,12 +86,18 @@ namespace WaterRoad.World
             // The time of day (DayNight): the sun crosses from east to west and sets; the moon has the night.
             float phase = DayNight.Phase, h = DayNight.SunHeight(phase), arc = DayNight.ArcAt(phase);
             float day = DayNight.Step(-0.12f, 0.2f, h);
-            float golden = (1f - DayNight.Step(0f, 0.4f, Mathf.Abs(h))) * DayNight.Step(-0.25f, 0.02f, h);   // near the horizon
+            float golden = (1f - DayNight.Step(0f, 0.55f, Mathf.Abs(h))) * DayNight.Step(-0.25f, 0.02f, h);   // near the horizon (a longer golden hour, 12-17)
             float sunUp = DayNight.Step(-0.02f, 0.25f, h), moonUp = DayNight.Step(0.02f, -0.25f, h);
 
-            Color dayFog = Color.Lerp(Color.Lerp(a.horizon, b.horizon, t), SunsetSky, golden * 0.5f);
-            RenderSettings.fogColor = Color.Lerp(NightFog, dayFog, day);
-            RenderSettings.fogDensity = Mathf.Lerp(a.fog, b.fog, t) * Mathf.Lerp(1.25f, 1f, day);
+            // Aerial haze: warm toward the sun, cool away from it, golden at sunrise and sunset, night-blue in the dark.
+            Color warm = Color.Lerp(Color.Lerp(a.warm, b.warm, t), SunsetHaze, golden * 0.6f);
+            Color cool = Color.Lerp(Color.Lerp(a.cool, b.cool, t), SunsetSky, golden * 0.25f);
+            warm = Color.Lerp(NightFog, warm, day); cool = Color.Lerp(NightFog, cool, day);
+            float aerial = Mathf.Lerp(a.aerial, b.aerial, t) * Mathf.Lerp(2.4f, 1f, day);
+            Color horizon = Color.Lerp(cool, warm, 0.35f);
+            RenderSettings.fogColor = horizon;
+            // URP's own Lit materials (few, close) keep Unity's fog: a thin exp-squared stand-in for the haze.
+            RenderSettings.fogDensity = aerial * 1.4f;
             if (sun != null)
             {
                 if (h >= 0f)
@@ -98,29 +115,44 @@ namespace WaterRoad.World
                     sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(10f, 46f, -h), Mathf.Lerp(-70f, 70f, arc), 0f);
                 }
             }
-            Color warm = new Color(1.1f, 0.92f, 0.8f);
+            Color warmTint = new Color(1.1f, 0.92f, 0.8f);
             Color daySky = Color.Lerp(a.ambSky, b.ambSky, t), dayEq = Color.Lerp(a.ambEq, b.ambEq, t);
-            RenderSettings.ambientSkyColor = Color.Lerp(NightAmbSky, Color.Lerp(daySky, daySky * warm, golden * 0.4f), day);
-            RenderSettings.ambientEquatorColor = Color.Lerp(NightAmbEq, Color.Lerp(dayEq, dayEq * warm, golden * 0.4f), day);
+            RenderSettings.ambientSkyColor = Color.Lerp(NightAmbSky, Color.Lerp(daySky, daySky * warmTint, golden * 0.4f), day);
+            RenderSettings.ambientEquatorColor = Color.Lerp(NightAmbEq, Color.Lerp(dayEq, dayEq * warmTint, golden * 0.4f), day);
             RenderSettings.ambientGroundColor = Color.Lerp(NightAmbGround, Color.Lerp(a.ambGround, b.ambGround, t), day);
 
-            // Under the canopy: greener, closer fog and less light from the sky (ForestMood smooths it).
+            // The close fog: under the canopy (greener and nearer), under water (murky teal), in the dungeon
+            // (DungeonMood's dark). It blends over the aerial haze.
             float c = ForestMood.Canopy;
+            Color closeCol = CanopyFog; float closeDensity = Mathf.Lerp(a.fog, b.fog, t) * (1f + c * 0.6f), blend = c * 0.5f;
             if (c > 0.001f)
             {
-                RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, new Color(0.36f, 0.43f, 0.37f), c * 0.55f);
-                RenderSettings.fogDensity *= 1f + c * 0.6f;
                 float dim = 1f - c * 0.4f;
                 RenderSettings.ambientSkyColor *= dim;
                 RenderSettings.ambientEquatorColor *= dim;
                 if (sun != null) sun.intensity *= 1f - c * 0.25f;
             }
-            // Under the water (PlayerMotor.Camera.cs): close, murky teal.
+            closeCol = Color.Lerp(NightFog, closeCol, day * 0.85f + 0.15f);
+            float below = DungeonMood.Below;
+            if (below > 0f)
+            {
+                closeCol = Color.Lerp(closeCol, DungeonMood.Fog, below);
+                closeDensity = Mathf.Lerp(closeDensity, DungeonMood.FogDensity, below);
+                blend = Mathf.Max(blend, below);
+            }
             if (PlayerMotor.CameraUnderwater)
             {
-                RenderSettings.fogColor = new Color(0.14f, 0.28f, 0.29f);
-                RenderSettings.fogDensity = 0.16f;
+                closeCol = UnderwaterFog; closeDensity = 0.16f; blend = 1f;
             }
+            RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, closeCol, blend);
+            RenderSettings.fogDensity = Mathf.Lerp(RenderSettings.fogDensity, closeDensity, blend);
+            Vector3 toSun = sun != null ? -sun.transform.forward : Vector3.up;
+            Shader.SetGlobalVector(FogId, new Vector4(aerial, HazeHeight, Mathf.Lerp(ClearNight, ClearDay, day), Mathf.Lerp(MostNight, MostDay, day)));
+            Shader.SetGlobalVector(Fog2Id, new Vector4(closeDensity, blend, Mathf.Lerp(SeaHazeNight, SeaHazeDay, day), ValleyFloor));
+            Shader.SetGlobalColor(WarmId, warm.linear);
+            Shader.SetGlobalColor(CoolId, cool.linear);
+            Shader.SetGlobalColor(CloseId, closeCol.linear);
+            Shader.SetGlobalVector(FogSunId, toSun);
             if (sky != null)
             {
                 sky.SetColor("_Top", Color.Lerp(NightTop, Color.Lerp(a.top, b.top, t), day));

@@ -34,6 +34,7 @@ Shader "WaterRoad/River"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "WRFog.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Shallow, _Deep, _Foam, _SkyTint;
@@ -123,7 +124,7 @@ Shader "WaterRoad/River"
                 col.rgb = lerp(col.rgb, _Foam.rgb, foam * 0.85);
                 col.a = max(col.a, foam * 0.9);
 
-                col.rgb = MixFog(col.rgb, v.fog);
+                col.rgb = WR_ApplyFog(col.rgb, v.world);
                 return col;
             }
             ENDHLSL
