@@ -632,8 +632,9 @@ namespace WaterRoad.Server
                     lastDawnSeen = DawnIndex;   // a jump is not a dawn
                     wasNight = DayNight.IsNight;
                     foreach (Session o in Playing) SendState(o);
-                    Tell(s, $"The sky lurches: it is {DayNight.HourText}.");
-                    Log($"time set to {DayNight.HourText} by command");
+                    // "quiet": the F10 time slider sends many of these while it is dragged.
+                    bool quiet = p.Length > 2 && p[2] == "quiet";
+                    if (!quiet) { Tell(s, $"The sky lurches: it is {DayNight.HourText}."); Log($"time set to {DayNight.HourText} by command"); }
                     return true;
                 }
                 case "dawn":

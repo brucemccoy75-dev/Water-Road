@@ -22,6 +22,19 @@ namespace WaterRoad
         readonly HashSet<string> toggles = new HashSet<string>();   // client-remembered on/off (god)
         BotLauncher launcher;
 
+        // The panel's place and size, dragged by its title bar and sized by its corner grip
+        // (Bruce 12-17), kept in PlayerPrefs. Unset (x < 0): the old spot on the right edge.
+        const string PrefKey = "wr.devpanel.";
+        Rect place = new Rect(-1, 90, 330, 600);
+        bool placeLoaded;
+        bool dragging, sizing;
+        Vector2 grabOffset;
+
+        // The time-of-day slider: the hour the slider shows while it is held, and when /time was last sent.
+        float? heldHour;
+        float lastTimeSent = -1f;
+        string lastHourSent;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
@@ -71,7 +84,11 @@ namespace WaterRoad
                 foreach (var e in DevCommands.All) Hud.Note($"{e.Usage} - {e.Help}");
                 PlayerActions.Local?.CmdChat("/devhelp");
             });
-            DevCommands.Register("devpanel", "/devpanel", "Open or close the dev panel (also F10).", p => panelOpen = !panelOpen);
+            DevCommands.Register("devpanel", "/devpanel [reset]", "Open or close the dev panel (also F10). reset: back to the right edge.", p =>
+            {
+                if (p.Length > 1 && p[1] == "reset") { ResetPlace(); panelOpen = true; Hud.Note("Dev panel moved back to the right edge."); }
+                else panelOpen = !panelOpen;
+            });
             DevCommands.Register("devreload", "/devreload", "Re-read DevTools/panel.json and bots.json now.", p =>
             {
                 DevConfig.ForceReload();
@@ -112,15 +129,16 @@ namespace WaterRoad
             if (NetworkBootstrap.IsHeadless || Companion.Active || Hud.Hidden) return;
             if (!panelOpen || PlayerCharacter.Local == null) { Hud.DevPanelRect = Rect.zero; return; }
             var buttons = DevConfig.Panel.buttons;
-            Rect r = new Rect(Screen.width - 342, 90, 330, Mathf.Min(Screen.height - 160, 600));
+            Rect r = PanelRect();
             Hud.DevPanelRect = r;
             GUI.color = new Color(1, 1, 1, 0.96f);
             GUI.Box(r, GUIContent.none);
             GUI.Box(r, GUIContent.none);
             GUI.color = Color.white;
+            DragAndSize(r);
             GUILayout.BeginArea(new Rect(r.x + 8, r.y + 6, r.width - 16, r.height - 12));
             GUILayout.BeginHorizontal();
-            GUILayout.Label($"<b>Dev tools</b>  ({DevConfig.Panel.key})");
+            GUILayout.Label($"<b>Dev tools</b>  ({DevConfig.Panel.key})  <size=10>drag here to move</size>");
             if (GUILayout.Button("x", GUILayout.Width(24))) panelOpen = false;
             GUILayout.EndHorizontal();
             scroll = GUILayout.BeginScrollView(scroll);
@@ -144,11 +162,131 @@ namespace WaterRoad
             }
             if (inRow) GUILayout.EndHorizontal();
 
+            DrawTimeOfDay();
+
             GUILayout.Space(6);
             launcher.DrawStatus();
             GUILayout.Label("<size=10>Buttons and keys: StreamingAssets/DevTools/panel.json. Bots: bots.json. Both reload while the game runs. /dev lists every command.</size>");
             GUILayout.EndScrollView();
             GUILayout.EndArea();
+            // The corner grip.
+            GUI.Label(new Rect(r.xMax - 16, r.yMax - 16, 14, 14), "<size=11>//</size>");
+        }
+
+        // ---- Moving and sizing the panel ----
+
+        const float MinW = 260f, MinH = 200f, HeaderH = 26f, Grip = 18f;
+
+        Rect PanelRect()
+        {
+            if (!placeLoaded)
+            {
+                placeLoaded = true;
+                place = new Rect(PlayerPrefs.GetFloat(PrefKey + "x", -1f), PlayerPrefs.GetFloat(PrefKey + "y", 90f),
+                                 PlayerPrefs.GetFloat(PrefKey + "w", 330f), PlayerPrefs.GetFloat(PrefKey + "h", 600f));
+            }
+            Rect r = place;
+            if (r.x < 0) r.x = Screen.width - r.width - 12;        // never moved: the right edge, as before
+            // Keep it on the screen whatever the resolution.
+            r.width = Mathf.Clamp(r.width, MinW, Mathf.Max(MinW, Screen.width - 8));
+            r.height = Mathf.Clamp(r.height, MinH, Mathf.Max(MinH, Screen.height - 8));
+            r.x = Mathf.Clamp(r.x, 0, Mathf.Max(0, Screen.width - r.width));
+            r.y = Mathf.Clamp(r.y, 0, Mathf.Max(0, Screen.height - r.height));
+            return r;
+        }
+
+        void DragAndSize(Rect r)
+        {
+            Event e = Event.current;
+            Rect header = new Rect(r.x, r.y, r.width - 34, HeaderH);   // leaves the x button alone
+            Rect grip = new Rect(r.xMax - Grip, r.yMax - Grip, Grip, Grip);
+            switch (e.type)
+            {
+                case EventType.MouseDown when e.button == 0:
+                    if (grip.Contains(e.mousePosition)) { sizing = true; grabOffset = new Vector2(r.xMax, r.yMax) - e.mousePosition; e.Use(); }
+                    else if (header.Contains(e.mousePosition)) { dragging = true; grabOffset = e.mousePosition - r.position; e.Use(); }
+                    break;
+                case EventType.MouseDrag when dragging || sizing:
+                    if (dragging) { place.x = e.mousePosition.x - grabOffset.x; place.y = e.mousePosition.y - grabOffset.y; place.width = r.width; place.height = r.height; }
+                    else
+                    {
+                        place.x = r.x; place.y = r.y;
+                        place.width = Mathf.Max(MinW, e.mousePosition.x + grabOffset.x - r.x);
+                        place.height = Mathf.Max(MinH, e.mousePosition.y + grabOffset.y - r.y);
+                    }
+                    e.Use();
+                    break;
+                case EventType.MouseUp when dragging || sizing:
+                    dragging = sizing = false;
+                    place = PanelRect();
+                    SavePlace();
+                    e.Use();
+                    break;
+            }
+        }
+
+        void SavePlace()
+        {
+            PlayerPrefs.SetFloat(PrefKey + "x", place.x);
+            PlayerPrefs.SetFloat(PrefKey + "y", place.y);
+            PlayerPrefs.SetFloat(PrefKey + "w", place.width);
+            PlayerPrefs.SetFloat(PrefKey + "h", place.height);
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>Put the panel back on the right edge (/devpanel reset).</summary>
+        void ResetPlace()
+        {
+            place = new Rect(-1, 90, 330, Mathf.Min(Screen.height - 160, 600));
+            placeLoaded = true;
+            foreach (string k in new[] { "x", "y", "w", "h" }) PlayerPrefs.DeleteKey(PrefKey + k);
+            PlayerPrefs.Save();
+        }
+
+        // ---- Time of day ----
+
+        void DrawTimeOfDay()
+        {
+            GUILayout.Label("<b>Time of day</b>");
+            float shown = heldHour ?? World.DayNight.Hour;
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(HourText(shown) + (World.DayNight.IsNight ? "  night" : "  day"), GUILayout.Width(84));
+            float moved = GUILayout.HorizontalSlider(shown, 0f, 23.99f);
+            GUILayout.EndHorizontal();
+            if (!Mathf.Approximately(moved, shown)) heldHour = moved;
+
+            // While the knob is held the sky follows a few times a second; letting go sends the last value.
+            bool held = GUIUtility.hotControl != 0 && Mouse.current != null && Mouse.current.leftButton.isPressed;
+            if (heldHour.HasValue)
+            {
+                string want = HourText(heldHour.Value);
+                if (want != lastHourSent && (!held || Time.unscaledTime - lastTimeSent > 0.25f))
+                {
+                    DevCommands.Send("/time " + want + " quiet");
+                    lastHourSent = want;
+                    lastTimeSent = Time.unscaledTime;
+                }
+                // Let go: keep showing the chosen hour until the server's clock arrives (no snap back).
+                if (!held && Event.current.type == EventType.Repaint)
+                {
+                    float gap = Mathf.Abs(Mathf.DeltaAngle(World.DayNight.Hour * 15f, heldHour.Value * 15f)) / 15f;
+                    if (gap < 0.1f || Time.unscaledTime - lastTimeSent > 2f) { heldHour = null; lastHourSent = null; }
+                }
+            }
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Dawn 6")) DevCommands.Send("/time 6:00");
+            if (GUILayout.Button("Noon")) DevCommands.Send("/time 12:00");
+            if (GUILayout.Button("Dusk 20")) DevCommands.Send("/time 20:00");
+            if (GUILayout.Button("Midnight")) DevCommands.Send("/time 0:00");
+            GUILayout.EndHorizontal();
+        }
+
+        static string HourText(float h)
+        {
+            h = ((h % 24f) + 24f) % 24f;
+            int m = Mathf.FloorToInt(h * 60f + 0.5f) % (24 * 60);
+            return $"{m / 60:00}:{m % 60:00}";
         }
 
         string Label(DevConfig.PanelButton b)
