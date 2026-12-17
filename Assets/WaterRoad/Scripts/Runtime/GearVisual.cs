@@ -93,39 +93,18 @@ namespace WaterRoad
 
         /// <summary>
         /// The Light slot (12-14): what you carry lights the dark round you. No model is shown (Bruce 12-15:
-        /// no floating candle/torch/orb), only a light over your shoulder whose reach and brightness grow
-        /// with its strength. Candles and torches flicker; an orb does not. Everyone sees everyone's.
+        /// no floating candle/torch/orb). Since 12-17 it is a pool of light on the ground round you, like a
+        /// torch held up (World.CarriedLight), not a point light over your shoulder, which only lit the top
+        /// of your head. Reach and brightness grow with its strength; candles and torches flicker, an orb
+        /// does not. Everyone sees everyone's.
         /// </summary>
         void CarryLight(ItemDef light)
         {
             if (light == null || light.light <= 0) return;
-            int k = Mathf.Clamp(light.light, 1, 3);
-            bool orb = k >= 3;
-            Color glow = orb ? new Color(0.78f, 0.72f, 1f) : k == 2 ? new Color(1f, 0.66f, 0.36f) : new Color(1f, 0.84f, 0.6f);
-
             var lg = new GameObject("Carried Light");
             lg.transform.SetParent(root, false);
-            lg.transform.localPosition = new Vector3(-0.25f, 2.0f, 0.35f);
-            var l = lg.AddComponent<Light>();
-            l.type = LightType.Point; l.color = glow; l.shadows = LightShadows.None;
-            l.range = k == 1 ? 6f : k == 2 ? 9.5f : 13f;
-            l.intensity = k == 1 ? 1.1f : k == 2 ? 1.8f : 2.4f;
-            if (!orb) lg.AddComponent<Flicker>().baseIntensity = l.intensity;
-        }
-
-        /// <summary>A flame's unsteady light.</summary>
-        sealed class Flicker : MonoBehaviour
-        {
-            public float baseIntensity = 1f;
-            Light l;
-            float seed;
-            void Start() { l = GetComponent<Light>(); seed = Random.value * 100f; }
-            void Update()
-            {
-                if (l == null) return;
-                float t = Time.time * 7f + seed;
-                l.intensity = baseIntensity * (0.86f + 0.1f * Mathf.PerlinNoise(t, seed) + 0.06f * Mathf.Sin(t * 2.3f));
-            }
+            lg.transform.localPosition = new Vector3(-0.2f, 1.7f, 0.3f);   // held about shoulder high
+            lg.AddComponent<WaterRoad.World.CarriedLight>().Set(light.light);
         }
 
         /// <summary>Gear on the animated body: weapons in the hands (the rig's hand-prop bones hold a

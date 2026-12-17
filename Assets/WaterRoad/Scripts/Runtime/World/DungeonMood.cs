@@ -36,7 +36,7 @@ namespace WaterRoad.World
         GameObject outdoorLife;
         ParticleSystem drips;
         AudioSource draught, near, far;
-        Light lantern;
+        CarriedLight lantern;
 
         AudioClip[] dripClips, creakClips;
         float nextDrip, nextCreak;
@@ -65,12 +65,14 @@ namespace WaterRoad.World
             if (life != null) outdoorLife = life.gameObject;
             drips = MakeDrips();
             // A lantern's worth of warm light round the player while below, so the floor at your feet
-            // and the enemy in front of you are never lost in the dark.
+            // and the enemy in front of you are never lost in the dark. A carried-light pool (12-17), not a
+            // point light: a point light 2 m over the player lit the top of their head white and the floor
+            // hardly at all. A torch or orb in the Light slot adds its own pool on top.
             var lg = new GameObject("Dungeon Lantern");
             lg.transform.SetParent(transform, false);
-            lantern = lg.AddComponent<Light>();
-            lantern.type = LightType.Point; lantern.color = new Color(1f, 0.8f, 0.6f); lantern.range = 14f;
-            lantern.intensity = 0f; lantern.shadows = LightShadows.None; lantern.enabled = false;
+            lantern = lg.AddComponent<CarriedLight>();
+            lantern.color = new Color(1f, 0.8f, 0.6f); lantern.reach = 9f; lantern.flicker = false;
+            lantern.brightness = 0f; lantern.enabled = false;
 
             dripClips = new[] { Drip(1500f, 0.18f), Drip(1150f, 0.22f), Drip(1900f, 0.14f), Drip(900f, 0.25f) };
             creakClips = new[] { Creak(110f, 1.6f, 0.35f), Creak(70f, 2.2f, 0.5f), Creak(160f, 1.1f, 0.2f) };
@@ -136,8 +138,8 @@ namespace WaterRoad.World
 
             drips.transform.position = p + Vector3.up * 4.6f;
             lantern.enabled = true;
-            lantern.intensity = 4f * k;
-            lantern.transform.position = p + Vector3.up * 2.2f;
+            lantern.brightness = 1.1f * k;
+            lantern.transform.position = p + Vector3.up * 1.7f;
             float t = Time.time;
             if (below && t >= nextDrip)
             {

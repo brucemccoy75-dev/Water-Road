@@ -35,6 +35,7 @@ Shader "WaterRoad/River"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "WRFog.hlsl"
+            #include "WRCarry.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Shallow, _Deep, _Foam, _SkyTint;
@@ -110,6 +111,7 @@ Shader "WaterRoad/River"
                 float spec = pow(saturate(dot(n, hv)), 180) * _Spec;
                 col.rgb += sun.color * spec * sun.shadowAttenuation;
                 col.rgb *= lerp(0.75, 1, sun.shadowAttenuation);
+                col.rgb += WR_CarryLight(v.world, n) * 0.35;   // a carried light glows on the water
 
                 // Foam where the bank comes up through the water, broken up and flowing.
                 float edge = 1 - saturate(depth / _FoamWidth);
