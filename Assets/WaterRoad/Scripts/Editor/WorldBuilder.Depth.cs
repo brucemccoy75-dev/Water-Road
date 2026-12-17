@@ -164,7 +164,9 @@ namespace WaterRoad.EditorTools
                     float h = BackdropHeight(x, z);
                     float sea = NotSea(x, z);
                     bool inside = x > -cell && x < WorldLayout.SizeX + cell && z > -cell && z < WorldLayout.SizeZ + cell;
-                    if (!inside) h = Mathf.Lerp(WorldLayout.WaterLevel - 30f, h, sea);   // the far mountains sink under the Sea
+                    // The far mountains slope down and sink under the Sea (12-17 fix: cells used to be cut off half way
+                    // up where the Sea began, leaving a slab hanging in the sky seen from the Waking Stone).
+                    if (!inside) h = Mathf.Lerp(WorldLayout.WaterLevel - 40f, h, SS(0.1f, 0.9f, sea));
                     verts[j * nx + i] = new Vector3(x, h, z);
                     float n = Mathf.PerlinNoise(x * 0.004f, z * 0.004f);
                     Color c = Color.Lerp(rock, rockWarm, n);
@@ -180,7 +182,9 @@ namespace WaterRoad.EditorTools
                     float x = x0 + i * cell, z = z0 + j * cell;
                     bool inside = x >= 0f && x + cell <= WorldLayout.SizeX && z >= 0f && z + cell <= WorldLayout.SizeZ;
                     if (inside) continue;
-                    if (NotSea(x + cell * 0.5f, z + cell * 0.5f) < 0.5f) continue;
+                    // Skip only cells wholly under the water (the Sea planes and the River cover them).
+                    float top = Mathf.Max(Mathf.Max(verts[j * nx + i].y, verts[j * nx + i + 1].y), Mathf.Max(verts[(j + 1) * nx + i].y, verts[(j + 1) * nx + i + 1].y));
+                    if (top < WorldLayout.WaterLevel - 1f) continue;
                     int a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
                     tris.Add(a); tris.Add(c); tris.Add(b);
                     tris.Add(b); tris.Add(c); tris.Add(d);
