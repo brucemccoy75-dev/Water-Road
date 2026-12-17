@@ -302,7 +302,8 @@ namespace WaterRoad
         private void LateUpdate()
         {
             if (npc == null || body == null) return;
-            if ((npc.Form.Value ?? "") != builtForm || (npc.Carried.Value ?? "") != builtCarried) Reshape();
+            if ((npc.Form.Value ?? "") != builtForm || (npc.Carried.Value ?? "") != builtCarried) { Reshape(); farShown = true; nextFarCheck = 0f; }
+            if (Far()) { lastPos = transform.position; return; }
             Vitals v = npc.Vitals;
             bool dead = v != null && v.Dead.Value;
             float speed = (transform.position - lastPos).magnitude / Mathf.Max(Time.deltaTime, 0.001f);
@@ -318,6 +319,30 @@ namespace WaterRoad
             if (flicker != null)
                 foreach (Renderer r in flicker) r.enabled = Random.value > 0.06f;
             Plate(dead);
+        }
+
+        // Past DrawDistance (in the haze, a few pixels tall) the body is not drawn, skinned or animated:
+        // a view down the valley used to skin 170 bodies out to 770 m. Checked a few times a second.
+        const float DrawDistance = 300f;
+        bool farShown = true;
+        float nextFarCheck;
+
+        bool Far()
+        {
+            if (Time.time >= nextFarCheck)
+            {
+                nextFarCheck = Time.time + 0.25f + Random.value * 0.1f;
+                Camera cam = Camera.main;
+                bool far = cam != null && (cam.transform.position - transform.position).sqrMagnitude > DrawDistance * DrawDistance;
+                if (far == farShown)
+                {
+                    farShown = !far;
+                    foreach (Renderer r in body.GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = far;
+                    if (anim != null) anim.enabled = !far;
+                    if (plate != null && far) plate.gameObject.SetActive(false);
+                }
+            }
+            return !farShown;
         }
 
         void Plate(bool dead)

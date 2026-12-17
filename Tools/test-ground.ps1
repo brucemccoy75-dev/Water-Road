@@ -4,11 +4,12 @@
 # Temp\ground-shots\<tag>-*.png (Temp is git-ignored).
 #   powershell -ExecutionPolicy Bypass -File Tools\test-ground.ps1 -Tag after
 # Port 7774, so a server on 7770-7773 is left alone.
-param([string]$Tag = 'shot', [int]$Width = 1600, [int]$Height = 900, [int]$QuitAfter = 200, [int]$Port = 7774)
+param([string]$Tag = 'shot', [int]$Width = 1600, [int]$Height = 900, [int]$QuitAfter = 200, [int]$Port = 7774, [string]$Builds = '', [string]$Shots = '')
+# -Builds Test runs Builds\ServerTest and Builds\ClientTest; -Shots writes the pictures somewhere other than Temp\ground-shots.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $logs = Join-Path $root 'Builds\Logs'
-$shots = Join-Path $root 'Temp\ground-shots'
+$shots = if ($Shots) { $Shots } else { Join-Path $root 'Temp\ground-shots' }
 $db = Join-Path $logs 'test-ground.db'
 New-Item -ItemType Directory -Force $logs, $shots | Out-Null
 Remove-Item "$db*" -ErrorAction SilentlyContinue
@@ -26,10 +27,10 @@ $s = @(
   'cam off; wait 1; quit'
 ) -join '; '
 
-$server = Start-Process (Join-Path $root 'Builds\Server\WaterRoadServer.exe') -PassThru -WindowStyle Hidden `
+$server = Start-Process (Join-Path $root "Builds\Server$Builds\WaterRoadServer.exe") -PassThru -WindowStyle Hidden `
     -ArgumentList @('-batchmode', '-nographics', '-dev', '-port', "$Port", "-db=$db", '-logFile', "$logs\ground-server.log")
 Start-Sleep 4
-$bot = Start-Process (Join-Path $root 'Builds\Client\WaterRoad.exe') -PassThru -ArgumentList @(
+$bot = Start-Process (Join-Path $root "Builds\Client$Builds\WaterRoad.exe") -PassThru -ArgumentList @(
   '-screen-fullscreen', '0', '-screen-width', "$Width", '-screen-height', "$Height", '-connect', '127.0.0.1', '-port', "$Port",
   '-login', 'ground:river321', '-character', 'Moor:modern:building', '-script', "`"$s`"", '-quitafter', "$QuitAfter",
   '-logFile', "$logs\ground-bot.log")

@@ -69,6 +69,8 @@ namespace WaterRoad.EditorTools
                 exclusions.Add((new Vector2(MonolithSpot(i).x, MonolithSpot(i).z), 14f));
             AddSetPieceExclusions();
             WildsExclusions();
+            RuinsExclusions();
+            PrepareRelief();   // after every exclusion that shapes the land (12-17)
             benchReady = false;
 
             Terrain terrain = BuildTerrain();
@@ -79,6 +81,7 @@ namespace WaterRoad.EditorTools
             BuildArtPieces(terrain);
             BuildSetPieces(terrain);
             WoodKit kit = MakeWoodKit();
+            BuildRuins(terrain, kit);
             BuildWilds(terrain, kit);
             Scatter(terrain);
             ScatterWoods(terrain, kit);
@@ -88,11 +91,12 @@ namespace WaterRoad.EditorTools
             var cam = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
             cam.tag = "MainCamera";
             Camera c = cam.GetComponent<Camera>();
-            c.farClipPlane = 1400f;
+            c.farClipPlane = 1400f;   // BuildBackdrop opens it out to the far valley
             c.clearFlags = CameraClearFlags.Skybox;
             Vector3 sp = spawns[0].position;
             cam.transform.SetPositionAndRotation(sp + new Vector3(-12, 8, -10), Quaternion.LookRotation(new Vector3(12, -5, 10)));
             BuildLook(c);
+            BuildBackdrop(c);
 
             GameObject nm = TestPlaneBuilder.CreateNetworkManager(playerPrefab, spawns);
             var atmo = nm.AddComponent<Atmosphere>();
@@ -175,6 +179,7 @@ namespace WaterRoad.EditorTools
             float h = Mathf.Lerp(bed, Mathf.Max(baseH, WorldLayout.WaterLevel + 1.2f), bank);
             // The channel (12-14): over your head in the middle, so the river is swum, not waded.
             h -= WorldLayout.ChannelCut(x, z);
+            h = ApplyRelief(h, x, z);   // swells in the woods, badlands on the Plains (12-17)
             h = WildsHeight(h, x, z);   // Watch Hill, the pools, the ford, the trails
 
             // Flat ground for the set pieces.
@@ -182,6 +187,7 @@ namespace WaterRoad.EditorTools
             h = Flatten(h, x, z, StartSpot, 10f, 22f, -1f);
             for (int i = 0; i < WorldLayout.MonolithX.Length; i++) h = Flatten(h, x, z, MonolithSpot(i), 7f, 16f, -1f);
             h = FlattenSetPieces(h, x, z);
+            h = RuinsFlatten(h, x, z);
 
             // Mountains on every side.
             float e = WorldLayout.EdgeDistance(x, z);

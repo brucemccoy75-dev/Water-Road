@@ -125,7 +125,7 @@ namespace WaterRoad.EditorTools
             // Brown bears, level 6-7, alone in the far woods by the Plains: well away from newcomers.
             Spawner(root, terrain, "Bears North", "brown_bear", 1062, 610 - WorldLayout.RiverZ(1062), 6, 7, 2, 18);
             Spawner(root, terrain, "Deer North", "deer", 1040, 590 - WorldLayout.RiverZ(1040), 3, 4, 2, 14);
-            Spawner(root, terrain, "Bears South", "brown_bear", 1060, 225 - WorldLayout.RiverZ(1060), 6, 7, 2, 18);
+            Spawner(root, terrain, "Bears South", "brown_bear", 1110, 250 - WorldLayout.RiverZ(1110), 6, 7, 2, 18);   // moved off the Great Temple (12-17)
             // Eels in the river.
             Spawner(root, terrain, "Eels A", "river_eel", 300, 0, 1, 2, 2, 6);
             Spawner(root, terrain, "Eels B", "river_eel", 560, 0, 2, 3, 2, 6);
@@ -160,6 +160,7 @@ namespace WaterRoad.EditorTools
             go.transform.SetParent(root);
             Vector3 p = WorldLayout.OnBank(x, bankOffset);
             p.y = terrain.SampleHeight(p);
+            p = OffCliff(terrain, p, name);   // never on a butte wall or inside a temple (12-17)
             go.transform.position = p;
             var s = go.AddComponent<NpcSpawner>();
             s.enemyId = enemy; s.minLevel = minL; s.maxLevel = maxL; s.count = count; s.radius = radius;

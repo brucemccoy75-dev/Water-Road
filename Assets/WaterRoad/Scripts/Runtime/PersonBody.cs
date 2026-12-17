@@ -260,9 +260,33 @@ namespace WaterRoad
             }
         }
 
+        // Past DrawDistance (a few pixels tall in the haze) a body is not drawn, skinned or animated: the
+        // villagers seen across the valley cost ten skinned meshes each at 500 m. Checked a few times a second.
+        const float DrawDistance = 300f;
+        bool farHidden;
+        float nextFarCheck;
+
+        bool Far()
+        {
+            if (Time.time < nextFarCheck) return farHidden;
+            nextFarCheck = Time.time + 0.25f + Random.value * 0.1f;
+            Camera cam = Camera.main;
+            bool far = cam != null && (cam.transform.position - transform.position).sqrMagnitude > DrawDistance * DrawDistance;
+            if (far || farHidden)   // while far, again each check: clothes put on meanwhile are new renderers
+                foreach (Renderer r in GetComponentsInChildren<Renderer>(true)) r.forceRenderingOff = far;
+            if (far != farHidden)
+            {
+                Anim.keepAnimatorStateOnDisable = true;
+                Anim.enabled = !far;
+            }
+            farHidden = far;
+            return far;
+        }
+
         private void LateUpdate()
         {
             if (owner == null || Anim == null) return;
+            if (Far()) { lastPos = owner.position; return; }
             float dt = Mathf.Max(Time.deltaTime, 0.0001f);
             Vector3 d = owner.position - lastPos;
             lastPos = owner.position;

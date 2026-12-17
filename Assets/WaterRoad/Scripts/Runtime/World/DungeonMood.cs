@@ -19,9 +19,9 @@ namespace WaterRoad.World
         // the player's own lantern and the fog do the rest. These are gamma colours and Unity turns
         // them into the ambient probe in linear light, so a "dark" 0.07 is 0.006 on screen: the first
         // cut (ambient 0.07, fog 0.048) drew a black screen with a few orange dots in the built client.
-        static readonly Color Fog = new Color(0.05f, 0.065f, 0.063f);
+        internal static readonly Color Fog = new Color(0.05f, 0.065f, 0.063f);
         static readonly Color AmbSky = new Color(0.36f, 0.40f, 0.42f), AmbEq = new Color(0.27f, 0.30f, 0.30f), AmbGround = new Color(0.14f, 0.15f, 0.14f);
-        const float FogDensity = 0.022f;
+        internal const float FogDensity = 0.022f;
         static readonly Color AmbientAdd = new Color(0.27f, 0.27f, 0.255f);   // working light: people get things done down here (Bruce 12-13)
         static readonly int AmbientAddId = Shader.PropertyToID("_WRAmbientAdd");
         // Bitter tea's night sight (the Reborn's first gift): a dim, faintly red light on everything, anywhere.

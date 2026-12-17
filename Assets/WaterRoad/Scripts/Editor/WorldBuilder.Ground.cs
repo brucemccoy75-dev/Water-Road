@@ -389,6 +389,10 @@ namespace WaterRoad.EditorTools
             m.SetVector("_LiveB", new Vector4(0f, 1f, 0f, 0f));
             m.SetVector("_TerrainSize", new Vector4(WorldLayout.SizeX, WorldLayout.SizeZ, 0f, 0f));
             ValleyProfile().Apply(m);
+            // Badlands rock bands on the Plains (12-17, WorldBuilder.Depth.cs).
+            m.SetVector("_Strata", new Vector4(WorldLayout.ForestEnd - 40f, WorldLayout.ForestEnd + 80f, 5.5f, 0.85f));
+            m.SetColor("_StrataA", Hex(0xA8603A)); m.SetColor("_StrataB", Hex(0xB97A4C)); m.SetColor("_StrataC", Hex(0xCBA676));
+            m.SetColor("_StrataD", Hex(0x8F543A)); m.SetColor("_StrataE", Hex(0xBE8E66));
             EditorUtility.SetDirty(m);
             terrain.materialTemplate = m;
             terrain.drawInstanced = false;

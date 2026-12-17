@@ -30,7 +30,14 @@ namespace WaterRoad.World
             gameObject.AddComponent<TrailMap>();
         }
 
-        private void OnDestroy() { Canopy = 0f; Clearing = 0f; }
+        private void OnDestroy() { Canopy = 0f; Clearing = 0f; if (baseLodBias > 0f) QualitySettings.lodBias = baseLodBias; }
+
+        // In the woods the far trees are hidden behind the near trunks, yet every tree out to a
+        // kilometre was drawn (forest-swells-east: 19M triangles, 90 fps). In the wood, away from the
+        // river, the LOD bias drops so far trees cull sooner; in the open (Watch Hill, the plains, the
+        // riverbanks) it stays as set, and the far forest seen from there is untouched.
+        const float DeepwoodLodScale = 0.4f;
+        float baseLodBias = -1f;
 
         private void Update()
         {
@@ -40,6 +47,11 @@ namespace WaterRoad.World
             float glade = Wilds.GladeAmount(p.x, p.z, out _);
             float k = 1f - Mathf.Exp(-Time.deltaTime * 1.2f);
             Canopy = Mathf.Lerp(Canopy, canopy, k);
+            if (baseLodBias < 0f) baseLodBias = QualitySettings.lodBias;
+            // In the opening wood (clearings too, which are walled by trees), not out on the river.
+            float wood = (1f - Relief.Plains(p.x)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(15f, 45f, WorldLayout.ShoreDistance(p.x, p.z)));
+            float bias = baseLodBias * Mathf.Lerp(1f, DeepwoodLodScale, wood * (1f - DungeonMood.Below));
+            if (Mathf.Abs(bias - QualitySettings.lodBias) > 0.02f) QualitySettings.lodBias = bias;
             Clearing = Mathf.Lerp(Clearing, glade, k);
             // Under the hill there is no canopy and no glade (off the map, Wilds still reads a canopy there).
             float open = 1f - DungeonMood.Below;

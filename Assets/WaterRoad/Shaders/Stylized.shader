@@ -155,6 +155,7 @@ Shader "WaterRoad/Stylized"
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_fragment _ _LIGHT_COOKIES
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "WRFog.hlsl"
 
             struct A { float4 pos : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V
@@ -243,7 +244,7 @@ Shader "WaterRoad/Stylized"
                 color += _RimColor.rgb * rim * (0.35 + 0.65 * ndl * sun.shadowAttenuation) * (0.5 + 0.5 * Luminance(sun.color));
 
                 color += _EmissionColor.rgb;
-                color = MixFog(color, v.fog);
+                color = WR_ApplyFog(color, v.world);
                 return half4(color, 1);
             }
             ENDHLSL
