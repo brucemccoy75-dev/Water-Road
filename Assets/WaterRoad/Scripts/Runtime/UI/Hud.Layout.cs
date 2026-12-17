@@ -40,6 +40,7 @@ namespace WaterRoad
             chatW = PlayerPrefs.GetFloat(Pref + "ChatW", 470f);
             chatH = PlayerPrefs.GetFloat(Pref + "ChatH", 230f);
             LoadFloatPrefs();
+            WaterRoad.World.RiverLook.Reflections = PlayerPrefs.GetInt(Pref + "WaterReflect", 1) != 0;
         }
 
         static void SaveLayout()
@@ -144,6 +145,7 @@ namespace WaterRoad
             chatH = Slider("Chat height", chatH, 140f, 600f, $"{chatH:F0}");
             if (a != hudScale || b != hudAlpha || c != winScale || d != winAlpha || f != chatW || g != chatH) { nextLayoutApply = 0f; layoutDirty = true; }
             DrawCombatOptions();
+            DrawWaterOption();
             if (DrawFloatOptions()) layoutDirty = true;
             if (layoutDirty && Event.current.rawType == EventType.MouseUp) { layoutDirty = false; SaveLayout(); }
             UL.EndScrollView();
@@ -156,6 +158,15 @@ namespace WaterRoad
         }
         bool layoutDirty;
         Vector2 optionsScroll;
+
+        /// <summary>Graphics (12-17): screen reflections on the river. Off: it reflects only the sky, which is cheaper.</summary>
+        static void DrawWaterOption()
+        {
+            UL.Space(8);
+            UL.Label("<b><color=#FFD27A>Graphics</color></b>");
+            bool b = UL.Toggle(WaterRoad.World.RiverLook.Reflections, " Water reflections (off is faster: sky only)");
+            if (b != WaterRoad.World.RiverLook.Reflections) { WaterRoad.World.RiverLook.Reflections = b; PlayerPrefs.SetInt(Pref + "WaterReflect", b ? 1 : 0); }
+        }
 
         /// <summary>Combat (Bruce 12-14): start auto-attack by itself when something attacks you, or when you use an
         /// offensive skill on a target. Kept on the character, on the server (opt:auto_hit, opt:auto_skill).</summary>

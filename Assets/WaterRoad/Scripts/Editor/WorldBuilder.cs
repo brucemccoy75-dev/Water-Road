@@ -79,6 +79,7 @@ namespace WaterRoad.EditorTools
             var monoliths = BuildMonoliths(terrain);
             BuildVillage(terrain);
             BuildArtPieces(terrain);
+            BuildRapids(terrain);
             BuildSetPieces(terrain);
             WoodKit kit = MakeWoodKit();
             BuildRuins(terrain, kit);
@@ -443,33 +444,6 @@ namespace WaterRoad.EditorTools
         }
 
         // ---- Water and walls ----
-
-        static void BuildWater()
-        {
-            var water = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            water.name = "River";
-            Object.DestroyImmediate(water.GetComponent<Collider>());
-            water.transform.position = new Vector3(WorldLayout.SizeX / 2, WorldLayout.WaterLevel, WorldLayout.SizeZ / 2);
-            water.transform.localScale = new Vector3(WorldLayout.SizeX / 10f, 1, WorldLayout.SizeZ / 10f);
-            var shader = Shader.Find("WaterRoad/River");
-            var m = AssetDatabase.LoadAssetAtPath<Material>(Dir + "/Water.mat");
-            if (m == null || m.shader != shader)
-            {
-                if (m != null) AssetDatabase.DeleteAsset(Dir + "/Water.mat");
-                m = new Material(shader);
-                AssetDatabase.CreateAsset(m, Dir + "/Water.mat");
-            }
-            Color shallow = Color.Lerp(RiverTeal, SkyBlue, 0.25f); shallow.a = 0.55f;
-            Color deep = Color.Lerp(RiverTeal, Basalt, 0.55f); deep.a = 0.93f;
-            m.SetColor("_Shallow", shallow);
-            m.SetColor("_Deep", deep);
-            m.SetColor("_Foam", FogWhite);
-            m.SetColor("_SkyTint", Color.Lerp(SkyBlue, FogWhite, 0.4f));
-            m.SetVector("_Flow", new Vector4(0.7f, 0f, 0.05f, 0f));   // the river runs east, away from the wall
-            EditorUtility.SetDirty(m);
-            water.GetComponent<Renderer>().sharedMaterial = m;
-            water.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-        }
 
         static void BuildWalls()
         {
