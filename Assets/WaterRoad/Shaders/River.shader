@@ -71,9 +71,11 @@ Shader "WaterRoad/River"
                 V v;
                 float3 w = TransformObjectToWorld(a.pos.xyz);
                 float r = 0.0;
-                if (_WRWater.y > 0.5 && w.x > 0.0 && w.x < 2000.0 && w.z > 0.0 && w.z < 800.0)
+                // No dynamic branch round the loops below: FXC (d3d11) crashed compiling this vertex
+                // program while they sat inside one. The river's shape goes on through a mask instead.
+                float onRiver = step(0.5, _WRWater.y) * step(0.0, w.x) * step(w.x, 2000.0) * step(0.0, w.z) * step(w.z, 800.0);
                 {
-                    w.y = WR_SurfaceY(w.x);
+                    w.y = lerp(w.y, WR_SurfaceY(w.x), onRiver);
                     // Standing waves where the water runs hard (rapids, below a ledge): they sit still while
                     // the water runs through them, as real rapids do. A pillow piles up on each rock's
                     // upstream face, with a hole just behind it.
@@ -102,7 +104,8 @@ Shader "WaterRoad/River"
                                 - 0.2 * R * exp(-pow(al - 1.6 * R, 2.0) / (R * R) - la * la / (R * R * 0.5));
                         }
                     }
-                    w.y += wave * 0.3 * r + rk * ch;
+                    r *= onRiver;
+                    w.y += (wave * 0.3 * r + rk * ch) * onRiver;
                 }
                 v.world = w;
                 v.rough = r;
@@ -125,15 +128,16 @@ Shader "WaterRoad/River"
                 return float3(-m.x * strength, 1.0, -m.y * strength);
             }
 
-            // Foam clumps carried by the current, sampled in the channel's own frame and drawn out along it.
-            float FlowFoam(float2 p, float2 vel, float scale)
+            // Foam carried by the current, sampled in the channel's own frame and drawn out along it:
+            // x the clumps, y the lace inside them.
+            float2 FlowFoam(float2 p, float2 vel, float scale)
             {
                 float2 t = normalize(float2(1.0, WR_RiverSlope(p.x))), n = float2(-t.y, t.x);
                 float2 q = float2(dot(p, t) * 0.4, dot(p, n)), u = float2(dot(vel, t) * 0.4, dot(vel, n));
                 const float T = 1.6;
                 float a = frac(_Time.y / T), b = frac(_Time.y / T + 0.5), w = abs(0.5 - a) * 2.0;
-                return lerp(SAMPLE_TEXTURE2D(_FoamTex, sampler_FoamTex, (q - u * a * T) * scale).r,
-                            SAMPLE_TEXTURE2D(_FoamTex, sampler_FoamTex, (q - u * b * T) * scale + 0.53).r, w);
+                return lerp(SAMPLE_TEXTURE2D(_FoamTex, sampler_FoamTex, (q - u * a * T) * scale).rg,
+                            SAMPLE_TEXTURE2D(_FoamTex, sampler_FoamTex, (q - u * b * T) * scale + 0.53).rg, w);
             }
 
             half3 SkyColour(float3 d)
@@ -144,6 +148,17 @@ Shader "WaterRoad/River"
             }
 
             float EyeDepth(float3 world) { return -TransformWorldToView(world).z; }
+            // Screen reads inside the reflection march, at mip 0: a loop that can break has no derivatives.
+            float SceneDepthLod(float2 uv)
+            {
+                uv = ClampAndScaleUVForBilinear(UnityStereoTransformScreenSpaceTex(uv), _CameraDepthTexture_TexelSize.xy);
+                return SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r;
+            }
+            half3 SceneColorLod(float2 uv)
+            {
+                uv = ClampAndScaleUVForBilinear(UnityStereoTransformScreenSpaceTex(uv), _CameraOpaqueTexture_TexelSize.xy);
+                return SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_CameraOpaqueTexture, uv, 0).rgb;
+            }
 
             half4 frag(V v) : SV_Target
             {
@@ -191,11 +206,23 @@ Shader "WaterRoad/River"
                         wake += exp(-pow(max(dd - R, 0.0) / (0.35 * R + 0.15), 1.5)) * WR_SStep(0.5 * R, -0.8 * R, al) * 1.2;
                     }
                 }
-                float churn = FlowFoam(p, vel, 0.07) * 0.65 + FlowFoam(p * 2.3 + 3.1, vel * 2.3, 0.07) * 0.35;
-                churn = saturate((churn - 0.08) * 2.3);
+                float2 fA = FlowFoam(p, vel, 0.07), fB = FlowFoam(p * 2.3 + 3.1, vel * 2.3, 0.07);
+                float churn = saturate((fA.x * 0.65 + fB.x * 0.35 - 0.08) * 2.3);
+                float lace = saturate(fA.y * 0.5 + fB.y * 0.7);
                 float white = saturate(rapid * 0.55 + WR_SStep(3.5, 6.5, speed) * 0.4 + jump * 1.3 + v.rough * 0.6 + wake) * (1.0 - saturate(tongue) * 0.75);
-                float e0 = 0.75 - 0.6 * white;
-                float foamAmt = WR_SStep(e0, e0 + 0.18, churn) * min(white * 2.5, 1.0);
+                // Foam is a broken lace over the clumps, not a sheet: soft edges, and only the strands are
+                // fully white (the first cut drew flat white blobs with hard edges over most of a rapid).
+                float e0 = 0.84 - 0.5 * white;
+                float clump = WR_SStep(e0, e0 + 0.3, churn);
+                // Where the water really boils (the Mouth, the heart of a rapid) the whole surface churns: a
+                // lace of white everywhere, not only where the clump texture happens to have a clump.
+                // At the Mouth the river bursts out from under the great wall: it boils white for the
+                // first few tens of metres below the wall's foot, fading as it runs off downstream.
+                float acrossM;
+                float atWall = (1.0 - WR_SStep(4.0, 38.0, p.x - _WRWater.z)) * saturate(WR_Channel(p, acrossM) * 1.6);
+                white = max(white, atWall);
+                float boil = max(WR_SStep(0.7, 1.0, rapid + wake * 0.3) * (1.0 - saturate(tongue)), atWall);
+                float foamAmt = saturate(clump * (0.25 + 0.85 * lace) + boil * (0.2 + 0.75 * lace)) * min(white * 2.2, 1.0);
 
                 // ---- ripples: rougher where it runs fast, glassy on a ledge's tongue ----
                 float rough = clamp(0.35 + speed * 0.1 + white * 1.2, 0.0, 2.0) * (1.0 - saturate(tongue) * 0.6);
@@ -228,11 +255,11 @@ Shader "WaterRoad/River"
                         float4 sp = ComputeScreenPos(c);
                         float2 su = sp.xy / sp.w;
                         if (su.x < 0.0 || su.x > 1.0 || su.y < 0.0 || su.y > 1.0) break;
-                        float se = LinearEyeDepth(SampleSceneDepth(su), _ZBufferParams), re = EyeDepth(q);
+                        float se = LinearEyeDepth(SceneDepthLod(su), _ZBufferParams), re = EyeDepth(q);
                         if (re > se + 0.05 && re - se < t * 0.5 + 1.5 && se < _ProjectionParams.z * 0.95)
                         {
                             float ed = min(min(su.x, 1.0 - su.x), min(su.y, 1.0 - su.y));
-                            refl = lerp(refl, SampleSceneColor(su), WR_SStep(0.0, 0.08, ed));
+                            refl = lerp(refl, SceneColorLod(su), WR_SStep(0.0, 0.08, ed));
                             break;
                         }
                         t *= 1.32;
@@ -248,7 +275,10 @@ Shader "WaterRoad/River"
                 col += WR_CarryLight(v.world, n) * 0.35;   // a carried light glows on the water
 
                 // ---- foam, lit like everything else ----
-                half3 foamCol = _Foam.rgb * (sun.color * saturate(sun.direction.y) * sunVis * 0.8 + sky * 0.6);
+                // Foam is a white diffuser lit by the whole sky: in a shadow (the Mouth Wall's) it stays pale
+                // instead of going darker than the water round it.
+                half3 dome = max(sky, (_WRSkyTop.rgb * 0.6 + _WRSkyHorizon.rgb * 0.4) * 0.75);   // the probe runs dim here
+                half3 foamCol = _Foam.rgb * (sun.color * saturate(sun.direction.y) * sunVis * 0.75 + dome * 0.85);
                 foamCol *= 0.8 + 0.3 * clamp(n.x * 2.0 + n.z, -0.5, 0.5);
                 float lap = WR_SStep(0.55, 1.0, sin(vdep * 22.0 - _Time.y * 1.7 + churn * 5.0)) * (1.0 - WR_SStep(0.0, 0.35, vdep))
                           * WR_SStep(0.25, 0.6, SAMPLE_TEXTURE2D(_FoamTex, sampler_FoamTex, p * 0.22 + float2(_Time.y * 0.02, 0)).r);
@@ -260,7 +290,7 @@ Shader "WaterRoad/River"
                     float2 bd = p - _WRBodies[bi].xz;
                     fa *= saturate((dot(bd, bd) - 0.5) * 1.5);
                 }
-                col = lerp(col, foamCol, fa * 0.85);
+                col = lerp(col, foamCol, fa * 0.8);
 
                 col = WR_ApplyFog(col, v.world);
                 // The last few centimetres: the bank shows through (already fogged in the opaque picture).

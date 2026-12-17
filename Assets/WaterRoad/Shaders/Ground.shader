@@ -287,7 +287,7 @@ Shader "WaterRoad/Ground"
                     // Caustics: two drifting cell layers of light focused by the ripples, strongest in the shallows.
                     float2 cq = xz * 0.55; float ct = _Time.y * 0.6;
                     float ca = WR_Noise(cq + float2(ct, 0)), cb = WR_Noise(mul(float2x2(0.8, 0.6, -0.6, 0.8), cq * 1.2) - float2(0, ct * 0.8));
-                    half k = pow(1 - abs(ca + cb - 1), 7);
+                    half k = pow(saturate(1 - abs(ca + cb - 1)), 7);
                     color += albedo * sun.color * sunVis * ndl * k * 1.6 * underW * (1 - far);
                 }
                 // Sheen (wet rock, ice) and sparkle (snow): both off for most layers.
