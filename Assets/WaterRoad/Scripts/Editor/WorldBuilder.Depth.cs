@@ -34,7 +34,7 @@ namespace WaterRoad.EditorTools
             foreach (float bx in Wilds.PlankBridgeX) k = Mathf.Min(k, SS(45f, 90f, Vector2.Distance(q, new Vector2(bx, WorldLayout.RiverZ(bx)))));
             k = Mathf.Min(k, SS(45f, 90f, Vector2.Distance(q, new Vector2(Wilds.BridgeX, WorldLayout.RiverZ(Wilds.BridgeX)))));
             // Watch Hill, Greg's rock and the way between them have their own shapes.
-            k = Mathf.Min(k, SS(130f, 170f, Vector2.Distance(q, Wilds.HillTop)));
+            k = Mathf.Min(k, SS(125f, 150f, Vector2.Distance(q, Wilds.HillTop)));   // HillLift ends by 130 m
             k = Mathf.Min(k, SS(80f, 115f, Vector2.Distance(q, Wilds.Rock)));
             k = Mathf.Min(k, SS(30f, 60f, Vector2.Distance(q, Wilds.BridgeHill)));
             // The Reborn town and its hill.

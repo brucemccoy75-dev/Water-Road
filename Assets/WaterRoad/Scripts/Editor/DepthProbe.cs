@@ -26,12 +26,12 @@ namespace WaterRoad.EditorTools
 
             Vector2 village = new Vector2(WorldLayout.VillageX, WorldLayout.RiverZ(WorldLayout.VillageX) + 62f);
             Vector2 gate = new Vector2(770f, 292f);   // just outside the great gate (the reborn test stands here)
-            Vector2 causeA = new Vector2(Wilds.BridgeX, WorldLayout.RiverZ(Wilds.BridgeX) - 30f), causeB = new Vector2(1075f, 253f);
+            Vector2 causeA = new Vector2(Wilds.BridgeX, WorldLayout.RiverZ(Wilds.BridgeX) - 30f), causeB = Front(1075f, 200f, -90f, 53f);   // the temples face west since 12-17
 
             // Coverage along lines (horizontal search 1.2 m, any height).
             Coverage("causeway", causeA, causeB, 3f);
-            Coverage("Great Temple stair", new Vector2(1075f, 256f), new Vector2(1075f, 212f), 1f);
-            Coverage("Twin Stairs stair", Front(1290f, 180f, -6f, 56f), Front(1290f, 180f, -6f, 16f), 1f);
+            Coverage("Great Temple stair", Front(1075f, 200f, -90f, 56f), Front(1075f, 200f, -90f, 12f), 1f);
+            Coverage("Twin Stairs stair", Front(1290f, 180f, -86f, 56f), Front(1290f, 180f, -86f, 16f), 1f);
             var b = Relief.Buttes[0];
             Vector2 rampDir = new Vector2(Mathf.Cos(b.rampDeg * Mathf.Deg2Rad), Mathf.Sin(b.rampDeg * Mathf.Deg2Rad));
             float run = b.h / Mathf.Tan(Relief.RampSlopeDeg * Mathf.Deg2Rad);
@@ -55,8 +55,8 @@ namespace WaterRoad.EditorTools
             Path("village -> Plains (1300,450)", village, new Vector2(1300f, 450f), land);
             Path("village -> over the log bridge (x 1010)", village, causeA, land);
             Path("log bridge -> causeway end", causeA, causeB, land);
-            Path("causeway end -> Great Temple top", causeB, new Vector2(1075f, 205f), land);
-            Path("Twin Stairs foot -> top", Front(1290f, 180f, -6f, 58f), Front(1290f, 180f, -6f, 8f), land);
+            Path("causeway end -> Great Temple top", causeB, Front(1075f, 200f, -90f, 5f), land);
+            Path("Twin Stairs foot -> top", Front(1290f, 180f, -86f, 58f), Front(1290f, 180f, -86f, 8f), land);
             Path("butte ramp foot -> butte 1215,560 top", rampFoot, b.c, land);
             for (int i = 0; i < Relief.Buttes.Length; i++)
             {
@@ -72,11 +72,11 @@ namespace WaterRoad.EditorTools
             Path("Watch Hill trail start -> summit", hill.pts[0], hill.pts[hill.pts.Length - 1], land);
             Path("Watch Hill summit -> over Greg's bridge", Wilds.BridgeHill + new Vector2(-6f, 0f), Wilds.BridgeRock + new Vector2(12f, 0f), land);
             Path("village -> Watch Hill summit", village, Wilds.HillTop, land);
-            Profile("Great Temple stair", new Vector2(1075f, 258f), new Vector2(1075f, 216f));
-            Blockers("Great Temple stair line", new Vector2(1075f, 258f), new Vector2(1075f, 216f));
-            Profile("Step Temple stair", new Vector2(1004.1f, 203.7f), new Vector2(1000.5f, 174f));
-            Blockers("Step Temple stair line", new Vector2(1004.1f, 203.7f), new Vector2(1000.5f, 174f));
-            Blockers("Twin Stairs east line", new Vector2(1296.8f, 241.1f), new Vector2(1302.1f, 191.3f));
+            Profile("Great Temple stair", Front(1075f, 200f, -90f, 58f), Front(1075f, 200f, -90f, 16f));
+            Blockers("Great Temple stair line", Front(1075f, 200f, -90f, 58f), Front(1075f, 200f, -90f, 16f));
+            Profile("Step Temple stair", Front(1165f, 195f, -97f, 34f), Front(1165f, 195f, -97f, 4f));
+            Blockers("Step Temple stair line", Front(1165f, 195f, -97f, 34f), Front(1165f, 195f, -97f, 4f));
+            Blockers("Twin Stairs east line", new Vector2(1230.1f, 197.4f), new Vector2(1279.9f, 193.9f));
             Blockers("bot line x 1335 (392 -> 336)", new Vector2(1335f, 392f), new Vector2(1335f, 336f));
             Blockers("bot line x 1765 (389 -> 334)", new Vector2(1765f, 389f), new Vector2(1765f, 334f));
             Blockers("bot line x 1010 (396 -> 334)", new Vector2(1010f, 396f), new Vector2(1010f, 334f));

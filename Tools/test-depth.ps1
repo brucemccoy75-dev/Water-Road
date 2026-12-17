@@ -16,7 +16,7 @@ function Stop([string]$name, [string]$where) { "$where; wait 3; fps 3; shot $sho
 $s = @(
   'waitintro; hud off; say /level 10; say /god; say /heal; say /time 10; wait 2'
   (Stop 'temple-from-causeway' 'say /tp 1010 330; wait 4; faceat 1075 200; cam 0 3 3')
-  (Stop 'temple-close' 'say /tp 1075 272; wait 4; faceat 1075 200; cam 0 3 6')
+  (Stop 'temple-close' 'say /tp 1003.0 200.0; wait 4; faceat 1075 200; cam 0 3 6')
   (Stop 'south-bank-ruins' 'say /tp 1100 430; wait 4; face 180; cam 0 4 4')
   (Stop 'buttes-north' 'say /tp 1300 450; wait 4; face 0; cam 0 3 2')
   (Stop 'buttes-east' 'say /tp 1300 450; wait 4; face 90; cam 0 3 2')
@@ -30,11 +30,11 @@ $s = @(
   (Stop 'golden-temple' 'say /tp 1010 330; wait 4; faceat 1075 200; cam 0 3 3')
   'cam off; say /time 10; wait 1'
   # Walks: straight lines with the real character controller.
-  'say /tp 1075 258; wait 4; faceat 1075 200; client; walk 1075 212 40; client; shot ' + "$shots\$Tag-walk-temple-top.png"
-  'say /tp 1296.8 241.1; wait 4; walk 1302.1 191.3 45; client'
-  'say /tp 1270.6 238.3; wait 4; walk 1275.9 188.5 45; client'
-  'say /tp 1004.1 203.7; wait 4; walk 1000.5 174 40; client'
-  'say /tp 1145 313.5; wait 4; walk 1149.4 292.9 30; client'
+  'say /tp 1017.0 200.0; wait 4; faceat 1075 200; client; walk 1063.0 200.0 40; client; shot ' + "$shots\$Tag-walk-temple-top.png"
+  'say /tp 1230.1 197.4; wait 4; walk 1279.9 193.9 45; client'
+  'say /tp 1228.2 171.1; wait 4; walk 1278.1 167.6 45; client'
+  'say /tp 1131.3 190.9; wait 4; walk 1161.0 194.5 40; client'
+  'say /tp 1126.8 285.8; wait 4; walk 1147.1 291.2 30; client'
   'say /tp 1176 454; wait 4; walk 1203 530 60; walk 1213 556 20; client; shot ' + "$shots\$Tag-walk-butte-top.png"
   'say /tp 1010 402; wait 4; walk 1010 330 45; client'
   'say /tp 1335 402; wait 4; walk 1335 328 45; client'

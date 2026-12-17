@@ -194,6 +194,9 @@ Shader "WaterRoad/Ground"
                 // Badlands (12-17): on the Plains the rock is layered sediment, bands that run level with world
                 // height, wavering a little, each its own shade of rust, ochre and cream.
                 half sx = smoothstep(_Strata.x, max(_Strata.y, _Strata.x + 1), v.world.x) * _Strata.w;
+                // Not on the edge mountains: banded only east of the forest they read as a seam down the range.
+                float edgeD = min(min(v.world.x, 2000.0 - v.world.x), min(v.world.z, 800.0 - v.world.z));
+                sx *= smoothstep(105.0, 145.0, edgeD);
                 if (sx > 0.001 && w[4] > 0.01)
                 {
                     float yb = v.world.y + (WR_Noise(xz / 23.0) - 0.5) * 4.0 + (WR_Noise(xz / 5.0) - 0.5) * 0.8;

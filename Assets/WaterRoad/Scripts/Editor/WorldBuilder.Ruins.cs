@@ -20,7 +20,7 @@ namespace WaterRoad.EditorTools
         {
             public string mesh, id, label;
             public Vector2 c;       // the model's origin
-            public float yaw;       // 0: stair faces +z, towards the river
+            public float yaw;       // 0: stair faces +z; the temples face west (12-17: north faces were always backlit, the sun is in the south)
             public Vector2 pad;     // centre of the levelled ground (pulled towards the stair)
             public float inner, outer, keepOut;   // pad radii; keepOut: no trees or spawns inside
         }
@@ -32,17 +32,17 @@ namespace WaterRoad.EditorTools
         /// <summary>Clear of trail_d and the Moss Lantern Glade, the first Plains camp, the stalkers and the wolves.</summary>
         static readonly RuinSite[] RuinSites =
         {
-            Site("Ruin_GreatTemple", "ruin_great", "the Great Temple", 1075f, 200f, 0f, 10f, 50f, 72f, 44f),
-            Site("Ruin_TwinTemple", "ruin_twin", "the Twin Stairs", 1290f, 180f, -6f, 10f, 50f, 72f, 42f),
-            Site("Ruin_StepTemple", "ruin_step", null, 1000f, 170f, 7f, 8f, 30f, 50f, 25f),
-            Site("Ruin_RoundTemple", "ruin_round", null, 1150f, 290f, -12f, 6f, 19f, 34f, 16f),
+            Site("Ruin_GreatTemple", "ruin_great", "the Great Temple", 1075f, 200f, -90f, 10f, 50f, 72f, 44f),
+            Site("Ruin_TwinTemple", "ruin_twin", "the Twin Stairs", 1290f, 180f, -86f, 10f, 50f, 72f, 42f),
+            Site("Ruin_StepTemple", "ruin_step", null, 1165f, 195f, -97f, 8f, 30f, 50f, 25f),
+            Site("Ruin_RoundTemple", "ruin_round", null, 1150f, 292f, -105f, 6f, 19f, 34f, 16f),
             Site("Ruin_Ballcourt", "ruin_court", "the Sunken Court", 958f, 228f, 4f, 0f, 22f, 38f, 20f),
-            Site("Ruin_Altar", "ruin_altar_e", null, 1215f, 175f, 20f, 0f, 8f, 16f, 8f),
+            Site("Ruin_Altar", "ruin_altar_e", null, 1250f, 255f, 20f, 0f, 8f, 16f, 8f),
             Site("Ruin_Altar", "ruin_altar_w", null, 925f, 160f, -15f, 0f, 8f, 16f, 8f),
         };
 
         static Vector2 CausewayStart => new Vector2(Wilds.BridgeX, WorldLayout.RiverZ(Wilds.BridgeX) - 30f);
-        static Vector2 CausewayEnd => RuinSites[0].c + new Vector2(0f, 53f);   // the Great Temple's stair foot
+        static Vector2 CausewayEnd => RuinSites[0].c + new Vector2(Mathf.Sin(RuinSites[0].yaw * Mathf.Deg2Rad), Mathf.Cos(RuinSites[0].yaw * Mathf.Deg2Rad)) * 53f;   // the Great Temple's stair foot
 
         static void RuinsExclusions()
         {

@@ -31,8 +31,8 @@ namespace WaterRoad.World
         {
             B(1215f, 560f, 34f, 34f, false, 250f),
             B(1300f, 628f, 44f, 42f, true, 250f),
-            B(1398f, 644f, 24f, 30f, false, 230f),
-            B(1556f, 644f, 30f, 36f, false, 280f),
+            B(1388f, 655f, 24f, 30f, false, 230f),
+            B(1560f, 662f, 30f, 36f, false, 280f),
             B(1834f, 468f, 26f, 28f, false, 200f),
             B(1432f, 205f, 30f, 32f, false, 80f),
             B(1850f, 230f, 30f, 30f, true, 110f),
