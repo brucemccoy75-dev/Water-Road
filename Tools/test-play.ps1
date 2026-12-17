@@ -42,7 +42,7 @@ $tests = @{
   )
   'carry' = @(
     ,@('lumen', 'lumen:river1217', 'Lumen:stone_age',
-      "waitintro; view; say /gear; say /time 1 quiet; wait 3; shot $logs\carry-candle.png; say /give torch; equip torch; wait 2; shot $logs\carry-torch.png; say /give glass_orb; equip glass_orb; wait 2; shot $logs\carry-orb.png; say /time 12 quiet; wait 3; shot $logs\carry-orb-noon.png; say /time 1 quiet; say /tp 322 486; wait 3; shot $logs\carry-orb-river.png; equip torch; wait 2; shot $logs\carry-torch-river.png; say /dng 0; wait 4; shot $logs\carry-torch-dungeon.png; say /gear; quit")
+      "waitintro; view; say /time 1 quiet; say /give dim_candle; equip dim_candle; wait 3; say /gear; shot $logs\carry-candle.png; say /give torch; equip torch; wait 2; shot $logs\carry-torch.png; say /give glass_orb; equip glass_orb; wait 2; shot $logs\carry-orb.png; say /time 12 quiet; wait 3; shot $logs\carry-orb-noon.png; say /time 1 quiet; say /tp 479 462; wait 4; walk 475 456 10; wait 2; shot $logs\carry-orb-river.png; equip torch; wait 2; shot $logs\carry-torch-river.png; say /dng 0; wait 4; shot $logs\carry-torch-dungeon.png; say /gear; quit")
   )
   'sheet' = @(
     ,@('sela', 'sela:river818', 'Sela:stone_age',

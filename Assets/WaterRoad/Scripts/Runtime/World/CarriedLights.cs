@@ -25,7 +25,7 @@ namespace WaterRoad.World
         {
             int k = Mathf.Clamp(strength, 1, 3);
             reach = k == 1 ? 6.5f : k == 2 ? 10f : 13.5f;
-            brightness = k == 1 ? 0.9f : k == 2 ? 1.25f : 1.5f;
+            brightness = k == 1 ? 1.4f : k == 2 ? 2.0f : 2.4f;
             color = k >= 3 ? new Color(0.80f, 0.76f, 1f) : k == 2 ? new Color(1f, 0.70f, 0.42f) : new Color(1f, 0.85f, 0.62f);
             flicker = k < 3;   // a flame wavers; the orb never does
         }

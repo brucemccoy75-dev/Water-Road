@@ -21,8 +21,12 @@ half3 WR_CarryLight(float3 world, float3 n)
         float reach = max(_WRCarryPos[i].w, 0.1);
         // A little flattened: the pool spreads over the ground more than it climbs the trunks.
         float dist = length(float3(d.x, d.y * 1.25, d.z));
-        float f = saturate((1.0 - dist / reach) * 1.5);
+        // Full strength out to half the reach, then a soft edge: a useful circle, not a glow.
+        float f = saturate((1.0 - dist / reach) * 2.0);
         f = f * f * (3.0 - 2.0 * f);
+        // Right by the flame (the carrier's own head and shoulders) it dims, so the body never outshines
+        // the ground it is lighting. The ground under the flame is ~2 m off (flattened) and gets it all.
+        f *= lerp(0.3, 1.0, smoothstep(0.4, 1.6, dist));
         // Wrapped facing, so grass blades, trunks and the far side of a face still catch some.
         half facing = saturate(dot(n, d * rsqrt(max(dot(d, d), 1e-4))) * 0.6 + 0.4);
         sum += _WRCarryCol[i].rgb * (f * facing);
