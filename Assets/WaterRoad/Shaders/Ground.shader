@@ -109,6 +109,7 @@ Shader "WaterRoad/Ground"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "WRFog.hlsl"
             #include "WRCarry.hlsl"
+            #include "WRWater.hlsl"
 
             struct A { float4 pos : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; };
             struct V
@@ -251,6 +252,18 @@ Shader "WaterRoad/Ground"
                 half rim = saturate(1 - abs(liveW - bareW) * _RimWidth) * bareW * 2;
                 albedo *= 1 - saturate(rim) * _RimDark * (1 - far);
 
+                // Wet banks (12-17, the river): the ground darkens over the last few tens of centimetres above
+                // the water, wider where it runs rough. Below the surface, caustics (after the sun, further down).
+                half underW = 0;
+                if (_WRWater.y > 0.5 && v.world.x > 0 && v.world.x < 2000 && v.world.z > 0 && v.world.z < 800)
+                {
+                    float above = v.world.y - WR_SurfaceY(v.world.x);
+                    float wetH = 0.3 + WR_Rapid(v.world.x) * 0.5 + WR_Steep(v.world.x) * 1.5;
+                    half wet = (1 - WR_SStep(0, wetH, above + (WR_Noise(xz * 0.8) - 0.5) * 0.12)) * step(-1.5, above);
+                    albedo *= lerp(1, 0.6, wet * (1 - far * 0.5));
+                    underW = saturate(-above * 4) * exp(-max(-above, 0) * 0.9);
+                }
+
                 // Relief: the blended layer normal on the terrain's own normal, fading out with distance.
                 half relief = _NormalStrength * (1 - far);
                 slope *= relief;
@@ -269,6 +282,14 @@ Shader "WaterRoad/Ground"
                 half ndl = saturate(dot(n, sun.direction));
                 half sunVis = sun.shadowAttenuation * sun.distanceAttenuation;
                 color += albedo * sun.color * sunVis * ndl * lerp(0.8, 1, ao);
+                if (underW > 0.001)
+                {
+                    // Caustics: two drifting cell layers of light focused by the ripples, strongest in the shallows.
+                    float2 cq = xz * 0.55; float ct = _Time.y * 0.6;
+                    float ca = WR_Noise(cq + float2(ct, 0)), cb = WR_Noise(mul(float2x2(0.8, 0.6, -0.6, 0.8), cq * 1.2) - float2(0, ct * 0.8));
+                    half k = pow(saturate(1 - abs(ca + cb - 1)), 7);
+                    color += albedo * sun.color * sunVis * ndl * k * 1.6 * underW * (1 - far);
+                }
                 // Sheen (wet rock, ice) and sparkle (snow): both off for most layers.
                 if (gloss > 0.001 || _Sparkle > 0.001)
                 {

@@ -68,5 +68,77 @@ namespace WaterRoad.World
             float side = dz >= 0f ? 1f : -1f;                         // back to the bank you are on
             return along * (Downstream * (0.35f + 0.65f * k)) + across * (side * PushBack * k);
         }
+            // ---- The river's look (12-17, "Make the river water look great"): World/RiverLook.cs hands these to
+        // the shaders (Shaders/WRWater.hlsl). The swim current above is unchanged by them. ----
+
+        /// <summary>A stretch of rapids: water runs white from x0 to x1, building up over the first
+        /// <c>ramp</c> metres. Strength 0..1.</summary>
+        public readonly struct Rapid
+        {
+            public readonly float x0, x1, strength, ramp;
+            public readonly string name;
+            public Rapid(string name, float x0, float x1, float strength, float ramp) { this.name = name; this.x0 = x0; this.x1 = x1; this.strength = strength; this.ramp = ramp; }
+        }
+
+        /// <summary>The river bursting out from under the great wall, and the boulder run below the ruins
+        /// (between the log bridge and the plank bridge at 1335).</summary>
+        public static readonly Rapid[] Rapids =
+        {
+            new Rapid("the Mouth", MouthWallX, MouthWallX + 85f, 1f, 0f),
+            new Rapid("the Ruin Rapids", 1150f, 1290f, 0.85f, 25f),
+        };
+        const float MouthWallX = WorldLayout.MouthWallX;
+
+        /// <summary>A step down in the river's surface (none yet: the valley's water is one height). For the
+        /// bigger river past level 10: x where it drops, how far (m), and half the length of the slope.</summary>
+        public static readonly Vector3[] Ledges = new Vector3[0];
+
+        /// <summary>The boulders standing in the Ruin Rapids: (x, metres across from the river's middle, radius).
+        /// The world builder sets a rock on each; the shader bends the current round them.</summary>
+        public static readonly Vector3[] Boulders = MakeBoulders();
+
+        static Vector3[] MakeBoulders()
+        {
+            var rnd = new System.Random(1290);
+            var list = new System.Collections.Generic.List<Vector3>();
+            int guard = 0;
+            while (list.Count < 16 && guard++ < 400)
+            {
+                float x = 1165f + (float)rnd.NextDouble() * 110f;
+                float across = ((float)rnd.NextDouble() * 2f - 1f) * 13f;
+                float r = 0.7f + (float)rnd.NextDouble() * 0.9f;
+                bool clear = true;
+                foreach (var b in list)
+                    if (new Vector2(b.x - x, b.y - across).magnitude < b.z + r + 3.5f) { clear = false; break; }
+                if (clear) list.Add(new Vector3(x, across, r));
+            }
+            return list.ToArray();
+        }
+
+        /// <summary>A boulder's centre in the world (on the water line).</summary>
+        public static Vector3 BoulderAt(Vector3 b) => new Vector3(b.x, WorldLayout.WaterLevel, WorldLayout.RiverZ(b.x) + b.y);
+
+        /// <summary>The water's surface height at x: the level, stepped down at each ledge (Ledges). The
+        /// swim and drowning code still reads WorldLayout.WaterLevel; switch it to this when the first
+        /// ledge goes in.</summary>
+        public static float SurfaceY(float x)
+        {
+            float y = WorldLayout.WaterLevel;
+            foreach (var l in Ledges) y -= l.y * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(l.x - l.z, l.x + l.z, x));
+            return y;
+        }
+
+        /// <summary>0..1: how hard the water runs at x beyond the plain current (the shader's WR_Rapid).</summary>
+        public static float RapidAt(float x)
+        {
+            float r = 0f;
+            foreach (var q in Rapids)
+            {
+                float k = q.strength * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(q.x0 - 0.01f, q.x0 + Mathf.Max(q.ramp, 0.02f), x))
+                        * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(q.x1 - 30f, q.x1, x)));
+                r = Mathf.Max(r, k);
+            }
+            return r;
+        }
     }
 }

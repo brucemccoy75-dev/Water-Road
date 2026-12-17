@@ -53,7 +53,8 @@ namespace WaterRoad.World
         // Water Road's own fog (Shaders/WRFog.hlsl, 12-17): aerial perspective, not one flat wall.
         static readonly int FogId = Shader.PropertyToID("_WRFog"), Fog2Id = Shader.PropertyToID("_WRFog2"),
             WarmId = Shader.PropertyToID("_WRFogWarm"), CoolId = Shader.PropertyToID("_WRFogCool"),
-            CloseId = Shader.PropertyToID("_WRFogClose"), FogSunId = Shader.PropertyToID("_WRFogSun");
+            CloseId = Shader.PropertyToID("_WRFogClose"), FogSunId = Shader.PropertyToID("_WRFogSun"),
+            SkyTopId = Shader.PropertyToID("_WRSkyTop"), SkyHorizonId = Shader.PropertyToID("_WRSkyHorizon"), SkyGlowId = Shader.PropertyToID("_WRSkyGlow");
         const float HazeHeight = 220f, ValleyFloor = 10f, ClearDay = 40f, ClearNight = 12f, MostDay = 0.86f, MostNight = 0.96f;
         const float SeaHazeDay = 0.0045f, SeaHazeNight = 0.008f;
         static readonly Color CanopyFog = new Color(0.36f, 0.43f, 0.37f), UnderwaterFog = new Color(0.14f, 0.28f, 0.29f);
@@ -153,12 +154,18 @@ namespace WaterRoad.World
             Shader.SetGlobalColor(CoolId, cool.linear);
             Shader.SetGlobalColor(CloseId, closeCol.linear);
             Shader.SetGlobalVector(FogSunId, toSun);
+            Color skyTop = Color.Lerp(NightTop, Color.Lerp(a.top, b.top, t), day);
+            Color skyGlow = h >= 0f ? Color.Lerp(Color.Lerp(a.glow, b.glow, t), SunsetGlow, golden * 0.7f) : MoonGlow * moonUp;
+            // The river reflects the sky's own colours (Shaders/River.shader, 12-17).
+            Shader.SetGlobalColor(SkyTopId, skyTop.linear);
+            Shader.SetGlobalColor(SkyHorizonId, RenderSettings.fogColor.linear);
+            Shader.SetGlobalColor(SkyGlowId, skyGlow.linear);
             if (sky != null)
             {
-                sky.SetColor("_Top", Color.Lerp(NightTop, Color.Lerp(a.top, b.top, t), day));
+                sky.SetColor("_Top", skyTop);
                 sky.SetColor("_Horizon", RenderSettings.fogColor);
                 sky.SetColor("_Bottom", Color.Lerp(NightBottom, Color.Lerp(a.bottom, b.bottom, t), day));
-                sky.SetColor("_SunColor", h >= 0f ? Color.Lerp(Color.Lerp(a.glow, b.glow, t), SunsetGlow, golden * 0.7f) : MoonGlow * moonUp);
+                sky.SetColor("_SunColor", skyGlow);
                 if (sun != null) sky.SetVector("_SunDir", -sun.transform.forward);
                 if (sky.HasProperty("_Stars")) sky.SetFloat("_Stars", Mathf.Clamp01(1f - day * 1.4f));
             }

@@ -32,11 +32,42 @@ namespace WaterRoad.World
                 life: (0.6f, 1.3f), size: (0.15f, 0.5f), speed: (2.5f, 5f), up: 1f, colour: Foam, alpha: 0.85f, gravity: 1f);
         }
 
+        readonly System.Collections.Generic.List<(ParticleSystem ps, Color c)> made = new System.Collections.Generic.List<(ParticleSystem, Color)>();
+        float nextTint;
+
+        // Lit like the water (12-17): white by day, moonlit grey-blue at night (RiverLook.FoamTint).
+        private void Update()
+        {
+            if (Time.time < nextTint) return;
+            nextTint = Time.time + 0.5f;
+            Tint(made);
+        }
+
+        public static void Tint(System.Collections.Generic.List<(ParticleSystem ps, Color c)> list)
+        {
+            foreach (var (ps, c) in list)
+            {
+                if (ps == null) continue;
+                var main = ps.main;
+                Color t = c * RiverLook.FoamTint; t.a = c.a;
+                main.startColor = t;
+            }
+        }
+
         void Make(string name, Vector3 pos, Vector3 box, float rate, (float, float) life, (float, float) size,
             (float, float) speed, float up, Color colour, float alpha, float gravity)
         {
+            var ps = Make(transform, name, pos, box, rate, life, size, speed, up, colour, alpha, gravity);
+            Color c = colour; c.a = alpha;
+            made.Add((ps, c));
+        }
+
+        /// <summary>A loop of soft dots (foam, bubbles, spray) moving downstream (+x); also used by RapidsSpray.</summary>
+        public static ParticleSystem Make(Transform parent, string name, Vector3 pos, Vector3 box, float rate, (float, float) life, (float, float) size,
+            (float, float) speed, float up, Color colour, float alpha, float gravity)
+        {
             var go = new GameObject(name);
-            go.transform.SetParent(transform, false);
+            go.transform.SetParent(parent, false);
             go.transform.position = pos;
             var ps = go.AddComponent<ParticleSystem>();
             ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -83,6 +114,7 @@ namespace WaterRoad.World
                 r.renderMode = ParticleSystemRenderMode.HorizontalBillboard;
             }
             ps.Play();
+            return ps;
         }
     }
 }

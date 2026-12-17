@@ -209,10 +209,9 @@ namespace WaterRoad.EditorTools
             go.isStatic = true;
 
             // The Sea runs on past the map's south-west corner to the horizon.
-            var water = GameObject.Find("River");
-            if (water != null)
+            if (riverMaterial != null)
             {
-                var m = water.GetComponent<Renderer>().sharedMaterial;
+                var m = riverMaterial;
                 SeaPlane("Open Sea West", new Vector3(-1750f, WorldLayout.WaterLevel, -1750f), new Vector2(3500f, 5250f), m);   // x -3500..0, z -4375..875
                 SeaPlane("Open Sea South", new Vector3(375f, WorldLayout.WaterLevel, -1750f), new Vector2(750f, 3500f), m);           // x 0..750, z -3500..0
             }

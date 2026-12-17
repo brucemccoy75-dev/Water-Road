@@ -35,7 +35,12 @@ namespace WaterRoad.World
         {
             Vector3 p = PlayerCharacter.Local != null ? PlayerCharacter.Local.transform.position
                       : Camera.main != null ? Camera.main.transform.position : Vector3.zero;
-            source.transform.position = NearestWater(p);
+            Vector3 w = NearestWater(p);
+            source.transform.position = w;
+            // Rapids roar (12-17): louder and a little lower by the white water.
+            float rapid = Water.RapidAt(w.x);
+            source.volume = 0.55f + 0.35f * rapid;
+            source.pitch = 1f - 0.12f * rapid;
         }
 
         /// <summary>The nearest point of the river's edge (the Sea counts as river).</summary>
