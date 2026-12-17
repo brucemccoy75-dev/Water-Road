@@ -40,6 +40,10 @@ $tests = @{
     @('ivo', 'ivo:river920', 'Ivo:modern',
       "waitintro; say /class inventor; say /level 3; view; say /skills; say /hurt 40; wait 1; say /status; use med_kit; wait 3; say /status; use med_kit; say /tp 322 486; wait 3; fight feral_boar 70; say /status; quit")
   )
+  'carry' = @(
+    ,@('lumen', 'lumen:river1217', 'Lumen:stone_age',
+      "waitintro; view; say /gear; say /time 1 quiet; wait 3; shot $logs\carry-candle.png; say /give torch; equip torch; wait 2; shot $logs\carry-torch.png; say /give glass_orb; equip glass_orb; wait 2; shot $logs\carry-orb.png; say /time 12 quiet; wait 3; shot $logs\carry-orb-noon.png; say /time 1 quiet; say /tp 322 486; wait 3; shot $logs\carry-orb-river.png; equip torch; wait 2; shot $logs\carry-torch-river.png; say /dng 0; wait 4; shot $logs\carry-torch-dungeon.png; say /gear; quit")
+  )
   'sheet' = @(
     ,@('sela', 'sela:river818', 'Sela:stone_age',
       "waitintro; say /class warrior; say /level 7; say /echo mend; say /magic death; wait 1; view; sheet Gear; wait 1; shot $logs\sheet-gear.png; sheet Stats; wait 1; shot $logs\sheet-stats.png; sheet Skills Abilities; hover sk:kick; wait 1; shot $logs\sheet-abilities.png; hover; sheet Skills Special; hover sk:magic; wait 1; shot $logs\sheet-special.png; hover; sheet Skills Skills; hover sk:making; wait 1; shot $logs\sheet-skills.png; hover; sheet Skills Actions; hover sk:sit; wait 1; shot $logs\sheet-actions.png; hover; hotbar 6 act:sit; wait 1; view; slot 6; wait 1; say /status; slot 6; window Options; wait 1; shot $logs\sheet-options.png; window Character; wait 1; shot $logs\sheet-c.png; quit")
