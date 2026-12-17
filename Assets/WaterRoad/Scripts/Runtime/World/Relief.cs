@@ -66,6 +66,10 @@ namespace WaterRoad.World
             return sw + rid * rid * rid * 9f;
         }
 
+        /// <summary>The butte's rim in this direction: a lobed circle with a little noise.</summary>
+        static float RimRadius(in Butte b, float ang, float x, float z) =>
+            b.r * (1f + 0.16f * Mathf.Sin(3f * ang + b.c.x) + 0.09f * Mathf.Sin(5f * ang + b.c.y) + (N(x * 0.05f, z * 0.05f) - 0.5f) * 0.2f);
+
         public static float ButteHeight(in Butte b, float x, float z, out float wall)
         {
             wall = 0f;
@@ -73,7 +77,7 @@ namespace WaterRoad.World
             float dd = Mathf.Sqrt(dx * dx + dz * dz);
             if (dd > b.r * 1.4f + b.h / Mathf.Tan(RampSlopeDeg * Mathf.Deg2Rad) + 20f) return 0f;
             float ang = Mathf.Atan2(dz, dx);
-            float rr = b.r * (1f + 0.16f * Mathf.Sin(3f * ang + b.c.x) + 0.09f * Mathf.Sin(5f * ang + b.c.y) + (N(x * 0.05f, z * 0.05f) - 0.5f) * 0.2f);
+            float rr = RimRadius(b, ang, x, z);
             wall = 1f - SS(rr - 1.6f, rr + 1.6f, dd);
             float talus = Mathf.Clamp01(1f - (dd - rr) / 14f) * 0.28f;
             float top = b.h * Mathf.Max(wall, talus);
@@ -82,19 +86,24 @@ namespace WaterRoad.World
                 float inner = 1f - SS(rr * 0.55f - 1.4f, rr * 0.55f + 1.4f, dd);
                 top = top * 0.62f + b.h * 0.38f * inner;
             }
-            top += wall * (N(x * 0.11f + 3f, z * 0.11f) - 0.5f) * 2.4f;   // a broken rim
-            // The ramp: a 6 m wide road at a steady 24 degrees from the rim down and out.
+            // The ramp: a 6 m wide road at a steady 24 degrees from the rim down and out. It leaves the top
+            // at the rim in its own direction (the inner rim on a two-tier mesa), so it meets the top flush:
+            // starting it at a fixed 0.7 r left a sheer step of up to 5 m where the rim bulged out (12-17).
             float ra = b.rampDeg * Mathf.Deg2Rad;
             float along = dx * Mathf.Cos(ra) + dz * Mathf.Sin(ra);
             float across = Mathf.Abs(-dx * Mathf.Sin(ra) + dz * Mathf.Cos(ra));
+            float w = 0f;
             if (along > 0f && across < 7f)
             {
+                float rim = RimRadius(b, ra, b.c.x + Mathf.Cos(ra) * b.r, b.c.y + Mathf.Sin(ra) * b.r);
+                float start = (b.twoTier ? rim * 0.55f : rim) - 1.6f;
                 float run = b.h / Mathf.Tan(RampSlopeDeg * Mathf.Deg2Rad);
-                float rampH = b.h * (1f - Mathf.Clamp01((along - b.r * 0.7f) / run));
-                float w = 1f - SS(3.2f, 6.5f, across);
+                float rampH = b.h * (1f - Mathf.Clamp01((along - start) / run));
+                w = 1f - SS(3.2f, 6.5f, across);
                 top = Mathf.Max(top, rampH * w);
                 if (w > 0.5f) wall *= 1f - w;
             }
+            top += wall * (1f - w) * (N(x * 0.11f + 3f, z * 0.11f) - 0.5f) * 2.4f;   // a broken rim (smooth where the ramp arrives)
             return top;
         }
 

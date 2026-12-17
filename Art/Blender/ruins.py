@@ -31,7 +31,8 @@ for name, spec in {
 clear_scene()
 STONE, DARK, BLOCK, MOSS, MOSSD = "Ruin Stone", "Ruin Stone Dark", "Ruin Block", "Ruin Moss", "Ruin Moss Dark"
 PAINT, TEAL, EARTH, ROOT, VINE = "Ruin Paint", "Ruin Paint Teal", "Ruin Earth", "Ruin Root", "Ruin Vine"
-STEP_RISE, STEP_RUN = 0.28, 0.34          # climbable: a person's step (CharacterController step offset 0.3)
+STEP_RISE, STEP_RUN = 0.26, 0.32          # climbable: under a person's step (CharacterController step offset 0.3); 0.28 with
+                                          # jittered treads made risers up to 0.33 and walkers stuck partway up (12-17)
 OUT = []
 GROW = []
 
@@ -113,9 +114,17 @@ def stair(k, c, front_y, z0, z1, width, rng, missing=0.05, heads=True, alfarda=T
         y = front_y + i * STEP_RUN + STEP_RUN / 2
         z = z0 + i * rise + rise / 2
         if rng.random() < missing and 2 < i < n - 3:
-            k.box((c.x + k.jit(0.4), y, z - rise * 0.8), (width * rng.uniform(0.4, 0.9), STEP_RUN, rise * 0.6), DARK, jitter=0.05)
+            # A broken tread: the stone is gone from one end and the rubble core shows in the hole. The rest
+            # of the tread stays, so there is always a lane up the middle: a whole missing tread is a 0.56 m
+            # step, more than a person climbs (CharacterController step offset 0.3), and walkers stuck there.
+            hole = width * rng.uniform(0.2, 0.38)
+            side = rng.choice((-1, 1))
+            keep = width - hole
+            k.box((c.x - side * hole / 2, y + 0.6, z - 0.6), (keep, STEP_RUN + 1.2, rise + 1.2), BLOCK if i % 7 else STONE)
+            k.box((c.x + side * (width / 2 - hole / 2), y, z - rise * 0.8), (hole, STEP_RUN, rise * 0.6), DARK, jitter=0.05)
             continue
-        k.box((c.x, y + 0.6, z - 0.6), (width, STEP_RUN + 1.2, rise + 1.2), BLOCK if i % 7 else STONE, jitter=0.025)
+        # Worn but level: tread tops are never jittered up or down (every riser stays exactly one rise).
+        k.box((c.x + k.jit(0.04), y + 0.6, z - 0.6), (width + k.jit(0.08), STEP_RUN + 1.2, rise + 1.2), BLOCK if i % 7 else STONE)
     run = n * STEP_RUN
     if alfarda:
         # balustrades: sloping, then near the top they turn steep and end in a block (the old style)
@@ -430,22 +439,63 @@ def small_pieces():
 
 
 def hoodoos():
-    """Rock pillars of the badlands: soft banded stone under a hard dark caprock, necked where it erodes."""
-    bands = ["Badland Rust", "Badland Ochre", "Badland Cream", "Badland Deep", "Badland Ochre", "Badland Cream"]
-    for idx, (h, r) in enumerate([(12, 2.6), (16, 3.2), (9, 2.2), (19, 3.6), (14, 2.9)]):
+    """Rock pillars of the badlands: soft banded stone that flares at the foot, wears thin into a neck
+    under a hard dark caprock, and leans a little. One continuous skin (rings every ~0.6 m with a smooth
+    noise field on the radius), so it reads as eroded rock rather than stacked discs; the harder cream
+    bands stand slightly proud, as they do in real hoodoos."""
+    bands = ["Badland Rust", "Badland Ochre", "Badland Cream", "Badland Deep"]
+    sides = 11
+    for idx, (h, r) in enumerate([(12, 2.4), (16, 2.9), (9, 2.0), (19, 3.2), (14, 2.6)]):
         rng = random.Random(300 + idx); k = Kit(300 + idx)
-        n = int(h / 1.6)
-        z = 0.0
-        for i in range(n):
+        # Band sequence of uneven thickness, bottom to top.
+        seq, zb = [], 0.0
+        while zb < h:
+            t = rng.uniform(0.5, 2.2)
+            seq.append((zb, zb + t, bands[rng.randrange(len(bands))]))
+            zb += t
+        def band_at(z):
+            for a, b, m in seq:
+                if a <= z < b:
+                    return m
+            return seq[-1][2]
+        n = max(8, int(h / 0.6))
+        lean = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), 0)).normalized() * rng.uniform(0.02, 0.07)
+        off = Vector((rng.uniform(0, 50), rng.uniform(0, 50), idx * 7.0))
+        verts, rings = [], []
+        for i in range(n + 1):
             t = i / n
-            neck = 1 - 0.35 * math.exp(-((t - 0.78) / 0.12) ** 2) - 0.15 * t
-            r0 = r * (1.25 - 0.25 * t) * neck * rng.uniform(0.92, 1.06)
-            r1 = r * (1.25 - 0.25 * (t + 1 / n)) * neck * rng.uniform(0.92, 1.06)
-            seg_h = h / n
-            k.prism((k.jit(0.12), k.jit(0.12), z), r0, r1, seg_h, 9, bands[(i + idx) % len(bands)], jitter=0.12, twist=rng.random())
-            z += seg_h
-        k.prism((0, 0, z), r * 1.15, r * 1.0, 1.4, 8, "Badland Cap", jitter=0.18, twist=rng.random())
-        k.blob((0, 0, 0.3), (r * 3.2, r * 3.2, 1.6), "Badland Ochre", subdiv=1, jitter=0.2)
+            z = h * t
+            # Profile: a flared foot, a body that tapers, a pinched neck just under the cap.
+            prof = 1.0 + 0.55 * math.exp(-(t / 0.12) ** 2) - 0.25 * t - 0.38 * math.exp(-((t - 0.97) / 0.09) ** 2)
+            if band_at(z) == "Badland Cream":
+                prof *= 1.06
+            centre = lean * z + Vector((noise.noise(off + Vector((0, 0, z * 0.15))) * 0.5,
+                                        noise.noise(off + Vector((9, 0, z * 0.15))) * 0.5, 0))
+            ring = []
+            for j in range(sides):
+                a = j * 2 * math.pi / sides + idx
+                d = Vector((math.cos(a), math.sin(a), 0))
+                wob = 1 + 0.16 * noise.noise(off + d * 1.3 + Vector((0, 0, z * 0.45)))
+                p = centre + d * (r * prof * wob)
+                ring.append(len(verts)); verts.append((p.x, p.y, z))
+            rings.append(ring)
+        vs = k.poly(verts, [], "Badland Rust")
+        for i in range(n):
+            m = k.mi(band_at(h * (i + 0.5) / n))
+            for j in range(sides):
+                a, b = rings[i][j], rings[i][(j + 1) % sides]
+                c, d = rings[i + 1][(j + 1) % sides], rings[i + 1][j]
+                k.bm.faces.new([vs[a], vs[b], vs[c], vs[d]]).material_index = m
+        top = lean * h
+        k.bm.faces.new([vs[q] for q in rings[-1]]).material_index = k.mi("Badland Deep")
+        # Caprock: a wide, uneven slab, tipped a little, overhanging the neck.
+        k.blob((top.x, top.y, h + 0.15), (r * 2.4, r * 2.1, 1.5), "Badland Cap", subdiv=1, jitter=0.25)
+        # Talus of fallen bands at the foot.
+        k.blob((0, 0, 0.2), (r * 3.4, r * 3.1, 1.3), "Badland Ochre", subdiv=1, jitter=0.25)
+        for _ in range(3):
+            a = rng.uniform(0, 2 * math.pi); dd = r * rng.uniform(1.4, 2.2)
+            k.blob((math.cos(a) * dd, math.sin(a) * dd, 0.2), (rng.uniform(0.6, 1.3),) * 2 + (0.7,),
+                   bands[rng.randrange(len(bands))], subdiv=1, jitter=0.2)
         ob = k.to_object(f"Hoodoo_{chr(65 + idx)}")
         OUT.append(ob)
 
