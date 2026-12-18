@@ -10,32 +10,32 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e7c948d564b8d2c4ab22b6041ae387dc, type: 3}
-  m_Name: companion_a
+  m_Name: story_arrival
   m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EnemyDef
-  id: companion_a
-  displayName: Juno
-  group: companions
+  id: story_arrival
+  displayName: new arrival
+  group: arrivals
   shape: 3
-  color: {r: 0.43137255, g: 0.56078434, b: 0.627451, a: 1}
+  color: {r: 0.6039216, g: 0.5411765, b: 0.47843137, a: 1}
   size: 1
-  healthScale: 1.8
-  damageMin: 3
-  damageMax: 7
-  attackDelay: 2.4
+  healthScale: 1
+  damageMin: 1
+  damageMax: 2
+  attackDelay: 3
   damageType: 0
-  armour: 4
-  walkSpeed: 2.4
-  runSpeed: 6.6
-  canParry: 1
+  armour: 0
+  walkSpeed: 1.6
+  runSpeed: 4
+  canParry: 0
   backstab: 0
   xpScale: 0
   behaviour: 0
   disposition: 3
   rangedRange: 20
   aggression: 0
-  courage: 10
+  courage: 0
   social: 0
-  cunning: 5
+  cunning: 0
   immuneStun: 0
   immuneRoot: 0
   immuneSlow: 0
@@ -53,6 +53,6 @@ MonoBehaviour:
   howl: 0
   loot: []
   model: 
-  talkForms: companion
+  talkForms: 
   risesFromFloor: 0
   considerText: 

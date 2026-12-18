@@ -458,7 +458,7 @@ namespace WaterRoad
                 {
                     // A player's companion (GameServer.Companions.cs): a person body like a player's, its look from
                     // its name, dressed in what it has picked up and put on (Carried: every worn item).
-                    person = PersonBody.Attach(body, "companion:" + (npc.NameOverride.Value ?? ""), npc.DefId.Value == "companion_a" ? "f4410" : npc.DefId.Value == "companion_b" ? "m3231" : null);
+                    person = PersonBody.Attach(body, "companion:" + (npc.NameOverride.Value ?? ""), npc.DefId.Value == "companion_w" ? "f2320" : null);
                     if (person != null && !string.IsNullOrEmpty(npc.Carried.Value))
                     {
                         GameData gd = GameData.Get();

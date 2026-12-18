@@ -10,13 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e7c948d564b8d2c4ab22b6041ae387dc, type: 3}
-  m_Name: companion_b
+  m_Name: companion_w
   m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EnemyDef
-  id: companion_b
-  displayName: Bram
+  id: companion_w
+  displayName: Wendz
   group: companions
   shape: 3
-  color: {r: 0.5411765, g: 0.41568628, b: 0.2901961, a: 1}
+  color: {r: 0.47843137, g: 0.3529412, b: 0.43137255, a: 1}
   size: 1
   healthScale: 1.8
   damageMin: 3

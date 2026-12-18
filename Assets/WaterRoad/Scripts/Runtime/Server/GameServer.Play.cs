@@ -86,6 +86,7 @@ namespace WaterRoad.Server
             if (s.Character.BoundMonolith == m.id)
             {
                 if (!HasClass(s) || (Flag(s, "kit") == null && !m.underground)) { GiveWelcomeKit(s, m); return; }
+                if (GiveLateSnack(s, m)) return;
                 if (!TryCollectRation(s, m)) Tell(s, $"You are already bound to {m.displayName}. It hums under your hand.");
                 return;
             }
@@ -142,7 +143,6 @@ namespace WaterRoad.Server
             lastDeathCause.Remove(s);
 
             OnPlayerDiedSystems(s, killer);
-            CompanionsOnDeath(s, cause, killer != null);
             CrawlDeath(s, zone);
             (string flashTitle, string flashText) = RollFlash(s, zone);
             db.RecordDeath(s.Character.Id, zone, flashText != null);
@@ -169,7 +169,7 @@ namespace WaterRoad.Server
             Teleport(s, p, Random.Range(0f, 360f));
             Log($"{s.Name} wakes at {s.Character.BoundMonolith ?? "the riverbank"} ({p.x:F0},{p.z:F0})");
             GreetTheDead(s, p);
-            CompanionsOnRespawn(s);
+            CompanionStoriesOnRespawn(s);
         }
 
         Vector3 RespawnPoint(Session s)

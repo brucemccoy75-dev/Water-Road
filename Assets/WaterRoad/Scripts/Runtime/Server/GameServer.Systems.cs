@@ -74,6 +74,7 @@ namespace WaterRoad.Server
             if (ItemCommand(s, cmd, p)) return true;
             if (MoneyCommand(s, cmd, p)) return true;
             if (CompanionCommand(s, cmd, p)) return true;
+            if (WendzCommand(s, cmd, p)) return true;
             if (MapCommand(s, cmd, p)) return true;
             if (StoryCommand(s, cmd, p)) return true;
             return false;
@@ -101,6 +102,7 @@ namespace WaterRoad.Server
         {
             FillViewItems(s, v);
             FillViewStory(s, v);
+            FillViewWrong(s, v);
             FillViewOpening(s, v);
             FillViewCrawl(s, v);
             FillViewMoney(s, v);

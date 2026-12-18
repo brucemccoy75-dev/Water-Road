@@ -633,12 +633,10 @@ portrait otherwise. Test: `Tools\test-icons.ps1`.
   for either of you, get their breath back between fights, keep their own loot from shared kills and wear anything
   better (said in the loot chat), and show in the party frame. Their kills count as yours. Talk to one to see what
   they carry or send them away. If one goes down they catch you up 25 s later.
-  - **Juno**: after your first death she runs up and asks what got you, then offers to come along. Your next death
-    with her, she decides you are dangerous to be around and leaves.
-  - **Bram**: after you reach level 4, the next fight he runs in to help, then asks to join forces. He leaves at
-    level 5, or when told to.
-  - State is in flags `comp:a` / `comp:b` (met, with, gone, done) and their gear in `comp:a:gear` / `comp:b:gear`.
-    Dev: `/companion a|b [reset|with]`. Test: `Tools\test-play.ps1 -Test eod`.
+  - **Juno and Bram were taken out 12-18** (Bruce); the system stays. **Wendz** (key `w`) replaces Bram: see
+    "The story up to Ezra" below.
+  - State is in flags `comp:<key>` (met, with, waiting) and their gear in `comp:<key>:gear`.
+    Dev: `/companion w [reset|with]`. Test: `Tools\test-play.ps1 -Test eod`.
 
 ## Later list (12-16)
 
@@ -664,3 +662,42 @@ portrait otherwise. Test: `Tools\test-icons.ps1`.
   50% of their full health; half your Charge, 1.5 s to ready, 60 s cooldown. Icon prompt in `Tools/icons/manifest.json`.
 - **World map** (M, or click the minimap or "World map (M)" under it; `Hud.Map.cs`, `GameServer.Map.cs`): the valley picture with the trails you have found; gold ! pins where each open thread leads next (marker, stone, person, or nearest enemy to kill), blue ? pins for places found, cyan stones you have unlocked (came within 12 m of, flag `stone:<id>`, or bound; bound one ringed). Things under the hill are drawn at the hill door. Hover for details; click a thread or place to point the compass at it (cleared on arrival or second click); click a stone (or Go in the list) to be carried there once per game day (`/maprecall <id>`, flag `maprecall` = dawn index; not mid-fight). The minimap clock now shows the time of day.
 - The death fade and flash screen are dark instead of white (the mouse shows).
+
+## The story up to Ezra: Mom's snack, the raid, Wendz (Bruce's beats 2 and 3, 12-18)
+
+No cutscenes yet (the terminal opening and the death flashes come later). Code: `Server/GameServer.Wendz.cs`, the quest
+`stop_ezra` in `StoryTables.cs`, Ezra's new answers in `GameServer.Dungeon.cs`.
+
+- **Mom's snack** (beat 2): the welcome kit now holds one comfort snack for your era: a honeyed nut cake in a leaf
+  (Stone Age) or a warm chocolate chip cookie (Modern). Its tooltip says it looks and smells exactly like the one Mom
+  used to make. Eating it (use it from the bag) gives no stats, shows "...It's identical to Mom's. How?" and logs
+  "Someone knows what my mother baked." under Things that were wrong. Characters who took the kit earlier find it in
+  the stone's cylinder at their next touch of a stone (flag `snack`; eaten = `snack:eaten`).
+- **Companions talk only when targeted**: the E prompt for a group mate shows only while you have them targeted
+  (`NpcTalk.Available`), and the server checks the same. Juno and Bram are gone.
+- **The screaming** (beat 3): at level 4 (any level from 4 for older characters), wherever you are on the bank,
+  you hear screaming from the Waking Stone: a toast, then a chat line every half minute naming the direction. The
+  quest "Stop Ezra" puts a pin on it.
+- **The raid**: within 170 m of the stone the scene is there for you: six new arrivals lie dead round the stone
+  (`story_arrival`, laid down without being corpses), five Reborn acolytes go through their things, and a tall one in
+  purple goes from body to body reading their notes. They are story people: they never attack.
+- **Wendz**: at 70 m she hauls you into the brush 58 m out from the stone and talks to you (target her and press E
+  to talk again). From the brush you watch the beats: the dead wake at the stone one by one and get searched again.
+  Topics: what's happening, who the Reborn are, what the tall one is reading (and what your note said), who leads
+  them (Ezra: under the hill), and Greg (somebody feeds him). "We can't just watch this" -> she marks Ezra on your
+  map and insists; "Lead the way" makes her your companion, "Not yet" sends her to wait at your stone. The raid walks
+  off east when she joins. Afterwards the notes in the shallows can be read (every one different), and Ruth has a
+  new question ("Where were you when the Reborn came?": in her hut; they never go in).
+- **She leads**: while the quest has somewhere to go she walks ahead and waits when you fall 15 m behind ("This
+  way!"): the Reborn gate, the stairs in the hill, the stairs down in the Cellars, the Librarian (if you lack the
+  door's words) and the lab door in the Stacks, then the basement and 10 m short of the cat. Fights come first, as
+  before. She remarks once at each stage: Greg's tins and coffee stacked at the Reborn gate is the first Greg hint.
+- **Ezra, caught**: the quest step completes on the capture (a capture from before the quest reached that step
+  doesn't count). Her first words use your name and ask whether Mom's snack was still warm (or say it will stay warm
+  if you never ate it). New questions: why her people were at the Waking Stone (she reads every note looking for
+  one; she quotes yours, or tells you yours is still sealed: that finishes the quest), how she knows (your death, by
+  era), and Greg (his tins, coffee and stamped knives on a river with no factories, "enjoy his bridge while it's
+  there"). Each lands in Things that were wrong. She now stays 10 minutes after the capture (was 3).
+- Dev: `/wendz [step n | reset]`. Test: `Tools\test-play.ps1 -Test ezra` (kit and cookie, the screams, the raid,
+  Wendz's talk, the lead, the gate, the hill, the basement, the capture and Ezra's answers, Ruth).
+

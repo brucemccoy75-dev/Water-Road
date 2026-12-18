@@ -280,6 +280,25 @@ namespace WaterRoad
         IEnumerator BotTalk(string id)
         {
             var t = WaterRoad.World.Talker.Find(id);
+            if (t == null && WaterRoad.World.Interactables.Find(id) is NpcTalk nt)
+            {
+                // A talking NPC ("npc:companion_w"): target it first (a companion only talks while targeted), walk up, E.
+                Npc n = nt.GetComponent<Npc>();
+                PlayerActions.Local?.CmdTarget(n.NetworkObject);
+                var m = PlayerCharacter.Local.GetComponent<PlayerMotor>();
+                float stop = Time.time + 20f;
+                while (Time.time < stop && n != null && Vector3.Distance(PlayerCharacter.Local.transform.position, n.transform.position) > 2.6f)
+                {
+                    m.BotGoal = n.transform.position;
+                    yield return null;
+                }
+                m.BotGoal = null;
+                yield return new WaitForSeconds(0.4f);
+                Debug.Log($"[WaterRoad] bot: talk {id} prompt available={nt.Available}");
+                PlayerActions.Local?.CmdInteract(id);
+                yield return new WaitForSeconds(1f);
+                yield break;
+            }
             if (t == null) { Debug.Log($"[WaterRoad] bot: talk - no {id}"); yield break; }
             var motor = PlayerCharacter.Local.GetComponent<PlayerMotor>();
             float until = Time.time + 30f;

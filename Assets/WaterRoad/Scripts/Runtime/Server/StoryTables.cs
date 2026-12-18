@@ -12,6 +12,7 @@ namespace WaterRoad.Server
         Talk,     // talk to a person (target = talker id); say = what they tell you
         Threads,  // the three Forest threads are all done
         Sight,    // see hidden markings at a marker with Sight of the Makers or a Lamp of Clarity
+        Event,    // done by the story code (a scene, a dialog, a capture); target = the marker or stone it points at, if any
     }
 
     public sealed class QuestStep
@@ -258,7 +259,31 @@ namespace WaterRoad.Server
                     new QuestStep { kind = StepKind.Bring, target = "curio_empty_camp", item = "carved_bone", count = 1, text = "Take the bone to the empty camp.", hint = "Deep wood inside the Bone Tree loop, between the Ford and the Pine Stone. From the Bone Tree, leave the trail and walk south and a little west.",
                         say = "Among the open graves the scratches line up with the ground itself: a map, and two words: 'It resets.'" },
                 } },
+
+            // ---- Beat 3 (Bruce 12-18): the Reborn at the Waking Stone, Wendz, and Ezra (GameServer.Wendz.cs) ----
+            new QuestDef { id = WendzQuest, title = "Stop Ezra", source = "Wendz", xp = 500,
+                lore = "The Reborn raided the Waking Stone, and their tall one read every new arrival's note as they came out of the water. Ezra was hunting for one note. She knew the words of mine before I said them, she knew my name and how I died, and she knew where Greg gets what he has.",
+                steps = new[]
+                {
+                    new QuestStep { kind = StepKind.Event, target = "forest_1", text = "Find out who is screaming at the Waking Stone.",
+                        hint = "It carries all the way from the first stone, where you came up out of the water. West along the river." },
+                    new QuestStep { kind = StepKind.Event, text = "Talk to Wendz, the woman who pulled you into the brush.",
+                        hint = "Target her (click her) and press E." },
+                    new QuestStep { kind = StepKind.Go, target = "curio_reborn_gate", text = "Follow Wendz over the Ford bridge to the Reborn gate.",
+                        hint = "She knows the way: east to the Ford, over the bridge, then the trail south through the woods to the iron gate.",
+                        say = "The great iron gate stands open a body's width. Nobody guards it. They don't think they need to." },
+                    new QuestStep { kind = StepKind.Go, target = "dungeon_hill_landing", text = "Get through the Reborn town to the stairs in the hill.",
+                        hint = "At the back of the town, where the ground rises into the hill: stone steps going down under an iron lintel." },
+                    new QuestStep { kind = StepKind.Go, target = "dungeon_landing_2", text = "Go down under the hill, floor by floor, to the very bottom.",
+                        hint = "The Cellars, then the Stacks. In the Stacks a door talks: the Librarian has the words for it. The stairs down are behind that door." },
+                    new QuestStep { kind = StepKind.Event, target = "dungeon_cat", text = "Find Ezra and stop her.",
+                        hint = "Wendz says Ezra can look like anyone. Or anything." },
+                    new QuestStep { kind = StepKind.Event, target = "dungeon_cat", text = "Make Ezra tell you why her people were at the Waking Stone.",
+                        hint = "She is sitting on the wet stone. Talk to her (E)." },
+                } },
         };
+
+        public const string WendzQuest = "stop_ezra";
 
         public static readonly SlipDef[] Slips =
         {

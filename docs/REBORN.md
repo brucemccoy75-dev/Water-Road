@@ -37,3 +37,6 @@ the dungeon, clues).
   the lab door, and the Basement, where the cat turns into Ezra. Capturing her at 5% lets each player choose Life,
   Death or Pain. Only the choice is recorded so far; the magic itself is still to be designed.
 - Details and code paths: the README sections "The Reborn bank" and "The Reborn dungeon".
+- **12-18 (beat 3)**: the Reborn raid the Waking Stone at the player's level 4; their tall one reads every new
+  arrival's note, hunting for one. Caught, Ezra greets the player by name, quotes their note, knows how they died
+  and asks about Mom's snack: strong hints, never a statement. See the README, "The story up to Ezra".

@@ -305,6 +305,7 @@ namespace WaterRoad.Server
             ItemDef d = ItemAt(s, slot);
             if (d == null) return;
             if (d.Equippable && slot.StartsWith("bag")) { Equip(s, slot); return; }
+            if (EatSnack(s, d, slot)) return;
             if (s.Effects.Stunned) { Tell(s, "You can't while stunned.", ChatKind.Combat); return; }
             bool used = false;
             switch (d.kind)

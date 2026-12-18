@@ -30,7 +30,7 @@ namespace WaterRoad.Server
     public sealed partial class GameServer
     {
         public const string EzraId = "ezra", LibrarianId = "librarian";
-        const float EzraLingerSeconds = 180f, EzraRespawnSeconds = 1800f;
+        const float EzraLingerSeconds = 600f, EzraRespawnSeconds = 1800f;   // linger 180 -> 600 s (12-18): long enough to talk her out
         static readonly string[] MagicSchools = { "life", "death", "pain" };
 
         enum Basement { Idle, Waves, Cat, Fight, Caught, Gone }
@@ -585,6 +585,7 @@ namespace WaterRoad.Server
                 if (m == null || m.Vitals.Dead.Value) continue;
                 SetFlag(m, "ezra_caught", "1");
                 Tell(m, "You have caught Ezra. Talk to her (E).", ChatKind.Story);
+                WendzOnEzraCaught(m);
             }
             OnNpcKilled(e, null);
             CrawlEzraCaught();
@@ -657,16 +658,20 @@ namespace WaterRoad.Server
                 NpcDialog(s, n, "The woman looks through you as if you were weather. \"Not you. You weren't here.\"", ("bye", "Goodbye."));
                 return;
             }
+            string hello = EzraGreeting(s) ?? "";
+            var asks = new List<(string, string)> { ("ezra:stone", "Why were your people at the Waking Stone?"), ("ezra:greg", "What about Greg?") };
             string chosen = Flag(s, "magic");
             if (chosen != null)
             {
-                NpcDialog(s, n, $"\"You chose {Cap(chosen)}. You don't get to choose twice. Nobody does. Not even me.\"",
-                    ("ezra:who", "Who are you?"), ("ezra:what_are", "What are you?"), ("bye", "Goodbye."));
+                asks.InsertRange(0, new[] { ("ezra:who", "Who are you?"), ("ezra:what_are", "What are you?") });
+                asks.Add(("bye", "Goodbye."));
+                NpcDialog(s, n, hello + $"\"You chose {Cap(chosen)}. You don't get to choose twice. Nobody does. Not even me.\"", asks.ToArray());
                 return;
             }
-            NpcDialog(s, n, "The woman sits on the wet stone with her knees drawn up. A face you would forget in a crowd, and eyes that are very, very steady. \"All right. You've made your point. You want what they think I have.\" She doesn't seem to need to breathe between sentences. \"I'll teach you one. One. Life, Death or Pain. Choose like it matters.\"",
-                ("ezra:ask:life", "Teach me Life."), ("ezra:ask:death", "Teach me Death."), ("ezra:ask:pain", "Teach me Pain."),
-                ("ezra:who", "Who are you?"), ("ezra:what_are", "What are you?"), ("bye", "Not now."));
+            asks.InsertRange(0, new[] { ("ezra:ask:life", "Teach me Life."), ("ezra:ask:death", "Teach me Death."), ("ezra:ask:pain", "Teach me Pain."), ("ezra:who", "Who are you?"), ("ezra:what_are", "What are you?") });
+            asks.Add(("bye", "Not now."));
+            NpcDialog(s, n, hello + "The woman sits on the wet stone with her knees drawn up. A face you would forget in a crowd, and eyes that are very, very steady. \"All right. You've made your point. You want what they think I have.\" She doesn't seem to need to breathe between sentences. \"I'll teach you one. One. Life, Death or Pain. Choose like it matters.\"",
+                asks.ToArray());
         }
 
         static string MagicLine(string school) => school switch
@@ -702,6 +707,7 @@ namespace WaterRoad.Server
                 if (Flag(s, "slip:ezra") == null) { SetFlag(s, "slip:ezra", "Ezra|" + PlaceName(s.Player.transform.position)); Tell(s, "Noted in your Discovery Log: Ezra's face stopped, for a moment, like a picture.", ChatKind.Slip); }
                 return true;
             }
+            if (Flag(s, "ezra_caught") != null && EzraStoryChoice(s, n, option)) return true;
             if (Flag(s, "ezra_caught") == null || Flag(s, "magic") != null) { NpcOpen(s, n); return true; }
             if (option.StartsWith("ezra:ask:"))
             {

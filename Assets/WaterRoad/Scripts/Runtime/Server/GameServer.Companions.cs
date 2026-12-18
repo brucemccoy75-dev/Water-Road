@@ -14,24 +14,22 @@ namespace WaterRoad.Server
     /// loot, run by a brain here. It follows its leader, fights what its leader fights or what comes at either of
     /// them, wears anything better it picks up, and is shown in the party frame. Its leader cannot order it about.
     ///
-    /// Two so far, each a short story kept in the leader's flags ("comp:a", "comp:b": met / with / waiting):
-    ///  - Juno (companion_a): after your first death she runs up and asks what got you, says she is good at
-    ///    fighting those, and offers to come along.
-    ///  - Bram (companion_b): soon after level 4, in a fight, he runs in and helps, then says "let's join forces".
+    /// Each one's story is kept in the leader's flags ("comp:&lt;key&gt;": met / with / waiting). Juno (first death) and
+    /// Bram (level 4) were taken out 12-18 (Bruce): the system stays for the story's companions. One so far:
+    ///  - Wendz (companion_w, key "w"): at level 4 she pulls you into hiding at the raided Waking Stone and leads
+    ///    you to Ezra (GameServer.Wendz.cs). While her story has a place to go, she walks ahead and waits for you.
     /// Bruce 12-15: they never leave for good. Turned down or sent away, they go and wait at your bound stone
-    /// ("waiting"; old saves' "gone" and "done" read the same), and you can ask them along again there. For now
-    /// they only follow; when you run from a fight they break off and run with you.
+    /// ("waiting"; old saves' "gone" and "done" read the same), and you can ask them along again there. When you
+    /// run from a fight they break off and run with you. Bruce 12-18: you talk to one (E) only with them targeted.
     /// </summary>
     public sealed partial class GameServer
     {
         sealed class Companion
         {
-            public string key;          // "a", "b"
+            public string key;          // "w" (Wendz)
             public Session leader;
             public Npc npc;
             public float respawnAt = -1f;   // after a death: when they catch up again
-            public string cause;            // Juno: what killed the leader
-            public bool fought;             // ...and whether it was something you fought (not a fall or the water)
             public float fightOverSince = -1f;
             public float nextDialog;
             public float spawnedAt;
@@ -43,10 +41,12 @@ namespace WaterRoad.Server
             public float leaderSpeed;
             public Vector3 stuckFrom;           // where they were when the stuck clock started
             public float stuckSince = -1f;
+            public float nextLeadCall;          // leading: when they may next call "this way"
+            public bool leadWaiting;            // leading: standing still on purpose, waiting for the leader (not stuck)
             public readonly Dictionary<EquipSlot, ItemDef> worn = new Dictionary<EquipSlot, ItemDef>();
         }
 
-        static readonly (string key, string def, string name)[] CompanionKinds = { ("a", "companion_a", "Juno"), ("b", "companion_b", "Bram") };
+        static readonly (string key, string def, string name, bool female)[] CompanionKinds = { ("w", "companion_w", "Wendz", true) };
         readonly List<Companion> companions = new List<Companion>();
         float nextCompanionTick;
 
@@ -59,6 +59,9 @@ namespace WaterRoad.Server
             return st == "gone" || st == "done" ? "waiting" : st;   // nobody leaves for good any more (Bruce 12-15)
         }
         static string CompanionName(string key) => CompanionKinds.First(k => k.key == key).name;
+        static bool CompanionFemale(string key) => CompanionKinds.First(k => k.key == key).female;
+        static string She(string key) => CompanionFemale(key) ? "she" : "he";
+        static string Her(string key) => CompanionFemale(key) ? "her" : "his";
 
         // ---- Spawning ----
 
@@ -121,6 +124,7 @@ namespace WaterRoad.Server
         {
             c.worn.Clear();
             string saved = Flag(c.leader, $"comp:{c.key}:gear");
+            if (string.IsNullOrEmpty(saved)) saved = CompanionStartingGear(c.key);
             if (string.IsNullOrEmpty(saved)) return;
             foreach (string id in saved.Split('|'))
                 if (data.Item(id) is ItemDef d && d.Equippable) c.worn[d.slot] = d;
@@ -251,6 +255,10 @@ namespace WaterRoad.Server
             if (mine.TargetCombatant != null) mine.SetTarget(null);
             if (c.fightOverSince < 0f) c.fightOverSince = Time.time;
 
+            // A story with somewhere to go (Wendz to Ezra): walk ahead to it, and wait when the leader falls behind.
+            c.leadWaiting = false;
+            if (CompanionLeadPoint(c) is Vector3 lead && LeadTo(c, lead)) { CompanionStory(c); return true; }
+
             // Follow: behind and to the right, running to keep up.
             float d = Vector3.Distance(lp, mp);
             Vector3 spot = lp - s.Player.transform.forward * 2.2f + s.Player.transform.right * 1.6f;
@@ -269,7 +277,7 @@ namespace WaterRoad.Server
             // Far off on the level, or a storey away (down a stairwell) and not right beside: either counts.
             Vector3 flat = lp - mp; float dy = Mathf.Abs(flat.y); flat.y = 0f;
             bool away = flat.sqrMagnitude > 10f * 10f || (dy > 2.5f && flat.sqrMagnitude + dy * dy > 4f * 4f);
-            if (fighting || !away) { c.stuckSince = -1f; return false; }
+            if (fighting || !away || c.leadWaiting) { c.stuckSince = -1f; return false; }
             if (c.stuckSince < 0f || (mp - c.stuckFrom).sqrMagnitude > 1.5f * 1.5f) { c.stuckSince = Time.time; c.stuckFrom = mp; return false; }
             return Time.time - c.stuckSince > 4f;
         }
@@ -301,7 +309,7 @@ namespace WaterRoad.Server
             if (d < 4.5f && Time.time >= c.nextDialog && !c.leader.Vitals.Dead.Value)
             {
                 c.nextDialog = Time.time + 60f;
-                Tell(c.leader, $"{CompanionName(c.key)}: \"{(c.key == "a" ? "There you are. Still alive, then." : "Back again? Need a hand?")}\" (E to talk)", ChatKind.Say);
+                Tell(c.leader, $"{CompanionName(c.key)}: \"{CompanionLine(c.key, "hello")}\" (Target {(CompanionFemale(c.key) ? "her" : "him")} and press E to talk.)", ChatKind.Say);
             }
             return true;
         }
@@ -328,7 +336,7 @@ namespace WaterRoad.Server
             return best;
         }
 
-        // ---- The two stories ----
+        // ---- Their stories (each companion's own lines are in its own file: GameServer.Wendz.cs) ----
 
         void CompanionStory(Companion c)
         {
@@ -338,7 +346,6 @@ namespace WaterRoad.Server
             string state = CompanionState(s, c.key);
             if (state == "with" || state == "waiting") return;
             if (d > 4.5f) return;
-            if (c.key == "b" && Time.time - c.fightOverSince < 2.5f) return;   // Bram waits for the fight to end
             CompanionOpen(s, c);
         }
 
@@ -347,81 +354,77 @@ namespace WaterRoad.Server
             Npc n = c.npc;
             string state = CompanionState(s, c.key);
             c.nextDialog = Time.time + 20f;
+            if (CompanionStoryOpen(s, c, state)) return;
             if (state == "waiting" || c.waiting)
             {
-                NpcDialog(s, n, c.key == "a"
-                        ? "Juno is sitting with her back to the stone, turning a pebble over in her fingers. \"Thought you'd be back. Want company again?\""
-                        : "Bram is leaning on the stone with his arms folded. \"Still on your feet. Good. Going somewhere?\"",
-                    ($"comp:{c.key}:yes", "Come with me."), ("bye", "Not yet. Wait here."));
+                NpcDialog(s, n, CompanionLine(c.key, "waiting"), ($"comp:{c.key}:yes", "Come with me."), ("bye", "Not yet. Wait here."));
                 return;
             }
-            if (state == "with")
-            {
-                NpcDialog(s, n, c.key == "a"
-                        ? "Juno is checking the edge on a blade with her thumb. \"Still breathing? Good. Me too.\""
-                        : "Bram nods without looking round. He is watching the trees. \"Quiet. I don't trust quiet.\"",
-                    ($"comp:{c.key}:gear", "What are you carrying?"), ($"comp:{c.key}:kick", "Wait for me at my stone."), ("bye", "Let's keep moving."));
-                return;
-            }
-            if (c.key == "a")
-            {
-                string got = string.IsNullOrEmpty(c.cause) ? "Something got me." : $"{Cap(c.cause)} got me.";
-                NpcDialog(s, n, "A woman comes jogging up the slope, a little out of breath. \"Hey! Hey, you. You just woke, didn't you? I saw the light go up.\" She looks you over. \"So what got you?\"",
-                    ("comp:a:told", got), ("comp:a:no", "I'd rather not talk about it."));
-            }
-            else
-                NpcDialog(s, n, "The man who came running in leans on his knees while he gets his breath. \"Ha. That was close. Bram. I've been working this stretch on my own and I'm tired of it.\" He straightens up. \"Let's join forces!\"",
-                    ("comp:b:yes", "Yes. Let's go together."), ("comp:b:no", "No. I work alone."));
+            NpcDialog(s, n, CompanionLine(c.key, "with"),
+                ($"comp:{c.key}:gear", "What are you carrying?"), ($"comp:{c.key}:kick", "Wait for me at my stone."), ("bye", "Let's keep moving."));
         }
 
-        /// <summary>Dialog answers to a companion ("npc:companion_a" ...). True if it was one.</summary>
+        /// <summary>Dialog answers to a companion ("npc:companion_w" ...). True if it was one.</summary>
         bool CompanionChoice(Session s, string talker, string option)
         {
-            if (talker == null || !talker.StartsWith("npc:companion")) return false;
-            string key = talker.EndsWith("_a") ? "a" : "b";
+            if (talker == null || !talker.StartsWith("npc:companion_")) return false;
+            string key = talker.Substring("npc:companion_".Length);
+            if (!CompanionKinds.Any(k => k.key == key)) return true;
             Companion c = CompanionOf(s, key);
             if (option == "bye" || c == null || c.npc == null) return true;
             if ((c.npc.transform.position - s.Player.transform.position).sqrMagnitude > 8f * 8f) return true;
+            if (CompanionStoryChoice(s, c, option)) return true;
             Npc n = c.npc;
             string name = CompanionName(key);
-            switch (option)
+            if (option == $"comp:{key}:yes")
             {
-                case "comp:a:told":
-                {
-                    string what = string.IsNullOrEmpty(c.cause) ? "That" : Cap(c.cause);
-                    bool beast = c.fought;
-                    NpcDialog(s, n, (beast ? $"\"{what}? Oh, I'm good at fighting those.\"" : $"\"{what}. Huh. It gets everybody once.\"")
-                        + " She grins. \"Juno. Want to come with me? Two's better than one out here, and you look like you could use the company.\"",
-                        ("comp:a:yes", "Yes. Come with me."), ("comp:a:no", "No, thanks."));
-                    return true;
-                }
-                case "comp:a:yes":
-                case "comp:b:yes":
-                    SetFlag(s, "comp:" + key, "with");
-                    c.waiting = false; c.waitingAt = null; c.fleeUntil = -1f;
-                    Tell(s, $"{name} joins your group. {(key == "a" ? "She" : "He")} follows you and fights beside you, and keeps what {(key == "a" ? "she" : "he")} finds.", ChatKind.Story);
-                    NpcDialog(s, n, key == "a" ? "\"Good. You lead; I'll keep up.\"" : "\"Good. Lead on; I'll watch your back.\"", ("bye", "Let's go."));
-                    Log($"{s.Name}: {name} joins");
-                    SendState(s);
-                    return true;
-                case "comp:a:no":
-                    DismissCompanion(c, "waiting", "\"Suit yourself. I'll be round your stone if you change your mind.\"");
-                    return true;
-                case "comp:b:no":
-                    DismissCompanion(c, "waiting", "\"Your loss. You know where your stone is; I'll hang about there a while.\"");
-                    return true;
-                case "comp:a:gear":
-                case "comp:b:gear":
-                {
-                    string list = c.worn.Count == 0 ? "Nothing worth the name yet." : string.Join(", ", c.worn.Values.Select(i => i.displayName.ToLower()));
-                    NpcDialog(s, n, $"{name} shows you: {list}. \"Mine, mind. I find my own.\"", ($"comp:{key}:kick", "Wait for me at my stone."), ("bye", "Let's keep moving."));
-                    return true;
-                }
-                case "comp:a:kick":
-                case "comp:b:kick":
-                    DismissCompanion(c, "waiting", key == "a" ? "\"Right. I'll wait at your stone. Don't take forever.\"" : "\"Fair enough. I'll be at your stone when you want me.\"");
-                    return true;
+                CompanionJoins(s, c);
+                NpcDialog(s, n, CompanionLine(key, "joined"), ("bye", "Let's go."));
             }
+            else if (option == $"comp:{key}:gear")
+            {
+                string list = c.worn.Count == 0 ? "Nothing worth the name yet." : string.Join(", ", c.worn.Values.Select(i => i.displayName.ToLower()));
+                NpcDialog(s, n, $"{name} shows you: {list}. \"Mine, mind. I find my own.\"", ($"comp:{key}:kick", "Wait for me at my stone."), ("bye", "Let's keep moving."));
+            }
+            else if (option == $"comp:{key}:kick")
+                DismissCompanion(c, "waiting", CompanionLine(key, "kick"));
+            return true;
+        }
+
+        void CompanionJoins(Session s, Companion c)
+        {
+            string name = CompanionName(c.key);
+            SetFlag(s, "comp:" + c.key, "with");
+            c.waiting = false; c.waitingAt = null; c.fleeUntil = -1f;
+            waitReadyAt.Remove((s, c.key));
+            Tell(s, $"{name} joins your group. {Cap(She(c.key))} follows you and fights beside you, and keeps what {She(c.key)} finds.", ChatKind.Story);
+            Log($"{s.Name}: {name} joins");
+            SendState(s);
+        }
+
+        // ---- Leading (a companion with somewhere to take you) ----
+
+        /// <summary>Walk ahead to a point and wait there, or wait where they are when the leader falls behind.
+        /// False when there is nothing to lead to (arrived and the leader is with them: just follow).</summary>
+        bool LeadTo(Companion c, Vector3 lead)
+        {
+            Npc me = c.npc;
+            Vector3 lp = c.leader.Player.transform.position, mp = me.transform.position;
+            float toLeader = Vector3.Distance(lp, mp);
+            float leaderToLead = Flat(lead - lp), meToLead = Flat(lead - mp);
+            // The leader is there (or past it): nothing to lead.
+            if (leaderToLead < 5f) return false;
+            // Too far behind: stop and look back for them. (The warp in the brain catches the leader up past 45 m.)
+            if (toLeader > 15f && leaderToLead > meToLead)
+            {
+                me.CompanionStop();
+                me.CompanionFace(lp);
+                c.leadWaiting = true;
+                if (Time.time >= c.nextLeadCall) { c.nextLeadCall = Time.time + 25f; Tell(c.leader, $"{CompanionName(c.key)} waves you on: \"{CompanionLine(c.key, "thisway")}\"", ChatKind.Say); }
+                return true;
+            }
+            if (meToLead < 3.5f) { me.CompanionStop(); me.CompanionFace(lp); c.leadWaiting = true; return true; }
+            me.CompanionGo(lead, toLeader > 8f ? me.Def.walkSpeed * 1.2f : me.Def.walkSpeed * 1.9f, 2.5f);
             return true;
         }
 
@@ -431,41 +434,17 @@ namespace WaterRoad.Server
             if (n == null || !n.IsCompanion) return false;
             Companion c = CompanionOf(n);
             if (c == null || c.leader != s) { Tell(s, $"{n.DisplayName} is with someone else."); return true; }
+            Combatant me = CombatantOf(s);
+            if (me == null || me.TargetCombatant != n.Combatant) { Tell(s, $"Target {n.DisplayName} first (click {(CompanionFemale(c.key) ? "her" : "him")}), then press E."); return true; }
             CompanionOpen(s, c);
             return true;
         }
 
         // ---- Events ----
 
-        /// <summary>The leader died: Juno's first meeting, or her leaving.</summary>
-        void CompanionsOnDeath(Session s, string cause, bool fought)
-        {
-            // Bruce 12-15: Juno no longer walks out after your next death; she just catches you up.
-            Companion a = CompanionOf(s, "a");
-            if (CompanionState(s, "a") == null && a == null)
-            {
-                SetFlag(s, "comp:a", "met");
-                pendingJuno[s] = (cause, fought);
-            }
-        }
-
-        readonly Dictionary<Session, (string cause, bool fought)> pendingJuno = new Dictionary<Session, (string, bool)>();
-
-        /// <summary>The leader woke at a stone: Juno comes running.</summary>
-        void CompanionsOnRespawn(Session s)
-        {
-            if (!pendingJuno.TryGetValue(s, out var why)) return;
-            pendingJuno.Remove(s);
-            Companion c = SpawnCompanion(s, "a", s.Player.transform.position, 16f);
-            if (c != null) { c.cause = why.cause; c.fought = why.fought; c.nextDialog = Time.time + 2f; }
-        }
-
         void CompanionsOnLevel(Session s)
         {
-            int L = s.Pc.Level.Value;
-            if (L == 4 && CompanionState(s, "b") == null && Flag(s, "comp:b:due") == null)
-                SetFlag(s, "comp:b:due", "1");
-            // Bruce 12-15: Bram no longer leaves at level 5.
+            CompanionStoriesOnLevel(s);
             foreach (Companion c in companions.Where(c => c.leader == s).ToList()) ApplyCompanionGear(c);
         }
 
@@ -504,8 +483,8 @@ namespace WaterRoad.Server
                 if (c.npc != null && c.npc.IsServerInitialized) c.npc.Despawn();
                 companions.Remove(c);
             }
-            pendingJuno.Remove(s);
-            waitReadyAt.Remove((s, "a")); waitReadyAt.Remove((s, "b"));
+            foreach (var k in CompanionKinds) waitReadyAt.Remove((s, k.key));
+            CompanionStoriesGone(s);
         }
 
         void CompanionDied(Npc n)
@@ -515,7 +494,7 @@ namespace WaterRoad.Server
             c.npc = null;
             c.respawnAt = Time.time + 25f;
             if (c.waiting) { companions.Remove(c); return; }
-            Tell(c.leader, $"{CompanionName(c.key)} goes down. ({(c.key == "a" ? "She" : "He")}'ll wake at a stone and catch you up.)", ChatKind.Combat);
+            Tell(c.leader, $"{CompanionName(c.key)} goes down. ({Cap(She(c.key))}'ll wake at a stone and catch you up.)", ChatKind.Combat);
         }
 
         void CompanionTick()
@@ -534,29 +513,17 @@ namespace WaterRoad.Server
                     Companion back = SpawnCompanion(s, k.key, s.Player.transform.position, 6f);
                     if (back != null && c != null) Tell(s, $"{k.name} catches you up.", ChatKind.Say);
                 }
-                // Bram: due after level 4, he arrives in the next fight.
                 // Met but never answered: after three minutes they go and wait at your stone.
                 foreach (Companion c in companions.Where(c => c.leader == s && c.npc != null && !c.waiting && CompanionState(s, c.key) == "met" && Time.time - c.spawnedAt > 180f).ToList())
                     DismissCompanion(c, "waiting", "\"Suit yourself. I'll be round your stone if you want me.\"");
                 foreach (var k in CompanionKinds)
                 {
                     // Met, then logged out before answering: they wait at the stone instead.
-                    if (CompanionState(s, k.key) == "met" && CompanionOf(s, k.key) == null && !(k.key == "a" && pendingJuno.ContainsKey(s)))
+                    if (CompanionState(s, k.key) == "met" && CompanionOf(s, k.key) == null && !CompanionStoryHolds(s, k.key))
                         SetFlag(s, "comp:" + k.key, "waiting");
                     if (CompanionState(s, k.key) == "waiting") CompanionAtStone(s, k.key);
                 }
-                if (Flag(s, "comp:b:due") == "1" && s.Pc.Level.Value < 5 && CompanionState(s, "b") == null && CompanionOf(s, "b") == null)
-                {
-                    Combatant me = CombatantOf(s);
-                    Npc foe = Npc.All.FirstOrDefault(n => n != null && !n.IsCompanion && n.Mind == Npc.State.Engaged && n.HateOf(me) > 0f
-                        && (n.transform.position - s.Player.transform.position).sqrMagnitude < 25f * 25f);
-                    if (foe != null)
-                    {
-                        SetFlag(s, "comp:b", "met");
-                        Companion b = SpawnCompanion(s, "b", s.Player.transform.position, 18f);
-                        if (b != null) Tell(s, "Someone comes running in from the side, shouting, and throws himself into the fight.", ChatKind.Story);
-                    }
-                }
+                CompanionStoriesTick(s);
             }
         }
 
@@ -568,7 +535,7 @@ namespace WaterRoad.Server
             foreach (var k in CompanionKinds)
             {
                 string st = CompanionState(s, k.key);
-                if (st == null || (k.key == "a" && pendingJuno.ContainsKey(s))) continue;
+                if (st == null || CompanionStoryHolds(s, k.key)) continue;
                 Companion c = CompanionOf(s, k.key);
                 bool with = st == "with";
                 string status = with
@@ -597,7 +564,7 @@ namespace WaterRoad.Server
             if (cmd != "follower") return false;
             string verb = p.Length > 1 ? p[1] : "";
             string key = p.Length > 2 && CompanionKinds.Any(k => k.key == p[2]) ? p[2] : null;
-            if (key == null || s.Player == null) { Tell(s, "/follower add|remove a|b"); return true; }
+            if (key == null || s.Player == null) { Tell(s, "/follower add|remove " + string.Join("|", CompanionKinds.Select(k => k.key))); return true; }
             string name = CompanionName(key), st = CompanionState(s, key);
             if (st == null) { Tell(s, $"You haven't met anyone called {name}."); return true; }
             Companion c = CompanionOf(s, key);
@@ -610,13 +577,13 @@ namespace WaterRoad.Server
                 waitReadyAt.Remove((s, key));
                 if (c != null) { c.waiting = false; c.waitingAt = null; c.fleeUntil = -1f; c.stuckSince = -1f; }
                 Tell(s, c != null && c.npc != null && Vector3.Distance(c.npc.transform.position, s.Player.transform.position) < 20f
-                    ? $"{name} joins your group." : $"{name} joins your group and is on {(key == "a" ? "her" : "his")} way to you.", ChatKind.Story);
+                    ? $"{name} joins your group." : $"{name} joins your group and is on {Her(key)} way to you.", ChatKind.Story);
                 Log($"{s.Name}: {name} added from the Followers tab");
             }
             else if (verb == "remove")
             {
                 if (st != "with") { Tell(s, $"{name} isn't in your group."); return true; }
-                string line = key == "a" ? "\"Right. I'll wait at your stone.\"" : "\"Fair enough. I'll be at your stone.\"";
+                string line = CompanionLine(key, "kick");
                 if (c != null && c.npc != null) DismissCompanion(c, "waiting", line);
                 else
                 {
@@ -627,29 +594,29 @@ namespace WaterRoad.Server
                 }
                 Log($"{s.Name}: {name} removed from the Followers tab");
             }
-            else { Tell(s, "/follower add|remove a|b"); return true; }
+            else { Tell(s, "/follower add|remove " + string.Join("|", CompanionKinds.Select(k => k.key))); return true; }
             SendState(s);
             return true;
         }
 
-        /// <summary>Dev: /companion a|b [reset].</summary>
+        /// <summary>Dev: /companion w [reset|with].</summary>
         bool CompanionCommand(Session s, string cmd, string[] p)
         {
             if (FollowerCommand(s, cmd, p)) return true;
             if (cmd != "companion" || !devMode) return false;
-            string key = p.Length > 1 && (p[1] == "a" || p[1] == "b") ? p[1] : null;
-            if (key == null) { Tell(s, "companion a|b [reset|with]; state a=" + CompanionState(s, "a") + " b=" + CompanionState(s, "b")); return true; }
+            string key = p.Length > 1 && CompanionKinds.Any(k => k.key == p[1]) ? p[1] : null;
+            if (key == null) { Tell(s, "companion " + string.Join("|", CompanionKinds.Select(k => k.key)) + " [reset|with]; " + string.Join(" ", CompanionKinds.Select(k => k.key + "=" + CompanionState(s, k.key)))); return true; }
             string what = p.Length > 2 ? p[2] : "";
             if (what == "reset")
             {
                 if (CompanionOf(s, key) is Companion old) { if (old.npc != null) old.npc.Despawn(); companions.Remove(old); }
-                s.Character.Flags.Remove("comp:" + key); s.Character.Flags.Remove($"comp:{key}:gear"); s.Character.Flags.Remove("comp:b:due");
+                s.Character.Flags.Remove("comp:" + key); s.Character.Flags.Remove($"comp:{key}:gear");
                 Tell(s, $"Companion {key} reset.");
                 return true;
             }
             if (what == "with") SetFlag(s, "comp:" + key, "with");
-            Companion c = SpawnCompanion(s, key, s.Player.transform.position, 10f);
-            if (c != null && key == "a") { c.cause = "a grey wolf"; c.fought = true; }
+            if (CompanionOf(s, key) is Companion up && up.npc != null) { Tell(s, $"Companion {key} is already up."); return true; }
+            SpawnCompanion(s, key, s.Player.transform.position, 10f);
             Tell(s, $"Companion {key} spawned.");
             return true;
         }

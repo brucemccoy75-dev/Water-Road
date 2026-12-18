@@ -69,11 +69,13 @@ namespace WaterRoad.Server
             options.AddRange(asked);
             // The way on, once the line has moved past her (while it is her step, the gold reply says it).
             if (!(StepOf(s, StoryTables.Line) == 0)) options.Add(("ruth:now", "What should I do now?"));
+            RuthStoryOptions(s, options);
         }
 
         bool RuthChoice(Session s, Talker t, string option)
         {
             if (t.id != RuthId || !option.StartsWith("ruth:")) return false;
+            if (RuthStoryChoice(s, t, option)) return true;
             string topic = option.Substring(5);
             if (topic == "now")
             {
@@ -113,6 +115,7 @@ namespace WaterRoad.Server
             if (Flag(s, "dawnpile") == null) foreach (string item in KitClothes) AddItem(s, item, 1, false);
             SetFlag(s, "dawnpile", "1");
             AddItem(s, "sharpened_stick", 1, false);
+            GiveSnack(s);
             // A dim candle straight into the Light slot (the Light slot lands with the bandits work; until
             // then the item doesn't exist and this does nothing).
             if (data.Item("dim_candle") != null && !ItemsOf(s).ContainsKey("eq:Light"))
@@ -121,7 +124,7 @@ namespace WaterRoad.Server
                 ApplyGear(s);
             }
             Toast(s, "Your welcome kit");
-            Tell(s, $"In the cylinder at the foot of {m.displayName} lies a bundle tied with cord: a compass of sorts, a book, plain clothes, a sharpened stick, and a sealed note with your name on it.", ChatKind.Story);
+            Tell(s, $"In the cylinder at the foot of {m.displayName} lies a bundle tied with cord: a compass of sorts, a book, plain clothes, a sharpened stick, {(s.Character.Era == "stone_age" ? "a honeyed nut cake wrapped in a leaf, still warm" : "a chocolate chip cookie in a paper napkin, still warm")}, and a sealed note with your name on it.", ChatKind.Story);
             Tell(s, "Open your bag (I) to put the clothes and the stick on. The compass is working already: your map and heading are up. The book is your Discovery Log (L); the note is tucked inside it.", ChatKind.Loot);
             Log($"{s.Name} takes the welcome kit at {m.id}");
             // Set last, so the "touch the stone" step completes after the kit is in your hands.

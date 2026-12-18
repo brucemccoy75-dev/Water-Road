@@ -21,6 +21,11 @@ namespace WaterRoad.EditorTools
                 "A plain book for discovery and research. Its pages fill with what you find, in a tongue you read easily. (L opens your Discovery Log.)");
             I("sealed_note", "Sealed note", ItemKind.Quest, EquipSlot.None, 0xDDD2B0,
                 "A note folded small and sealed. Your name is on the outside. Use it to read it.");
+            // Beat 2 (Bruce 12-18): one comfort snack in the kit, for your era. No stats; eating it is the point.
+            I("honey_nut_cake", "Honeyed nut cake", ItemKind.Quest, EquipSlot.None, 0xC08A3E,
+                "A honeyed nut cake wrapped in a broad green leaf, still warm. It looks and smells exactly like the one Mom used to make. Use it to eat it.");
+            I("warm_cookie", "Chocolate chip cookie", ItemKind.Quest, EquipSlot.None, 0xB07A48,
+                "A chocolate chip cookie in a paper napkin, still warm, the chips still soft. It looks and smells exactly like the one Mom used to make. Use it to eat it.");
             ItemsPlains();
             ItemsReborn();
             ItemsDungeon();

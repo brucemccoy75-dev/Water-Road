@@ -52,6 +52,7 @@ namespace WaterRoad.Server
                 case StepKind.Bring:
                 case StepKind.Sight:
                 case StepKind.Bind:
+                case StepKind.Event:
                 {
                     if (string.IsNullOrEmpty(step.target)) return null;
                     WorldMarker wm = WorldMarker.Find(step.target);

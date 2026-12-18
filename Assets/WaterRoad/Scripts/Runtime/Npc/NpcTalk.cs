@@ -23,8 +23,15 @@ namespace WaterRoad
         public Vector3 Position => transform.position;
         public float Range => 4f;
 
-        /// <summary>Only in a form that talks ("cat", "woman"), and never while dead.</summary>
-        public bool Available => npc != null && npc.Vitals != null && !npc.Vitals.Dead.Value && Talks(npc);
+        /// <summary>Only in a form that talks ("cat", "woman"), and never while dead. A companion (a group mate) only
+        /// while you have them targeted (Bruce 12-18: no E prompt hanging over whoever walks beside you).</summary>
+        public bool Available => npc != null && npc.Vitals != null && !npc.Vitals.Dead.Value && Talks(npc) && (!npc.IsCompanion || TargetedByLocal(npc));
+
+        static bool TargetedByLocal(Npc n)
+        {
+            var me = PlayerCharacter.Local != null ? PlayerCharacter.Local.GetComponent<WaterRoad.Combat.Combatant>() : null;
+            return me != null && me.Target.Value != null && me.Target.Value == n.NetworkObject;
+        }
 
         public static bool Talks(Npc n) =>
             n != null && n.Def != null && !string.IsNullOrEmpty(n.Def.talkForms) &&
