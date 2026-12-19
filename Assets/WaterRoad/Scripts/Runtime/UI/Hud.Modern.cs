@@ -309,6 +309,7 @@ namespace WaterRoad
             helpLabel = L(root, "help", HelpLine);
 
             Feel.Ensure(transform);
+            SpellFx.Ensure(transform);
             Modern = true;
             Debug.Log("[WaterRoad] HUD: UI Toolkit");
         }

@@ -37,6 +37,12 @@
     { "row": "Me", "label": "Level +1", "cmd": "/level" },
     { "row": "Me", "label": "XP +500", "cmd": "/xp 500" },
     { "row": "Me", "label": "Dawn", "cmd": "/dawn" },
-    { "row": "Me", "label": "Where am I", "cmd": "/where" }
+    { "row": "Me", "label": "Where am I", "cmd": "/where" },
+
+    { "row": "FX Lab", "label": "Spark", "cmd": "/fx spark" },
+    { "row": "FX Lab", "label": "Spark x3", "cmd": "/fx spark 3" },
+    { "row": "FX Lab", "label": "Slow-mo", "cmd": "/fxspeed 0.15" },
+    { "row": "FX Lab", "label": "Normal", "cmd": "/fxspeed 1" },
+    { "row": "FX Lab", "label": "Count", "cmd": "/fxstats 3" }
   ]
 }

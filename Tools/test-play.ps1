@@ -290,6 +290,36 @@ $tests['intro'] = @(
   @('rook', 'rook:river1220', 'Rook:stone_age', "waitintro; wait 2; shot $logs\intro-skipped.png; log; quit")
 )
 
+# Spell effects (12-19): Spark through the server at a rooted wolf, then the FX Lab in slow motion for each beat
+# (charge, bolt, impact, arcs, linger) by day and at dusk, fps and particle counts at full speed, and a clip
+# (PNG frames on a fixed 30 fps clock in Builds\Logs\fx\day and dusk; ffmpeg joins them).
+$fx = Join-Path $logs 'fx'
+if ($Test -eq 'fx') { New-Item -ItemType Directory -Force $fx | Out-Null }
+function FxBeats([string]$tag) {
+  "dev /fxspeed 0.08; dev /fx spark; wait 6; shot $fx\$tag-charge.png; wait 5; shot $fx\$tag-charge-full.png; wait 0.95; shot $fx\$tag-bolt.png; wait 0.25; shot $fx\$tag-impact.png; wait 1.2; shot $fx\$tag-arcs.png; wait 4.5; shot $fx\$tag-linger.png; wait 6; dev /fxspeed 1"
+}
+$invFx = Gear 'welding_mask work_jacket cargo_pants boots galvanic_gauntlets rope_belt'
+$tests['fx'] = @(
+  ,@('volt', 'volt:river1912', 'Volt:modern:electronics',
+    ("waitintro; hud off; say /level 6; say /god; say /class inventor; $invFx; say /give copper_baton; equip copper_baton; " +
+     "say /time 13; say /tp 1300 505; wait 3; say /despawn 60; face 90; say /spawn grey_wolf 30 root; wait 2.5; target grey_wolf; face target; cam 25 6 10; wait 1; fps 3; " +
+     "use spark; wait 0.6; shot $fx\server-charge.png; wait 0.3; shot $fx\server-bolt.png; wait 6; say /despawn 40; say /tp 1300 505; wait 2; face 90; say /spawn grey_wolf 30 root 8; wait 2.5; target grey_wolf; face target; say /npcs; wait 1; " +
+     (FxBeats 'day') + "; " +
+     "dev /fxstats 7; dev /fx spark 4 1.6; fps 6; wait 5; " +
+     "dev /fx spark 3 1.6; record $fx\day 6 30; wait 0.1; " +
+     "cam 65 5 7; wait 1; " + (FxBeats 'side') + "; cam 25 6 10; " +
+     "say /time 19.5; wait 3; " + (FxBeats 'dusk') + "; " +
+     "dev /fxstats 7; dev /fx spark 4 1.6; fps 6; wait 5; " +
+     "dev /fxq low; dev /fxstats 4; dev /fx spark 2 1.6; fps 4; wait 2; dev /fxq high; wait 1; " +
+     "cam 320 6 8; dev /fx spark 3 1.6; record $fx\dusk 6 30; wait 1; quit"))
+)
+
+$tests['fxrec'] = @(
+  ,@('volt', 'volt:river1913', 'Volt:modern:electronics',
+    "waitintro; hud off; say /time 19.5; say /tp 1300 505; wait 3; face 90; say /spawn grey_wolf 30 root 8; wait 2.5; target grey_wolf; face target; cam 25 6 10; wait 1; dev /fx spark 2 1.6; record $fx\rec 4 30; wait 1; quit")
+)
+if ($Test -eq 'fxrec') { New-Item -ItemType Directory -Force $fx | Out-Null }
+
 $bots = $tests[$Test]
 if (-not $bots) { throw "no test named $Test" }
 if (-not $ServerDir) { $ServerDir = Join-Path $root "Builds\Server$Builds" }

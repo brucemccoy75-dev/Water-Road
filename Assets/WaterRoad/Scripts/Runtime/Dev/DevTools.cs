@@ -99,6 +99,27 @@ namespace WaterRoad
                 if (!toggles.Remove("god")) toggles.Add("god");
                 PlayerActions.Local?.CmdChat("/god");
             });
+            DevCommands.Register("fx", "/fx [ability] [times] [gap]", "FX Lab: play an ability's effect (charge, release, impact) at your target, or a spot ahead. No server.", p =>
+            {
+                string id = p.Length > 1 ? p[1].ToLowerInvariant() : "spark";
+                if (!WaterRoad.World.SpellFx.Has(id)) { Hud.Note($"No effect for {id}. Effects: {string.Join(", ", WaterRoad.World.SpellFx.WithEffects)}."); return; }
+                WaterRoad.World.SpellFx.Lab(id, (int)DevCommands.Num(p, 2, 1f), DevCommands.Num(p, 3, 1.8f));
+            });
+            DevCommands.Register("fxspeed", "/fxspeed [x]", "Effects run x times as fast (0.1 is slow motion; only the effects). No number: 1.", p =>
+            {
+                WaterRoad.World.SpellFx.Speed = Mathf.Clamp(DevCommands.Num(p, 1, 1f), 0.02f, 4f);
+                Hud.Note($"Effects at x{WaterRoad.World.SpellFx.Speed:0.##}.");
+            });
+            DevCommands.Register("fxstats", "/fxstats [seconds]", "Most live effect particles and lights over a few seconds (the budget is 300 a cast).", p =>
+            {
+                if (WaterRoad.World.SpellFx.Instance != null) WaterRoad.World.SpellFx.Instance.StartCoroutine(WaterRoad.World.SpellFx.Instance.Stats(DevCommands.Num(p, 1, 3f)));
+            });
+            DevCommands.Register("fxq", "/fxq low|medium|high", "Effects quality (also Options > Graphics).", p =>
+            {
+                string q = p.Length > 1 ? p[1].ToLowerInvariant() : "high";
+                WaterRoad.World.SpellFx.Quality = q.StartsWith("l") ? 0 : q.StartsWith("m") ? 1 : 2;
+                Hud.Note($"Effects quality {WaterRoad.World.SpellFx.QualityNames[WaterRoad.World.SpellFx.Quality]}.");
+            });
             launcher.Register();
         }
 

@@ -324,10 +324,14 @@ namespace WaterRoad.Server
                     EnemyDef def = p.Length > 1 ? data.Enemy(p[1]) : null;
                     if (def == null) { Tell(s, "Spawn what? " + string.Join(", ", data.enemies.Select(e => e.id))); return true; }
                     int lv = p.Length > 2 && int.TryParse(p[2], out int l) ? l : 1;
-                    Vector3 at = s.Player.transform.position + s.Player.transform.forward * 12f;
+                    float ahead = p.Length > 4 && float.TryParse(p[4], NumberStyles.Float, CultureInfo.InvariantCulture, out float far) ? far : 12f;
+                    Vector3 at = s.Player.transform.position + s.Player.transform.forward * ahead;
                     if (UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 8f, UnityEngine.AI.NavMesh.AllAreas)) at = hit.position;
-                    SpawnNpc(def, lv, at, null, null);
-                    Log($"spawned {def.id} L{lv} near {s.Name}");
+                    Npc spawned = SpawnNpc(def, lv, at, null, null);
+                    // "/spawn wolf 8 root": never moves (a still target for effect looks)
+                    bool rooted = p.Length > 3 && p[3] == "root" && spawned != null;
+                    if (rooted) spawned.DevHeld = true;
+                    Log($"spawned {def.id} L{lv} near {s.Name}{(rooted ? ", rooted" : "")}");
                     return true;
                 }
                 case "kill":

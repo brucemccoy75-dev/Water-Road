@@ -205,6 +205,7 @@ namespace WaterRoad.Server
             s.Interrupted = false;
             s.Actions.TargetReadying(s.Conn, d.displayName, d.readying);
             s.Effects.Add(EffectIds.Readying, 0f, d.readying);
+            CastFx(s, d.id, FxPhase.Begin, target, d.readying);
             Vector3 start = s.Player.transform.position;
             float end = Time.time + d.readying;
             string fail = null;
@@ -226,6 +227,7 @@ namespace WaterRoad.Server
             s.Actions.TargetReadying(s.Conn, "", 0f);
             if (fail != null)
             {
+                CastFx(s, d.id, FxPhase.Cancel, null);
                 if (fail.Length > 0) Tell(s, fail, ChatKind.Combat);
                 s.Cooldowns[d.id] = Time.time + 2f;   // a short lockout so a failed ready isn't spammed
                 s.Actions.TargetCooldown(s.Conn, d.id, 2f);
@@ -234,9 +236,18 @@ namespace WaterRoad.Server
             Fire(s, me, d, target);
         }
 
+        /// <summary>Spell effects (12-19): tell everyone who sees the caster about a phase of the cast, for
+        /// abilities that have an effect (SpellFx.WithEffects). Clients play it; the server only sends.</summary>
+        void CastFx(Session s, string abilityId, FxPhase phase, Combatant target, float seconds = 0f)
+        {
+            if (!SpellFx.Has(abilityId) || s == null || s.Actions == null || s.Player == null) return;
+            s.Actions.RpcFx(abilityId, (byte)phase, target != null ? target.NetworkObject : null, seconds);
+        }
+
         void CancelReadying(Session s)
         {
             if (s.ReadyRoutine == null) return;
+            CastFx(s, s.ReadyingId, FxPhase.Cancel, null);
             StopCoroutine(s.ReadyRoutine);
             s.ReadyRoutine = null;
             s.ReadyingId = null;
@@ -291,6 +302,7 @@ namespace WaterRoad.Server
             Log($"{s.Name} uses {d.id}" + (target != null ? $" on {target.DisplayName}" : ""));
             string body = BodyAction(me, d);
             if (body != null) s.Actions.RpcAct(body);
+            CastFx(s, d.id, FxPhase.Release, target);
             int level = s.Pc.Level.Value;
             Vector3 pos = s.Player.transform.position;
             Vector3 fwd = s.Player.transform.forward; fwd.y = 0; fwd.Normalize();
@@ -349,6 +361,7 @@ namespace WaterRoad.Server
                     break;
                 case "spark":
                     SpellDamage(s, me, target, d, "Spark");
+                    CastFx(s, d.id, FxPhase.Impact, target);
                     if (!me.Attacking.Value && target.Alive) me.Engage(target);
                     break;
                 case "galvanic_snare":

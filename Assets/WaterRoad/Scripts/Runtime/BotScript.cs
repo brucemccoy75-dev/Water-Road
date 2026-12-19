@@ -119,6 +119,22 @@ namespace WaterRoad
                         ScreenCapture.CaptureScreenshot(p[1], Mathf.Max(1, (int)F(p, 2, 1f)));
                         yield return new WaitForSeconds(0.5f);
                         break;
+                    case "record":   // record <folder> <seconds> [fps]: a PNG per frame on a fixed clock (ffmpeg joins them)
+                    {
+                        string dir = p[1];
+                        System.IO.Directory.CreateDirectory(dir);
+                        int fps = (int)F(p, 3, 30f), frames = Mathf.RoundToInt(F(p, 2, 5f) * fps);
+                        Time.captureFramerate = fps;
+                        float fx0 = SpellFx.Now, t0 = Time.time;
+                        for (int f = 0; f < frames; f++)
+                        {
+                            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(dir, $"f{f:D5}.png"));
+                            yield return null;
+                        }
+                        Time.captureFramerate = 0;
+                        Log($"recorded {frames} frames to {dir} (game time {Time.time - t0:F2} s, effects {SpellFx.Now - fx0:F2} s)");
+                        break;
+                    }
                     case "go":   // go 150 470: start walking there and carry on (walk waits until it arrives)
                         me.GetComponent<PlayerMotor>().BotGoal = new Vector3(F(p, 1, 0), 0, F(p, 2, 0));
                         yield return null;

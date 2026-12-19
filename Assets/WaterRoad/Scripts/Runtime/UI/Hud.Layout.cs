@@ -166,6 +166,16 @@ namespace WaterRoad
             UL.Label("<b><color=#FFD27A>Graphics</color></b>");
             bool b = UL.Toggle(WaterRoad.World.RiverLook.Reflections, " Water reflections (off is faster: sky only)");
             if (b != WaterRoad.World.RiverLook.Reflections) { WaterRoad.World.RiverLook.Reflections = b; PlayerPrefs.SetInt(Pref + "WaterReflect", b ? 1 : 0); }
+            // Effects quality (12-19): spell particle counts, and the heat shimmer off at Low.
+            UL.BeginHorizontal();
+            UL.Label("Effects quality", UL.Width(150));
+            for (int q = 0; q < 3; q++)
+            {
+                string name = WaterRoad.World.SpellFx.QualityNames[q];
+                if (UL.Button(q == WaterRoad.World.SpellFx.Quality ? $"> {name} <" : name, UL.Width(90))) WaterRoad.World.SpellFx.Quality = q;
+            }
+            UL.FlexibleSpace();
+            UL.EndHorizontal();
         }
 
         /// <summary>Combat (Bruce 12-14): start auto-attack by itself when something attacks you, or when you use an

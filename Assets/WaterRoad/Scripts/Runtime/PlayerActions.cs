@@ -75,6 +75,16 @@ namespace WaterRoad
             if (pb != null) pb.Act(what);
         }
 
+        /// <summary>Every client that sees this player: play a phase of an ability's effect (World/Fx/SpellFx).
+        /// target may be null; seconds is the readying time for Begin.</summary>
+        [ObserversRpc]
+        public void RpcFx(string ability, byte phase, NetworkObject target, float seconds)
+        {
+            if (NetworkBootstrap.IsHeadless) return;
+            WaterRoad.World.SpellFx.Received++;
+            WaterRoad.World.SpellFx.Play(ability, (WaterRoad.World.FxPhase)phase, transform, target != null ? target.transform : null, seconds);
+        }
+
         [TargetRpc] public void TargetToast(NetworkConnection conn, string text) => Toast?.Invoke(text);
         /// <summary>Loot (white) or experience (gold) floating over your head, like the combat numbers but in words (Hud.Floats).</summary>
         [TargetRpc] public void TargetLootPop(NetworkConnection conn, string text, bool xp) => LootPop?.Invoke(text, xp);

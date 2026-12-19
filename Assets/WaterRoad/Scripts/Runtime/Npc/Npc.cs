@@ -262,10 +262,13 @@ namespace WaterRoad
             }
         }
 
+        /// <summary>Dev (/spawn x n root): never moves, whatever happens to it - a still target for effect looks.</summary>
+        public bool DevHeld;
+
         void Think()
         {
             if (!agent.enabled || !agent.isOnNavMesh) return;
-            bool held = Fx.Stunned || Fx.Rooted;
+            bool held = DevHeld || Fx.Stunned || Fx.Rooted;
             agent.isStopped = held;
             // A hurt thing running away limps: 60 % of its run and never faster than 4.2 m/s, so a player
             // (7 m/s at a run) can always catch it.
