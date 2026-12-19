@@ -283,6 +283,13 @@ $tests['hype3'] = @(
     "waitintro; say /level 10; say /god; waitchat cue-gear 300; $invGear; say /give iron_staff; equip iron_staff; say /give glass_orb; equip glass_orb; waitchat cue-dng 400; say /tpto Sol; wait 1; fightwith bone_minion 12 arc_chain,spark; waitchat cue-ezra 300; say /tpto Sol; wait 1; fightwith ezra 40 arc_chain,electrify; wait 1; quit")
 )
 
+# The opening terminal (TerminalIntro): Nova records it at a fixed 30 fps (a PNG per frame and the mix as audio.wav
+# in Builds\Logs\intro-video; ffmpeg joins them), Rook presses Esc-equivalent by being a plain bot (skips after 1 s).
+$tests['intro'] = @(
+  @('nova', 'nova:river1219', 'Nova:modern', "waitintro; wait 6; shot $logs\intro-after.png; quit", '-introvideo BUILDLOGS\intro-video'),
+  @('rook', 'rook:river1220', 'Rook:stone_age', "waitintro; wait 2; shot $logs\intro-skipped.png; log; quit")
+)
+
 $bots = $tests[$Test]
 if (-not $bots) { throw "no test named $Test" }
 if (-not $ServerDir) { $ServerDir = Join-Path $root "Builds\Server$Builds" }

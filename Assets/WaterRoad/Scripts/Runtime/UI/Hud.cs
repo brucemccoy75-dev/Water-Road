@@ -207,7 +207,6 @@ namespace WaterRoad
                 if (!Modern) DrawToast();
             }
             DrawFade();
-            DrawIntro(me);
 
             Vector2 mouse = Event.current.mousePosition;
             if (Event.current.type == EventType.Repaint)

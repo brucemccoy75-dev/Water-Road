@@ -153,6 +153,29 @@ This replaces parts of Milestones 5, 7 and 8 below (the village trainers, "follo
 - **Greg** (level 12, a group; `Server/GameServer.Greg.cs`) replaced the Warden at the broken site, now walled in. (12-14: he fights in his tent in the bandit town instead, with his two Commanders, and the stone phases are gone; see "Greg's Bandits" below. What follows is the old fight.) Phase 1: every 20 s he Readies the Creed for 4 s; an Electronics snare or stun breaks it, otherwise he and every Chosen near him hit faster and harder for 15 s. Phase 2 (under 60%): every 35 s a Chosen and a Husk wake at the stone and run in, unless a player is standing in the stone's ring (6 m). Phase 3: Greg cannot die while the stone is his (`Vitals.Floor`). At 1 health he falls for 10 s; press E on the Broken Stone three times while he is down to break his hold (strikes carry over between falls), or he wakes at the stone with 40% health back. With the hold broken he gets up once more and can be finished. Then put your hand on the stone for the last flash. He is back in 30 minutes.
 - Dev commands for tests: `/fell` (take Greg down; `/strike` is gone with the stone phases). Tests: `-Test story` (a tour of every new place with screenshots), `-Test greg` (one bot: fall, three strikes, kill, the ending, bind at the Broken Stone and wake there), `-Test m8` (three bots fight him).
 
+## The opening terminal (12-19, Beat 1)
+
+Replaces the Earth-death cards of milestone 7. A new character's first login plays about 27 s of an Architect
+terminal before they wake at the Waking Stone (once per character: the server's `intro_seen`; `/intro` resets it).
+Code: `UI/TerminalIntro.cs`, shaders in `Resources/Intro/`. Started from `Hud.IntroUpdate`.
+
+- The terminal types `INSERT NEW SUBJECT? Y`, the character's name, a subject code (a GUID made from the name with
+  `TerminalIntro.SubjectCode`, so it is always the same and can be shown again later), the record (deceased, cause by
+  era: the highway and the phone, or the ice on the big river) and `COMMIT? Y`.
+- A security feed builds the subject on a dark stage: a cyan lattice from the feet up, then skin; a flicker rolls it
+  back ("REVERTING TO AGE 25 BASELINE"). The lights slam on, the test pass runs and the subject wakes.
+- The panic (12.4 to 18 s): the feed fills the screen, the subject whips round and flinches, hard cuts between three
+  cameras, the heartbeat climbs to 196 BPM under an alarm, the vitals rise in the corner, the monitor judders, and
+  the red warning flashes. It turns, stares into the lens, and the picture freezes on its eyes.
+- `ANOMALY COUNT: 1,204,887`, `SCRUB MEMORY? Y/N` hangs, and an N types itself with no key sound
+  (`INPUT SOURCE: [NONE]`). `INSERT SUBJECT? Y`, a cut to white and the river's roar, and the game fades in.
+- The body is the player's own look (`HumanBodies.Create`) on layer 31 at y 4000 with its own camera into a render
+  texture; every sound is synthesised. Esc or Space aborts. Not Timeline yet: it is a full-screen UI sequence driven
+  by a cue table; the in-world scenes will bring Timeline and Cinemachine.
+- Test: `Tools\test-play.ps1 -Test intro -Builds Test -Width 1280 -Height 720`. Nova records it at a fixed 30 fps
+  (`-introvideo <folder>`: a PNG per frame and `audio.wav` from `AudioRenderer`; join them with ffmpeg), Rook skips
+  it like any bot. `-introshots <folder>` takes 14 stills instead.
+
 ## The opening: Ruth, the welcome kit and the compass
 
 This replaces the start of "Where Are We?" and the Waking Camp's layout. Code: `Server/GameServer.Opening.cs`.
