@@ -103,15 +103,17 @@ namespace WaterRoad.World
                 int from = Random.Range(3, Points - 4);
                 if (from >= last) { forkCore[k].enabled = false; forkGlow[k].enabled = false; continue; }
                 float ang = Random.value * Mathf.PI * 2f;
-                Vector3 fd = (n * Random.Range(0.6f, 1f) + (side * Mathf.Cos(ang) + up * Mathf.Sin(ang)) * Random.Range(0.5f, 1.1f)).normalized;
-                float fl = len * Random.Range(0.12f, 0.28f);
+                Vector3 fd = (n * Random.Range(0.8f, 1.2f) + (side * Mathf.Cos(ang) + up * Mathf.Sin(ang)) * Random.Range(0.4f, 0.8f)).normalized;
+                fd.y = Mathf.Min(fd.y, Mathf.Max(n.y, 0f) + 0.12f);   // forks run on or droop, never up into the sky
+                fd.Normalize();
+                float fl = Mathf.Min(len * Random.Range(0.1f, 0.22f), 1.8f);
                 Vector3 p = path[from];
                 float famp = fl * 0.3f;
                 fork[0] = p;
                 for (int i = 1; i < ForkPoints; i++)
                 {
                     float a2 = Random.value * Mathf.PI * 2f;
-                    p += fd * (fl / (ForkPoints - 1)) + (side * Mathf.Cos(a2) + up * Mathf.Sin(a2)) * (famp * Random.Range(0.2f, 1f));
+                    p += fd * (fl / (ForkPoints - 1)) + (side * Mathf.Cos(a2) + up * Mathf.Sin(a2)) * (famp * Random.Range(0.2f, 1f)) + Vector3.down * (famp * 0.25f);
                     fork[i] = p;
                     famp *= 0.8f;
                 }

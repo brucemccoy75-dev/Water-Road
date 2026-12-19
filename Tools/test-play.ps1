@@ -311,7 +311,7 @@ $tests['fx'] = @(
      "say /time 19.5; wait 3; " + (FxBeats 'dusk') + "; " +
      "dev /fxstats 7; dev /fx spark 4 1.6; fps 6; wait 5; " +
      "dev /fxq low; dev /fxstats 4; dev /fx spark 2 1.6; fps 4; wait 2; dev /fxq high; wait 1; " +
-     "cam 320 6 8; dev /fx spark 3 1.6; record $fx\dusk 6 30; wait 1; quit"))
+     "cam 40 4 7; dev /fx spark 3 1.6; record $fx\dusk 6 30; wait 1; quit"))
 )
 
 $tests['fxrec'] = @(

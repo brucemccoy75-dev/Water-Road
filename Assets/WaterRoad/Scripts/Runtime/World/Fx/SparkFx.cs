@@ -156,17 +156,17 @@ namespace WaterRoad.World
             int arcs = SpellFx.Quality == 0 ? 1 : SpellFx.Quality == 1 ? 2 : 3;
             if (now >= c.nextCrackle)
             {
-                c.nextCrackle = now + Random.Range(0.04f, 0.09f);
+                c.nextCrackle = now + Random.Range(0.025f, 0.06f);
                 int i = Random.Range(0, arcs);
                 if (c.crackle[i] == null) c.crackle[i] = fx.Bolt();
                 FxBolt b = c.crackle[i];
                 if (b != null)
                 {
                     Vector3 a = hand + Random.insideUnitSphere * 0.06f;
-                    Vector3 e = hand + Random.onUnitSphere * Mathf.Lerp(0.12f, 0.32f, ease);
-                    b.CoreWidth = 0.022f; b.GlowWidth = 0.13f;
-                    b.Shape(a, e, 0.3f, ease > 0.6f ? 1 : 0, 1f, Mathf.Lerp(0.6f, 1f, ease), 1f);
-                    c.crackleUntil[i] = now + 0.05f;
+                    Vector3 e = hand + Random.onUnitSphere * Mathf.Lerp(0.2f, 0.45f, ease);
+                    b.CoreWidth = 0.035f; b.GlowWidth = 0.2f;
+                    b.Shape(a, e, 0.32f, ease > 0.5f ? 1 : 0, 1f, Mathf.Lerp(0.8f, 1f, ease), 1f);
+                    c.crackleUntil[i] = now + 0.06f;
                 }
             }
             for (int i = 0; i < c.crackle.Length; i++)
@@ -174,7 +174,7 @@ namespace WaterRoad.World
 
             // A faint light in the last half second (lights live under 0.5 s).
             if (c.chargeLight < 0 && c.chargeLen - (now - c.chargeStart) <= 0.45f)
-                c.chargeLight = fx.Pulse(hand, SpellFx.Cyan, 1.2f, 3.5f, 0.45f, c.caster);
+                c.chargeLight = fx.Pulse(hand, new Color(0.5f, 0.75f, 1f), 1.1f, 3.5f, 0.45f, c.caster);
         }
 
         void EndCharge(Cast c)
@@ -198,7 +198,7 @@ namespace WaterRoad.World
             SpellFx.Emit(fx.Glows, hand, Vector3.zero, 0.9f, 0.09f, White);
             SpellFx.Emit(fx.Glows, hand, Vector3.zero, 1.6f, 0.14f, CyanC);
             SpellFx.Emit(fx.Glows, hand + dir * 0.1f, Vector3.zero, 0.25f, 0.07f, White);
-            fx.Pulse(hand, new Color(0.75f, 0.95f, 1f), 5f, 7f, 0.22f);
+            fx.Pulse(hand, new Color(0.55f, 0.75f, 1f), 3.5f, 6f, 0.22f);
             int n = SpellFx.Count(22);
             for (int i = 0; i < n; i++)
             {
@@ -257,7 +257,7 @@ namespace WaterRoad.World
             SpellFx.Emit(fx.Glows, hit, Vector3.zero, 1.6f, 0.11f, White);
             SpellFx.Emit(fx.Glows, hit, Vector3.zero, 3.2f, 0.24f, CyanC);
             SpellFx.Emit(fx.Glows, hit + back * 0.25f, Vector3.zero, 0.5f, 0.06f, White);
-            fx.Pulse(hit + back * 0.6f, new Color(0.55f, 0.85f, 1f), 4.5f, 7f, 0.4f);
+            fx.Pulse(hit + back * 0.6f, new Color(0.45f, 0.68f, 1f), 3.2f, 6.5f, 0.4f);   // bluer than the cyan: cyan light on grass reads green
 
             Vector3 ground = SpellFx.GroundBelow(hit, out Vector3 gn, c.target);
             float drop = hit.y - ground.y;
