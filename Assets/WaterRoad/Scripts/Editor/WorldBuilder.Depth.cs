@@ -169,8 +169,13 @@ namespace WaterRoad.EditorTools
         /// <summary>0 over the open Sea (south-west, where there is no far shore), 1 elsewhere.</summary>
         static float NotSea(float x, float z) => 1f - (1f - SS(450f, 900f, x)) * (1f - SS(300f, 500f, z));
 
+        /// <summary>True: no far-valley mesh; the sky shader paints the far ranges (Bruce 12-20, "the mountains
+        /// still look crazy"). False brings back the 3D valley wall.</summary>
+        static readonly bool PaintedSkyline = true;
+
         static void BuildBackdrop(Camera cam)
         {
+            if (PaintedSkyline) { BuildSeaBeyond(cam); return; }
             const float cell = 20f;   // finer (12-20): the ridges need it
             float x0 = -1520f, x1 = 3520f, z0 = -1400f, z1 = 2200f;   // cell edges on the map edges
             int nx = Mathf.RoundToInt((x1 - x0) / cell) + 1, nz = Mathf.RoundToInt((z1 - z0) / cell) + 1;
@@ -240,7 +245,12 @@ namespace WaterRoad.EditorTools
             mr.shadowCastingMode = ShadowCastingMode.Off;
             mr.receiveShadows = false;
             go.isStatic = true;
+            BuildSeaBeyond(cam);
+            Debug.Log($"[WaterRoad] far valley: {tris.Count / 3} triangles");
+        }
 
+        static void BuildSeaBeyond(Camera cam)
+        {
             // The Sea runs on past the map's south-west corner to the horizon.
             if (riverMaterial != null)
             {
@@ -249,7 +259,6 @@ namespace WaterRoad.EditorTools
                 SeaPlane("Open Sea South", new Vector3(375f, WorldLayout.WaterLevel, -1750f), new Vector2(750f, 3500f), m);           // x 0..750, z -3500..0
             }
             if (cam != null) cam.farClipPlane = 4200f;
-            Debug.Log($"[WaterRoad] far valley: {tris.Count / 3} triangles");
         }
 
         static void SeaPlane(string name, Vector3 centre, Vector2 size, Material m)
