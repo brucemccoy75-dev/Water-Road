@@ -86,7 +86,11 @@ namespace WaterRoad
                     && NavMesh.SamplePosition(stone.RespawnPoint(), out NavMeshHit sh, 6f, NavMesh.AllAreas) && WalkableBetween(sh.position, at)) at = sh.position;
                 else stone = null;
                 Npc npc = gs.SpawnNpc(def, level, at, this, linkedCamp ? (string.IsNullOrEmpty(campId) ? name : campId) : null, nameOverride);
-                if (stone != null) npc.WalkHome(hit.position);
+                if (stone != null)
+                {
+                    npc.WalkHome(hit.position);
+                    npc.GetComponent<WaterRoad.Combat.Vitals>().RpcStoneWake();   // seen downloading at the stone, like a player
+                }
                 if (!string.IsNullOrEmpty(petEnemyId) && level >= petMinLevel && Random.value < petChance) Summon(npc);
                 alive++;
                 pending--;
@@ -133,6 +137,18 @@ namespace WaterRoad
         }
 
         void Queue() => pending++;
+
+        /// <summary>Testing (/comeback): the dead waiting on their respawn timers come back now, the way they
+        /// would have (a faction's people through their held stone). Returns how many.</summary>
+        public int ComeBackNow()
+        {
+            if (Paused || NoRespawn) return 0;
+            CancelInvoke(nameof(Queue));
+            int n = Mathf.Max(0, count - alive - pending);
+            pending += n;
+            nextCheck = 0;
+            return n;
+        }
 
         private void OnDrawGizmos()
         {

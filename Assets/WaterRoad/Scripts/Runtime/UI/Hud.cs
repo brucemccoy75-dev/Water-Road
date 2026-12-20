@@ -38,6 +38,8 @@ namespace WaterRoad
 
         // Death: fade to dark (white until 12-16), hold (with the flash text if one played), fade back.
         float fade;              // 0..1 white
+        /// <summary>How far the death fade covers the screen, 0..1 (StoneWakeFx waits for it to lift).</summary>
+        public static float ScreenFade { get; private set; }
         float fadeHoldUntil;
         string flashTitle, flashText;
         bool flashShowing;
@@ -125,6 +127,7 @@ namespace WaterRoad
             // Fade: towards white while held, back when released.
             bool hold = Time.unscaledTime < fadeHoldUntil || flashShowing;
             fade = Mathf.MoveTowards(fade, hold ? 1f : 0f, Time.unscaledDeltaTime / (hold ? 0.7f : 1.2f));
+            ScreenFade = fade;
 
             if (me == null || kb == null) { Typing = false; UpdateModern(); return; }
             IntroUpdate(me, kb);

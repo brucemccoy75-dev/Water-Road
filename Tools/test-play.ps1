@@ -163,6 +163,20 @@ $tests = @{
     ,@('rue', 'rue:river131', 'Rue:modern:building',
       "waitintro; wait 2; shot $logs\opening-wake.png; cam 0 9 18; wait 1; shot $logs\opening-camp.png; cam off; log; talk greeter_1; wait 2; shot $logs\opening-ruth.png; choose ruth:who; wait 1; choose back; choose ruth:where; wait 1; choose back; choose ruth:cross; wait 1; shot $logs\opening-cult.png; choose back; choose ruth:new; wait 1; choose back; choose ruth:death; wait 1; choose back; choose q:where; wait 2; shot $logs\opening-wayon.png; choose bye; log; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; say /bag; log; note read; wait 1; log; window log; wait 1; shot $logs\opening-note.png; note destroy; equip cloth_shirt; equip cloth_pants; equip cloth_wraps; equip sharpened_stick; say /gear; say /tp 322 486; wait 3; fight feral_boar 70; say /give boar_hide 3; wait 2; log; shot $logs\opening-compass.png; say /tp 486 484; wait 4; log; quit")
   )
+  # Stone download (12-20): your own respawn at your stone (shots after the death fade, then a clip), the rare cyan
+  # corpse sweeps forced on (/sweeps 1) on a boar (shots, a clip), /wake and /sweep on a target, and the Reborn
+  # coming back at the Quiet Stone (/killall then /comeback). Clips are PNG frames in Builds\Logs\stonewake-video.
+  'stonewake' = @(
+    ,@('sage', 'sage:river2012', 'Sage:modern:building',
+      ("waitintro; say /level 8; say /time 12 quiet; say /tpm 1; wait 1; interact; wait 2; say /status; hud off; cam 180 3.5 10; wait 1; shot $logs\stonewake-bound.png; " +
+       "say /die; wait 2.2; shot $logs\stonewake-w1.png; shot $logs\stonewake-w2.png; shot $logs\stonewake-w3.png; shot $logs\stonewake-w4.png; shot $logs\stonewake-w5.png; shot $logs\stonewake-w6.png; shot $logs\stonewake-w7.png; wait 2; shot $logs\stonewake-after.png; body; holo; " +
+       "say /die; wait 1.4; record $logs\stonewake-video\wake 5 30; wait 1; body; holo; " +
+       "say /god; say /sweeps 1; say /tp 322 486; wait 3; say /despawn 40; say /spawn feral_boar 1 root; wait 1.5; target feral_boar; walk target 3; face target; cam 20 5 24; wait 0.5; say /kill; wait 2.2; shot $logs\stonewake-s1.png; shot $logs\stonewake-s2.png; shot $logs\stonewake-s3.png; shot $logs\stonewake-s4.png; shot $logs\stonewake-s5.png; shot $logs\stonewake-s6.png; shot $logs\stonewake-s7.png; shot $logs\stonewake-s8.png; shot $logs\stonewake-s9.png; holo; " +
+       "wait 4; say /spawn feral_boar 1 root; wait 1.5; target feral_boar; walk target 3; face target; wait 0.5; say /kill; wait 2; record $logs\stonewake-video\sweep 6.5 30; " +
+       "wait 4; say /spawn grey_wolf 1 root; wait 1.5; target grey_wolf; walk target 3; face target; wait 0.5; dev /wake; shot $logs\stonewake-t1.png; shot $logs\stonewake-t2.png; shot $logs\stonewake-t3.png; wait 2; dev /sweep 777; shot $logs\stonewake-u1.png; shot $logs\stonewake-u2.png; shot $logs\stonewake-u3.png; shot $logs\stonewake-u4.png; shot $logs\stonewake-u5.png; shot $logs\stonewake-u6.png; wait 6; holo; say /sweeps 0.1; " +
+       "cam off; say /tpm quiet; wait 3; say /npcs; say /killall 150; wait 9; cam 0 9 20; say /comeback 250; wait 0.3; shot $logs\stonewake-q1.png; shot $logs\stonewake-q2.png; shot $logs\stonewake-q3.png; shot $logs\stonewake-q4.png; wait 3; say /npcs; " +
+       "say /killall 150; wait 9; say /comeback 250; record $logs\stonewake-video\npc 4 30; wait 4; say /npcs; holo; log; quit"))
+  )
   'asked' = @(
     ,@('ash2', 'ash2:river151', 'Ash:modern:building',
       "waitintro; wait 2; talk greeter_1; wait 2; shot $logs\asked-ruth-new.png; choose ruth:who; wait 1; choose back; wait 2; shot $logs\asked-ruth-who.png; choose ruth:where; wait 1; choose back; wait 2; shot $logs\asked-ruth-two.png; choose ruth:who; wait 2; shot $logs\asked-reread.png; choose bye; say /tp 490 485; wait 2; talk preacher; wait 1; choose ask:place; wait 1; choose back; wait 2; shot $logs\asked-preacher.png; choose bye; quit")
