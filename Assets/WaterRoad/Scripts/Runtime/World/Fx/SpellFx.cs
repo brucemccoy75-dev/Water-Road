@@ -30,7 +30,7 @@ namespace WaterRoad.World
         public static SpellFx Instance { get; private set; }
 
         /// <summary>Abilities that have an effect: the server sends RpcFx only for these.</summary>
-        public static readonly string[] WithEffects = { "spark" };
+        public static readonly string[] WithEffects = { "spark", "recharge" };
         public static bool Has(string id) => id != null && Array.IndexOf(WithEffects, id) >= 0;
 
         /// <summary>Dev: effects run this many times as fast (0.1 = slow motion) - /fxspeed.</summary>
@@ -59,10 +59,10 @@ namespace WaterRoad.World
         public static readonly Color Copper = new Color(1f, 0.55f, 0.22f, 1f);
 
         // ---- Shared pieces ----
-        public ParticleSystem Sparks, Glows, Rings, Smoke, Scorch, Motes, Shimmer;
+        public ParticleSystem Sparks, Glows, Rings, Smoke, Scorch, Motes, Shimmer, Flames, Embers;
         public Material BoltCore, BoltGlow;
         ParticleSystem[] all;
-        ParticleSystem[] All => all ?? (all = new[] { Sparks, Glows, Rings, Smoke, Scorch, Motes, Shimmer });
+        ParticleSystem[] All => all ?? (all = new[] { Sparks, Glows, Rings, Smoke, Scorch, Motes, Shimmer, Flames, Embers });
         readonly List<FxBolt> bolts = new List<FxBolt>();
         AnimationCurve taper;
 
@@ -162,6 +162,27 @@ namespace WaterRoad.World
                 var lv = ps.limitVelocityOverLifetime; lv.enabled = true; lv.drag = 2.2f; lv.multiplyDragByParticleSize = false; lv.multiplyDragByParticleVelocity = false;
                 FadeFlicker(ps);
             });
+            // Flames: licking fire, white so the emit colour picks the hue (Recharge's red life), eaten away as it rises.
+            var flameMat = Mat("Flames", FxTextures.Smoke, Color.white * 3.2f, 1f, core: 0.8f, corePow: 3f);
+            flameMat.SetFloat("_Erode", 1.1f); flameMat.SetFloat("_ErodeSoft", 0.35f); flameMat.SetFloat("_Distort", 0.22f);
+            flameMat.SetVector("_NoiseST", new Vector4(1.2f, 1.2f, 0f, -0.9f));
+            flameMat.SetColor("_EdgeColor", new Color(1f, 0.45f, 0.1f) * 1.2f);
+            flameMat.SetFloat("_SoftFade", 0.2f);
+            Flames = System("Flames", flameMat, 60, ParticleSystemRenderMode.Billboard, ps =>
+            {
+                var m = ps.main; m.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0, 0.6f), new Keyframe(0.3f, 1f), new Keyframe(1, 0.35f)));
+                var rot = ps.rotationOverLifetime; rot.enabled = true; rot.z = new ParticleSystem.MinMaxCurve(-1f, 1f);
+                Fade(ps, 0.1f, 0.6f);
+            });
+            // Embers: little white-hot points whose hue comes from the emit colour (wisp trails, gold and red motes).
+            Embers = System("Embers", Mat("Embers", FxTextures.Spark, Color.white * 4f, 1f, core: 1.0f, corePow: 2f), 260, ParticleSystemRenderMode.Billboard, ps =>
+            {
+                var no = ps.noise; no.enabled = true; no.strength = 0.15f; no.frequency = 1.2f; no.scrollSpeed = 0.6f; no.quality = ParticleSystemNoiseQuality.Low;
+                var lv = ps.limitVelocityOverLifetime; lv.enabled = true; lv.drag = 1.5f; lv.multiplyDragByParticleSize = false; lv.multiplyDragByParticleVelocity = false;
+                var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0, 1f), new Keyframe(1, 0.3f)));
+                Fade(ps, 0f, 0.5f);
+            });
             // Heat shimmer (Medium and High).
             Shader dsh = Resources.Load<Shader>("Fx/WRFxDistort");
             if (dsh != null)
@@ -190,6 +211,7 @@ namespace WaterRoad.World
             }
 
             Register("spark", new SparkFx(this));
+            Register("recharge", new RechargeFx(this));
             ApplyQuality();
             Debug.Log("[WaterRoad] fx: spell effects ready (" + QualityNames[Quality] + ")");
         }
