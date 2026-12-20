@@ -12,6 +12,7 @@ curve and item budget), `docs/REBORN.md` (the Reborn and Ezra, including what pl
 
 - **Water Road > Build Test Plane** rebuilds `Assets/WaterRoad/Scenes/TestPlane.unity` and the player prefab from code.
 - **Water Road > Build Server and Client** writes `Builds/Server/WaterRoadServer.exe` (headless) and `Builds/Client/WaterRoad.exe`.
+  The launcher server's save lives in `Builds/Server/ServerData/waterroad.db`: never mirror a build over `Builds/Server`. To install builds made elsewhere (a worktree), use `Tools/install-launcher-builds.ps1 -From <worktree>\Builds`, which backs the save up to `Builds/SaveBackups` and leaves `ServerData` alone.
 - `Tools/run-local-test.ps1` starts the server and two auto-walking clients, then prints what each saw.
 
 Playing by hand: start `WaterRoadServer.exe` (or click **Host** in a client), then run `WaterRoad.exe`, type the
