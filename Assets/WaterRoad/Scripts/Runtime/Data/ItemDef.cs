@@ -64,6 +64,8 @@ namespace WaterRoad.Data
 
         public bool Stackable => stack > 1;
         public bool Equippable => slot != EquipSlot.None;
+        /// <summary>The welcome kit's comfort snack (Beat 2): a Quest item you can still eat from the bag.</summary>
+        public bool Edible => id == "warm_cookie" || id == "honey_nut_cake";
         public float Dps => damageMax > 0 ? (damageMin + damageMax) * 0.5f / Mathf.Max(0.5f, delay) : 0f;
 
         /// <summary>What a trader pays for one, in silver (100 silver is a gold). 0: nobody will buy it

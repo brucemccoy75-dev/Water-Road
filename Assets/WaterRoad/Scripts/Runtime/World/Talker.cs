@@ -44,9 +44,21 @@ namespace WaterRoad.World
         public string Prompt => $"E  Talk to {displayName}" + (string.IsNullOrEmpty(role) ? "" : $" ({role})");
         public Vector3 Position => transform.position;
         public float Range => TalkRange;
-        public bool Available => true;
+        /// <summary>The strangers waking on the bank (role "Waking") run about and can't be talked to: at
+        /// the start, Ruth is the only one to talk to (Bruce 12-20).</summary>
+        public bool Available => role != "Waking";
+        public bool IsWaker => role == "Waking";
 
         private void OnEnable() => Interactables.Add(this);
+
+        private void Awake()
+        {
+            // A waker runs about on each client on its own: no collider to trip the player up where the
+            // server (or another client) thinks they stand.
+            if (!IsWaker) return;
+            var cap = GetComponent<Collider>();
+            if (cap != null) cap.enabled = false;
+        }
         private void OnDisable() => Interactables.Remove(this);
 
         public static Talker Find(string id) => Interactables.Find("talk:" + id) as Talker;
@@ -57,6 +69,7 @@ namespace WaterRoad.World
         {
             if (NetworkBootstrap.IsHeadless) return;
             WearBody();
+            if (IsWaker && GetComponent<WakerWander>() == null) gameObject.AddComponent<WakerWander>();
             var go = new GameObject("Nameplate");
             go.transform.SetParent(transform, false);
             go.transform.localPosition = new Vector3(0, 2.2f, 0);

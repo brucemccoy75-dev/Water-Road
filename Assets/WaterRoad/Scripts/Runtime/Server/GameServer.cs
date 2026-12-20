@@ -230,6 +230,7 @@ namespace WaterRoad.Server
 
         void NextSpawn(out Vector3 pos, out Quaternion rot)
         {
+            if (SpawnByRuth(out pos, out rot)) return;
             if (spawns == null || spawns.Length == 0) { pos = Vector3.up; rot = Quaternion.identity; return; }
             Transform t = spawns[nextSpawn++ % spawns.Length];
             pos = t.position; rot = t.rotation;

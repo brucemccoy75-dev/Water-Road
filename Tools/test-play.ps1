@@ -82,6 +82,10 @@ $tests = @{
     ,@('vex', 'vex:river313', 'Vex:modern:building',
       "waitintro; say /level 7; say /god; say /tp 770 252; wait 4; face 0; cam 0 9 16; wait 0.5; shot $logs\reborn-gate-in.png; say /tp 770 330; wait 6; say /tp 770 288; wait 3; face 180; cam 0 9 14; wait 1; shot $logs\reborn-gate.png; say /npcs; wait 3; cam 35 5 14; wait 1; shot $logs\reborn-pet.png; say /tp 770 330; wait 8; say /tp 770 240; wait 2; face 180; cam 0 16 32; wait 1; shot $logs\reborn-square.png; say /tp 770 330; wait 8; say /tp 793 207; wait 2; face 180; cam 0 8 22; wait 0.5; shot $logs\reborn-stairs.png; say /tp 793 186; wait 2; say /where; say /tp 770 330; wait 8; say /tp 770 252; wait 2; face 180; cam 0 42 52; wait 0.5; shot $logs\reborn-town.png; cam off; say /tpm quiet; wait 2; interact; wait 2; say /status; say /level 5; say /give iron_cleaver; equip iron_cleaver; fight reborn_acolyte 60; say /bag; say /tp 622 382; wait 3; cam 90 6 10; wait 1; shot $logs\reborn-skeletons.png; fight skeleton 60; say /bag; say /log; quit")
   )
+  'bridgeguards' = @(
+    ,@('pike', 'pike:river717', 'Pike:modern:electronics',
+      "waitintro; say /level 4; say /god; say /tp 590 482; wait 5; face 180; cam 0 6 12; wait 1; shot $logs\bridgeguards-north.png; say /npcs; cam off; walk 590 440 25; wait 2; say /npcs; walk 590 431 25; wait 1.5; say /npcs; cam 20 5 10; wait 0.5; shot $logs\bridgeguards-pulled.png; cam off; fight reborn_acolyte 60; fight reborn_acolyte 60; say /npcs; quit")
+  )
   'skeleton' = @(
     ,@('rib', 'rib:river919', 'Rib:modern:electronics',
       "waitintro; say /level 10; say /god; say /dng 0; wait 4; say /despawn 40; wait 1; say /spawn bone_minion 3; say /spawn bone_guard 3; say /spawn bone_archer 3; say /spawn bone_mage 3; say /spawn bone_reader 3; wait 1.2; cam 0 3 8; shot $logs\skeleton-dungeon-come.png; wait 4; cam 70 3 6; shot $logs\skeleton-dungeon-attack1.png; wait 0.6; shot $logs\skeleton-dungeon-attack2.png; wait 0.6; cam 200 3 6; shot $logs\skeleton-dungeon-attack3.png; wait 0.8; shot $logs\skeleton-dungeon-attack4.png; say /npcs; fight bone_guard 40; wait 0.8; cam 120 3 8; shot $logs\skeleton-dungeon-death.png; cam off; say /tp 622 382; wait 5; cam 0 5 10; shot $logs\skeleton-town.png; say /despawn 30; wait 1; say /spawn skeleton 3; say /spawn bound_skeleton 3; wait 4; cam 70 3 6; shot $logs\skeleton-town-attack1.png; wait 0.7; shot $logs\skeleton-town-attack2.png; cam 250 3 6; wait 0.5; shot $logs\skeleton-town-attack3.png; say /npcs; fight skeleton 40; wait 1; cam 120 3 8; shot $logs\skeleton-town-death.png; cam off; say /tp 770 288; wait 6; face 180; cam 35 5 14; wait 1; shot $logs\skeleton-pet.png; say /npcs; quit")
@@ -138,6 +142,22 @@ $tests = @{
   'wendzlead' = @(
     ,@('lena', 'lena:river1219', 'Lena:stone_age',
       "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; choose class:building; wait 2; say /level 5; say /god; wait 2; say /tp 560 478; wait 2; say /wendz step 2; wait 18; say /npcs; say /where; cam 90 6 14; wait 1; shot $logs\wendzlead-ahead.png; cam off; walk 600 470 30; wait 8; say /npcs; say /where; wait 20; say /npcs; quit")
+  )
+  # Melee spacing (Bruce 12-20): fast animals must stop in reach, not slide into the player and push them back.
+  # The bot never moves; /near logs its exact position and each enemy's centre and reach distance.
+  'meleestop' = @(
+    ,@('stay', 'stay:river1221', 'Stay:modern:electronics',
+      "waitintro; say /god; say /level 3; say /time 12; say /tp 640 520; wait 4; say /despawn 60; wait 1; say /near; face 0; say /spawn grey_wolf 3; say /spawn grey_wolf 3; say /near watch 6; wait 3.5; cam 90 4 12; shot $logs\meleestop-wolves-side.png; cam 0 6 40; shot $logs\meleestop-wolves-top.png; cam off; say /near; wait 3; say /killall 25; wait 1.5; face 180; say /spawn grey_wolf 3; say /spawn grey_wolf 3; say /near watch 6; wait 3.5; say /near; wait 3; say /killall 25; wait 1.5; face 0; say /spawn rabbit 3; wait 0.8; target rabbit; use spark; say /near watch 5; wait 3; cam 90 3 12; shot $logs\meleestop-rabbit-side.png; cam 0 5 45; shot $logs\meleestop-rabbit-top.png; cam off; say /near; wait 2.5; say /killall 25; wait 1.5; face 90; say /spawn rabbit 3; wait 0.8; target rabbit; use spark; say /near watch 5; wait 3; say /near; wait 2.5; say /killall 25; wait 1.5; face 45; say /spawn rabbit 3; wait 0.8; target rabbit; use spark; say /near watch 5; wait 3; say /near; wait 2.5; say /killall 25; wait 1.5; face 270; say /spawn rabbit 3; wait 0.8; target rabbit; use spark; say /near watch 5; wait 3; say /near; wait 2.5; say /killall 25; wait 1.5; say /near; say /npcs; quit")
+  )
+  'cookie' = @(
+    ,@('crumb', 'crumb:river1220', 'Crumb:modern:building',
+      "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; say /bag; window bag; wait 1; hover bag4; wait 1; shot $logs\cookie-tooltip.png; hover; useitem warm_cookie; wait 1; shot $logs\cookie-eaten.png; say /bag; log; quit")
+  )
+  'firstspawn' = @(
+    @('nell', 'nell:river1220', 'Nell:modern:building',
+      "waitintro; wait 1.5; reach; client; shot $logs\firstspawn-ruth.png; wakers 8; cam 180 8 22; wait 0.5; shot $logs\firstspawn-strangers.png; wait 1.2; shot $logs\firstspawn-strangers2.png; cam 0 10 24; wait 0.5; shot $logs\firstspawn-strangers3.png; say /time 10 quiet; wait 2; cam 180 4 8; wait 0.5; shot $logs\firstspawn-day1.png; wait 0.8; shot $logs\firstspawn-day2.png; cam 150 3 5; wait 1.5; shot $logs\firstspawn-day3.png; cam off; shot $logs\firstspawn-day-ruth.png; wakers 20; interact; wait 2; shot $logs\firstspawn-talk.png; choose ruth:who; wait 1; choose bye; wait 1; log; quit"),
+    @('odo', 'odo:river1221', 'Odo:stone_age:building',
+      "waitintro; wait 1.5; reach; client; wakers 5; quit")
   )
   'opening' = @(
     ,@('rue', 'rue:river131', 'Rue:modern:building',
@@ -322,11 +342,34 @@ $tests['fx'] = @(
      "cam 40 4 7; dev /fx spark 3 1.6; record $fx\dusk 6 30; wait 1; quit"))
 )
 
+# Recharge's scale (12-20): through the server once (the castall pose), then the FX Lab in slow motion for each
+# beat (drawn in, weighing, swap, paid, dissolve) by day and at dusk, fps and particle counts, and a clip in Builds\Logs\fx\scale.
+function ScaleBeats([string]$tag) {
+  "dev /fxspeed 0.1; dev /fx recharge; wait 13.5; shot $fx\scale-$tag-1-drawn.png; wait 4; shot $fx\scale-$tag-2-weigh.png; wait 2.5; shot $fx\scale-$tag-3-heavy.png; wait 2; shot $fx\scale-$tag-4-swap.png; wait 4; shot $fx\scale-$tag-5-paid.png; wait 7; shot $fx\scale-$tag-6-dissolve.png; wait 6; dev /fxspeed 1"
+}
+$tests['fxscale'] = @(
+  ,@('volt', 'volt:river1914', 'Volt:modern:electronics',
+    ("waitintro; hud off; say /level 6; say /god; say /class inventor; $invFx; " +
+     "say /time 13; say /tp 1300 505; wait 3; face 90; cam 10 4.5 -7; wait 1; fps 3; " +
+     "say /drain; wait 0.5; use recharge; wait 0.5; shot $fx\scale-server-a.png; wait 0.7; shot $fx\scale-server-b.png; wait 0.6; shot $fx\scale-server-c.png; wait 3; " +
+     (ScaleBeats 'day') + "; " +
+     "dev /fxstats 6; dev /fx recharge 3 2.8; fps 6; wait 4; " +
+     "dev /fx recharge 2 2.8; record $fx\scale 6 30; wait 0.5; " +
+     "say /time 19.5; wait 3; " + (ScaleBeats 'dusk') + "; " +
+     "dev /fxq low; dev /fxstats 4; dev /fx recharge 1; fps 3; wait 2; dev /fxq high; wait 1; quit"))
+)
+if ($Test -eq 'fxscale') { New-Item -ItemType Directory -Force $fx | Out-Null }
+
 $tests['fxrec'] = @(
   ,@('volt', 'volt:river1913', 'Volt:modern:electronics',
     "waitintro; hud off; say /time 19.5; say /tp 1300 505; wait 3; face 90; say /spawn grey_wolf 30 root 8; wait 2.5; target grey_wolf; face target; cam 25 6 10; wait 1; dev /fx spark 2 1.6; record $fx\rec 4 30; wait 1; quit")
 )
 if ($Test -eq 'fxrec') { New-Item -ItemType Directory -Force $fx | Out-Null }
+
+# The arrival flight alone (ArrivalFlight), recorded like the intro, to Builds\Logs\arrival-video.
+$tests['arrival'] = @(
+  ,@('vega', 'vega:river1220', 'Vega:modern', "waitintro; wait 3; shot $logs\arrival-after.png; quit", '-arrivalonly -introvideo BUILDLOGS\arrival-video')
+)
 
 $bots = $tests[$Test]
 if (-not $bots) { throw "no test named $Test" }

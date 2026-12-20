@@ -328,7 +328,13 @@ namespace WaterRoad
                 cam.position += rot * new Vector3(Mathf.PerlinNoise(t, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, t) - 0.5f, 0f) * shake * 0.5f;
                 shake = Mathf.MoveTowards(shake, 0f, Time.deltaTime * 2.2f);
             }
+            // A cutscene (UI/ArrivalFlight.cs) takes the camera from here: it reads the pose just set, which is
+            // where play will resume, and moves the camera wherever the shot needs it.
+            if (Director != null) { Director(cam); Underwater(cam.position); }
         }
+
+        /// <summary>Set by a cutscene to drive the local camera after the follow camera has placed it.</summary>
+        public static System.Action<Transform> Director;
 
         static float shake;
         /// <summary>Shake the local camera (0.2 a knock, 0.6 a heavy blow).</summary>

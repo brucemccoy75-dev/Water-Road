@@ -253,6 +253,9 @@ namespace WaterRoad
             if (Mind == State.Engaged && agent.enabled && agent.isOnNavMesh)
             {
                 Combatant t = Combatant.TargetCombatant;
+                // Checked every frame, not just each think: a fast runner (a rabbit at 6.5 m/s) covers 1.6 m between
+                // thinks and then slid on into the player and shoved them backwards (Bruce 12-20). It stops dead.
+                if (t != null && chasingStraight && agent.hasPath && Combatant.DistanceTo(t) <= CloseIn) StopMoving();
                 if (t != null && agent.remainingDistance < 0.5f)
                 {
                     Vector3 to = t.transform.position - transform.position; to.y = 0;
@@ -717,9 +720,28 @@ namespace WaterRoad
                     if (fwd.sqrMagnitude > 0.01f) goal = tp - fwd.normalized * 1.7f;
                 }
             }
-            if (inReach && (goal - tp).sqrMagnitude < 0.01f) { agent.ResetPath(); return; }
+            chasingStraight = (goal - tp).sqrMagnitude < 0.01f;
+            // Straight at the target: stop at a comfortable melee distance, never in its face. Already standing
+            // within reach it stays put until the target steps out of reach (no shuffling after every step).
+            if (chasingStraight && (Combatant.DistanceTo(target) <= CloseIn || inReach && !agent.hasPath)) { StopMoving(); return; }
             if (NavMesh.SamplePosition(goal, out NavMeshHit gh, 4f, Mask) && !Monolith.InSafeZone(gh.position) && (!Def.waterOnly || InRiver(gh.position, 0f)))
                 agent.SetDestination(gh.position);
+        }
+
+        /// <summary>Running straight at its target (not flanking or working round behind).</summary>
+        bool chasingStraight;
+
+        /// <summary>
+        /// Where a melee attacker stops, in reach terms (Combatant.DistanceTo): inside every melee reach (2.6 m+)
+        /// and a player's (2.8 m+) so both can hit, with a clear gap between the bodies so nothing pushes anyone.
+        /// </summary>
+        float CloseIn => Mathf.Min(Combatant.Gear.Range, 2.2f);
+
+        /// <summary>Stop now: ResetPath alone lets the agent brake over a metre or more, into whoever it chased.</summary>
+        void StopMoving()
+        {
+            agent.ResetPath();
+            agent.velocity = Vector3.zero;
         }
 
         /// <summary>

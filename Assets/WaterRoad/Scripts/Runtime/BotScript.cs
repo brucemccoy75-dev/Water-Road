@@ -35,6 +35,7 @@ namespace WaterRoad
         }
 
         static void Log(string m) => Debug.Log("[WaterRoad] bot: " + m);
+        static float Flat(Vector3 a, Vector3 b) { a.y = 0; b.y = 0; return Vector3.Distance(a, b); }
 
         IEnumerator Run()
         {
@@ -311,6 +312,51 @@ namespace WaterRoad
                         bool worn = part != null && !part.EndsWith("(hidden)");
                         bool ok = cmd == "bodyhas" ? worn && (p.Length < 3 || part.Contains(p[2])) : !worn;
                         Log($"body check {(ok ? "ok" : "FAILED")}: {cmd} {string.Join(" ", p, 1, p.Length - 1)} -> {part ?? "(none)"}");
+                        break;
+                    }
+                    case "reach":    // reach: every interactable whose range covers you (the prompt is the nearest), and the stones' distances
+                    {
+                        Vector3 at = me.transform.position;
+                        IInteractable near = Interactables.Nearest(at);
+                        var inRange = Interactables.All.Where(x => x.Available && Flat(x.Position, at) <= x.Range).Select(x => $"{x.InteractId} {Flat(x.Position, at):F1}m");
+                        var stones = Interactables.All.Where(x => x.InteractId.StartsWith("monolith:")).Select(x => $"{x.InteractId} {Flat(x.Position, at):F1}m (range {x.Range:F0})").OrderBy(x => x).Take(3);
+                        Log($"reach at ({at.x:F1},{at.z:F1}) yaw {me.transform.eulerAngles.y:F0}: prompt '{near?.Prompt}'; in range [{string.Join(", ", inRange)}]; stones [{string.Join(", ", stones)}]");
+                        Talker ruth = Talker.Find("greeter_1");
+                        if (ruth != null)
+                        {
+                            Vector3 d = ruth.transform.position - at; d.y = 0;
+                            Log($"reach ruth {d.magnitude:F1}m, off my facing by {Vector3.Angle(me.transform.forward, d):F0} deg");
+                        }
+                        break;
+                    }
+                    case "wakers":   // wakers [seconds]: sample the strangers on the bank (where, how fast, animator speed, water, height off the ground)
+                    {
+                        float secs = p.Length > 1 ? float.Parse(p[1], CultureInfo.InvariantCulture) : 0f;
+                        var ws = UnityEngine.Object.FindObjectsByType<Talker>(FindObjectsSortMode.None).Where(t => t.IsWaker).OrderBy(t => t.name).ToArray();
+                        var start = ws.Select(t => t.transform.position).ToArray();
+                        var maxGap = new float[ws.Length]; var maxDepth = new float[ws.Length]; var maxAnim = new float[ws.Length]; var path = new float[ws.Length];
+                        var last = (Vector3[])start.Clone();
+                        float t0 = Time.time;
+                        do
+                        {
+                            for (int k = 0; k < ws.Length; k++)
+                            {
+                                Vector3 q = ws[k].transform.position;
+                                path[k] += Flat(q, last[k]); last[k] = q;
+                                float g = Water.GroundY(q);
+                                if (!float.IsNegativeInfinity(g)) maxGap[k] = Mathf.Max(maxGap[k], Mathf.Abs(q.y - g));
+                                maxDepth[k] = Mathf.Max(maxDepth[k], Water.Depth(q));
+                                var pb = ws[k].GetComponentInChildren<PersonBody>();
+                                if (pb != null && pb.Anim != null) maxAnim[k] = Mathf.Max(maxAnim[k], pb.Anim.GetFloat("Speed"));
+                            }
+                            yield return null;
+                        } while (Time.time - t0 < secs);
+                        for (int k = 0; k < ws.Length; k++)
+                        {
+                            Vector3 q = ws[k].transform.position;
+                            Log($"waker {ws[k].name} ({q.x:F1},{q.z:F1}) moved {path[k]:F1}m in {secs:F0}s, anim speed max {maxAnim[k]:F1}, depth max {maxDepth[k]:F2}, off ground max {maxGap[k]:F2}, wander {(ws[k].GetComponent<WakerWander>() != null ? "yes" : "NO")}, collider {(ws[k].GetComponent<Collider>()?.enabled == true ? "ON" : "off")}");
+                        }
+                        if (ws.Length == 0) Log("wakers: none");
                         break;
                     }
                     case "unequip":  // unequip <equipment slot>: take it off into the bag
