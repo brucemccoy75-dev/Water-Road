@@ -143,6 +143,12 @@ $tests = @{
     ,@('crumb', 'crumb:river1220', 'Crumb:modern:building',
       "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; say /bag; window bag; wait 1; hover bag4; wait 1; shot $logs\cookie-tooltip.png; hover; useitem warm_cookie; wait 1; shot $logs\cookie-eaten.png; say /bag; log; quit")
   )
+  'firstspawn' = @(
+    @('nell', 'nell:river1220', 'Nell:modern:building',
+      "waitintro; wait 1.5; reach; client; shot $logs\firstspawn-ruth.png; wakers 8; cam 180 8 22; wait 0.5; shot $logs\firstspawn-strangers.png; wait 1.2; shot $logs\firstspawn-strangers2.png; cam 0 10 24; wait 0.5; shot $logs\firstspawn-strangers3.png; say /time 10 quiet; wait 2; cam 180 4 8; wait 0.5; shot $logs\firstspawn-day1.png; wait 0.8; shot $logs\firstspawn-day2.png; cam 150 3 5; wait 1.5; shot $logs\firstspawn-day3.png; cam off; shot $logs\firstspawn-day-ruth.png; wakers 20; interact; wait 2; shot $logs\firstspawn-talk.png; choose ruth:who; wait 1; choose bye; wait 1; log; quit"),
+    @('odo', 'odo:river1221', 'Odo:stone_age:building',
+      "waitintro; wait 1.5; reach; client; wakers 5; quit")
+  )
   'opening' = @(
     ,@('rue', 'rue:river131', 'Rue:modern:building',
       "waitintro; wait 2; shot $logs\opening-wake.png; cam 0 9 18; wait 1; shot $logs\opening-camp.png; cam off; log; talk greeter_1; wait 2; shot $logs\opening-ruth.png; choose ruth:who; wait 1; choose back; choose ruth:where; wait 1; choose back; choose ruth:cross; wait 1; shot $logs\opening-cult.png; choose back; choose ruth:new; wait 1; choose back; choose ruth:death; wait 1; choose back; choose q:where; wait 2; shot $logs\opening-wayon.png; choose bye; log; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; say /bag; log; note read; wait 1; log; window log; wait 1; shot $logs\opening-note.png; note destroy; equip cloth_shirt; equip cloth_pants; equip cloth_wraps; equip sharpened_stick; say /gear; say /tp 322 486; wait 3; fight feral_boar 70; say /give boar_hide 3; wait 2; log; shot $logs\opening-compass.png; say /tp 486 484; wait 4; log; quit")
