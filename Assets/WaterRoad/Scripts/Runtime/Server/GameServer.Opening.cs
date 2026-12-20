@@ -48,6 +48,8 @@ namespace WaterRoad.Server
         /// <summary>Ruth's own greeting at her fire (her welcome first, then the words every greeter says).</summary>
         string RuthGreeting(Session s)
         {
+            string tut = RuthTutorialGreeting(s);
+            if (tut != null) return tut;
             bool met = Flag(s, "ruth:met") != null;
             SetFlag(s, "ruth:met", "1");
             if (!met)
@@ -75,6 +77,7 @@ namespace WaterRoad.Server
         bool RuthChoice(Session s, Talker t, string option)
         {
             if (t.id != RuthId || !option.StartsWith("ruth:")) return false;
+            if (RuthWelcomeChoice(s, t, option)) return true;
             if (RuthStoryChoice(s, t, option)) return true;
             string topic = option.Substring(5);
             if (topic == "now")
@@ -218,6 +221,7 @@ namespace WaterRoad.Server
             if (v.noteRead)
                 v.log.Add(new PlayerView.LogEntry { id = "note", kind = "note", title = "The sealed note", source = v.noteHeld ? "Carried" : "Destroyed",
                     text = $"Folded small and sealed. On the outside, in a hand you don't know: {s.Name}. Inside: {NoteText}", done = true });
+            FillViewTutorial(s, v);
             v.compassLabel = "";
             if (!v.compass) return;
             string target = null;

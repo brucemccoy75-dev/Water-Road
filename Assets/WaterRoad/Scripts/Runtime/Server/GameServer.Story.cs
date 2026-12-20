@@ -59,6 +59,7 @@ namespace WaterRoad.Server
             SetFlag(s, "q:" + id, "0");
             SetFlag(s, "qn:" + id, order.ToString());
             SetFlag(s, "qc:" + id, null);
+            if (id == StoryTables.Line) SetFlag(s, LineVersion, "2");
             Log($"{s.Name} starts quest {id}");
             if (!quiet) Tell(s, $"New in your Discovery Log: {q.title}. {q.steps[0].text}", ChatKind.Story);
             CheckPassiveSteps(s);
@@ -83,11 +84,14 @@ namespace WaterRoad.Server
                     }
             if (!string.IsNullOrEmpty(step.say) && step.kind != StepKind.Talk) Tell(s, step.say, ChatKind.Story);
             SetFlag(s, "qc:" + q.id, null);
-            if (i + 1 < q.steps.Length)
+            OnStepDone(s, q, step);
+            int next = NextStep(s, q, i + 1);
+            if (next < q.steps.Length)
             {
-                SetFlag(s, "q:" + q.id, (i + 1).ToString());
-                Log($"{s.Name} quest {q.id} step {i + 2}/{q.steps.Length}");
-                Tell(s, $"{q.title}: {q.steps[i + 1].text}", ChatKind.Story);
+                SetFlag(s, "q:" + q.id, next.ToString());
+                Log($"{s.Name} quest {q.id} step {next + 1}/{q.steps.Length}{(q.steps[next].id != null ? " (" + q.steps[next].id + ")" : "")}");
+                Tell(s, $"{q.title}: {q.steps[next].text}", ChatKind.Story);
+                OnStepEntered(s, q, q.steps[next]);
                 CheckPassiveSteps(s);
             }
             else FinishQuest(s, q);
@@ -182,6 +186,7 @@ namespace WaterRoad.Server
                 }
             }
             ShoutTick();
+            TutorialTick();
         }
 
         /// <summary>A marker or a monolith; the monolith counts within its safe zone.</summary>
@@ -223,6 +228,7 @@ namespace WaterRoad.Server
             {
                 foreach (var (q, step) in ActiveSteps(m).ToList())
                 {
+                    if (step.kind == StepKind.Event && step.id == "hunt") { HuntKill(m, q, enemy); continue; }
                     if (step.kind != StepKind.Kill || step.target != enemy) continue;
                     int n = CountOn(m, q.id) + 1;
                     if (n >= step.count) CompleteStep(m, q, false);
@@ -240,6 +246,7 @@ namespace WaterRoad.Server
                     AddItem(m, "scorched_shard", 1);
                 }
             }
+            TutorialOnKill(owner, npc);
             OnKillStoryMore(owner, members, npc);
         }
 
@@ -266,12 +273,15 @@ namespace WaterRoad.Server
             StartQuest(s, StoryTables.Line);
             db.SaveCharacter(s.Character);
             SendState(s);
+            RuthWelcomeSoon(s, 1.4f);
         }
 
         partial void StoryOnSpawned(Session s)
         {
             // Characters made before the story existed, and anyone who closed the game mid-intro.
+            MigrateLine(s);
             if (s.Character.IntroSeen) StartQuest(s, StoryTables.Line, true);
+            if (s.Character.IntroSeen) { RuthWelcomeSoon(s, 2.5f); TutorialResume(s); }
         }
 
         // ---- Clue flashes ----
@@ -499,12 +509,14 @@ namespace WaterRoad.Server
                 QuestStep step = i >= 0 ? q.steps[i] : null;
                 string progress = step != null && step.kind == StepKind.Kill && step.count > 1 ? $" ({CountOn(s, q.id)}/{step.count})"
                     : step != null && (step.kind == StepKind.Collect || step.kind == StepKind.Bring) && step.count > 1 ? $" ({Mathf.Min(CountItem(s, step.item), step.count)}/{step.count})"
-                    : step != null && step.kind == StepKind.Threads ? $" ({StoryTables.Threads.Count(t => QuestDone(s, t))}/3)" : "";
+                    : step != null && step.kind == StepKind.Threads ? $" ({StoryTables.Threads.Count(t => QuestDone(s, t))}/3)"
+                    : step != null && step.id == "hunt" ? HuntProgress(s) : "";
+                int shown = q.steps.Count(x => StepApplies(s, x)), at = i >= 0 ? q.steps.Take(i + 1).Count(x => StepApplies(s, x)) : 0;
                 v.log.Add(new PlayerView.LogEntry
                 {
                     id = q.id, kind = "quest", title = q.title, source = q.source, done = done,
                     step = done ? "Done." : step.text + progress, hint = done ? "" : step.hint,
-                    text = done ? q.lore : (q.steps.Length > 1 ? $"Step {i + 1} of {q.steps.Length}" : ""),
+                    text = done ? q.lore : (shown > 1 ? $"Step {Mathf.Max(1, at)} of {shown}" : ""),
                 });
             }
             foreach (FlashDef f in StoryTables.Flashes)

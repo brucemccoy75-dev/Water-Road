@@ -249,6 +249,9 @@ namespace WaterRoad.Combat
         /// <summary>Set by the server: does this player want to swing back at once when attacked?</summary>
         public static System.Func<Combatant, bool> WantsAutoAttackWhenHit;
 
+        /// <summary>Set by the server: the last word on a hit (target, attacker, damage, type), 0 to block it (Ruth's tutorial boar).</summary>
+        public static System.Func<Combatant, Combatant, int, DamageType, int> Adjust;
+
         /// <summary>
         /// Server: take damage of a type from an attacker. Applies the Era trait, buffs, armour has
         /// already been applied by the caller for weapon hits. Returns the damage taken.
@@ -266,6 +269,7 @@ namespace WaterRoad.Combat
                 f *= 1f + Fx.Magnitude("vulnerable");
             }
             int dmg = Mathf.Max(1, Mathf.RoundToInt(amount * f));
+            if (Adjust != null) { dmg = Adjust(this, attacker, dmg, type); if (dmg <= 0) return 0; }
             int taken = Vitals.TakeDamage(dmg, attacker != null ? attacker.gameObject : null);
             if (attacker != null)
             {

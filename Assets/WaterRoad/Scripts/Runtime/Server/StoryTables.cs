@@ -26,6 +26,8 @@ namespace WaterRoad.Server
         public string hint;     // a short in-world hint, never a waypoint
         public string ask;      // Talk: the option the player picks
         public string say;      // Talk: what the person says; Go/Bind/Bring/Sight: what you notice when it completes
+        public string id;       // a name the story code knows the step by (Ruth's tutorial: gear, spark, hunt, reward)
+        public string only;     // null = everyone; "tut" = only on Ruth's Inventor tutorial; "notut" = only off it
     }
 
     public sealed class QuestDef
@@ -98,7 +100,17 @@ namespace WaterRoad.Server
                         ask = "What do I do now?", say = GameServer.RuthWayOn },
                     new QuestStep { kind = StepKind.Bind, text = "Put your hand on the stone for your welcome kit.", hint = "Ruth said: the first time you touch the stone, it gives you a kit. Everyone gets one.",
                         say = "The stone is warm under your hand, and for a second you're sure it noticed you." },
-                    new QuestStep { kind = StepKind.Collect, item = "boar_hide", count = 3, take = false, text = "Get a feel for your body: kill a few boars and keep the hides.",
+                    // Ruth's Inventor tutorial (Bruce 12-20): gear up, the battery and Spark on a tame boar, then a hunt.
+                    new QuestStep { kind = StepKind.Event, id = "gear", only = "tut", text = "Put your kit on: open your bag (I) and right click what fits.",
+                        hint = "Ruth won't let you wander off until you're dressed and armed. Right click the clothes and the stick in your bag." },
+                    new QuestStep { kind = StepKind.Event, id = "spark", only = "tut", text = "Try Ruth's battery on the wild boar past the stones.",
+                        hint = "Target the boar (Tab, or click it), then use Spark: key 1 on your hotbar." },
+                    new QuestStep { kind = StepKind.Event, id = "hunt", target = "hunt", only = "tut", text = "Get some practice: bring down 3 deer and 3 boar.",
+                        hint = "Boars root in the woods past Ruth's hut. Deer graze further along the bank, before the Ford. Don't go as far as the Ford yet." },
+                    new QuestStep { kind = StepKind.Talk, target = "greeter_1", id = "reward", only = "tut", text = "Go back to Ruth for your gift.",
+                        hint = "Ruth by her fire at the Waking Stone.", ask = "Three deer and three boar. Done.",
+                        say = "Ruth looks you over, the hides, the scorch marks, and nods slowly. \"You're a natural. Better than a natural.\" Then her voice drops. \"Listen. Across the river there's a group, the Reborn. They've been causing trouble, more every season. Don't go near them. Not yet. Get stronger first, before you do anything else.\" She reaches under her log and brings out a short club wound tight with copper wire round a battery like yours. \"Here. This will serve you better than a stick. And take this too.\" She presses something warm into your hand, and for a moment you remember a lot of things you never did." },
+                    new QuestStep { kind = StepKind.Collect, item = "boar_hide", count = 3, take = false, only = "notut", text = "Get a feel for your body: kill a few boars and keep the hides.",
                         hint = "Put on what was in the kit first. Ruth said there are pigs and the like in the woods past her hut.",
                         say = "Your arms know what they're doing now, mostly. The hides are heavy, and worth something at the village, Ruth said." },
                     new QuestStep { kind = StepKind.Go, target = "ford_hamlet", text = "Follow your compass down to the village.", hint = "The marker on your compass points the way: east along the river, to the people at the ford and the second stone.",

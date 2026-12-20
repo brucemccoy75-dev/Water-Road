@@ -176,6 +176,28 @@ Code: `UI/TerminalIntro.cs`, shaders in `Resources/Intro/`. Started from `Hud.In
   (`-introvideo <folder>`: a PNG per frame and `audio.wav` from `AudioRenderer`; join them with ffmpeg), Rook skips
   it like any bot. `-introshots <folder>` takes 14 stills instead.
 
+## Ruth's welcome and the Inventor's first hour (12-20)
+
+Ruth speaks first, as soon as the arrival flight hands over: "Welcome, <name>. Breathe. Remain calm."
+You ask where you are or about the computer, she tells you what this place is, then asks for three words:
+"Strength. Aggression. Loyalty." makes a Warrior, "Wisdom. Curiosity. Tinkering." an Inventor. The stone
+then gives the kit without asking (the stone's class pick is still there for anyone who skipped her).
+An Inventor goes on through her tutorial, steps of "Where Are We?" marked `only = "tut"`
+(`GameServer.Tutorial.cs`):
+
+1. **Gear up**: she follows you from the stone and tells you to open the bag (I) and right click what fits.
+   Until every kit piece is worn, the client holds you within 18 m of the stone ("Not yet, love. Gear first.").
+2. **The battery**: she hands over her battery; only then do the Inventor's skills appear (Spark on key 1).
+   One tame wild boar per player stands 44 m out, past the stone's 30 m calm. It never fights back and
+   nothing hurts it but its owner's Spark, which kills it (`Combatant.Adjust`). The first Spark gets a
+   camera (`SparkCam`, client): over the shoulder, then the bolt in slow motion, round the smoking boar, back.
+3. **The hunt**: "Oh my... You, <name>, are something." 3 deer and 3 boar; past x 455, short of the Ford,
+   you stop: "I need to find out what else Ruth has for me first."
+4. **The gift**: back at her fire, the Reborn warning, a wire baton and XP to the next level. Then the
+   compass to the village, as before.
+
+The Warrior path keeps the old boar-hide step for now. `Tools\test-play.ps1 -Test ruth` walks the whole of it.
+
 ## The arrival flight (12-20, Beat 2, every class)
 
 Straight after the terminal says INSERT SUBJECT, `ArrivalFlight` (about 12 s, client only)

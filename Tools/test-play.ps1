@@ -366,6 +366,23 @@ $tests['fxrec'] = @(
 )
 if ($Test -eq 'fxrec') { New-Item -ItemType Directory -Force $fx | Out-Null }
 
+# Ruth's welcome and the Inventor tutorial (12-20): the welcome and the three words, the kit, the gear-up (and her
+# insisting at the edge), the battery and the Spark camera on the tame boar (frames in Builds\Logs\ruth\cam), the hunt
+# with dev kills, the Ford turning you back, and her gift. Screenshots in Builds\Logs\ruth.
+$ruth = Join-Path $logs 'ruth'
+if ($Test -eq 'ruth') { New-Item -ItemType Directory -Force $ruth | Out-Null }
+$hunt = (1..3 | ForEach-Object { "say /spawn deer 1 root 6; wait 1.5; target deer; say /kill; wait 1.2; " }) -join '' +
+        (1..3 | ForEach-Object { "say /spawn feral_boar 1 root 6; wait 1.5; target feral_boar; say /kill; wait 1.2; " }) -join ''
+$tests['ruth'] = @(
+  ,@('iris', 'iris:river2001', 'Iris:modern',
+    ("waitintro; wait 2.5; shot $ruth\1-welcome.png; choose ruth:w:pc; wait 1; shot $ruth\2-explain.png; choose ruth:w:electronics; wait 1; shot $ruth\3-tinkerer.png; choose bye; view; log; " +
+     "say /tpm 1; wait 1; interact; wait 2.5; shot $ruth\4-gear.png; choose bye; go 170 474; wait 5; chat 4; shot $ruth\5-insist.png; say /tpm 1; wait 1; " +
+     "equip cloth_shirt; equip cloth_pants; equip cloth_wraps; equip sharpened_stick; wait 2.5; shot $ruth\6-battery.png; choose bye; view; " +
+     "target feral_boar; walk target 9; face target; wait 0.5; slot 1; record $ruth\cam 6 30; chat 4; wait 0.5; shot $ruth\7-ohmy.png; choose bye; log; " +
+     $hunt + "log; chat 3; say /tp 445 476; wait 2; go 485 476; wait 6; chat 3; shot $ruth\8-ford.png; " +
+     "say /tp 141 481; wait 2; talk greeter_1; wait 1; choose q:where; wait 1.5; shot $ruth\9-gift.png; choose bye; view; log; chat 8; quit"))
+)
+
 # The arrival flight alone (ArrivalFlight), recorded like the intro, to Builds\Logs\arrival-video.
 $tests['arrival'] = @(
   ,@('vega', 'vega:river1220', 'Vega:modern', "waitintro; wait 3; shot $logs\arrival-after.png; quit", '-arrivalonly -introvideo BUILDLOGS\arrival-video')

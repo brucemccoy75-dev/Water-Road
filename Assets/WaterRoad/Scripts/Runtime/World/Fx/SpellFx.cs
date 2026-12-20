@@ -86,10 +86,14 @@ namespace WaterRoad.World
 
         public void Register(string id, ISpellEffect fx) => effects[id] = fx;
 
+        /// <summary>Every phase played, before the effect (SparkCam follows the tutorial spark).</summary>
+        public static event Action<string, FxPhase, Transform, Transform> Played;
+
         /// <summary>The server said so (or the FX Lab did): play this ability's phase.</summary>
         public static void Play(string id, FxPhase phase, Transform caster, Transform target, float seconds)
         {
             if (Instance == null || id == null || caster == null) return;
+            Played?.Invoke(id, phase, caster, target);
             if (Instance.effects.TryGetValue(id, out ISpellEffect fx)) fx.Play(phase, caster, target, seconds);
         }
 

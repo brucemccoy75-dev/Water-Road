@@ -86,6 +86,8 @@ namespace WaterRoad
         }
 
         [TargetRpc] public void TargetToast(NetworkConnection conn, string text) => Toast?.Invoke(text);
+        /// <summary>A toast from client code (the tutorial's bounds, PlayerMotor).</summary>
+        public static void LocalToast(string text) => Toast?.Invoke(text);
         /// <summary>Loot (white) or experience (gold) floating over your head, like the combat numbers but in words (Hud.Floats).</summary>
         [TargetRpc] public void TargetLootPop(NetworkConnection conn, string text, bool xp) => LootPop?.Invoke(text, xp);
         [TargetRpc] public void TargetDied(NetworkConnection conn, string flashTitle, string flashText) => Died?.Invoke(flashTitle, flashText);

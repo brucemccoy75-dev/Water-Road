@@ -171,6 +171,7 @@ namespace WaterRoad
                 if (move.sqrMagnitude > 1f) move.Normalize();
             }
 
+            move = Leash(move);
             if (BotJump) { jump = true; BotJump = false; }
             if (BotDive) dive = true;
 
@@ -335,6 +336,35 @@ namespace WaterRoad
 
         /// <summary>Set by a cutscene to drive the local camera after the follow camera has placed it.</summary>
         public static System.Action<Transform> Director;
+
+        float nextLeashToast;
+
+        /// <summary>Ruth's tutorial bounds (PlayerView.leash*): past them, no step further out and a gentle drift back.</summary>
+        Vector3 Leash(Vector3 move)
+        {
+            WaterRoad.Data.PlayerView v = WaterRoad.Data.PlayerView.Current;
+            if (v == null || (v.leashRadius <= 0f && v.leashMaxX <= 0f)) return move;
+            Vector3 p = transform.position, n = Vector3.zero;
+            float over = 0f;
+            if (v.leashRadius > 0f)
+            {
+                Vector3 off = p - v.leashCenter; off.y = 0;
+                if (off.magnitude > v.leashRadius) { over = off.magnitude - v.leashRadius; n = off.normalized; }
+            }
+            else if (p.x > v.leashMaxX) { over = p.x - v.leashMaxX; n = Vector3.right; }
+            if (over <= 0f) return move;
+            float outward = Vector3.Dot(move, n);
+            if (outward > 0f) move -= n * outward;
+            move -= n * Mathf.Clamp01(0.25f + over / 3f) * 0.8f;
+            if (move.sqrMagnitude > 1f) move.Normalize();
+            if (Time.time >= nextLeashToast && !string.IsNullOrEmpty(v.leashText))
+            {
+                nextLeashToast = Time.time + 6f;
+                PlayerActions.LocalToast(v.leashText);
+                Debug.Log("[WaterRoad] leash: " + v.leashText);
+            }
+            return move;
+        }
 
         static float shake;
         /// <summary>Shake the local camera (0.2 a knock, 0.6 a heavy blow).</summary>

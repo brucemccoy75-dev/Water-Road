@@ -38,6 +38,10 @@ namespace WaterRoad.Data
         public string compassLabel = "";
         public bool noteHeld;                  // the welcome note is still carried (it lives in the Discovery Log)
         public bool noteRead;                  // its seal is broken
+        /// <summary>Ruth's tutorial holds you in (12-20): inside leashRadius of leashCenter (0 = none), west of leashMaxX (0 = none); leashText when you hit it.</summary>
+        public Vector3 leashCenter;
+        public float leashRadius, leashMaxX;
+        public string leashText = "";
         /// <summary>Bump when the server and the client must come from the same build (the world layout,
         /// the gather flow...). A client that hears another number from its server says so on screen.</summary>
         public const int Build = 5;

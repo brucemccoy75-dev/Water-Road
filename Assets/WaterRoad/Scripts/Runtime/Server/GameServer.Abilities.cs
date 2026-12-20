@@ -101,6 +101,8 @@ namespace WaterRoad.Server
         bool Knows(Session s, AbilityDef d)
         {
             if (d.expertise == "echo") return EchoKnown(s, d.id);
+            // Ruth's tutorial: an Inventor has no power to use until she hands over the battery.
+            if (Flag(s, BatteryWait) != null && d.expertise == Classes.Inventor) return false;
             return Classes.KnowsSkill(s.Character.Expertise, s.Character.Level, d);
         }
 
@@ -677,6 +679,7 @@ namespace WaterRoad.Server
         public void TalkTo(Session s, Talker t)
         {
             if (DungeonTalk(s, t)) return;
+            if (t.id == RuthId && RuthWelcomeTalk(s, t)) return;
             var text = new StringBuilder(Greeting(s, t));
             var options = new List<(string, string)>();
             WorkOpen(s, t, options);
