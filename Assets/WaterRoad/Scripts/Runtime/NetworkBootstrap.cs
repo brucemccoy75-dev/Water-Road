@@ -100,7 +100,7 @@ namespace WaterRoad
             if (IsHeadless) Application.targetFrameRate = connectTo != null ? 30 : 60;
 
             networkManager.ServerManager.OnServerConnectionState += s =>
-                Log($"server {s.ConnectionState} on port {port}, listening on {(listen == "" ? "all networks (-lan)" : listen)}");
+                Log($"server {s.ConnectionState} on port {port}, listening on {(listen == "" ? "all networks (-lan)" : listen == LoopbackV4 ? "this PC only (127.0.0.1, ::1)" : listen)}");
             networkManager.ClientManager.OnClientConnectionState += s =>
             {
                 Log($"client {s.ConnectionState}");
