@@ -84,7 +84,7 @@ $tests = @{
   )
   'bridgeguards' = @(
     ,@('pike', 'pike:river717', 'Pike:modern:electronics',
-      "waitintro; say /level 4; say /god; say /tp 590 482; wait 5; face 180; cam 0 6 12; wait 1; shot $logs\bridgeguards-north.png; say /npcs; cam off; walk 590 440 25; wait 2; cam 20 5 10; wait 1; shot $logs\bridgeguards-pulled.png; say /npcs; cam off; fight reborn_acolyte 60; fight reborn_acolyte 60; say /npcs; quit")
+      "waitintro; say /level 4; say /god; say /tp 590 482; wait 5; face 180; cam 0 6 12; wait 1; shot $logs\bridgeguards-north.png; say /npcs; cam off; walk 590 440 25; wait 2; say /npcs; walk 590 431 25; wait 1.5; say /npcs; cam 20 5 10; wait 0.5; shot $logs\bridgeguards-pulled.png; cam off; fight reborn_acolyte 60; fight reborn_acolyte 60; say /npcs; quit")
   )
   'skeleton' = @(
     ,@('rib', 'rib:river919', 'Rib:modern:electronics',
