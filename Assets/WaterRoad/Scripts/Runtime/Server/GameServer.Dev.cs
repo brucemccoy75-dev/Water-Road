@@ -19,8 +19,10 @@ namespace WaterRoad.Server
             "/kill - kill your target;  /killall [m] - kill every enemy within m (20)",
             "/despawn [m|all] - clear enemies within m (60) and stop their spawners",
             "/respawn [m|all] - clear and refill every spawner (all)",
+            "/comeback [m|all] - the dead within m (all) come back now instead of after their timers (a faction's people at their stone)",
             "/summon - pull your group to you;  /healgroup - heal your group",
             "/spawn enemy [level];  /npcs;  /level n;  /xp n;  /give item [n]",
+            "/sweeps x - share of dead enemies taken by the cyan corpse sweeps (0.1; 1 = all)",
             "/tp x z;  /tpto name;  /tpm n;  /heal;  /hurt n;  /die;  /dawn;  /time hh[:mm]",
             "/spawnhidden enemy [level] - spawn one out of your sight behind a wall, rooted 40 s;  /sees - line of sight to your target",
             "/near [n] - your exact position and the n (4) nearest enemies: centre distance, reach distance, state, speed",
@@ -87,6 +89,14 @@ namespace WaterRoad.Server
                     Log(line); Tell(s, line);
                     return true;
                 }
+                case "sweeps":
+                {
+                    float c = p.Length > 1 && float.TryParse(p[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v) ? Mathf.Clamp01(v) : 0.1f;
+                    Npc.CorpseSweepChance = c;
+                    Tell(s, $"Corpse sweeps on {c:P0} of dead enemies.");
+                    Log($"{s.Name} sweeps {c:P0}");
+                    return true;
+                }
                 case "god":
                     s.Vitals.God = !s.Vitals.God;
                     Tell(s, s.Vitals.God ? "God mode on: nothing hurts you." : "God mode off.");
@@ -121,6 +131,16 @@ namespace WaterRoad.Server
                         if (Flat(sp.transform.position, me) <= r) { sp.Refill(); filled++; }
                     Tell(s, $"Cleared {gone} enemies and refilled {filled} spawners.");
                     Log($"{s.Name} respawn {(r > 1e6f ? "all" : r.ToString("F0") + " m")}: {gone} npcs, {filled} spawners");
+                    return true;
+                }
+                case "comeback":
+                {
+                    float r = Radius(p, float.MaxValue);
+                    int back = 0, spawners = 0;
+                    foreach (NpcSpawner sp in NpcSpawner.All)
+                        if (Flat(sp.transform.position, me) <= r) { int n = sp.ComeBackNow(); back += n; if (n > 0) spawners++; }
+                    Tell(s, $"{back} coming back now, from {spawners} spawners.");
+                    Log($"{s.Name} comeback {(r > 1e6f ? "all" : r.ToString("F0") + " m")}: {back} from {spawners} spawners");
                     return true;
                 }
                 case "summon":

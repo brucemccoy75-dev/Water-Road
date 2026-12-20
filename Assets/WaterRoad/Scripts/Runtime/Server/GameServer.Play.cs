@@ -168,6 +168,7 @@ namespace WaterRoad.Server
             s.Vitals.Revive(1f);
             Vector3 p = RespawnPoint(s);
             Teleport(s, p, Random.Range(0f, 360f));
+            s.Vitals.RpcStoneWake();   // everyone nearby (you too) sees the body download at the stone
             Log($"{s.Name} wakes at {s.Character.BoundMonolith ?? "the riverbank"} ({p.x:F0},{p.z:F0})");
             GreetTheDead(s, p);
             CompanionStoriesOnRespawn(s);

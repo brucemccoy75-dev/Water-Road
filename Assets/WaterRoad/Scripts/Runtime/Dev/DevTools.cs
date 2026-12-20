@@ -114,6 +114,21 @@ namespace WaterRoad
             {
                 if (WaterRoad.World.SpellFx.Instance != null) WaterRoad.World.SpellFx.Instance.StartCoroutine(WaterRoad.World.SpellFx.Instance.Stats(DevCommands.Num(p, 1, 3f)));
             });
+            DevCommands.Register("wake", "/wake", "Play the stone download on your target, or on you. No server.", p =>
+            {
+                PlayerCharacter me = PlayerCharacter.Local;
+                if (me == null) return;
+                var cb = me.GetComponent<Combat.Combatant>();
+                Transform who = cb != null && cb.Target.Value != null ? cb.Target.Value.transform : me.transform;
+                WaterRoad.World.StoneWakeFx.Play(who, false);
+            });
+            DevCommands.Register("sweep", "/sweep [seed]", "Play the rare cyan corpse sweeps on your target (it stays hidden after). No server.", p =>
+            {
+                PlayerCharacter me = PlayerCharacter.Local;
+                var cb = me != null ? me.GetComponent<Combat.Combatant>() : null;
+                if (cb == null || cb.Target.Value == null) { Hud.Note("Target something first."); return; }
+                WaterRoad.World.CorpseSweepFx.Play(cb.Target.Value.transform, p.Length > 1 ? (int)DevCommands.Num(p, 1, 1f) : UnityEngine.Random.Range(1, int.MaxValue));
+            });
             DevCommands.Register("fxq", "/fxq low|medium|high", "Effects quality (also Options > Graphics).", p =>
             {
                 string q = p.Length > 1 ? p[1].ToLowerInvariant() : "high";
