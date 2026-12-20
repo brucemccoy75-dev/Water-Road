@@ -39,10 +39,14 @@ Shader "WaterRoad/Backdrop"
 
             half4 frag(V v) : SV_Target
             {
-                float3 n = normalize(v.normal);
+                // Faceted (12-20): the face normal from screen derivatives, half blended with the smooth one, so
+                // ridges catch the sun on one side and fall into shade on the other (it was one flat grey wall).
+                float3 fn = normalize(cross(ddy(v.world), ddx(v.world)));
+                if (dot(fn, v.normal) < 0) fn = -fn;
+                float3 n = normalize(lerp(normalize(v.normal), fn, 0.6));
                 Light sun = GetMainLight();
-                half ndl = saturate(dot(n, sun.direction) * 0.8 + 0.2);
-                half3 color = v.color.rgb * (SampleSH(n) + sun.color * ndl);
+                half ndl = saturate(dot(n, sun.direction) * 0.9 + 0.1);
+                half3 color = v.color.rgb * (SampleSH(n) * 0.85 + sun.color * ndl);
                 return half4(WR_ApplyFog(color, v.world), 1);
             }
             ENDHLSL

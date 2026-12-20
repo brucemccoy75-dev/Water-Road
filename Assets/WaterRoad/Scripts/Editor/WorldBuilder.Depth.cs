@@ -143,7 +143,27 @@ namespace WaterRoad.EditorTools
             float ridge = 1f - Mathf.Abs(Mathf.PerlinNoise(x * 0.0042f + 1.3f, z * 0.0042f + 2.9f) * 2f - 1f);
             float fbm = Mathf.PerlinNoise(x * 0.012f, z * 0.012f) * 0.6f + Mathf.PerlinNoise(x * 0.03f + 3f, z * 0.03f + 7f) * 0.4f;
             float far = 150f + SS(250f, 1300f, outD) * (220f + 480f * r * r) + ridge * 70f + fbm * 50f;
+            // Spurs and gullies (Bruce 12-20, "the skyline mountains look weird"): ridged noise in four octaves,
+            // so the wall breaks into buttresses and ravines instead of one smooth grey curtain.
+            far += BackdropRidges(x, z) * SS(80f, 500f, outD) * (0.6f + 0.6f * r);
             return Mathf.Lerp(h0, Mathf.Max(h0, far), SS(0f, 200f, outD));
+        }
+
+        static float BackdropRidges(float x, float z)
+        {
+            float sum = 0f, amp = 95f, f = 0.0055f;
+            float wx = x + (Mathf.PerlinNoise(x * 0.0021f + 7.7f, z * 0.0021f + 3.1f) - 0.5f) * 260f;   // warped: no grid
+            float wz = z + (Mathf.PerlinNoise(x * 0.0021f + 1.9f, z * 0.0021f + 8.4f) - 0.5f) * 260f;
+            float weight = 1f;
+            for (int o = 0; o < 4; o++)
+            {
+                float n = 1f - Mathf.Abs(Mathf.PerlinNoise(wx * f + 13.1f * o, wz * f + 5.3f * o) * 2f - 1f);
+                n *= n;
+                sum += n * amp * weight;
+                weight = Mathf.Clamp01(n * 1.6f);   // finer ridges ride on the bigger ones
+                amp *= 0.48f; f *= 2.1f;
+            }
+            return sum - 40f;
         }
 
         /// <summary>0 over the open Sea (south-west, where there is no far shore), 1 elsewhere.</summary>
@@ -151,12 +171,12 @@ namespace WaterRoad.EditorTools
 
         static void BuildBackdrop(Camera cam)
         {
-            const float cell = 40f;
+            const float cell = 20f;   // finer (12-20): the ridges need it
             float x0 = -1520f, x1 = 3520f, z0 = -1400f, z1 = 2200f;   // cell edges on the map edges
             int nx = Mathf.RoundToInt((x1 - x0) / cell) + 1, nz = Mathf.RoundToInt((z1 - z0) / cell) + 1;
             var verts = new Vector3[nx * nz];
             var cols = new Color[nx * nz];
-            Color rock = Hex(0x707A84), rockWarm = Hex(0x8A8174), snow = Hex(0xE4E8EC), green = Hex(0x4E5E3E);
+            Color rock = Hex(0x707A84), rockWarm = Hex(0x8A8174), snow = Hex(0xD9DFE7), green = Hex(0x4E5E3E);
             for (int j = 0; j < nz; j++)
                 for (int i = 0; i < nx; i++)
                 {
@@ -168,10 +188,23 @@ namespace WaterRoad.EditorTools
                     // up where the Sea began, leaving a slab hanging in the sky seen from the Waking Stone).
                     if (!inside) h = Mathf.Lerp(WorldLayout.WaterLevel - 40f, h, SS(0.1f, 0.9f, sea));
                     verts[j * nx + i] = new Vector3(x, h, z);
-                    float n = Mathf.PerlinNoise(x * 0.004f, z * 0.004f);
+                }
+            // Colours once every height is known: rock, green low down, and snow only where it can lie (gentle
+            // ground high up, a ragged line), streaked down the gullies instead of one pale band along the top.
+            for (int j = 0; j < nz; j++)
+                for (int i = 0; i < nx; i++)
+                {
+                    Vector3 v = verts[j * nx + i];
+                    float x = v.x, z = v.z, h = v.y;
+                    float gx = (verts[j * nx + Mathf.Min(i + 1, nx - 1)].y - verts[j * nx + Mathf.Max(i - 1, 0)].y) / (2f * cell);
+                    float gz = (verts[Mathf.Min(j + 1, nz - 1) * nx + i].y - verts[Mathf.Max(j - 1, 0) * nx + i].y) / (2f * cell);
+                    float steep = Mathf.Sqrt(gx * gx + gz * gz);
+                    float n = Mathf.PerlinNoise(x * 0.004f, z * 0.004f), n2 = Mathf.PerlinNoise(x * 0.03f + 5f, z * 0.03f + 2f);
                     Color c = Color.Lerp(rock, rockWarm, n);
-                    c = Color.Lerp(green, c, SS(120f, 260f, h));
-                    c = Color.Lerp(c, snow, SS(500f, 560f, h + (n - 0.5f) * 80f));
+                    c *= 0.86f + 0.22f * n2;
+                    c = Color.Lerp(green, c, SS(120f, 260f, h + (n2 - 0.5f) * 60f));
+                    float snowy = SS(470f, 600f, h + (n - 0.5f) * 140f + (n2 - 0.5f) * 60f) * (1f - SS(0.55f, 1.1f, steep));
+                    c = Color.Lerp(c, snow, snowy);
                     cols[j * nx + i] = c;
                 }
             // Only the cells that lie outside the map (the terrain covers the rest) and above the Sea.
