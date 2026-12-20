@@ -23,6 +23,8 @@ namespace WaterRoad.Server
             "/spawn enemy [level];  /npcs;  /level n;  /xp n;  /give item [n]",
             "/tp x z;  /tpto name;  /tpm n;  /heal;  /hurt n;  /die;  /dawn;  /time hh[:mm]",
             "/spawnhidden enemy [level] - spawn one out of your sight behind a wall, rooted 40 s;  /sees - line of sight to your target",
+            "/near [n] - your exact position and the n (4) nearest enemies: centre distance, reach distance, state, speed",
+            "/near watch [s] - for s (5) seconds, every frame: how far you were moved and the closest any engaged enemy came",
         };
 
         bool DevCommand(Session s, string cmd, string[] p)
@@ -57,6 +59,23 @@ namespace WaterRoad.Server
                     Npc n = SpawnNpc(def, lv, at, null, null);
                     if (n != null && n.Fx != null) n.Fx.Add(Combat.EffectIds.Root, 1f, 40f);
                     Log($"spawnhidden {def.id} L{lv} {Vector3.Distance(at, me):F1} m from {s.Name}, out of sight");
+                    return true;
+                }
+                case "near":
+                {
+                    // Melee spacing checks (test-play meleestop): exact position, then how far each enemy stands.
+                    if (p.Length > 1 && p[1] == "watch")
+                    {
+                        float secs = p.Length > 2 && float.TryParse(p[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float w) ? w : 5f;
+                        StartCoroutine(NearWatch(s, secs));
+                        return true;
+                    }
+                    int n = p.Length > 1 && int.TryParse(p[1], out int k) ? k : 4;
+                    Combat.Combatant mine = CombatantOf(s);
+                    var near = Npc.All.Where(x => x != null && !x.Vitals.Dead.Value).OrderBy(x => Flat(x.transform.position, me)).Take(n)
+                        .Select(x => $"{x.DefId.Value} {x.Mind} centre {Flat(x.transform.position, me):F2} reach {(mine != null ? mine.DistanceTo(x.Combatant) : -1f):F2} speed {(x.GetComponent<UnityEngine.AI.NavMeshAgent>() is UnityEngine.AI.NavMeshAgent ag && ag.enabled ? ag.velocity.magnitude : 0f):F2}");
+                    string line = $"near {s.Name} at ({me.x:F2}, {me.y:F2}, {me.z:F2}): " + string.Join("; ", near);
+                    Log(line); Tell(s, line);
                     return true;
                 }
                 case "sees":
@@ -133,6 +152,32 @@ namespace WaterRoad.Server
         }
 
         static float Flat(Vector3 a, Vector3 b) { a.y = 0; b.y = 0; return Vector3.Distance(a, b); }
+
+        /// <summary>/near watch: sampled every frame, so a fast runner that slides in and back out is still caught.</summary>
+        System.Collections.IEnumerator NearWatch(Session s, float seconds)
+        {
+            if (s?.Player == null) yield break;
+            Vector3 start = s.Player.transform.position;
+            float moved = 0f, closest = float.MaxValue, end = Time.time + seconds;
+            string who = "-";
+            var engaged = new HashSet<string>();
+            while (Time.time < end && s.Player != null)
+            {
+                Vector3 me = s.Player.transform.position;
+                moved = Mathf.Max(moved, Flat(me, start));
+                foreach (Npc x in Npc.All)
+                {
+                    if (x == null || x.Vitals.Dead.Value || x.Mind != Npc.State.Engaged) continue;
+                    float d = Flat(x.transform.position, me);
+                    if (d > 12f) continue;
+                    engaged.Add(x.DefId.Value + "#" + x.GetInstanceID());
+                    if (d < closest) { closest = d; who = x.DefId.Value; }
+                }
+                yield return null;
+            }
+            string line = $"nearwatch {s.Name} {seconds:F1} s: moved {moved:F2} m; {engaged.Count} engaged, closest {(closest < 1e6f ? closest.ToString("F2") : "-")} m centre ({who})";
+            Log(line); Tell(s, line);
+        }
 
         /// <summary>Removes enemies without a death: no XP, no loot, no respawn timer.</summary>
         int ClearNpcs(Vector3 at, float r)
