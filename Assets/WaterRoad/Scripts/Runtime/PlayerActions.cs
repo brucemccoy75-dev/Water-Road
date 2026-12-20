@@ -85,6 +85,8 @@ namespace WaterRoad
             WaterRoad.World.SpellFx.Play(ability, (WaterRoad.World.FxPhase)phase, transform, target != null ? target.transform : null, seconds);
         }
 
+        /// <summary>You came into the world: the sky starts dark and races up to the morning (DayNight, 12-20).</summary>
+        [TargetRpc] public void TargetSunrise(NetworkConnection conn) => WaterRoad.World.DayNight.BeginSunrise();
         [TargetRpc] public void TargetToast(NetworkConnection conn, string text) => Toast?.Invoke(text);
         /// <summary>Loot (white) or experience (gold) floating over your head, like the combat numbers but in words (Hud.Floats).</summary>
         [TargetRpc] public void TargetLootPop(NetworkConnection conn, string text, bool xp) => LootPop?.Invoke(text, xp);

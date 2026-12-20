@@ -448,6 +448,30 @@ namespace WaterRoad.Server
             }
             return DayNight.Clock;
         }
+        /// <summary>
+        /// Coming into the world is waking to a new day (Bruce 12-20): set the sky to 7:00 and have the client play
+        /// a fast sunrise up to it (DayNight.BeginSunrise). Only when nobody else is in the world, so another
+        /// player's sky never jumps. The ration dawn count is kept where it was (dawn_offset makes up the
+        /// difference), so logging in never hands out an extra ration or map recall, nor takes one away.
+        /// </summary>
+        void MorningOnSpawn(Session s)
+        {
+            if (Playing.Any(o => o != s)) return;
+            const float wakeHour = 7f;
+            long dawnBefore = DawnIndex;
+            WorldClock();
+            float want = (wakeHour - 6f) / 24f;
+            double shift = DayNight.Shift + (want - DayNight.Phase) * DayNight.DaySeconds;
+            DayNight.SetShift(shift);
+            db.SetWorldValue("clock_shift", shift.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            long raw = (long)Math.Floor(WorldClock() / DawnSeconds);
+            db.SetWorldValue("dawn_offset", (dawnBefore - raw).ToString());
+            lastDawnSeen = DawnIndex;   // a jump is not a dawn
+            wasNight = DayNight.IsNight;
+            s.Actions.TargetSunrise(s.Conn);
+            Log($"{s.Name} wakes to a new morning: the clock is set to {DayNight.HourText}");
+        }
+
         static readonly string[] RationKinds = { "ration_xp", "ration_speed", "ration_recovery" };
         long lastDawnSeen = -1;
         float nextDawnCheck;

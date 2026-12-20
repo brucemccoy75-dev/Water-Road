@@ -37,8 +37,46 @@ namespace WaterRoad.World
         public static float Phase => PhaseAt(Clock);
         public static float PhaseAt(double clock) => (float)((((clock % DaySeconds) + DaySeconds) % DaySeconds) / DaySeconds);
 
-        /// <summary>The 24-hour face: dawn is 6:00.</summary>
-        public static float Hour => (6f + Phase * 24f) % 24f;
+        // ---- The waking sunrise (Bruce 12-20) ----
+        // Every time you come into the world the server sets the clock to 7:00 (GameServer.MorningOnSpawn) and
+        // tells the client (PlayerActions.TargetSunrise); the client's sky then starts in the dark at 4:00 and
+        // races up to the real time in a few seconds: a "next day" feeling. Only the look lags (SkyPhase, Hour,
+        // Daylight); Phase/IsNight, which the server's rules read, stay on the real clock.
+        public const float SunriseFromHour = 4f, SunriseHold = 1.5f, SunriseSeconds = 11f;
+        const double SunriseLag = (7f - SunriseFromHour) / 24.0 * DaySeconds;   // clock seconds the sky starts behind
+        static float sunriseClock = -1f;     // seconds of the show played so far (-1: none)
+
+        /// <summary>Client: start the sunrise show (held while the opening terminal plays).</summary>
+        public static void BeginSunrise() => sunriseClock = 0f;
+
+        /// <summary>Client: advance the show (Atmosphere calls this each frame).</summary>
+        public static void TickSunrise(float dt, bool hold)
+        {
+            if (sunriseClock < 0f || hold) return;
+            sunriseClock += dt;
+            if (sunriseClock > SunriseHold + SunriseSeconds) sunriseClock = -1f;
+        }
+
+        public static bool SunriseShowing => sunriseClock >= 0f;
+
+        /// <summary>How far behind the real clock the sky is right now (seconds of clock).</summary>
+        static double SkyLag
+        {
+            get
+            {
+                if (sunriseClock < 0f) return 0;
+                float t = Mathf.Clamp01((sunriseClock - SunriseHold) / SunriseSeconds);
+                // Slow out of the dark, quick through the dawn, easing into the morning.
+                float e = t * t * t * (t * (6f * t - 15f) + 10f);
+                return SunriseLag * (1f - e);
+            }
+        }
+
+        /// <summary>The phase the sky shows: the real phase, unless the waking sunrise is playing.</summary>
+        public static float SkyPhase => PhaseAt(Clock - SkyLag);
+
+        /// <summary>The 24-hour face as the sky shows it: dawn is 6:00.</summary>
+        public static float Hour => (6f + SkyPhase * 24f) % 24f;
         public static string HourText { get { float h = Hour; return $"{Mathf.FloorToInt(h):00}:{Mathf.FloorToInt((h % 1f) * 60f):00}"; } }
 
         /// <summary>The sun's height, -1..1: 0 on the horizon, 1 at noon, -1 at midnight.</summary>
@@ -52,7 +90,7 @@ namespace WaterRoad.World
         public static float ArcAt(float phase) => phase < DayFrac ? phase / DayFrac : (phase - DayFrac) / (1f - DayFrac);
 
         /// <summary>0 deep night .. 1 full day, eased across dusk and dawn.</summary>
-        public static float Daylight => Step(-0.12f, 0.2f, SunHeight(Phase));
+        public static float Daylight => Step(-0.12f, 0.2f, SunHeight(SkyPhase));
 
         public static bool IsNight => SunHeight(Phase) < -0.05f;
 
