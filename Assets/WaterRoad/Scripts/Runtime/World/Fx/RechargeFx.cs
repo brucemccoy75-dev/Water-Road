@@ -19,7 +19,7 @@ namespace WaterRoad.World
     /// </summary>
     public sealed class RechargeFx : ISpellEffect
     {
-        const float Swap = 1.05f, Pour = 1.55f, FadeFrom = 2.0f, End = 2.7f;
+        const float Swap = 1.05f, Pour = 1.55f, FadeFrom = 2.0f, Wince = 2.2f, End = 2.7f;
         const float HalfBeam = 0.72f, ChainLen = 0.42f, PanR = 0.18f, Above = 0.42f;   // Bruce 12-20: smaller, close over the head
         const float K = 0.85f;   // the ornaments (pivot, finials, ring, dial) scale with the beam
         const int Slots = 4, RimPts = 20, HaloPts = 40, BeamPts = 9, HangPts = 19;
@@ -48,7 +48,7 @@ namespace WaterRoad.World
             public Transform caster;
             public bool active;
             public float born, height, angle, angVel, nextTick;
-            public bool swapped, poured;
+            public bool swapped, poured, winced;
             public int arrived;
             public readonly Wisp[] red = new Wisp[RedWisps], cyan = new Wisp[CyanWisps];
             public readonly FxBolt[] bolts = new FxBolt[2];
@@ -162,7 +162,7 @@ namespace WaterRoad.World
             c.nextJag = now;
             c.height = Mathf.Clamp(body.max.y - caster.position.y, 1.2f, 2.6f);
             c.angle = 0f; c.angVel = 0f;
-            c.swapped = c.poured = false;
+            c.swapped = c.poured = c.winced = false;
             c.arrived = 0;
             for (int k = 0; k < RedWisps; k++)
             {
@@ -204,6 +204,7 @@ namespace WaterRoad.World
                 Place(c, t, Master(t));
                 if (!c.swapped && t >= Swap) { c.swapped = true; SwapBeat(c); }
                 if (!c.poured && t >= Pour) { c.poured = true; Paid(c); }
+                if (!c.winced && t >= Wince) { c.winced = true; WinceBeat(c); }
                 int guard = 0;
                 while (now >= c.nextTick && guard++ < 4) { c.nextTick += Tick50; Emit50(c, c.nextTick - c.born); }
                 if (now >= c.nextTick) c.nextTick = now + Tick50;   // a long hitch: skip ahead, don't burst
@@ -431,6 +432,22 @@ namespace WaterRoad.World
                 SpellFx.Emit(fx.Motes, p, Vector3.up * Random.Range(0.3f, 0.8f), Random.Range(0.03f, 0.05f), Random.Range(0.7f, 1.2f), Random.value < 0.8f ? CyanC : White);
             }
             if (PlayerCharacter.Local != null && c.caster == PlayerCharacter.Local.transform) PlayerMotor.Shake(0.07f);
+        }
+
+        /// <summary>Bruce 12-20: as the scale settles onto the head, the body winces - the health it cost. Every
+        /// client plays it on its own copy of the effect, so everyone sees it.</summary>
+        void WinceBeat(Cast c)
+        {
+            PlayerCharacter pc = c.caster.GetComponent<PlayerCharacter>();
+            if (pc != null && pc.Person != null) pc.Person.Act("hit");
+            SpellFx.Emit(fx.Glows, c.chest, Vector3.zero, 0.55f, 0.12f, Red);
+            int n = SpellFx.Count(8);
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 d = (Random.onUnitSphere + Vector3.up * 0.2f).normalized;
+                SpellFx.Emit(fx.Sparks, c.chest + d * 0.15f, d * Random.Range(0.8f, 2f), Random.Range(0.015f, 0.03f), Random.Range(0.25f, 0.45f), Random.value < 0.8f ? Red : DeepRed);
+            }
+            if (PlayerCharacter.Local != null && c.caster == PlayerCharacter.Local.transform) PlayerMotor.Shake(0.05f);
         }
 
         /// <summary>The steady stuff, laid 50 times a second: the pivot's glow, wisp trails, pan fire, the dial's
