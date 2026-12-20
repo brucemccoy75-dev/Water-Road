@@ -9,6 +9,9 @@ namespace WaterRoad.World
     /// fields, scorpions and snails out on the Plains. Only a handful near you at once; they wander,
     /// and the ones you leave behind are put back somewhere new. Bodies come from the animal pack
     /// (Resources/Animals, built by Water Road > Build Animals); without it there are none.
+    /// They live in the world, not on the player (12-20: they used to be children of the host that
+    /// follows you, so they ran along beside a running player). Stand still for a while and now and
+    /// then a butterfly comes to look you over, or a crab if you are by the water; move and it leaves.
     /// </summary>
     public sealed class Critters : MonoBehaviour
     {
@@ -25,6 +28,7 @@ namespace WaterRoad.World
         {
             public Kind kind; public Transform t; public Animator anim; public string loop;
             public Vector3 goal; public float rest, bob;
+            public bool visiting; public float visitEnd, orbit;
         }
 
         // How many of each can be near you at once: enough to notice, never a swarm. Scale is over the
@@ -46,9 +50,21 @@ namespace WaterRoad.World
         readonly Dictionary<string, GameObject> prefabs = new Dictionary<string, GameObject>();
         float nextFill;
 
+        // A world-space holder that never moves. This component sits on the host that follows the player
+        // (AmbientLife), so critters must NOT be its children or they get dragged along with you.
+        Transform holder;
+
+        // Visits: how fast you are going, how long you have stood still, and who is visiting.
+        const float MovingSpeed = 0.6f;
+        Vector3 lastMe; bool haveLast;
+        float speed, stillFor, waitBeforeVisit, visitCool;
+        Critter visitor;
+        int visitsLogged;
+
         private void Start()
         {
             if (NetworkBootstrap.IsHeadless) { enabled = false; return; }
+            holder = new GameObject("Critters (world)").transform;
             foreach (Kind k in Kinds) prefabs[k.body] = Resources.Load<GameObject>("Animals/" + k.body);
         }
 
@@ -58,13 +74,19 @@ namespace WaterRoad.World
             Vector3 me = PlayerCharacter.Local != null ? PlayerCharacter.Local.transform.position : Camera.main != null ? Camera.main.transform.position : Vector3.zero;
             if (terrain == null) return;
             bool below = DungeonLayout.Inside(me);
+            Visits(terrain, me, below);
 
             // Left behind, or you went underground: put it away.
             for (int i = live.Count - 1; i >= 0; i--)
             {
                 Critter c = live[i];
-                if (c.t == null || below || Flat(c.t.position, me) > Forget) { if (c.t != null) Destroy(c.t.gameObject); live.RemoveAt(i); continue; }
-                Move(c, terrain);
+                if (c.t == null || below || Flat(c.t.position, me) > Forget)
+                {
+                    if (c.t != null) Destroy(c.t.gameObject);
+                    if (c == visitor) visitor = null;
+                    live.RemoveAt(i); continue;
+                }
+                Move(c, terrain, me);
             }
             if (below || Time.time < nextFill) return;
             nextFill = Time.time + 1.5f;
@@ -122,21 +144,180 @@ namespace WaterRoad.World
             return false;
         }
 
-        void Spawn(Kind k, Vector3 p)
+        Critter Spawn(Kind k, Vector3 p)
         {
-            GameObject go = Instantiate(prefabs[k.body], p, Quaternion.Euler(0, Random.Range(0f, 360f), 0), transform);
+            GameObject go = Instantiate(prefabs[k.body], p, Quaternion.Euler(0, Random.Range(0f, 360f), 0), holder);
             go.name = k.body;
             go.transform.localScale *= k.scale;
             if (logged++ < 12) Debug.Log($"[WaterRoad] critter {k.body} at {p.x:F0},{p.z:F0}");
             var c = new Critter { kind = k, t = go.transform, anim = go.GetComponentInChildren<Animator>(), goal = p, rest = Time.time + Random.Range(0f, 3f), bob = Random.value * 10f };
             live.Add(c);
             Play(c, "still");
+            return c;
         }
 
-        void Move(Critter c, Terrain terrain)
+        private void OnDestroy()
+        {
+            if (holder != null) Destroy(holder.gameObject);
+        }
+
+        static float Ground(Terrain terrain, Vector3 p) => terrain.SampleHeight(p) + terrain.transform.position.y;
+
+        /// <summary>
+        /// Stand still a few seconds and, from time to time, a butterfly (or a crab, near the water) comes
+        /// over and looks you over for a while. Start moving and it goes back about its business: nothing
+        /// tags along behind a running player.
+        /// </summary>
+        void Visits(Terrain terrain, Vector3 me, bool below)
+        {
+            float dt = Time.deltaTime;
+            if (haveLast && dt > 0f)
+            {
+                float now = Flat(me, lastMe) / dt;
+                if (now > 30f) now = 0f;   // a teleport or a stone recall, not running
+                speed = Mathf.Lerp(speed, now, 1f - Mathf.Exp(-dt * 8f));
+            }
+            lastMe = me; haveLast = true;
+
+            bool moving = speed > MovingSpeed;
+            if (moving || below)
+            {
+                stillFor = 0f;
+                if (visitor != null) EndVisit(terrain, me);
+                return;
+            }
+            if (stillFor == 0f) waitBeforeVisit = Random.Range(4f, 10f);
+            stillFor += dt;
+
+            if (visitor != null)
+            {
+                if (Time.time > visitor.visitEnd) EndVisit(terrain, me);
+                return;
+            }
+            if (stillFor < waitBeforeVisit || Time.time < visitCool) return;
+
+            // Not while you stand in the river; crabs only by the water, butterflies anywhere on land.
+            float myGround = Ground(terrain, me);
+            if (myGround < WorldLayout.WaterLevel - 0.2f) { visitCool = Time.time + 5f; return; }
+            bool shore = NearShore(terrain, me);
+            string want = shore && Random.value < 0.6f ? "Crab" : "Butterfly";
+            Critter c = FindOrCall(want, terrain, me);
+            if (c == null && want == "Crab") c = FindOrCall("Butterfly", terrain, me);
+            if (c == null) { visitCool = Time.time + 5f; return; }
+
+            visitor = c;
+            c.visiting = true;
+            Vector3 away = c.t.position - me; away.y = 0;
+            if (away.sqrMagnitude < 0.01f) away = Vector3.forward;
+            c.orbit = Mathf.Atan2(away.z, away.x);
+            float travel = away.magnitude / (c.kind.speed * (c.kind.body == "Crab" ? 1.8f : 1f));
+            c.visitEnd = Time.time + travel + (c.kind.body == "Crab" ? Random.Range(10f, 18f) : Random.Range(8f, 14f));
+            c.goal = Visiting(c, terrain, me);
+            c.rest = Time.time + Random.Range(2f, 4f);
+            if (visitsLogged++ < 12) Debug.Log($"[WaterRoad] critter visit: {c.kind.body} comes over after {stillFor:F0} s still ({Flat(c.t.position, me):F1} m off)");
+        }
+
+        /// <summary>A critter of this kind already near you, or a new one called in from a little way off.</summary>
+        Critter FindOrCall(string body, Terrain terrain, Vector3 me)
+        {
+            Critter best = null; float bestD = 22f;
+            foreach (Critter c in live)
+            {
+                if (c.kind.body != body || c.t == null) continue;
+                float d = Flat(c.t.position, me);
+                if (d < bestD) { bestD = d; best = c; }
+            }
+            if (best != null) return best;
+            Kind k = null;
+            foreach (Kind kk in Kinds) if (kk.body == body) k = kk;
+            if (k == null || prefabs[k.body] == null || Count(k) > k.max) return null;
+            for (int tries = 0; tries < 12; tries++)
+            {
+                Vector2 r = Random.insideUnitCircle.normalized * Random.Range(5f, 10f);
+                Vector3 p = me + new Vector3(r.x, 0, r.y);
+                float h = Ground(terrain, p);
+                bool ok = body == "Crab" ? h > WorldLayout.WaterLevel + 0.05f && h < WorldLayout.WaterLevel + 1.6f
+                                         : h > WorldLayout.WaterLevel + 0.5f;   // safe zones too: a visitor is welcome there
+                if (!ok) continue;
+                p.y = h + k.height;
+                return Spawn(k, p);
+            }
+            return null;
+        }
+
+        static bool NearShore(Terrain terrain, Vector3 me)
+        {
+            for (int i = 0; i < 16; i++)
+            {
+                float a = i * Mathf.PI / 8f;
+                for (float d = 2f; d <= 8f; d += 3f)
+                {
+                    Vector3 p = me + new Vector3(Mathf.Cos(a) * d, 0, Mathf.Sin(a) * d);
+                    if (Ground(terrain, p) < WorldLayout.WaterLevel + 0.3f) return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Where a visitor wants to be right now: a butterfly circles about head height, a crab sits at your feet.</summary>
+        static Vector3 Visiting(Critter c, Terrain terrain, Vector3 me)
+        {
+            if (c.kind.body == "Crab")
+            {
+                Vector3 g = me + new Vector3(Mathf.Cos(c.orbit), 0, Mathf.Sin(c.orbit)) * Random.Range(0.9f, 1.4f);
+                g.y = Ground(terrain, g);
+                return g;
+            }
+            Vector3 b = me + new Vector3(Mathf.Cos(c.orbit), 0, Mathf.Sin(c.orbit)) * 1.7f;
+            b.y = Ground(terrain, b) + 1.5f;
+            return b;
+        }
+
+        void EndVisit(Terrain terrain, Vector3 me)
+        {
+            Critter c = visitor;
+            visitor = null;
+            visitCool = Time.time + Random.Range(15f, 40f);
+            if (c == null || c.t == null) return;
+            if (visitsLogged++ < 12) Debug.Log($"[WaterRoad] critter visit ends: {c.kind.body} leaves ({(speed > MovingSpeed ? "you moved" : "done")}, {Flat(c.t.position, me):F1} m off)");
+            c.visiting = false;
+            // Off it goes, away from you, to somewhere that suits it (or just away, if nothing nearby does).
+            Vector3 pos = c.t.position;
+            Vector3 away = pos - me; away.y = 0;
+            if (away.sqrMagnitude < 0.01f) away = Random.insideUnitSphere;
+            away.y = 0; away.Normalize();
+            c.goal = pos + away * 5f; c.goal.y = Ground(terrain, c.goal) + c.kind.height;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector2 r = Random.insideUnitCircle * 3f;
+                Vector3 g = pos + away * Random.Range(5f, 9f) + new Vector3(r.x, 0, r.y);
+                if (Fits(c.kind.where, terrain, g, out float gy)) { c.goal = new Vector3(g.x, gy + c.kind.height, g.z); break; }
+            }
+            c.rest = Time.time + Random.Range(1f, 3f);
+        }
+
+        void Move(Critter c, Terrain terrain, Vector3 me)
         {
             Vector3 pos = c.t.position;
+            float pace = c.kind.speed;
+            if (c.visiting)
+            {
+                if (c.kind.body == "Crab")
+                {
+                    pace *= 1.8f;
+                    // Now and then a little sideways shuffle round your feet.
+                    if (Time.time > c.rest) { c.orbit += Random.Range(-0.6f, 0.6f); c.goal = Visiting(c, terrain, me); c.rest = Time.time + Random.Range(2f, 4f); }
+                }
+                else
+                {
+                    c.orbit += Time.deltaTime * 0.55f;
+                    c.goal = Visiting(c, terrain, me);
+                    c.bob += Time.deltaTime * 3f;
+                    c.goal.y += Mathf.Sin(c.bob) * 0.25f;
+                }
+            }
             Vector3 to = c.goal - pos; to.y = 0;
+            if (c.visiting && to.magnitude < 0.15f) { Play(c, "still"); return; }
             if (to.magnitude < 0.15f)
             {
                 if (Time.time < c.rest) { Play(c, "still"); return; }
@@ -151,10 +332,12 @@ namespace WaterRoad.World
                 return;
             }
             Play(c, "move");
-            Vector3 step = to.normalized * c.kind.speed * Time.deltaTime;
+            Vector3 step = to.normalized * pace * Time.deltaTime;
             if (step.sqrMagnitude > to.sqrMagnitude) step = to;
             Vector3 next = pos + step;
             if (c.kind.where == Where.Water) next.y = c.goal.y;
+            else if (c.visiting && c.kind.where == Where.Field)
+                next.y = Mathf.MoveTowards(pos.y, c.goal.y, 1.5f * Time.deltaTime);
             else
             {
                 float gy = terrain.SampleHeight(next) + terrain.transform.position.y;
