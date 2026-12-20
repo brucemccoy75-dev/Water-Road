@@ -84,6 +84,7 @@ namespace WaterRoad.EditorTools
             WoodKit kit = MakeWoodKit();
             BuildRuins(terrain, kit);
             BuildWilds(terrain, kit);
+            BuildGregsTemple(terrain, kit);   // after Greg's town (BuildSetPieces) and the woods' kit
             Scatter(terrain);
             ScatterWoods(terrain, kit);
             BuildGround(terrain, sun);
@@ -298,6 +299,9 @@ namespace WaterRoad.EditorTools
                     float rock = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(26f, 38f, slope));
                     if (WorldLayout.EdgeDistance(x, z) < WorldLayout.MountainBand * 0.55f) rock = Mathf.Max(rock, 0.85f);
                     w[4] = rock * 6f;
+                    // Greg's lagoon: bare ochre ground under the water and on the shelves.
+                    float lagoon = Wilds.LagoonWeight(x, z);
+                    if (lagoon > 0f) w[3] = Mathf.Max(w[3], lagoon * 8f);
                     float sum = 0;
                     for (int i = 0; i < w.Length; i++) sum += w[i];
                     for (int i = 0; i < w.Length; i++) alpha[zi, xi, i] = w[i] / sum;

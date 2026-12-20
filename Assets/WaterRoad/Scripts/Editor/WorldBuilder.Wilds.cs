@@ -42,6 +42,15 @@ namespace WaterRoad.EditorTools
         static float GregsRockHeight(float h, float x, float z)
         {
             var q = new Vector2(x, z);
+            // The lagoon round the rock's west foot: water a metre deep with flat shelves of rock just
+            // breaking the surface (never raises the ground).
+            float lag = Wilds.LagoonWeight(x, z);
+            if (lag > 0f)
+            {
+                float n = Mathf.PerlinNoise(x * 0.11f + 3f, z * 0.11f + 8f) * 0.7f + Mathf.PerlinNoise(x * 0.29f + 1f, z * 0.29f + 5f) * 0.3f;
+                float shelf = n > 0.5f ? WorldLayout.WaterLevel + 0.1f + Mathf.Min(0.45f, (n - 0.5f) * 2f) : WorldLayout.WaterLevel - 1.1f;
+                h = Mathf.Lerp(h, Mathf.Min(h, shelf), lag);
+            }
             float rw = Wilds.RockWeight(x, z);
             if (rw > 0f)
             {
