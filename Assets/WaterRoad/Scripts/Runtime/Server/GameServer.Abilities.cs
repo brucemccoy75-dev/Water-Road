@@ -288,6 +288,7 @@ namespace WaterRoad.Server
         {
             bool enemy = d.target == AbilityTarget.Enemy;
             if (d.id == "bait") return null;   // a flick of the wrist, not a blow (and it must not draw the weapon)
+            if (d.id == "recharge") return "castall";   // arms up under the scale (Bruce 12-20 Recharge effect)
             if (d.damageType != DamageType.Physical || d.expertise == "echo") return enemy ? "cast" : "castall";
             if (!enemy) return null;
             return me.Gear.Ranged ? "shoot" : me.Gear.Parry ? "swing" : "punch";
