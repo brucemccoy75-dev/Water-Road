@@ -139,6 +139,12 @@ $tests = @{
     ,@('lena', 'lena:river1219', 'Lena:stone_age',
       "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; choose class:building; wait 2; say /level 5; say /god; wait 2; say /tp 560 478; wait 2; say /wendz step 2; wait 18; say /npcs; say /where; cam 90 6 14; wait 1; shot $logs\wendzlead-ahead.png; cam off; walk 600 470 30; wait 8; say /npcs; say /where; wait 20; say /npcs; quit")
   )
+  # Melee spacing (Bruce 12-20): fast animals must stop in reach, not slide into the player and push them back.
+  # The bot never moves; /near logs its exact position and each enemy's centre and reach distance.
+  'meleestop' = @(
+    ,@('stay', 'stay:river1221', 'Stay:modern:electronics',
+      "waitintro; say /god; say /level 3; say /time 12; say /tp 640 520; wait 4; say /despawn 60; wait 1; say /near; face 0; say /spawn grey_wolf 3; say /spawn grey_wolf 3; say /near watch 6; wait 3.5; cam 90 4 12; shot $logs\meleestop-wolves-side.png; cam 0 6 40; shot $logs\meleestop-wolves-top.png; cam off; say /near; wait 3; say /killall 25; wait 1.5; face 180; say /spawn grey_wolf 3; say /spawn grey_wolf 3; say /near watch 6; wait 3.5; say /near; wait 3; say /killall 25; wait 1.5; face 0; say /spawn rabbit 3; wait 0.8; target rabbit; use spark; say /near watch 5; wait 3; cam 90 3 12; shot $logs\meleestop-rabbit-side.png; cam 0 5 45; shot $logs\meleestop-rabbit-top.png; cam off; say /near; wait 2.5; say /killall 25; wait 1.5; face 90; say /spawn rabbit 3; wait 0.8; target rabbit; use spark; say /near watch 5; wait 3; say /near; wait 2.5; say /killall 25; wait 1.5; face 45; say /spawn rabbit 3; wait 0.8; target rabbit; use spark; say /near watch 5; wait 3; say /near; wait 2.5; say /killall 25; wait 1.5; face 270; say /spawn rabbit 3; wait 0.8; target rabbit; use spark; say /near watch 5; wait 3; say /near; wait 2.5; say /killall 25; wait 1.5; say /near; say /npcs; quit")
+  )
   'cookie' = @(
     ,@('crumb', 'crumb:river1220', 'Crumb:modern:building',
       "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; say /bag; window bag; wait 1; hover bag4; wait 1; shot $logs\cookie-tooltip.png; hover; useitem warm_cookie; wait 1; shot $logs\cookie-eaten.png; say /bag; log; quit")
