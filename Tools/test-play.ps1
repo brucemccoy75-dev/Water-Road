@@ -342,6 +342,24 @@ $tests['fx'] = @(
      "cam 40 4 7; dev /fx spark 3 1.6; record $fx\dusk 6 30; wait 1; quit"))
 )
 
+# Recharge's scale (12-20): through the server once (the castall pose), then the FX Lab in slow motion for each
+# beat (drawn in, weighing, swap, paid, dissolve) by day and at dusk, fps and particle counts, and a clip in Builds\Logs\fx\scale.
+function ScaleBeats([string]$tag) {
+  "dev /fxspeed 0.1; dev /fx recharge; wait 13.5; shot $fx\scale-$tag-1-drawn.png; wait 4; shot $fx\scale-$tag-2-weigh.png; wait 2.5; shot $fx\scale-$tag-3-heavy.png; wait 2; shot $fx\scale-$tag-4-swap.png; wait 4; shot $fx\scale-$tag-5-paid.png; wait 7; shot $fx\scale-$tag-6-dissolve.png; wait 6; dev /fxspeed 1"
+}
+$tests['fxscale'] = @(
+  ,@('volt', 'volt:river1914', 'Volt:modern:electronics',
+    ("waitintro; hud off; say /level 6; say /god; say /class inventor; $invFx; " +
+     "say /time 13; say /tp 1300 505; wait 3; face 90; cam 10 4.5 -7; wait 1; fps 3; " +
+     "say /drain; wait 0.5; use recharge; wait 0.5; shot $fx\scale-server-a.png; wait 0.7; shot $fx\scale-server-b.png; wait 0.6; shot $fx\scale-server-c.png; wait 3; " +
+     (ScaleBeats 'day') + "; " +
+     "dev /fxstats 6; dev /fx recharge 3 2.8; fps 6; wait 4; " +
+     "dev /fx recharge 2 2.8; record $fx\scale 6 30; wait 0.5; " +
+     "say /time 19.5; wait 3; " + (ScaleBeats 'dusk') + "; " +
+     "dev /fxq low; dev /fxstats 4; dev /fx recharge 1; fps 3; wait 2; dev /fxq high; wait 1; quit"))
+)
+if ($Test -eq 'fxscale') { New-Item -ItemType Directory -Force $fx | Out-Null }
+
 $tests['fxrec'] = @(
   ,@('volt', 'volt:river1913', 'Volt:modern:electronics',
     "waitintro; hud off; say /time 19.5; say /tp 1300 505; wait 3; face 90; say /spawn grey_wolf 30 root 8; wait 2.5; target grey_wolf; face target; cam 25 6 10; wait 1; dev /fx spark 2 1.6; record $fx\rec 4 30; wait 1; quit")

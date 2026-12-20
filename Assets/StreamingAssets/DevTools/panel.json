@@ -41,6 +41,7 @@
 
     { "row": "FX Lab", "label": "Spark", "cmd": "/fx spark" },
     { "row": "FX Lab", "label": "Spark x3", "cmd": "/fx spark 3" },
+    { "row": "FX Lab", "label": "Recharge", "cmd": "/fx recharge" },
     { "row": "FX Lab", "label": "Slow-mo", "cmd": "/fxspeed 0.15" },
     { "row": "FX Lab", "label": "Normal", "cmd": "/fxspeed 1" },
     { "row": "FX Lab", "label": "Count", "cmd": "/fxstats 3" }

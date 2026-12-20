@@ -310,6 +310,12 @@ namespace WaterRoad.Server
                     s.Vitals.Heal(99999);
                     s.Vitals.RestoreEnergy(99999);
                     return;
+                case "drain":   // /drain [n]: spend n energy (all of it without a number), e.g. to test Recharge
+                {
+                    int want = p.Length > 1 && int.TryParse(p[1], out int dv) ? dv : s.Vitals.Energy.Value;
+                    s.Vitals.SpendEnergy(Mathf.Clamp(want, 0, s.Vitals.Energy.Value));
+                    return;
+                }
                 case "tp":
                     if (p.Length >= 3 && float.TryParse(p[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float x)
                         && float.TryParse(p[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float z))

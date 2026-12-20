@@ -10,7 +10,7 @@ namespace WaterRoad.World
     /// </summary>
     public static class FxTextures
     {
-        public static Texture2D Glow, Spark, Flare, Ring, Smoke, Line, Noise;
+        public static Texture2D Glow, Spark, Flare, Ring, Smoke, Line, Chain, Noise;
 
         public static void Ensure()
         {
@@ -49,6 +49,29 @@ namespace WaterRoad.World
             }
             Line.SetPixels32(px);
             Line.Apply(false, true);
+
+            // Chain (Recharge's scale): links along u, one seen face on (an oval ring) and one edge on (a thin bar),
+            // repeating; line renderers in Tile mode set how long a pair is.
+            Chain = new Texture2D(64, 16, TextureFormat.RGBA32, true) { name = "FxChain", wrapModeU = TextureWrapMode.Repeat, wrapModeV = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear };
+            var cp = new Color32[64 * 16];
+            for (int y = 0; y < 16; y++)
+            {
+                float v = (y + 0.5f) / 16f * 2f - 1f;
+                for (int x = 0; x < 64; x++)
+                {
+                    float u = (x + 0.5f) / 64f;
+                    float da = u - 0.25f; if (da > 0.5f) da -= 1f;
+                    float ax = da / 0.3f, ay = v / 0.75f;
+                    float ra = Mathf.Sqrt(ax * ax + ay * ay);
+                    float ring = Mathf.Exp(-((ra - 0.78f) / 0.2f) * ((ra - 0.78f) / 0.2f));
+                    float db = u - 0.75f; if (db < -0.5f) db += 1f;
+                    float bar = Mathf.Exp(-(v / 0.22f) * (v / 0.22f)) * (1f - Mathf.SmoothStep(0.8f, 1f, Mathf.Abs(db) / 0.3f));
+                    float a = Mathf.Clamp01(Mathf.Max(ring, bar)) * Edge(Mathf.Abs(v));
+                    cp[y * 64 + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+                }
+            }
+            Chain.SetPixels32(cp);
+            Chain.Apply(true, true);
         }
 
         static float Edge(float r) => 1f - Mathf.SmoothStep(0.85f, 1f, r);
