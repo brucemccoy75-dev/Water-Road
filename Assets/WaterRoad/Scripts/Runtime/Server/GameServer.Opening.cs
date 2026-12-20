@@ -94,6 +94,29 @@ namespace WaterRoad.Server
             return false;
         }
 
+        // ---- Where you wake ----
+
+        /// <summary>New arrivals wake right in front of Ruth, facing her, so the one thing to do is talk to her
+        /// (Bruce 12-20). A small fan of spots in front of her, so two people starting together don't stack.
+        /// Close enough for her (Talker.TalkRange 4 m), well outside the Waking Stone's reach (7 m).</summary>
+        bool SpawnByRuth(out Vector3 pos, out Quaternion rot)
+        {
+            pos = Vector3.zero; rot = Quaternion.identity;
+            Talker ruth = Talker.Find(RuthId);
+            if (ruth == null) return false;
+            Vector3 fwd = ruth.transform.forward; fwd.y = 0;
+            if (fwd.sqrMagnitude < 0.01f) return false;
+            fwd.Normalize();
+            float[] fan = { 0f, -22f, 22f, -40f, 40f };
+            Vector3 at = ruth.transform.position + Quaternion.Euler(0, fan[nextSpawn++ % fan.Length], 0) * fwd * 2.4f;
+            float g = Water.GroundY(at);
+            if (float.IsNegativeInfinity(g)) return false;
+            pos = new Vector3(at.x, g + 1.1f, at.z);
+            Vector3 look = ruth.transform.position - pos; look.y = 0;
+            rot = Quaternion.LookRotation(look.normalized);
+            return true;
+        }
+
         // ---- The welcome kit ----
 
         static readonly string[] KitClothes = { "cloth_shirt", "cloth_pants", "cloth_wraps" };
