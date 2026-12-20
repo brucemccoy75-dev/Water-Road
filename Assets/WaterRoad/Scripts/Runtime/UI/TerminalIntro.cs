@@ -90,10 +90,9 @@ namespace WaterRoad
         bool bot;
 
         // ---- recording (-introvideo folder): a fixed 30 fps clock, a PNG per frame and the mix as a WAV ----
-        string recDir;
-        int recFrame;
-        readonly List<float> recAudio = new List<float>();
-        float Dt => recDir != null ? 1f / 30f : Time.unscaledDeltaTime;
+        bool recording;
+        float recStart;
+        float Dt => recording ? 1f / IntroRecorder.Fps : Time.unscaledDeltaTime;
 
         /// <summary>Start the opening for this character. `done(skipped)` is called when the player gets control
         /// (at the cut to white; the white then fades by itself).</summary>
@@ -127,14 +126,8 @@ namespace WaterRoad
             bot = Array.IndexOf(args, "-script") >= 0;
             int si = Array.IndexOf(args, "-introshots");
             if (si >= 0 && si + 1 < args.Length) { shotDir = args[si + 1]; System.IO.Directory.CreateDirectory(shotDir); }
-            int vi = Array.IndexOf(args, "-introvideo");
-            if (vi >= 0 && vi + 1 < args.Length)
-            {
-                recDir = args[vi + 1];
-                System.IO.Directory.CreateDirectory(recDir);
-                Time.captureFramerate = 30;
-                AudioRenderer.Start();
-            }
+            string vid = IntroRecorder.Requested();
+            if (vid != null) { IntroRecorder.Begin(vid); recording = true; recStart = IntroRecorder.Seconds; }
 
             font = Resources.Load<Font>("Fonts/ChakraPetch-Medium");
             whiteTex = Texture2D.whiteTexture;
@@ -146,7 +139,7 @@ namespace WaterRoad
             Debug.Log($"[WaterRoad] terminal intro starts ({name_} {code})");
         }
 
-        float T => recDir != null ? recFrame / 30f : Time.unscaledTime - start;
+        float T => recording ? IntroRecorder.Seconds - recStart : Time.unscaledTime - start;
 
         // ------------------------------------------------------------------ the script
 
@@ -205,8 +198,8 @@ namespace WaterRoad
             if (!handedOver)
             {
                 bool skip = kb != null && (kb.escapeKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame);
-                if (bot && shotDir == null && recDir == null && t > 1f) skip = true;
-                if (recDir != null) skip = false;
+                if (bot && shotDir == null && !recording && t > 1f) skip = true;
+                if (recording) skip = false;
                 if (skip) { skipped = true; Debug.Log("[WaterRoad] terminal intro skipped at " + t.ToString("0.0") + " s"); start = Time.unscaledTime - CutWhite; t = CutWhite; StopAll(); }
                 Sounds(t);
                 UpdateStage(t);
@@ -215,47 +208,26 @@ namespace WaterRoad
             else
             {
                 if (roar != null) roar.volume = Mathf.Max(0f, 0.7f * (1f - (t - CutWhite) / 2.4f));
-                if (t > End + 0.6f) { StopRecording(); Destroy(gameObject); return; }
+                if (t > End + 0.6f) { if (recording) IntroRecorder.Stop(); Destroy(gameObject); return; }
             }
             white = t < CutWhite ? 0f : t < CutWhite + 0.6f ? 1f : Mathf.Clamp01(1f - (t - CutWhite - 0.6f) / (End - CutWhite - 0.6f));
             if (shotDir != null && shotIndex < ShotTimes.Length && t >= ShotTimes[shotIndex])
                 ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(shotDir, $"intro-{shotIndex++:00}-{t:00.0}s.png"));
-            if (recDir != null)
-            {
-                ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(recDir, $"f{recFrame:00000}.png"));
-                int n = AudioRenderer.GetSampleCountForCaptureFrame();
-                int ch = AudioSettings.speakerMode == AudioSpeakerMode.Mono ? 1 : 2;
-                using (var buf = new Unity.Collections.NativeArray<float>(n * ch, Unity.Collections.Allocator.Temp))
-                {
-                    AudioRenderer.Render(buf);
-                    for (int i = 0; i < buf.Length; i++) recAudio.Add(buf[i]);
-                }
-                recFrame++;
-            }
-        }
-
-        void StopRecording()
-        {
-            if (recDir == null) return;
-            AudioRenderer.Stop();
-            Time.captureFramerate = 0;
-            int ch = AudioSettings.speakerMode == AudioSpeakerMode.Mono ? 1 : 2, rate = AudioSettings.outputSampleRate;
-            using (var w = new System.IO.BinaryWriter(System.IO.File.Create(System.IO.Path.Combine(recDir, "audio.wav"))))
-            {
-                int bytes = recAudio.Count * 2;
-                w.Write(Encoding.ASCII.GetBytes("RIFF")); w.Write(36 + bytes); w.Write(Encoding.ASCII.GetBytes("WAVEfmt "));
-                w.Write(16); w.Write((short)1); w.Write((short)ch); w.Write(rate); w.Write(rate * ch * 2); w.Write((short)(ch * 2)); w.Write((short)16);
-                w.Write(Encoding.ASCII.GetBytes("data")); w.Write(bytes);
-                foreach (float f in recAudio) w.Write((short)Mathf.Clamp(f * 32767f, -32768f, 32767f));
-            }
-            Debug.Log($"[WaterRoad] terminal intro recorded: {recFrame} frames, {recAudio.Count / ch} samples at {rate} Hz, {ch} ch -> {recDir}");
-            recDir = null;
         }
 
         void HandOver()
         {
             handedOver = true;
             StopAll();
+            // The way in: no white, straight into the cord and the flight to the stone (ArrivalFlight), which
+            // hands over control when the body has downloaded. A skip jumps the flight too.
+            if (!skipped && ArrivalFlight.Play(onDone))
+            {
+                Debug.Log("[WaterRoad] terminal intro done, arrival flight starts");
+                if (stage != null) Destroy(stage);
+                Destroy(gameObject);
+                return;
+            }
             Play(cCrash, skipped ? 0.5f : 0.9f);
             Play(cGasp, 0.9f, 0.95f);
             if (roar != null) { roar.volume = 0.7f; roar.Play(); }
@@ -268,7 +240,6 @@ namespace WaterRoad
         private void OnDestroy()
         {
             if (current == this) current = null;
-            StopRecording();
             if (stage != null) Destroy(stage);
             if (rt != null) { rt.Release(); Destroy(rt); }
             foreach (Material m in mats) if (m != null) Destroy(m);
@@ -307,7 +278,7 @@ namespace WaterRoad
             if (mh != null)
             {
                 anim = mh.Anim;
-                anim.updateMode = recDir != null ? AnimatorUpdateMode.Normal : AnimatorUpdateMode.UnscaledTime;
+                anim.updateMode = recording ? AnimatorUpdateMode.Normal : AnimatorUpdateMode.UnscaledTime;
                 anim.SetBool("Grounded", true);
                 anim.Update(0.5f);                // settle into the idle pose
                 anim.speed = 0f;                  // a mannequin until the test pass
@@ -777,13 +748,13 @@ namespace WaterRoad
         }
 
         /// <summary>Every sound in the opening, made at start-up (22 kHz mono).</summary>
-        static class Synth
+        internal static class Synth
         {
-            const int Rate = 22050;
+            internal const int Rate = 22050;
             static System.Random rng = new System.Random(451);
-            static float N() => (float)rng.NextDouble() * 2f - 1f;
+            internal static float N() => (float)rng.NextDouble() * 2f - 1f;
 
-            static AudioClip Make(string name, float[] d)
+            internal static AudioClip Make(string name, float[] d)
             {
                 float peak = 0.0001f;
                 foreach (float v in d) peak = Mathf.Max(peak, Mathf.Abs(v));
@@ -793,10 +764,10 @@ namespace WaterRoad
                 return c;
             }
 
-            static float[] Buf(float seconds) => new float[Mathf.CeilToInt(seconds * Rate)];
+            internal static float[] Buf(float seconds) => new float[Mathf.CeilToInt(seconds * Rate)];
 
             // Loops: the tail is cross-faded into the head and then cut, so the seam does not click.
-            static AudioClip Loop(string name, float[] d, float fade)
+            internal static AudioClip Loop(string name, float[] d, float fade)
             {
                 int f = Mathf.CeilToInt(fade * Rate), n = d.Length - f;
                 var o = new float[n];

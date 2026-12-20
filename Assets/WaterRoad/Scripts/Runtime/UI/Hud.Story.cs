@@ -22,14 +22,22 @@ namespace WaterRoad
             if (introPlaying || introSent || me == null || PlayerView.Current.introSeen || PlayerView.Current.receivedAt <= 0f) return;
             introPlaying = IntroPlaying = true;
             Debug.Log("[WaterRoad] intro starts");
-            TerminalIntro.Play(me, skipped =>
+            System.Action<bool> done = skipped =>
             {
                 introPlaying = IntroPlaying = false;
                 introSent = true;
                 PlayerActions.Local?.CmdIntroDone();
                 Debug.Log("[WaterRoad] intro done" + (skipped ? " (skipped)" : ""));
                 ShowToast("You wake on a riverbank, among strangers.");
-            });
+            };
+            // Tests: -arrivalonly plays just the flight (recorded too with -introvideo).
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-arrivalonly") >= 0)
+            {
+                string vid = IntroRecorder.Requested();
+                if (vid != null) IntroRecorder.Begin(vid);
+                if (ArrivalFlight.Play(done)) return;
+            }
+            TerminalIntro.Play(me, done);
         }
 
         // ---- The Discovery Log ----
@@ -192,7 +200,7 @@ namespace WaterRoad
 
         IEnumerator WaitIntro()
         {
-            float until = Time.time + 20f;
+            float until = Time.time + 60f;   // the terminal and the arrival flight run about 37 s
             while (Time.time < until && (IntroPlaying || !introSent) && !PlayerView.Current.introSeen) yield return null;
             yield return new WaitForSeconds(0.5f);
         }

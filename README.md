@@ -176,6 +176,24 @@ Code: `UI/TerminalIntro.cs`, shaders in `Resources/Intro/`. Started from `Hud.In
   (`-introvideo <folder>`: a PNG per frame and `audio.wav` from `AudioRenderer`; join them with ffmpeg), Rook skips
   it like any bot. `-introshots <folder>` takes 14 stills instead.
 
+## The arrival flight (12-20, Beat 2, every class)
+
+Straight after the terminal says INSERT SUBJECT, `ArrivalFlight` (about 12 s, client only)
+carries the camera from the PC to the Waking Stone: a ride down a glowing network cord
+(`Resources/Intro/IntroCord.shader` on a procedural tube buried under Greg's rock, mouth on
+the riverbed at x 1616), a white burst into the river, up through the surface facing Greg's
+temple, a banking flight down the river (x 1480 to 560, nose dipping so the wall at the mouth
+stays out of frame), down onto the camp, and the player's body downloads beside the stone
+(cyan lattice, then skin, with voxels and a flash) with Ruth in frame. The camera then glides
+into the normal play view. Typed routing lines run in the letterbox ("ROUTING SUBJECT ...",
+"DOWNSTREAM n M TO DELIVERY", "DOWNLOADING SUBJECT... n%", "DELIVERED."). All sound is
+synthesised. Esc or Space skips; a skipped terminal skips the flight too.
+
+- It drives the real camera through `PlayerMotor.Director`, a hook called at the end of
+  `FollowCamera` (the underwater check runs after it, so the river looks like water).
+- `-arrivalonly` plays the flight without the terminal; `-introvideo <folder>` records the
+  opening frame by frame with sound (`IntroRecorder`), for the `intro` and `arrival` tests.
+
 ## The opening: Ruth, the welcome kit and the compass
 
 This replaces the start of "Where Are We?" and the Waking Camp's layout. Code: `Server/GameServer.Opening.cs`.

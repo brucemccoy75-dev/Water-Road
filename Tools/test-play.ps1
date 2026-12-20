@@ -348,6 +348,11 @@ $tests['fxrec'] = @(
 )
 if ($Test -eq 'fxrec') { New-Item -ItemType Directory -Force $fx | Out-Null }
 
+# The arrival flight alone (ArrivalFlight), recorded like the intro, to Builds\Logs\arrival-video.
+$tests['arrival'] = @(
+  ,@('vega', 'vega:river1220', 'Vega:modern', "waitintro; wait 3; shot $logs\arrival-after.png; quit", '-arrivalonly -introvideo BUILDLOGS\arrival-video')
+)
+
 $bots = $tests[$Test]
 if (-not $bots) { throw "no test named $Test" }
 if (-not $ServerDir) { $ServerDir = Join-Path $root "Builds\Server$Builds" }
