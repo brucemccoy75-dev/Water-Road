@@ -20,8 +20,8 @@ namespace WaterRoad.World
     public sealed class RechargeFx : ISpellEffect
     {
         const float Swap = 1.05f, Pour = 1.55f, FadeFrom = 2.0f, End = 2.7f;
-        const float HalfBeam = 1.3f, ChainLen = 0.8f, PanR = 0.33f, Above = 0.95f;
-        const float K = 1.6f;   // the ornaments (pivot, finials, ring, dial) scale with the beam
+        const float HalfBeam = 0.72f, ChainLen = 0.42f, PanR = 0.18f, Above = 0.42f;   // Bruce 12-20: smaller, close over the head
+        const float K = 0.85f;   // the ornaments (pivot, finials, ring, dial) scale with the beam
         const int Slots = 4, RimPts = 20, HaloPts = 40, BeamPts = 9, HangPts = 19;
         const int RedWisps = 9, CyanWisps = 7;
         const float Tick50 = 0.02f;   // trails and glows are laid at 50 Hz, whatever the frame rate
@@ -38,7 +38,7 @@ namespace WaterRoad.World
         /// <summary>The scale's lines: a white-hot core and a soft glow, chains with links painted on.</summary>
         sealed class Rig
         {
-            public LineRenderer beamCore, beamGlow, finL, finR, pivCore, pivGlow, hangCore, hangGlow, haloCore, haloGlow;
+            public LineRenderer beamCore, beamGlow, finL, finR, pivCore, pivGlow, hangCore, hangGlow, haloCore, haloGlow, postCore, postGlow;
             public LineRenderer[] chains = new LineRenderer[6], rimCore = new LineRenderer[2], rimGlow = new LineRenderer[2], bowl = new LineRenderer[2];
             public LineRenderer[] All;
         }
@@ -54,6 +54,7 @@ namespace WaterRoad.World
             public readonly FxBolt[] bolts = new FxBolt[2];
             public float nextJag;
             public Rig rig;
+            public readonly FxOutline outline = new FxOutline();
             public Vector3 pivot, endL, endR, panL, panR, chest;
         }
 
@@ -73,7 +74,7 @@ namespace WaterRoad.World
             core.SetFloat("_Line", 1f); glow.SetFloat("_Line", 1f); chain.SetFloat("_Line", 1f);
             glow.SetFloat("_Distort", 0.03f);
             glow.SetVector("_NoiseST", new Vector4(2f, 0.5f, -0.6f, 0f));
-            chain.SetTextureScale("_MainTex", new Vector2(1f / 0.12f, 1f));   // one pair of links every 12 cm (Tile mode: u is metres)
+            chain.SetTextureScale("_MainTex", new Vector2(1f / 0.09f, 1f));   // one pair of links every 9 cm (Tile mode: u is metres)
             for (int i = 0; i < Slots; i++)
             {
                 casts[i] = new Cast();
@@ -110,24 +111,26 @@ namespace WaterRoad.World
         Rig Build()
         {
             var r = new Rig();
-            r.beamCore = Line("Beam", core, BeamPts, false, 0.065f); r.beamCore.widthCurve = beamTaper;
-            r.beamGlow = Line("BeamGlow", glow, BeamPts, false, 0.34f); r.beamGlow.widthCurve = beamTaper;
-            r.finL = Line("FinialL", core, 4, true, 0.036f);
-            r.finR = Line("FinialR", core, 4, true, 0.036f);
-            r.pivCore = Line("Pivot", core, 4, true, 0.048f);
-            r.pivGlow = Line("PivotGlow", glow, 4, true, 0.24f);
-            r.hangCore = Line("Hanger", core, HangPts, false, 0.036f);
-            r.hangGlow = Line("HangerGlow", glow, HangPts, false, 0.17f);
-            r.haloCore = Line("Dial", core, HaloPts, true, 0.016f);
-            r.haloGlow = Line("DialGlow", glow, HaloPts, true, 0.1f);
-            for (int i = 0; i < 6; i++) r.chains[i] = Line("Chain", chain, 2, false, 0.05f, LineTextureMode.Tile);
+            r.beamCore = Line("Beam", core, BeamPts, false, 0.045f); r.beamCore.widthCurve = beamTaper;
+            r.beamGlow = Line("BeamGlow", glow, BeamPts, false, 0.24f); r.beamGlow.widthCurve = beamTaper;
+            r.finL = Line("FinialL", core, 4, true, 0.026f);
+            r.finR = Line("FinialR", core, 4, true, 0.026f);
+            r.pivCore = Line("Pivot", core, 4, true, 0.034f);
+            r.pivGlow = Line("PivotGlow", glow, 4, true, 0.17f);
+            r.hangCore = Line("Hanger", core, HangPts, false, 0.026f);
+            r.hangGlow = Line("HangerGlow", glow, HangPts, false, 0.12f);
+            r.haloCore = Line("Dial", core, HaloPts, true, 0.012f);
+            r.haloGlow = Line("DialGlow", glow, HaloPts, true, 0.07f);
+            for (int i = 0; i < 6; i++) r.chains[i] = Line("Chain", chain, 2, false, 0.036f, LineTextureMode.Tile);
             for (int i = 0; i < 2; i++)
             {
-                r.rimCore[i] = Line("Rim", core, RimPts, true, 0.045f);
-                r.rimGlow[i] = Line("RimGlow", glow, RimPts, true, 0.24f);
-                r.bowl[i] = Line("Bowl", core, RimPts, true, 0.032f);
+                r.rimCore[i] = Line("Rim", core, RimPts, true, 0.032f);
+                r.rimGlow[i] = Line("RimGlow", glow, RimPts, true, 0.17f);
+                r.bowl[i] = Line("Bowl", core, RimPts, true, 0.024f);
             }
-            r.All = new[] { r.beamCore, r.beamGlow, r.finL, r.finR, r.pivCore, r.pivGlow, r.hangCore, r.hangGlow, r.haloCore, r.haloGlow,
+            r.postCore = Line("Post", core, 2, false, 0.022f);
+            r.postGlow = Line("PostGlow", glow, 2, false, 0.12f);
+            r.All = new[] { r.beamCore, r.beamGlow, r.finL, r.finR, r.pivCore, r.pivGlow, r.hangCore, r.hangGlow, r.haloCore, r.haloGlow, r.postCore, r.postGlow,
                 r.chains[0], r.chains[1], r.chains[2], r.chains[3], r.chains[4], r.chains[5],
                 r.rimCore[0], r.rimCore[1], r.rimGlow[0], r.rimGlow[1], r.bowl[0], r.bowl[1] };
             return r;
@@ -165,14 +168,15 @@ namespace WaterRoad.World
             {
                 Wisp w = c.red[k];
                 w.start = 0.06f + k * 0.055f + Random.Range(0f, 0.03f); w.life = Random.Range(0.45f, 0.58f); w.seed = Random.value * 10f;
-                w.side = Random.onUnitSphere * 0.5f; w.side.y = Mathf.Abs(w.side.y) * 0.4f; w.arrived = false;
+                w.side = Random.onUnitSphere * 0.28f; w.side.y = Mathf.Abs(w.side.y) * 0.3f; w.arrived = false;
             }
             for (int k = 0; k < CyanWisps; k++)
             {
                 Wisp w = c.cyan[k];
                 w.start = Swap + 0.08f + k * 0.045f + Random.Range(0f, 0.02f); w.life = Random.Range(0.36f, 0.44f); w.seed = Random.value * 10f;
-                w.side = Random.onUnitSphere * 0.45f; w.side.y = Mathf.Abs(w.side.y) * 0.3f; w.arrived = false;
+                w.side = Random.onUnitSphere * 0.25f; w.side.y = Mathf.Abs(w.side.y) * 0.25f; w.arrived = false;
             }
+            if (SpellFx.Quality > 0) c.outline.Begin(caster);
             Place(c, 0f, 0f);
             Price(c);
         }
@@ -180,6 +184,7 @@ namespace WaterRoad.World
         void Stop(Cast c)
         {
             c.active = false;
+            c.outline.End();
             if (c.rig != null) foreach (LineRenderer lr in c.rig.All) lr.enabled = false;
             for (int i = 0; i < c.bolts.Length; i++) if (c.bolts[i] != null) { c.bolts[i].Release(); c.bolts[i] = null; }
         }
@@ -203,6 +208,7 @@ namespace WaterRoad.World
                 while (now >= c.nextTick && guard++ < 4) { c.nextTick += Tick50; Emit50(c, c.nextTick - c.born); }
                 if (now >= c.nextTick) c.nextTick = now + Tick50;   // a long hitch: skip ahead, don't burst
                 Crackle(c, t, now);
+                Outline(c, t);
             }
         }
 
@@ -238,7 +244,8 @@ namespace WaterRoad.World
         {
             Rig r = c.rig;
             Vector3 basePos = c.caster.position;
-            c.pivot = basePos + Vector3.up * (c.height + Above);
+            float sink = Smooth((t - FadeFrom) / (End - FadeFrom));   // it settles down onto the head as it fades
+            c.pivot = basePos + Vector3.up * (c.height + Above - 0.3f * sink);
             c.chest = basePos + Vector3.up * (c.height * 0.64f);
 
             // Face whoever is watching: the beam runs across their screen so the tipping reads.
@@ -289,6 +296,14 @@ namespace WaterRoad.World
             }
             Set(r.hangCore, HangPts, A * hang, Color.white);
             Set(r.hangGlow, HangPts, A * hang * 0.8f, Color.white);
+
+            // The post: the scale stands on the caster. A thread of gold rises from the crown of the head to the pivot.
+            float rise = Smooth(t / 0.2f);
+            Vector3 crown = c.caster.position + Vector3.up * (c.height + 0.04f);
+            Vector3 foot = c.pivot - Vector3.up * (0.11f * K);
+            buf[0] = crown; buf[1] = Vector3.Lerp(crown, foot, rise);
+            Set(r.postCore, 2, A * 0.9f, Color.white);
+            Set(r.postGlow, 2, A * 0.6f, Color.white);
 
             // The dial ring behind the pivot, square to the camera.
             Vector3 cr = cam != null ? cam.transform.right : right, cu = cam != null ? cam.transform.up : Vector3.up;
@@ -362,7 +377,7 @@ namespace WaterRoad.World
         void Price(Cast c)
         {
             // The cost, paid at once: a red flash at the chest, red sparks off the body, a gold light over the head.
-            SpellFx.Emit(fx.Glows, c.chest, Vector3.zero, 0.9f, 0.14f, Red);
+            SpellFx.Emit(fx.Glows, c.chest, Vector3.zero, 0.7f, 0.14f, Red);
             SpellFx.Emit(fx.Glows, c.chest, Vector3.zero, 0.35f, 0.08f, PaleGold);
             fx.Pulse(c.chest, new Color(1f, 0.25f, 0.18f), 1.6f, 4f, 0.3f, c.caster);
             fx.Pulse(c.pivot, new Color(1f, 0.72f, 0.38f), 2.2f, 5f, 0.45f, c.caster);
@@ -377,7 +392,7 @@ namespace WaterRoad.World
         void SwapBeat(Cast c)
         {
             // The balance turns: the right pan flares cyan, the life in the left pan is spent.
-            SpellFx.Emit(fx.Glows, c.panR, Vector3.zero, 1.2f, 0.16f, CyanC);
+            SpellFx.Emit(fx.Glows, c.panR, Vector3.zero, 0.75f, 0.16f, CyanC);
             SpellFx.Emit(fx.Glows, c.panR, Vector3.zero, 0.45f, 0.09f, White);
             fx.Pulse(c.panR, new Color(0.45f, 0.68f, 1f), 2.6f, 5f, 0.4f, c.caster);
             int n = SpellFx.Count(14);
@@ -394,13 +409,13 @@ namespace WaterRoad.World
         void Paid(Cast c)
         {
             // Charge lands in the body: a cyan burst at the chest, a ring on the ground, embers round the body.
-            SpellFx.Emit(fx.Glows, c.chest, Vector3.zero, 1.5f, 0.2f, CyanC);
+            SpellFx.Emit(fx.Glows, c.chest, Vector3.zero, 1.1f, 0.2f, CyanC);
             SpellFx.Emit(fx.Glows, c.chest, Vector3.zero, 0.6f, 0.1f, White);
             fx.Pulse(c.chest, new Color(0.45f, 0.68f, 1f), 3f, 6f, 0.4f, c.caster);
             Vector3 ground = SpellFx.GroundBelow(c.caster.position + Vector3.up * 0.5f, out Vector3 gn, c.caster);
             if (c.caster.position.y - ground.y < 2f)
             {
-                SpellFx.Emit(fx.Rings, ground + gn * 0.06f, Vector3.zero, 2.6f, 0.35f, CyanC);
+                SpellFx.Emit(fx.Rings, ground + gn * 0.06f, Vector3.zero, 1.9f, 0.35f, CyanC);
                 SpellFx.Emit(fx.Rings, ground + gn * 0.06f, Vector3.zero, 1.2f, 0.22f, White);
             }
             int n = SpellFx.Count(16);
@@ -425,7 +440,7 @@ namespace WaterRoad.World
             float alpha = Master(t);
             if (alpha > 0.01f)
             {
-                SpellFx.Emit(fx.Glows, c.pivot, Vector3.zero, 0.6f * alpha, 0.06f, new Color32(Gold.r, Gold.g, Gold.b, (byte)(150 * alpha)));
+                SpellFx.Emit(fx.Glows, c.pivot, Vector3.zero, 0.38f * alpha, 0.06f, new Color32(Gold.r, Gold.g, Gold.b, (byte)(150 * alpha)));
                 SpellFx.Emit(fx.Glows, c.pivot, Vector3.zero, 0.14f * alpha, 0.05f, PaleGold);
             }
 
@@ -458,7 +473,7 @@ namespace WaterRoad.World
                     continue;
                 }
                 Vector3 p = Curve(c.chest, c.panL + Vector3.up * 0.04f, w, u, 0.45f);
-                SpellFx.Emit(fx.Embers, p, Vector3.zero, Mathf.Lerp(0.07f, 0.045f, u), 0.2f, u < 0.15f ? PaleGold : Red);
+                SpellFx.Emit(fx.Embers, p, Vector3.zero, Mathf.Lerp(0.055f, 0.035f, u), 0.2f, u < 0.15f ? PaleGold : Red);
             }
 
             // Charge pouring down from the right pan into the chest.
@@ -467,25 +482,25 @@ namespace WaterRoad.World
                 float u = (t - w.start) / w.life;
                 if (u < 0f || u >= 1f) continue;
                 Vector3 p = Curve(c.panR - Vector3.up * 0.03f, c.chest, w, u, -0.1f);
-                SpellFx.Emit(fx.Embers, p, Vector3.zero, Mathf.Lerp(0.05f, 0.075f, u), 0.18f, u > 0.85f ? White : CyanC);
+                SpellFx.Emit(fx.Embers, p, Vector3.zero, Mathf.Lerp(0.04f, 0.06f, u), 0.18f, u > 0.85f ? White : CyanC);
             }
 
             // Red flame in the left pan while life burns there.
             float heat = RedHeat(c, t);
-            for (float chance = heat * SpellFx.CountScale * 1.5f; heat > 0.02f && chance > 0f; chance -= 1f)
+            for (float chance = heat * SpellFx.CountScale * 1.1f; heat > 0.02f && chance > 0f; chance -= 1f)
             {
                 if (Random.value >= chance) break;
                 Vector2 d = Random.insideUnitCircle * (PanR * 0.65f);
                 Vector3 p = c.panL + new Vector3(d.x, 0.03f, d.y);
-                SpellFx.Emit(fx.Flames, p, Vector3.up * Random.Range(0.4f, 0.9f), Random.Range(0.24f, 0.4f) * (0.6f + 0.4f * heat), Random.Range(0.4f, 0.6f), Random.value < 0.8f ? new Color32(255, 34, 22, 240) : new Color32(255, 90, 30, 225), Random.value * 6.28f);
+                SpellFx.Emit(fx.Flames, p, Vector3.up * Random.Range(0.25f, 0.55f), Random.Range(0.14f, 0.24f) * (0.6f + 0.4f * heat), Random.Range(0.35f, 0.5f), Random.value < 0.8f ? new Color32(255, 34, 22, 240) : new Color32(255, 90, 30, 225), Random.value * 6.28f);
             }
-            if (heat > 0.02f) SpellFx.Emit(fx.Glows, c.panL + Vector3.up * 0.1f, Vector3.zero, 0.75f * heat, 0.06f, new Color32(Red.r, Red.g, Red.b, (byte)(170 * heat)));
+            if (heat > 0.02f) SpellFx.Emit(fx.Glows, c.panL + Vector3.up * 0.06f, Vector3.zero, 0.45f * heat, 0.06f, new Color32(Red.r, Red.g, Red.b, (byte)(170 * heat)));
 
             // The right pan's cyan, fading after the swap.
             float cy = CyanHeat(t);
             if (cy > 0.02f)
             {
-                SpellFx.Emit(fx.Glows, c.panR + Vector3.up * 0.06f, Vector3.zero, 0.75f * cy, 0.06f, new Color32(CyanC.r, CyanC.g, CyanC.b, (byte)(170 * cy)));
+                SpellFx.Emit(fx.Glows, c.panR + Vector3.up * 0.04f, Vector3.zero, 0.45f * cy, 0.06f, new Color32(CyanC.r, CyanC.g, CyanC.b, (byte)(170 * cy)));
                 if (Random.value < cy * 0.5f * SpellFx.CountScale)
                     SpellFx.Emit(fx.Embers, c.panR + Random.insideUnitSphere * 0.1f, Vector3.up * Random.Range(0.2f, 0.6f), 0.04f, Random.Range(0.3f, 0.5f), CyanC);
             }
@@ -498,6 +513,28 @@ namespace WaterRoad.World
                     : Vector3.Lerp(Random.value < 0.5f ? c.endL : c.endR, Random.value < 0.5f ? c.panL : c.panR, Random.value);
                 SpellFx.Emit(fx.Embers, p, Vector3.up * Random.Range(0.2f, 0.5f) + Random.insideUnitSphere * 0.1f, Random.Range(0.03f, 0.05f), Random.Range(0.5f, 0.9f), Gold);
             }
+        }
+
+        static readonly Color OutlineGold = new Color(3.2f, 2.0f, 0.7f), OutlineCyan = new Color(0.8f, 2.8f, 3.4f);
+
+        /// <summary>The body traced in gold: it runs up from the feet as the scale appears, holds faintly while
+        /// life is weighed, then flashes cyan as the Charge pours in and fades with the scale.</summary>
+        void Outline(Cast c, float t)
+        {
+            float feet = c.caster.position.y - 0.05f, top = c.caster.position.y + c.height + 0.1f;
+            float sweep = Mathf.Lerp(feet, top, Smooth(t / 0.3f));
+            if (t > 0.3f) sweep = top + 10f;
+            float strength;
+            Color col = OutlineGold;
+            if (t < 0.45f) strength = 1f;
+            else if (t < Pour) strength = Mathf.Lerp(1f, 0.45f, Smooth((t - 0.45f) / 0.4f));
+            else
+            {
+                float k = (t - Pour) / 0.5f;
+                col = Color.Lerp(OutlineCyan, OutlineGold, Smooth(k));
+                strength = Mathf.Lerp(1.3f, 0f, Smooth(k));
+            }
+            c.outline.Draw(col, strength, sweep);
         }
 
         /// <summary>A wisp's path: a bowed curve from a to b that swings out to its own side and wavers.</summary>
