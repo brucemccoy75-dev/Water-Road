@@ -366,6 +366,20 @@ $tests['fxrec'] = @(
 )
 if ($Test -eq 'fxrec') { New-Item -ItemType Directory -Force $fx | Out-Null }
 
+# The waking sunrise (DayNight.BeginSunrise, Bruce 12-20): the sky starts dark at 4:00 when you come into the world and
+# eases up to 7:00. Shots at about 0.5, 6 and 14 s after the intro; then /time and the F10 slider's quiet /time.
+# Run 'sunrise2' after with the db copied (test-sunrise.db -> test-sunrise2.db): a relog of the bound character must
+# not announce a spurious dawn, and of two players logging in together only the first moves the clock.
+$tests['sunrise'] = @(
+  ,@('aube', 'aube:river1222', 'Aube:modern:building',
+    "waitintro; face 90; shot $logs\sunrise-0s.png; wait 5.5; shot $logs\sunrise-6s.png; wait 8; shot $logs\sunrise-14s.png; say /time; wait 1; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; interact monolith:forest_1; wait 2; say /time 12; wait 2; shot $logs\sunrise-noon.png; say /time 22 quiet; wait 2; shot $logs\sunrise-slider-night.png; say /time; say /time 9 quiet; wait 1; say /time; log; quit")
+)
+$tests['sunrise2'] = @(
+  @('aube', 'aube:river1222', 'Aube:modern:building',
+    "waitintro; face 90; shot $logs\sunrise2-0s.png; wait 13.5; shot $logs\sunrise2-14s.png; say /time; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; say /bag; log; quit"),
+  @('nox', 'nox:river1223', 'Nox:stone_age:building', "waitintro; wait 3; say /time; log; quit")
+)
+
 # The arrival flight alone (ArrivalFlight), recorded like the intro, to Builds\Logs\arrival-video.
 $tests['arrival'] = @(
   ,@('vega', 'vega:river1220', 'Vega:modern', "waitintro; wait 3; shot $logs\arrival-after.png; quit", '-arrivalonly -introvideo BUILDLOGS\arrival-video')
