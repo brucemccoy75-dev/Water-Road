@@ -295,7 +295,10 @@ Shader "WaterRoad/River"
                 col = WR_ApplyFog(col, v.world);
                 // The last few centimetres: the bank shows through (already fogged in the opaque picture).
                 half3 dry = SampleSceneColor(uv);
-                col = lerp(dry, col, WR_SStep(0.0, 0.12, vdep) * 0.85 + 0.15 * WR_SStep(0.0, 0.02, vdep));
+                // Wider and uneven (12-20): 10-35 cm, so the waterline feathers into the shallows instead of a
+                // clean cut along the bank.
+                float feather = 0.1 + 0.25 * SAMPLE_TEXTURE2D(_FoamTex, sampler_FoamTex, p * 0.09).r;
+                col = lerp(dry, col, WR_SStep(0.0, feather, vdep) * 0.85 + 0.15 * WR_SStep(0.0, 0.02, vdep));
                 return half4(col, 1);
             }
             ENDHLSL

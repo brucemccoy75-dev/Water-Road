@@ -26,7 +26,8 @@ namespace WaterRoad.World
             sun = new Color32(0xFF, 0xDC, 0xB0, 255), glow = new Color32(0xFF, 0xCF, 0x8E, 255),
             ambSky = new Color(0.66f, 0.6f, 0.5f), ambEq = new Color(0.48f, 0.47f, 0.42f), ambGround = new Color(0.22f, 0.25f, 0.31f),
             warm = new Color32(0xF2, 0xD3, 0xA6, 255), cool = new Color32(0xB4, 0xC4, 0xC2, 255),
-            fog = 0.0105f, aerial = 0.00115f, sunI = 1.35f, pitch = 26f, yaw = -35f,
+            fog = 0.0105f, aerial = 0.0019f,   // thicker haze (Bruce 12-20: "we see too far")
+            sunI = 1.35f, pitch = 26f, yaw = -35f,
         };
         static readonly Profile Plains = new Profile
         {
@@ -34,7 +35,8 @@ namespace WaterRoad.World
             sun = new Color32(0xFF, 0xEC, 0xD2, 255), glow = new Color32(0xFF, 0xE2, 0xB0, 255),
             ambSky = new Color(0.62f, 0.66f, 0.7f), ambEq = new Color(0.52f, 0.52f, 0.48f), ambGround = new Color(0.24f, 0.27f, 0.33f),
             warm = new Color32(0xF4, 0xDD, 0xB4, 255), cool = new Color32(0xB2, 0xC4, 0xD0, 255),
-            fog = 0.0075f, aerial = 0.0009f, sunI = 1.5f, pitch = 32f, yaw = -10f,
+            fog = 0.0075f, aerial = 0.0015f,
+            sunI = 1.5f, pitch = 32f, yaw = -10f,
         };
 
         // Night (Bruce 12-15, DayNight): moonlight, a deep blue sky and fog, ambient low but never black (the
@@ -55,7 +57,7 @@ namespace WaterRoad.World
             WarmId = Shader.PropertyToID("_WRFogWarm"), CoolId = Shader.PropertyToID("_WRFogCool"),
             CloseId = Shader.PropertyToID("_WRFogClose"), FogSunId = Shader.PropertyToID("_WRFogSun"),
             SkyTopId = Shader.PropertyToID("_WRSkyTop"), SkyHorizonId = Shader.PropertyToID("_WRSkyHorizon"), SkyGlowId = Shader.PropertyToID("_WRSkyGlow");
-        const float HazeHeight = 220f, ValleyFloor = 10f, ClearDay = 40f, ClearNight = 12f, MostDay = 0.86f, MostNight = 0.96f;
+        const float HazeHeight = 220f, ValleyFloor = 10f, ClearDay = 26f, ClearNight = 12f, MostDay = 0.9f, MostNight = 0.96f;
         const float SeaHazeDay = 0.0045f, SeaHazeNight = 0.008f;
         static readonly Color CanopyFog = new Color(0.36f, 0.43f, 0.37f), UnderwaterFog = new Color(0.14f, 0.28f, 0.29f);
         static readonly Color SunsetHaze = new Color(1f, 0.72f, 0.5f);
@@ -71,6 +73,14 @@ namespace WaterRoad.World
                 RenderSettings.skybox = sky;
             }
         }
+
+        /// <summary>How thick the distance haze is, 1 = as tuned (F10 dev panel slider, saved per machine).</summary>
+        public static float HazeScale
+        {
+            get { if (hazeScale < 0f) hazeScale = PlayerPrefs.GetFloat("wr.haze", 1f); return hazeScale; }
+            set { hazeScale = Mathf.Clamp(value, 0.2f, 3f); PlayerPrefs.SetFloat("wr.haze", hazeScale); }
+        }
+        static float hazeScale = -1f;
 
         private void LateUpdate()
         {
@@ -94,7 +104,7 @@ namespace WaterRoad.World
             Color warm = Color.Lerp(Color.Lerp(a.warm, b.warm, t), SunsetHaze, golden * 0.6f);
             Color cool = Color.Lerp(Color.Lerp(a.cool, b.cool, t), SunsetSky, golden * 0.25f);
             warm = Color.Lerp(NightFog, warm, day); cool = Color.Lerp(NightFog, cool, day);
-            float aerial = Mathf.Lerp(a.aerial, b.aerial, t) * Mathf.Lerp(2.4f, 1f, day);
+            float aerial = Mathf.Lerp(a.aerial, b.aerial, t) * Mathf.Lerp(2.4f, 1f, day) * HazeScale;
             Color horizon = Color.Lerp(cool, warm, 0.35f);
             RenderSettings.fogColor = horizon;
             // URP's own Lit materials (few, close) keep Unity's fog: a thin exp-squared stand-in for the haze.

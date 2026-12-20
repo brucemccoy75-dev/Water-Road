@@ -174,7 +174,9 @@ namespace WaterRoad.EditorTools
             float baseH = WorldLayout.GroundBase + n - 2.5f;
 
             float d = WorldLayout.ShoreDistance(x, z);
-            float bank = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(11f, 34f, d));
+            // The bank wanders in and out (Bruce 12-20, "the edge looks weird"): little coves and points, so
+            // the waterline is no longer a ruled curve parallel to the river's middle.
+            float bank = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(11f, 34f, d + ShoreWobble(x, z)));
             // The Sea is deep: dark water you cannot wade.
             float sea = z < WorldLayout.RiverZ(x) ? WorldLayout.Sea(x) : 0f;
             float bed = WorldLayout.ShelfBed - 7f * sea * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(10f, 60f, WorldLayout.RiverZ(x) - z));
@@ -208,6 +210,18 @@ namespace WaterRoad.EditorTools
                 h += Mathf.Pow(m, 1.6f) * (95f + ridge * 45f) + m * Mathf.PerlinNoise(x * 0.05f, z * 0.05f) * 6f;
             }
             return Mathf.Clamp(h, 0f, WorldLayout.MaxHeight - 1f);
+        }
+
+        /// <summary>Metres the bank is pushed out (+) or cut back (-) from its even line: a slow meander of
+        /// coves and points with a finer ripple, quiet at the bridges, the ford and every set piece.</summary>
+        public static float ShoreWobble(float x, float z)
+        {
+            if (!reliefReady) return 0f;
+            float k = Keep(x, z);
+            if (k <= 0f) return 0f;
+            float w = (Mathf.PerlinNoise(x * 0.028f + 61.7f, z * 0.028f + 13.2f) - 0.5f) * 6.5f
+                    + (Mathf.PerlinNoise(x * 0.11f + 5.3f, z * 0.11f + 88.1f) - 0.5f) * 2.2f;
+            return w * k;
         }
 
         /// <summary>Pull the height towards a flat pad: target height, or the local height at the centre when target is negative.</summary>
