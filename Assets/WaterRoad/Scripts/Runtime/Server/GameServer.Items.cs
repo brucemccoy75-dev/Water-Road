@@ -468,6 +468,7 @@ namespace WaterRoad.Server
             db.SetWorldValue("dawn_offset", (dawnBefore - raw).ToString());
             lastDawnSeen = DawnIndex;   // a jump is not a dawn
             wasNight = DayNight.IsNight;
+            SendState(s);   // the client's sky clock (PlayerView.worldClock) must carry the new 7:00
             s.Actions.TargetSunrise(s.Conn);
             Log($"{s.Name} wakes to a new morning: the clock is set to {DayNight.HourText}");
         }
