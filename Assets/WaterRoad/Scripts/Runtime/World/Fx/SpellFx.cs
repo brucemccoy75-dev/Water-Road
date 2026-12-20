@@ -163,10 +163,10 @@ namespace WaterRoad.World
                 FadeFlicker(ps);
             });
             // Flames: licking fire, white so the emit colour picks the hue (Recharge's red life), eaten away as it rises.
-            var flameMat = Mat("Flames", FxTextures.Smoke, Color.white * 3.2f, 1f, core: 0.8f, corePow: 3f);
+            var flameMat = Mat("Flames", FxTextures.Smoke, Color.white * 2.2f, 0.35f, core: 0.35f, corePow: 3f);   // mostly alpha-blended and not too hot, so a red emit stays red over a blue sky and under bloom
             flameMat.SetFloat("_Erode", 1.1f); flameMat.SetFloat("_ErodeSoft", 0.35f); flameMat.SetFloat("_Distort", 0.22f);
             flameMat.SetVector("_NoiseST", new Vector4(1.2f, 1.2f, 0f, -0.9f));
-            flameMat.SetColor("_EdgeColor", new Color(1f, 0.45f, 0.1f) * 1.2f);
+            flameMat.SetColor("_EdgeColor", new Color(1f, 0.25f, 0.08f) * 1.2f);
             flameMat.SetFloat("_SoftFade", 0.2f);
             Flames = System("Flames", flameMat, 60, ParticleSystemRenderMode.Billboard, ps =>
             {

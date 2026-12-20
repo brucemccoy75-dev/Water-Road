@@ -330,7 +330,7 @@ function ScaleBeats([string]$tag) {
 $tests['fxscale'] = @(
   ,@('volt', 'volt:river1914', 'Volt:modern:electronics',
     ("waitintro; hud off; say /level 6; say /god; say /class inventor; $invFx; " +
-     "say /time 13; say /tp 1300 505; wait 3; face 90; cam 15 5 6; wait 1; fps 3; " +
+     "say /time 13; say /tp 1300 505; wait 3; face 90; cam 10 4.5 -7; wait 1; fps 3; " +
      "say /drain; wait 0.5; use recharge; wait 0.5; shot $fx\scale-server-a.png; wait 0.7; shot $fx\scale-server-b.png; wait 0.6; shot $fx\scale-server-c.png; wait 3; " +
      (ScaleBeats 'day') + "; " +
      "dev /fxstats 6; dev /fx recharge 3 2.8; fps 6; wait 4; " +
