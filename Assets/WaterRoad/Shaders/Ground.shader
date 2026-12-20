@@ -258,6 +258,26 @@ Shader "WaterRoad/Ground"
                 if (_WRWater.y > 0.5 && v.world.x > 0 && v.world.x < 2000 && v.world.z > 0 && v.world.z < 800)
                 {
                     float above = v.world.y - WR_SurfaceY(v.world.x);
+                    // The muddy strip (Bruce 12-20, "the edge looks weird"): grass gave way to bare silt and
+                    // pebbles from the bed up to about half a metre above the water, its top edge ragged, so the
+                    // green no longer runs straight down into the river.
+                    float mudTop = 0.45 + WR_Rapid(v.world.x) * 0.3 + WR_Steep(v.world.x) * 0.6;
+                    float mudEdge = above + (WR_Noise(xz * 0.45 + 31.7) - 0.5) * 0.38 + (WR_Noise(xz * 2.3 + 4.9) - 0.5) * 0.14;
+                    half mud = (1 - WR_SStep(mudTop * 0.5, mudTop, mudEdge)) * (1 - far * 0.4);
+                    if (mud > 0.001)
+                    {
+                        half3 earth = lerp(avg[3] + (t[3].rgb - avg[3]) * _TextureStrength, avg[3], far);
+                        half3 mudCol = earth * half3(0.74, 0.7, 0.6);
+                        float2 pq = xz * 3.1;
+                        float2 cell = floor(pq);
+                        float ph = WR_Hash(cell);
+                        float2 po = (float2(WR_Hash(cell + 7.1), WR_Hash(cell + 3.3)) - 0.5) * 0.45;
+                        half peb = (1 - smoothstep(0.1, 0.2, length(frac(pq) - 0.5 - po))) * step(0.5, ph) * (1 - far);
+                        mudCol = lerp(mudCol, half3(0.5, 0.48, 0.44) * (0.7 + 0.5 * WR_Hash(cell + 1.7)), peb * 0.75);
+                        albedo = lerp(albedo, mudCol, mud);
+                        slope = lerp(slope, r[3].rg * 0.7, mud);
+                        cavity = lerp(cavity, min(r[3].b, 1 - peb * 0.3), mud);
+                    }
                     float wetH = 0.3 + WR_Rapid(v.world.x) * 0.5 + WR_Steep(v.world.x) * 1.5;
                     half wet = (1 - WR_SStep(0, wetH, above + (WR_Noise(xz * 0.8) - 0.5) * 0.12)) * step(-1.5, above);
                     albedo *= lerp(1, 0.6, wet * (1 - far * 0.5));

@@ -3,7 +3,8 @@
 # shoots each stop (Builds\Logs\terrain-edge-*.png) and measures the frame rate there.
 #   powershell -ExecutionPolicy Bypass -File Tools\test-edge.ps1
 # Port 7773, so a server on 7770-7772 is left alone.
-param([int]$Width = 1600, [int]$Height = 900, [int]$QuitAfter = 240, [int]$Port = 7773)
+param([int]$Width = 1600, [int]$Height = 900, [int]$QuitAfter = 240, [int]$Port = 7773, [string]$Builds = '')
+# -Builds Test runs Builds\ServerTest and Builds\ClientTest instead of the launcher's builds.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $logs = Join-Path $root 'Builds\Logs'
@@ -30,10 +31,10 @@ $s = @(
   'cam off; wait 1; client; quit'
 ) -join '; '
 
-$server = Start-Process (Join-Path $root 'Builds\Server\WaterRoadServer.exe') -PassThru -WindowStyle Hidden `
+$server = Start-Process (Join-Path $root "Builds\Server$Builds\WaterRoadServer.exe") -PassThru -WindowStyle Hidden `
     -ArgumentList @('-batchmode', '-nographics', '-dev', '-port', "$Port", "-db=$db", '-logFile', "$logs\edge-server.log")
 Start-Sleep 4
-$bot = Start-Process (Join-Path $root 'Builds\Client\WaterRoad.exe') -PassThru -ArgumentList @(
+$bot = Start-Process (Join-Path $root "Builds\Client$Builds\WaterRoad.exe") -PassThru -ArgumentList @(
   '-screen-fullscreen', '0', '-screen-width', "$Width", '-screen-height', "$Height", '-connect', '127.0.0.1', '-port', "$Port",
   '-login', 'edge:river321', '-character', 'Edge:modern:building', '-script', "`"$s`"", '-quitafter', "$QuitAfter",
   '-logFile', "$logs\edge-bot.log")

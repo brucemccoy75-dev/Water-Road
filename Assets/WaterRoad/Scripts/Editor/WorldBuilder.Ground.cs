@@ -496,7 +496,7 @@ namespace WaterRoad.EditorTools
                     float nx = (xi + 0.5f) / DetailRes, x = nx * WorldLayout.SizeX;
                     int ax = Mathf.Clamp(Mathf.RoundToInt(nx * (ar - 1)), 0, ar - 1);
                     float h = td.GetInterpolatedHeight(nx, nz);
-                    float shore = WorldLayout.ShoreDistance(x, z);
+                    float shore = WorldLayout.ShoreDistance(x, z) + ShoreWobble(x, z);   // reeds follow the wandering bank
                     float wMoss = alpha[az, ax, 0], wLitter = alpha[az, ax, 1], wDry = alpha[az, ax, 2];
                     float wEarth = alpha[az, ax, 3], wRock = alpha[az, ax, 4], wSage = nl > 5 ? alpha[az, ax, 5] : 0f;
 
@@ -508,7 +508,7 @@ namespace WaterRoad.EditorTools
                         float band = 1f - Mathf.Abs(shore - 11.5f) / 3.5f;
                         maps[(int)Cover.Reeds][zi, xi] = Round(clump * band * 1.6f * cellArea);
                     }
-                    if (h < WorldLayout.WaterLevel + 0.4f) continue;
+                    if (h < WorldLayout.WaterLevel + 0.5f) continue;   // the muddy strip at the water stays bare (12-20)
                     float slope = td.GetSteepness(nx, nz);
                     if (slope > 34f) continue;
                     if (GroundExcluded(x, z)) continue;

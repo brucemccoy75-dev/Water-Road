@@ -328,6 +328,15 @@ namespace WaterRoad
             if (GUILayout.Button("Dusk 20")) DevCommands.Send("/time 20:00");
             if (GUILayout.Button("Midnight")) DevCommands.Send("/time 0:00");
             GUILayout.EndHorizontal();
+
+            // Distance haze (Bruce 12-20): only on this machine, kept between runs.
+            float haze = World.Atmosphere.HazeScale;
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Haze x" + haze.ToString("0.00"), GUILayout.Width(84));
+            float hz = GUILayout.HorizontalSlider(haze, 0.2f, 3f);
+            if (GUILayout.Button("1", GUILayout.Width(24))) hz = 1f;
+            GUILayout.EndHorizontal();
+            if (!Mathf.Approximately(hz, haze)) World.Atmosphere.HazeScale = hz;
         }
 
         static string HourText(float h)

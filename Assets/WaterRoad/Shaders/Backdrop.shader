@@ -39,11 +39,39 @@ Shader "WaterRoad/Backdrop"
 
             half4 frag(V v) : SV_Target
             {
-                float3 n = normalize(v.normal);
+                // Faceted (12-20): the face normal from screen derivatives, half blended with the smooth one, so
+                // ridges catch the sun on one side and fall into shade on the other (it was one flat grey wall).
+                float3 fn = normalize(cross(ddy(v.world), ddx(v.world)));
+                if (dot(fn, v.normal) < 0) fn = -fn;
+                float3 n = normalize(lerp(normalize(v.normal), fn, 0.45));
                 Light sun = GetMainLight();
-                half ndl = saturate(dot(n, sun.direction) * 0.8 + 0.2);
-                half3 color = v.color.rgb * (SampleSH(n) + sun.color * ndl);
-                return half4(WR_ApplyFog(color, v.world), 1);
+                // Wrapped (12-20): faces turned from the sun fall into soft shade, not near-black slabs.
+                half ndl = saturate(dot(n, sun.direction) * 0.6 + 0.4);
+                half3 color = v.color.rgb * (SampleSH(n) * 0.85 + sun.color * ndl * 0.7);
+                // Distance haze that ignores height (12-20): the shared fog thins on high ground, so the far snowy
+                // peaks came out crisper than the near slopes. Here every range is hazier than the one before it.
+                half3 fogCol;
+                float f = WR_FogAmount(v.world, fogCol);
+                float d = distance(v.world, _WorldSpaceCameraPos);
+                // All of the far-range treatment below fades in over the first 300 m past the map's edge, so where the
+                // backdrop meets the terrain both carry the same haze (a hard jagged line showed there otherwise).
+                float2 outside = max(max(-v.world.xz, v.world.xz - float2(2000.0, 800.0)), 0.0);
+                float w = saturate(length(outside) / 300.0);
+                float fShared = f;
+                float layered = (1.0 - exp(-max(d - 350.0, 0.0) * _WRFog.x * 1.1)) * min(_WRFog.w, 0.76);
+                f = max(f, layered * (1.0 - _WRFog2.y));
+                // The shared haze tops out at 90% here, which left the far ranges a flat pale band with no shape:
+                // hold them at 84% so their ridges and shade still show through.
+                f = min(f, lerp(0.84, 1.0, _WRFog2.y));
+                // The far haze a little darker and cooler than the sky behind it, so the ranges stand against it.
+                fogCol = lerp(fogCol, fogCol * half3(0.74, 0.8, 0.9), 0.85 * saturate((d - 500.0) / 1500.0) * (1.0 - _WRFog2.y) * w);
+                // The haze itself takes the light (12-20): at 80% haze the rock's own shading was all but gone and the
+                // far ranges read as one pale band, so sunlit faces glow a little and shaded ones dim, and every
+                // ridge keeps its shape inside the haze.
+                f = lerp(fShared, f, w);
+                half lit = saturate(dot(n, sun.direction));
+                half3 col = lerp(color, fogCol, f) * lerp(1.0, 0.78 + 0.4 * lit, f * 0.9 * w);
+                return half4(col, 1);
             }
             ENDHLSL
         }
