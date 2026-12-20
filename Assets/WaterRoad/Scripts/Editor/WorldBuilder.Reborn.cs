@@ -340,6 +340,11 @@ namespace WaterRoad.EditorTools
             // on a player at once. So every spot holds one Reborn (or a linked pair), spots stand 16 m or more
             // apart, and they mostly stand their ground (small radius) instead of drifting into each other.
             // Outside the walls (levels 3 and 4): the road from the Ford, the gate, the woods round the town.
+            // The Ford Bridge's south end (Bruce 12-20): two guards, levels 3 and 4, one each side of the road just
+            // off the ramp, standing their post. Linked, so pulling one brings the other.
+            float bz = WorldLayout.RiverZ(Wilds.FordX) - 28f;
+            R("Reborn Bridge Guard", "reborn_acolyte", Wilds.FordX - 5f, bz, 3, 3, 1, 0.8f, "reborn_bridge").wander = 0f;
+            R("Reborn Bridge Guard 2", "reborn_acolyte", Wilds.FordX + 5f, bz, 4, 4, 1, 0.8f, "reborn_bridge").wander = 0f;
             R("Reborn Ford Watch", "reborn_acolyte", 596f, 342f, 3, 3, 1, 2f);
             R("Reborn Ford Watch 2", "reborn_acolyte", 614f, 352f, 3, 3, 1, 2f);
             R("Reborn Road", "reborn_acolyte", 690f, 306f, 3, 4, 1, 3f, null, 0.35f);
