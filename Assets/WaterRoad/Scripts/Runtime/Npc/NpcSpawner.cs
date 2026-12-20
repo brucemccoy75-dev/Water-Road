@@ -138,6 +138,18 @@ namespace WaterRoad
 
         void Queue() => pending++;
 
+        /// <summary>Testing (/comeback): the dead waiting on their respawn timers come back now, the way they
+        /// would have (a faction's people through their held stone). Returns how many.</summary>
+        public int ComeBackNow()
+        {
+            if (Paused || NoRespawn) return 0;
+            CancelInvoke(nameof(Queue));
+            int n = Mathf.Max(0, count - alive - pending);
+            pending += n;
+            nextCheck = 0;
+            return n;
+        }
+
         private void OnDrawGizmos()
         {
             Gizmos.color = new Color(0.7f, 0.26f, 0.18f);

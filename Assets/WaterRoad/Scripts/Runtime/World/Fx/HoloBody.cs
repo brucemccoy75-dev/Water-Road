@@ -23,6 +23,10 @@ namespace WaterRoad.World
 
         public HoloBody(Transform body) { this.body = body; }
 
+        /// <summary>This frame's step for the effects' own clocks: real time (pauses and slow motion don't stretch
+        /// them), except while a fixed-rate recording runs (the bots' record), where it is the recording's frame.</summary>
+        public static float Step => Time.captureDeltaTime > 0f ? Time.captureDeltaTime : Time.unscaledDeltaTime;
+
         /// <summary>Keep every renderer of the body off (call each frame while it should be unseen: bodies add parts over a few frames).</summary>
         public void Hide()
         {

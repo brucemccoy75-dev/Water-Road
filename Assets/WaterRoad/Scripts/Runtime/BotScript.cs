@@ -314,6 +314,20 @@ namespace WaterRoad
                         Log($"body check {(ok ? "ok" : "FAILED")}: {cmd} {string.Join(" ", p, 1, p.Length - 1)} -> {part ?? "(none)"}");
                         break;
                     }
+                    case "holo":     // holo: stone downloads and corpse sweeps played, how many run now, and anything left behind
+                    {                // (renderers still on the IntroSubject shader or forced off, outside a running effect)
+                        int running = UnityEngine.Object.FindObjectsByType<StoneWakeFx>(FindObjectsSortMode.None).Length
+                                    + UnityEngine.Object.FindObjectsByType<CorpseSweepFx>(FindObjectsSortMode.None).Length;
+                        int stuckMat = 0, stuckOff = 0;
+                        foreach (Renderer r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                        {
+                            if (r.GetComponentInParent<StoneWakeFx>() != null || r.GetComponentInParent<CorpseSweepFx>() != null) continue;
+                            if (r.forceRenderingOff) stuckOff++;
+                            foreach (Material m in r.sharedMaterials) if (m != null && m.shader == HoloBody.Shader) { stuckMat++; break; }
+                        }
+                        Log($"holo: wakes {StoneWakeFx.Played}, sweeps {CorpseSweepFx.Played}, running {running}, renderers on the lattice shader {stuckMat}, forced off {stuckOff}");
+                        break;
+                    }
                     case "reach":    // reach: every interactable whose range covers you (the prompt is the nearest), and the stones' distances
                     {
                         Vector3 at = me.transform.position;

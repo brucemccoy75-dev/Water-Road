@@ -25,7 +25,7 @@ namespace WaterRoad.World
         Transform body;
         HoloBody holo;
         System.Random rng;
-        float start, floor, top, vanishFrom, vanishTo, end;
+        float clock, floor, top, vanishFrom, vanishTo, end;
         readonly List<Pass> passes = new List<Pass>();
         readonly List<(float from, float to)> glitches = new List<(float, float)>();
         readonly List<Transform> motes = new List<Transform>();
@@ -58,7 +58,7 @@ namespace WaterRoad.World
 
         void Begin()
         {
-            start = Time.unscaledTime;
+            clock = 0f;
             transform.position = body.position;
             holo = new HoloBody(body);
             floor = body.position.y - 0.15f;
@@ -107,7 +107,8 @@ namespace WaterRoad.World
         {
             // The server took the corpse away (or the body went back to the pool): done.
             if (body == null || !body.gameObject.activeInHierarchy) { Destroy(gameObject); return; }
-            float t = Time.unscaledTime - start;
+            clock += HoloBody.Step;
+            float t = clock;
             float solid = 100f, holoTop = 100f, light = 0f;
             for (int i = 0; i < passes.Count; i++)
             {
@@ -136,7 +137,7 @@ namespace WaterRoad.World
             if (glow != null)
             {
                 glow.transform.position = body.position + Vector3.up * 0.5f;
-                glow.intensity = Mathf.Max(light, Mathf.MoveTowards(glow.intensity, 0f, Time.unscaledDeltaTime * 6f));
+                glow.intensity = Mathf.Max(light, Mathf.MoveTowards(glow.intensity, 0f, HoloBody.Step * 6f));
             }
             Drift(t);
             // Stay to keep it hidden until the corpse is removed; give up after a while in case it never is.
@@ -159,14 +160,14 @@ namespace WaterRoad.World
                 v.transform.localScale = Vector3.one * R(0.04f, 0.09f);
                 motes.Add(v.transform);
                 moteDrift.Add(lean + new Vector3(R(-0.35f, 0.35f), R(0.8f, 2.2f), R(-0.35f, 0.35f)));
-                moteBorn.Add(Time.unscaledTime - start + R(0f, 0.6f));
+                moteBorn.Add(clock + R(0f, 0.6f));
                 v.SetActive(false);
             }
         }
 
         void Drift(float t)
         {
-            float dt = Time.unscaledDeltaTime;
+            float dt = HoloBody.Step;
             for (int i = 0; i < motes.Count; i++)
             {
                 if (motes[i] == null) continue;

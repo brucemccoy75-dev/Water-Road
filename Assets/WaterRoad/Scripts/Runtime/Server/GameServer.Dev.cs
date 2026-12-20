@@ -19,6 +19,7 @@ namespace WaterRoad.Server
             "/kill - kill your target;  /killall [m] - kill every enemy within m (20)",
             "/despawn [m|all] - clear enemies within m (60) and stop their spawners",
             "/respawn [m|all] - clear and refill every spawner (all)",
+            "/comeback [m|all] - the dead within m (all) come back now instead of after their timers (a faction's people at their stone)",
             "/summon - pull your group to you;  /healgroup - heal your group",
             "/spawn enemy [level];  /npcs;  /level n;  /xp n;  /give item [n]",
             "/sweeps x - share of dead enemies taken by the cyan corpse sweeps (0.1; 1 = all)",
@@ -130,6 +131,16 @@ namespace WaterRoad.Server
                         if (Flat(sp.transform.position, me) <= r) { sp.Refill(); filled++; }
                     Tell(s, $"Cleared {gone} enemies and refilled {filled} spawners.");
                     Log($"{s.Name} respawn {(r > 1e6f ? "all" : r.ToString("F0") + " m")}: {gone} npcs, {filled} spawners");
+                    return true;
+                }
+                case "comeback":
+                {
+                    float r = Radius(p, float.MaxValue);
+                    int back = 0, spawners = 0;
+                    foreach (NpcSpawner sp in NpcSpawner.All)
+                        if (Flat(sp.transform.position, me) <= r) { int n = sp.ComeBackNow(); back += n; if (n > 0) spawners++; }
+                    Tell(s, $"{back} coming back now, from {spawners} spawners.");
+                    Log($"{s.Name} comeback {(r > 1e6f ? "all" : r.ToString("F0") + " m")}: {back} from {spawners} spawners");
                     return true;
                 }
                 case "summon":

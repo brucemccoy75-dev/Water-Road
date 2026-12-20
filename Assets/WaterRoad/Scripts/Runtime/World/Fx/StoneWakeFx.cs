@@ -30,7 +30,7 @@ namespace WaterRoad.World
 
         Transform body;
         bool mine;
-        float start = -1f, waitUntil;
+        float clock = -1f, waitUntil;   // clock: seconds since the first voxel, -1 before
         Vector3 at;
         Material voxMat;
         readonly List<Transform> voxels = new List<Transform>();
@@ -69,14 +69,15 @@ namespace WaterRoad.World
         private void Update()
         {
             if (body == null) { Destroy(gameObject); return; }
-            if (start < 0f)
+            if (clock < 0f)
             {
                 holo.Hide();   // bodies build their parts over a few frames (a fresh NPC, gear going on): keep them all hidden
                 // Your own: after the death fade has mostly lifted (or a death flash is read and closed).
                 if (mine && Time.unscaledTime < waitUntil && WaterRoad.Hud.ScreenFade > 0.35f) return;
                 Begin();
             }
-            float t = Time.unscaledTime - start;
+            else clock += HoloBody.Step;
+            float t = clock;
             Voxels(t);
             Body(t);
             Sounds(t);
@@ -93,7 +94,7 @@ namespace WaterRoad.World
 
         void Begin()
         {
-            start = Time.unscaledTime;
+            clock = 0f;
             at = body.position;
             transform.position = at;
             BuildVoxels();
@@ -155,7 +156,7 @@ namespace WaterRoad.World
             {
                 flash.transform.position = body.position + Vector3.up * 1.2f;
                 float build = t > LatFrom && t < Done ? 1.2f + Mathf.PingPong(t * 9f, 0.8f) : 0f;
-                flash.intensity = Mathf.Max(build, Mathf.MoveTowards(flash.intensity, 0f, Time.unscaledDeltaTime * 10f));
+                flash.intensity = Mathf.Max(build, Mathf.MoveTowards(flash.intensity, 0f, HoloBody.Step * 10f));
             }
         }
 

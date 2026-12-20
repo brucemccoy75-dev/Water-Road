@@ -963,8 +963,10 @@ namespace WaterRoad
                 }
             }
             // Now and then the stones take a corpse back in cyan sweeps (Bruce 12-20), a few seconds before it goes.
-            if (!IsCompanion && UnityEngine.Random.value < CorpseSweepChance) Invoke(nameof(CorpseSweep), UnityEngine.Random.Range(2.4f, 3.1f));
-            Invoke(nameof(Remove), 8f);
+            // The longest sweep runs about 5 s, so a swept corpse stays a little longer before it is removed.
+            bool sweep = !IsCompanion && UnityEngine.Random.value < CorpseSweepChance;
+            if (sweep) Invoke(nameof(CorpseSweep), UnityEngine.Random.Range(2.4f, 3.1f));
+            Invoke(nameof(Remove), sweep ? 9.5f : 8f);
         }
 
         /// <summary>Share of dead enemies whose corpse goes in cyan sweeps (dev: /sweeps 1 for every one).</summary>
