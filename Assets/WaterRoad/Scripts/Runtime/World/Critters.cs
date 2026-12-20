@@ -59,6 +59,7 @@ namespace WaterRoad.World
         Vector3 lastMe; bool haveLast;
         float speed, stillFor, waitBeforeVisit, visitCool;
         Critter visitor;
+        int visitsLogged;
 
         private void Start()
         {
@@ -213,6 +214,7 @@ namespace WaterRoad.World
             c.visitEnd = Time.time + travel + (c.kind.body == "Crab" ? Random.Range(10f, 18f) : Random.Range(8f, 14f));
             c.goal = Visiting(c, terrain, me);
             c.rest = Time.time + Random.Range(2f, 4f);
+            if (visitsLogged++ < 12) Debug.Log($"[WaterRoad] critter visit: {c.kind.body} comes over after {stillFor:F0} s still ({Flat(c.t.position, me):F1} m off)");
         }
 
         /// <summary>A critter of this kind already near you, or a new one called in from a little way off.</summary>
@@ -277,6 +279,7 @@ namespace WaterRoad.World
             visitor = null;
             visitCool = Time.time + Random.Range(15f, 40f);
             if (c == null || c.t == null) return;
+            if (visitsLogged++ < 12) Debug.Log($"[WaterRoad] critter visit ends: {c.kind.body} leaves ({(speed > MovingSpeed ? "you moved" : "done")}, {Flat(c.t.position, me):F1} m off)");
             c.visiting = false;
             // Off it goes, away from you, to somewhere that suits it (or just away, if nothing nearby does).
             Vector3 pos = c.t.position;
