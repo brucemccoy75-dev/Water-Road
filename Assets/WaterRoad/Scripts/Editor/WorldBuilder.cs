@@ -208,8 +208,21 @@ namespace WaterRoad.EditorTools
                 if (z < WorldLayout.RiverZ(x)) m *= 1f - WorldLayout.Sea(x);
                 float ridge = Mathf.PerlinNoise(x * 0.012f + 40f, z * 0.012f + 40f);
                 h += Mathf.Pow(m, 1.6f) * (95f + ridge * 45f) + m * Mathf.PerlinNoise(x * 0.05f, z * 0.05f) * 6f;
+                // Spurs and gullies on the slopes beyond the walls (12-20, "the mountains look weird": a smooth grey
+                // curtain). Nothing changes inside the walls (95 m in), so no path, spawn or set piece moves.
+                h += EdgeGullies(x, z) * Mathf.Pow(m, 1.2f) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(100f, 55f, e));
             }
             return Mathf.Clamp(h, 0f, WorldLayout.MaxHeight - 1f);
+        }
+
+        /// <summary>Ridged, warped noise for the edge mountains: buttresses and ravines, -18..+18 m.</summary>
+        static float EdgeGullies(float x, float z)
+        {
+            float wx = x + (Mathf.PerlinNoise(x * 0.006f + 2.2f, z * 0.006f + 6.6f) - 0.5f) * 60f;
+            float wz = z + (Mathf.PerlinNoise(x * 0.006f + 9.1f, z * 0.006f + 4.4f) - 0.5f) * 60f;
+            float a = 1f - Mathf.Abs(Mathf.PerlinNoise(wx * 0.016f + 21.5f, wz * 0.016f + 3.7f) * 2f - 1f);
+            float b = 1f - Mathf.Abs(Mathf.PerlinNoise(wx * 0.038f + 8.3f, wz * 0.038f + 17.9f) * 2f - 1f);
+            return (a * a - 0.45f) * 28f + (b * b - 0.45f) * 10f * a;
         }
 
         /// <summary>Metres the bank is pushed out (+) or cut back (-) from its even line: a slow meander of

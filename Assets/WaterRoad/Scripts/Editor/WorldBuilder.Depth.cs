@@ -155,13 +155,13 @@ namespace WaterRoad.EditorTools
             float wx = x + (Mathf.PerlinNoise(x * 0.0021f + 7.7f, z * 0.0021f + 3.1f) - 0.5f) * 260f;   // warped: no grid
             float wz = z + (Mathf.PerlinNoise(x * 0.0021f + 1.9f, z * 0.0021f + 8.4f) - 0.5f) * 260f;
             float weight = 1f;
-            for (int o = 0; o < 4; o++)
+            for (int o = 0; o < 3; o++)   // a fourth octave (19 m) on the 20 m mesh only made spikes
             {
                 float n = 1f - Mathf.Abs(Mathf.PerlinNoise(wx * f + 13.1f * o, wz * f + 5.3f * o) * 2f - 1f);
                 n *= n;
                 sum += n * amp * weight;
                 weight = Mathf.Clamp01(n * 1.6f);   // finer ridges ride on the bigger ones
-                amp *= 0.48f; f *= 2.1f;
+                amp *= 0.42f; f *= 2.1f;
             }
             return sum - 40f;
         }
@@ -176,7 +176,7 @@ namespace WaterRoad.EditorTools
             int nx = Mathf.RoundToInt((x1 - x0) / cell) + 1, nz = Mathf.RoundToInt((z1 - z0) / cell) + 1;
             var verts = new Vector3[nx * nz];
             var cols = new Color[nx * nz];
-            Color rock = Hex(0x707A84), rockWarm = Hex(0x8A8174), snow = Hex(0xD9DFE7), green = Hex(0x4E5E3E);
+            Color rock = Hex(0x707A84), rockWarm = Hex(0x8A8174), snow = Hex(0xBFC7D1), green = Hex(0x4E5E3E);
             for (int j = 0; j < nz; j++)
                 for (int i = 0; i < nx; i++)
                 {
@@ -203,7 +203,7 @@ namespace WaterRoad.EditorTools
                     Color c = Color.Lerp(rock, rockWarm, n);
                     c *= 0.86f + 0.22f * n2;
                     c = Color.Lerp(green, c, SS(120f, 260f, h + (n2 - 0.5f) * 60f));
-                    float snowy = SS(470f, 600f, h + (n - 0.5f) * 140f + (n2 - 0.5f) * 60f) * (1f - SS(0.55f, 1.1f, steep));
+                    float snowy = SS(680f, 800f, h + (n - 0.5f) * 140f + (n2 - 0.5f) * 60f) * (1f - SS(0.55f, 1.1f, steep));
                     c = Color.Lerp(c, snow, snowy);
                     cols[j * nx + i] = c;
                 }
