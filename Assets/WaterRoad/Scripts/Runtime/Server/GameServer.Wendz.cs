@@ -599,7 +599,7 @@ namespace WaterRoad.Server
 
         bool EatSnack(Session s, ItemDef d, string slot)
         {
-            if (d.id != "honey_nut_cake" && d.id != "warm_cookie") return false;
+            if (!d.Edible || !slot.StartsWith("bag")) return false;
             ItemCount c = ItemsOf(s)[slot];
             if (c.count <= 1) ItemsOf(s).Remove(slot); else ItemsOf(s)[slot] = new ItemCount(c.item, c.count - 1);
             SetFlag(s, "snack:eaten", "1");

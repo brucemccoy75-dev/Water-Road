@@ -145,7 +145,7 @@ namespace WaterRoad
                 }
                 else
                 {
-                    string use = sel.def.Equippable ? "Equip" : sel.def.kind == ItemKind.Material || sel.def.kind == ItemKind.Quest ? null : sel.def.kind == ItemKind.Curious ? "Examine" : "Use";
+                    string use = sel.def.Equippable ? "Equip" : sel.def.Edible ? "Eat" : sel.def.kind == ItemKind.Material || sel.def.kind == ItemKind.Quest ? null : sel.def.kind == ItemKind.Curious ? "Examine" : "Use";
                     if (use != null && UL.Button(use, UL.Width(90))) { PlayerActions.Local?.CmdItem("use", sel.slot, null); if (sel.def.Equippable) selectedSlot = null; }
                     if (sel.def.kind == ItemKind.Ration || sel.def.kind == ItemKind.Battery || sel.def.kind == ItemKind.Placeable)
                         if (UL.Button("To hotbar", UL.Width(90)))
@@ -195,7 +195,7 @@ namespace WaterRoad
         {
             if (c.def == null) return;
             if (c.slot.StartsWith("eq:")) PlayerActions.Local?.CmdItem("unequip", c.slot, null);
-            else if (c.def.kind != ItemKind.Material && c.def.kind != ItemKind.Quest) PlayerActions.Local?.CmdItem("use", c.slot, null);
+            else if (c.def.Edible || (c.def.kind != ItemKind.Material && c.def.kind != ItemKind.Quest)) PlayerActions.Local?.CmdItem("use", c.slot, null);
             selectedSlot = null;
         }
 
@@ -376,6 +376,7 @@ namespace WaterRoad
             int total = v.Count(d.id);
             string how = c.slot.StartsWith("eq:") ? "Right-click or drag to the bag to take off."
                 : d.Equippable ? "Right-click to wear, or drag onto its socket."
+                : d.Edible ? "Right-click to eat."
                 : d.kind == ItemKind.Material ? "A material for crafting (B)."
                 : d.kind == ItemKind.Quest ? "Part of something in your Discovery Log."
                 : d.kind == ItemKind.Curious ? "Right-click to examine." : "Right-click to use.";
