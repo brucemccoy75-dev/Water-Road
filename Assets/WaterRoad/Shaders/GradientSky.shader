@@ -87,13 +87,17 @@ Shader "WaterRoad/GradientSky"
                 half3 col = lerp(rock * 0.78, rock * 0.55 + _WRFogWarm.rgb * 0.45, lit);
                 if (snow > 0.0)
                 {
-                    half sn = saturate((3.2 + (SkNoise(float2(az * 60.0, el * 0.4 + seed)) - 0.5) * 3.0 - below) / 1.2) * saturate((top - 16.0) / 4.0);
+                    half sn = saturate((3.2 + (SkNoise(float2(az * 60.0, el * 0.4 + seed)) - 0.5) * 3.0 - below) / 1.2) * saturate((top - 11.5) / 3.0);
                     col = lerp(col, half3(0.88, 0.9, 0.93) * (0.75 + 0.35 * lit) * max(_WRFogWarm.rgb, _WRFogCool.rgb), sn * snow);
                 }
                 half hz = saturate(haze + (1.0 - haze) * 0.55 * saturate(1.0 - (el + 4.0) / 18.0));
                 col = lerp(col, hor, hz);
                 return lerp(c, col, cover);
             }
+
+            #define SK_BACK float4(4.0, 13.0, 1.5, 0.5)
+            #define SK_MID  float4(2.0, 8.5, 2.4, 0.35)
+            #define SK_NEAR float4(0.5, 5.5, 3.2, 0.2)
 
             struct A { float4 pos : POSITION; };
             struct V { float4 pos : SV_POSITION; float3 dir : TEXCOORD0; };
@@ -120,6 +124,7 @@ Shader "WaterRoad/GradientSky"
                 c += _SunColor.rgb * pow(cs, _GlowSize) * _GlowStrength;
                 c += _SunColor.rgb * smoothstep(1 - 1.0 / _DiscSize, 1 - 0.6 / _DiscSize, cs) * 1.6;
                 // The painted far ranges (over the stars' lowest band, under the sun's glow and disc).
+                half skyCover = 0;
                 if (_Skyline > 0.5 && up < 0.55)
                 {
                     float el = degrees(asin(clamp(up, -1.0, 1.0)));
@@ -130,10 +135,13 @@ Shader "WaterRoad/GradientSky"
                     // None over the open Sea at the west end: it runs out into the haze with no far shore.
                     half open = 1.0 - smoothstep(0.55, 0.85, -d.x);
                     half3 m = c;
-                    m = SkRange(m, az, el, pxDeg, float4(4.0, 22.0, 1.6, 0.75), 1.0, 0.62, 0.0, 1.0, sunSide, _Horizon.rgb);
-                    m = SkRange(m, az, el, pxDeg, float4(2.0, 14.0, 2.6, 0.45), 2.0, 0.42, 0.07, 0.0, sunSide, _Horizon.rgb);
-                    m = SkRange(m, az, el, pxDeg, float4(0.5, 9.0, 3.4, 0.3), 3.0, 0.28, 0.15, 0.0, sunSide, _Horizon.rgb);
+                    // Calm, low ranges (12-20 test: 26-degree knife ridges read as busy): crests mostly 6-12 degrees,
+                    // still clear of the in-map edge mountains from the hill.
+                    m = SkRange(m, az, el, pxDeg, SK_BACK, 1.0, 0.62, 0.0, 1.0, sunSide, _Horizon.rgb);
+                    m = SkRange(m, az, el, pxDeg, SK_MID, 2.0, 0.42, 0.07, 0.0, sunSide, _Horizon.rgb);
+                    m = SkRange(m, az, el, pxDeg, SK_NEAR, 3.0, 0.28, 0.15, 0.0, sunSide, _Horizon.rgb);
                     c = lerp(c, m, open);
+                    skyCover = open * saturate((max(SkRidge(az, SK_BACK, 1.0, 3), max(SkRidge(az, SK_MID, 2.0, 3), SkRidge(az, SK_NEAR, 3.0, 3))) + 0.5 - el) / 1.5);
                 }
                 // Stars at night (Atmosphere fades them in with the dark): one in a few hundred cells of a fine
                 // grid over the sky holds a small soft point, fading out toward the horizon.
@@ -144,7 +152,7 @@ Shader "WaterRoad/GradientSky"
                     float3 fp = frac(p) - 0.5;
                     float hsh = frac(sin(dot(ip, float3(12.9898, 78.233, 37.719))) * 43758.5453);
                     float star = step(0.9965, hsh) * saturate(1 - length(fp) * 2.6);
-                    c += star * _Stars * saturate(up * 4) * (0.55 + 0.45 * frac(hsh * 91.7));
+                    c += star * _Stars * saturate(up * 4) * (1 - skyCover) * (0.55 + 0.45 * frac(hsh * 91.7));
                 }
                 return half4(c, 1);
             }
