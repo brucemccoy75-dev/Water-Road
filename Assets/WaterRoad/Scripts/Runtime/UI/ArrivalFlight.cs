@@ -120,6 +120,9 @@ namespace WaterRoad
             hudWasHidden = Hud.Hidden;
             Hud.Hidden = true;
             PlayerMotor.Director = Direct;
+            // The waking sunrise runs on through the flight from just before dawn: Greg's temple at first light,
+            // the river golden, the stone in the morning (Bruce 12-20: "too dark doing it at night").
+            DayNight.SunriseAt(0.3f);
             Debug.Log($"[WaterRoad] arrival flight starts: cord mouth {exitPos}, player {player}");
         }
 

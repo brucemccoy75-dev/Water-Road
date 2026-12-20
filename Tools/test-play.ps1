@@ -405,7 +405,7 @@ $tests['ruth'] = @(
     ("waitintro; wait 2.5; shot $ruth\1-welcome.png; choose ruth:w:pc; wait 1; shot $ruth\2-explain.png; choose ruth:w:electronics; wait 1; shot $ruth\3-tinkerer.png; choose bye; view; log; " +
      "say /tpm 1; wait 1; interact; wait 2.5; shot $ruth\4-gear.png; choose bye; go 170 474; wait 5; chat 4; shot $ruth\5-insist.png; say /tpm 1; wait 1; " +
      "equip cloth_shirt; equip cloth_pants; equip cloth_wraps; equip sharpened_stick; wait 2.5; shot $ruth\6-battery.png; choose bye; view; " +
-     "target feral_boar; walk target 9; face target; wait 0.5; slot 1; record $ruth\cam 6 30; chat 4; wait 0.5; shot $ruth\7-ohmy.png; choose bye; log; " +
+     "walk 143 500 20; target a_wild_boar; walk target 9; face target; wait 0.5; slot 1; record $ruth\cam 6 30; chat 4; wait 0.5; shot $ruth\7-ohmy.png; choose bye; log; say /tp 195 535; wait 3; target deer; say /tpm 1; wait 1; " +
      $hunt + "log; chat 3; say /tp 445 476; wait 2; go 485 476; wait 6; chat 3; shot $ruth\8-ford.png; " +
      "say /tp 141 481; wait 2; talk greeter_1; wait 1; choose q:where; wait 1.5; shot $ruth\9-gift.png; choose bye; view; log; chat 8; quit"))
 )

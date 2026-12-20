@@ -59,6 +59,14 @@ namespace WaterRoad.World
 
         public static bool SunriseShowing => sunriseClock >= 0f;
 
+        /// <summary>Client: jump a playing sunrise to this share of the way up (the arrival flight starts it near dawn,
+        /// so a new player flies down the river in the golden light and lands in the morning, Bruce 12-20).</summary>
+        public static void SunriseAt(float share)
+        {
+            if (sunriseClock < 0f) return;
+            sunriseClock = Mathf.Max(sunriseClock, SunriseHold + Mathf.Clamp01(share) * SunriseSeconds);
+        }
+
         /// <summary>How far behind the real clock the sky is right now (seconds of clock).</summary>
         static double SkyLag
         {

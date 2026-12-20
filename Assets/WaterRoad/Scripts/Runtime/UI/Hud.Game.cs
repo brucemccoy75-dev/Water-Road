@@ -130,7 +130,7 @@ namespace WaterRoad
             Vector3 fwd = Camera.main != null ? Camera.main.transform.forward : me.transform.forward;
             fwd.y = 0; fwd.Normalize();
             List<Combatant> list = Object.FindObjectsByType<Npc>()
-                .Where(n => n.Vitals != null && !n.Vitals.Dead.Value && (onlyId == null || n.DefId.Value == onlyId))
+                .Where(n => n.Vitals != null && !n.Vitals.Dead.Value && (onlyId == null || n.DefId.Value == onlyId || n.NameOverride.Value == onlyId.Replace('_', ' ')))
                 .Select(n => n.Combatant)
                 .Where(c => (c.transform.position - p).sqrMagnitude < 45f * 45f)
                 // Tab only finds what you can see: nothing behind walls or hills (bot scripts still target by name).

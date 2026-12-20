@@ -108,8 +108,8 @@ namespace WaterRoad.Server
         void ThreeWords(Session s, Talker t, string lead)
         {
             Dialog(s, t, lead + "She studies you for a moment, the way you'd size up a new student. \"Tell me about yourself. Three words. Don't think, just answer.\"",
-                ("ruth:w:" + Classes.Warrior, "\"Strength. Aggression. Loyalty.\""),
-                ("ruth:w:" + Classes.Inventor, "\"Wisdom. Curiosity. Tinkering.\""));
+                ("ruth:w:" + Classes.Warrior, "\"Strength. Aggression. Loyalty.\"  (Warrior Class)"),
+                ("ruth:w:" + Classes.Inventor, "\"Wisdom. Curiosity. Tinkering.\"  (Inventor Class)"));
         }
 
         bool RuthWelcomeChoice(Session s, Talker t, string option)
@@ -162,8 +162,8 @@ namespace WaterRoad.Server
         {
             switch (TutStep(s))
             {
-                case "gear": return "Ruth folds her arms. \"Gear first, love. Open your bag (I) and right click what fits: the clothes, the stick. Then we'll talk.\"";
-                case "spark": return "Ruth points out past the stones. \"Go on. Walk out to the boar, past the stone's calm. Target it (Tab, or click it), then Spark: key 1.\"";
+                case "gear": return "Ruth folds her arms. \"Gear first, love. Put on what fits: the clothes, the stick. Then we'll talk.\"\n\n(Press I to open your bag. Right click items and weapons to wear them.)";
+                case "spark": return "Ruth points out past the stones. \"Go on. Walk out to the boar, past the stone's calm, focus on it, and let the battery spark.\"\n\n(Tab or click to target the boar. Spark is on your hotbar: key 1.)";
                 case "hunt": return $"Ruth looks up from the fire. \"Three deer and three boar. {HuntProgress(s).Trim()} Keep this side of the Ford.\"";
             }
             return null;
@@ -178,7 +178,7 @@ namespace WaterRoad.Server
             {
                 case "gear":
                     RuthCalls(s, "Ruth has followed you over from the fire. She looks at the bundle in your arms, then at you.\n\n" +
-                        "\"Good. Now go through your kit. Press I and wear what fits: right click the clothes, and the stick. Out here it's the difference between a bruise and a burial.\"",
+                        "\"Good. Now go through your kit and wear what fits. Out here it's the difference between a bruise and a burial.\"\n\n(Press I to open your bag. Right click items and weapons to wear them.)",
                         "\"I'll put it on.\"", 1.2f);
                     break;
                 case "spark":
@@ -252,8 +252,8 @@ namespace WaterRoad.Server
             SpawnTutorialBoar(s);
             RuthCalls(s, "Ruth nods at the clothes. \"Better. You look like you live here now.\" Then she digs in her apron and holds something out: a squat cell, warm, ticking faintly.\n\n" +
                 "\"Lucky you, knowing so much about improvising with power sources. I only have one of these batteries, but take it. Over time you'll learn to do all kinds of things with this power. " +
-                "For now, you can focus its energy to spark at others.\" She points out past the stones. \"Look at that wild boar over there. Walk out to it, past the stone's calm, focus on it (Tab, or click it), " +
-                "then try your new battery out: Spark, on your hotbar, key 1.\"",
+                "For now, you can focus its energy to spark at others.\" She points out past the stones. \"Look at that wild boar over there. Walk out to it, past the stone's calm, focus on it, " +
+                "then try your new battery out.\"\n\n(Tab or click to target the boar. Spark is on your hotbar: key 1.)",
                 "\"Here goes.\"", 0.8f);
             Tell(s, "Ruth's battery hums in your hand. You can use Spark now (hotbar 1).", ChatKind.Xp);
             Log($"{s.Name} gets Ruth's battery");
@@ -302,7 +302,7 @@ namespace WaterRoad.Server
             if (owner == null) return amount;
             if (attacker != null && attacker == CombatantOf(owner) && type == DamageType.Shock) return 99999;
             Session hitter = attacker != null && attacker.Pc != null ? SessionOfPc(attacker.Pc) : null;
-            if (hitter != null) Tell(hitter, hitter == owner ? "The boar barely notices. Ruth said to try the battery: Spark, key 1." : "That boar is somebody else's lesson.", ChatKind.Combat);
+            if (hitter != null) Tell(hitter, hitter == owner ? "The boar barely notices. Ruth said to try the battery.  (Spark: hotbar key 1.)" : "That boar is somebody else's lesson.", ChatKind.Combat);
             return 0;
         }
 
@@ -340,9 +340,33 @@ namespace WaterRoad.Server
 
         // ---- Every second ----
 
+        bool starterDeer;
+
+        /// <summary>Bruce 12-20: more deer near the start for Ruth's hunt. Calm level 1 herds in the woods past her
+        /// hut (the world's own deer are 200 m and more downriver); made at runtime, so no world rebuild.</summary>
+        void SpawnStarterDeer()
+        {
+            starterDeer = true;
+            (float x, float bank)[] spots = { (176f, 70f), (212f, 62f), (238f, 92f), (196f, 112f) };
+            foreach (var (x, bank) in spots)
+            {
+                Vector3 p = WorldLayout.OnBank(x, bank);
+                float g = Water.GroundY(p);
+                if (float.IsNegativeInfinity(g)) continue;
+                p.y = g;
+                if (!UnityEngine.AI.NavMesh.SamplePosition(p, out UnityEngine.AI.NavMeshHit hit, 12f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                var go = new GameObject($"Deer Starter {x:0}");
+                go.transform.position = hit.position;
+                var sp = go.AddComponent<NpcSpawner>();
+                sp.enemyId = "deer"; sp.minLevel = 1; sp.maxLevel = 1; sp.count = 2; sp.radius = 10f; sp.respawnSeconds = 60f; sp.calm = true;
+                Log($"starter deer herd at {hit.position}");
+            }
+        }
+
         void TutorialTick()
         {
             if (Combatant.Adjust == null) Combatant.Adjust = TutorialDamage;
+            if (!starterDeer) SpawnStarterDeer();
             foreach (Session s in Playing.ToList())
             {
                 if (s.Character == null) continue;
@@ -380,7 +404,7 @@ namespace WaterRoad.Server
             {
                 case "gear":
                     v.leashCenter = WakingStone(); v.leashRadius = 18f;
-                    v.leashText = "Ruth calls after you: \"Not yet, love. Gear first. Open your bag (I) and put on what fits.\"";
+                    v.leashText = "Ruth calls after you: \"Not yet, love. Gear first.\"  (Press I, then right click what fits.)";
                     break;
                 case "spark":
                     v.leashCenter = WakingStone(); v.leashRadius = 75f;
