@@ -9,7 +9,7 @@ Shader "WaterRoad/FxRim"
         [HDR] _Color ("Colour (HDR)", Color) = (3.2, 2.0, 0.7, 1)
         _Alpha ("Strength", Float) = 1
         _Push ("Push out along normals (m)", Float) = 0.012
-        _Power ("Fresnel power", Float) = 2.2
+        _Power ("Fresnel power", Float) = 3.2
         _SweepY ("Sweep front (world y)", Float) = 10000
         _Band ("Sweep front band (m)", Float) = 0.22
     }
@@ -54,7 +54,7 @@ Shader "WaterRoad/FxRim"
                 half rim = pow(1.0 - saturate(abs(dot(normalize(v.n), view))), _Power);
                 half below = saturate((_SweepY - v.ws.y) / 0.04);
                 half front = saturate(1.0 - abs(_SweepY - v.ws.y) / max(_Band, 1e-3));
-                half a = below * (rim + 0.04) + front * front * (0.25 + rim);
+                half a = below * rim + front * front * (0.12 + rim);   // edges only: no fill, so the body reads as traced, not gilded
                 return half4(_Color.rgb * (a * _Alpha), 0);
             }
             ENDHLSL

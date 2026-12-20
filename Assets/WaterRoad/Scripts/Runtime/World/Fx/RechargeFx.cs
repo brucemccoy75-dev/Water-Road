@@ -161,6 +161,10 @@ namespace WaterRoad.World
             c.nextTick = now;
             c.nextJag = now;
             c.height = Mathf.Clamp(body.max.y - caster.position.y, 1.2f, 2.6f);
+            // The crown of the head, not the renderers' bounds (skinned bounds and gear stand well above it).
+            PlayerCharacter who = caster.GetComponent<PlayerCharacter>();
+            Transform head = who != null && who.Person != null ? who.Person.Head : null;
+            if (head != null && head != who.Person.transform) c.height = Mathf.Clamp(head.position.y - caster.position.y + 0.2f, 1.0f, 2.6f);
             c.angle = 0f; c.angVel = 0f;
             c.swapped = c.poured = c.winced = false;
             c.arrived = 0;
@@ -532,7 +536,7 @@ namespace WaterRoad.World
             }
         }
 
-        static readonly Color OutlineGold = new Color(3.2f, 2.0f, 0.7f), OutlineCyan = new Color(0.8f, 2.8f, 3.4f);
+        static readonly Color OutlineGold = new Color(2.2f, 1.4f, 0.48f), OutlineCyan = new Color(0.55f, 2.0f, 2.5f), OutlineRed = new Color(2.6f, 0.35f, 0.25f);
 
         /// <summary>The body traced in gold: it runs up from the feet as the scale appears, holds faintly while
         /// life is weighed, then flashes cyan as the Charge pours in and fades with the scale.</summary>
@@ -544,13 +548,16 @@ namespace WaterRoad.World
             float strength;
             Color col = OutlineGold;
             if (t < 0.45f) strength = 1f;
-            else if (t < Pour) strength = Mathf.Lerp(1f, 0.45f, Smooth((t - 0.45f) / 0.4f));
+            else if (t < Pour) strength = Mathf.Lerp(1f, 0.35f, Smooth((t - 0.45f) / 0.4f));
             else
             {
                 float k = (t - Pour) / 0.5f;
                 col = Color.Lerp(OutlineCyan, OutlineGold, Smooth(k));
                 strength = Mathf.Lerp(1.3f, 0f, Smooth(k));
             }
+            // The wince (Bruce 12-20): the body flashes red for a moment as the cost lands.
+            float w = (t - Wince) / 0.35f;
+            if (w >= 0f && w < 1f) { col = OutlineRed; strength = 1.1f * (1f - w) * (1f - w); }
             c.outline.Draw(col, strength, sweep);
         }
 

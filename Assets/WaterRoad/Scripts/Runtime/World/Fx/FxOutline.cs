@@ -15,6 +15,7 @@ namespace WaterRoad.World
         static bool missing;
         static readonly int ColorId = Shader.PropertyToID("_Color"), AlphaId = Shader.PropertyToID("_Alpha"), SweepId = Shader.PropertyToID("_SweepY");
         static readonly List<Renderer> found = new List<Renderer>(32);
+        static readonly HashSet<Renderer> lodSkip = new HashSet<Renderer>();
 
         readonly List<Renderer> parts = new List<Renderer>(16);
         readonly List<Mesh> meshes = new List<Mesh>(16);   // baked pose for skinned parts, the shared mesh for rigid ones
@@ -29,12 +30,22 @@ namespace WaterRoad.World
             PlayerCharacter pc = caster.GetComponent<PlayerCharacter>();
             body = pc != null && pc.Person != null ? pc.Person.transform : caster;
             body.GetComponentsInChildren(false, found);
+            // Only the nearest LOD: the bodies carry Head/Head@1 pairs that are all enabled (the LODGroup picks),
+            // and drawing both doubled the light into a solid gold figure.
+            lodSkip.Clear();
+            foreach (LODGroup g in body.GetComponentsInChildren<LODGroup>())
+            {
+                LOD[] lods = g.GetLODs();
+                for (int l = 1; l < lods.Length; l++) foreach (Renderer lr in lods[l].renderers) if (lr != null) lodSkip.Add(lr);
+            }
             foreach (Renderer r in found)
             {
+                if (lodSkip.Contains(r) || (lodSkip.Count == 0 && r.name.EndsWith("@1"))) continue;
                 Mesh m = null;
                 if (r is SkinnedMeshRenderer smr) m = smr.sharedMesh;
                 else if (r is MeshRenderer && r.GetComponent<TextMesh>() == null) m = r.GetComponent<MeshFilter>()?.sharedMesh;
-                if (m == null || r.bounds.size.y > 4f) continue;
+                if (m == null || (!(r is SkinnedMeshRenderer) && r.bounds.size.y > 4f))   // skinned bounds are padded to ~4 m
+                    continue;
                 parts.Add(r);
                 meshes.Add(r is SkinnedMeshRenderer ? null : m);
             }
