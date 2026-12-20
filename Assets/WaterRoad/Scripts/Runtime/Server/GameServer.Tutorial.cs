@@ -263,9 +263,10 @@ namespace WaterRoad.Server
         Vector3 TutorialBoarSpot()
         {
             Vector3 stone = WakingStone();
-            // Downriver of the stone and back from the water, out past the stone's calm (30 m: no fighting inside it), in view of Ruth's fire.
+            // Upriver of the stone and back from the water, out past the stone's calm (30 m: no fighting inside it),
+            // away from the wild boars downriver (Boars Near A and B) so it's the one you find.
             float away = WorldLayout.RiverZ(stone.x) < stone.z ? 0f : 180f;
-            return NearOnLand(stone, Monolith.SafeRadius + 14f, away + 55f);
+            return NearOnLand(stone, Monolith.SafeRadius + 14f, away + (away == 0f ? -50f : 50f));
         }
 
         void SpawnTutorialBoar(Session s)
