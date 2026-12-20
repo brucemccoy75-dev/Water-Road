@@ -21,6 +21,7 @@ namespace WaterRoad.Server
             "/respawn [m|all] - clear and refill every spawner (all)",
             "/summon - pull your group to you;  /healgroup - heal your group",
             "/spawn enemy [level];  /npcs;  /level n;  /xp n;  /give item [n]",
+            "/sweeps x - share of dead enemies taken by the cyan corpse sweeps (0.1; 1 = all)",
             "/tp x z;  /tpto name;  /tpm n;  /heal;  /hurt n;  /die;  /dawn;  /time hh[:mm]",
             "/spawnhidden enemy [level] - spawn one out of your sight behind a wall, rooted 40 s;  /sees - line of sight to your target",
             "/near [n] - your exact position and the n (4) nearest enemies: centre distance, reach distance, state, speed",
@@ -85,6 +86,14 @@ namespace WaterRoad.Server
                     if (t != null) line += "; blocked by " + DevBlocker(mine.transform.position + Vector3.up * 1.5f, t.transform.position + Vector3.up * 0.8f)
                         + " / " + DevBlocker(mine.transform.position + Vector3.up * 1.5f, t.transform.position + Vector3.up * 1.6f);
                     Log(line); Tell(s, line);
+                    return true;
+                }
+                case "sweeps":
+                {
+                    float c = p.Length > 1 && float.TryParse(p[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v) ? Mathf.Clamp01(v) : 0.1f;
+                    Npc.CorpseSweepChance = c;
+                    Tell(s, $"Corpse sweeps on {c:P0} of dead enemies.");
+                    Log($"{s.Name} sweeps {c:P0}");
                     return true;
                 }
                 case "god":

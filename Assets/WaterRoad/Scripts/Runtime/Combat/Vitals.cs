@@ -48,6 +48,24 @@ namespace WaterRoad.Combat
         [ObserversRpc]
         void RpcHealthPop(int change, NetworkObject source) => ClientHealthPop?.Invoke(this, change, source);
 
+        /// <summary>Every client: this body just woke at a stone (a player's respawn, a faction's dead coming back):
+        /// the arrival flight's download plays on it (World/Fx/StoneWakeFx).</summary>
+        [ObserversRpc]
+        public void RpcStoneWake()
+        {
+            if (NetworkBootstrap.IsHeadless) return;
+            PlayerCharacter pc = GetComponent<PlayerCharacter>();
+            WaterRoad.World.StoneWakeFx.Play(transform, pc != null && pc == PlayerCharacter.Local);
+        }
+
+        /// <summary>Every client: the rare cyan sweeps take this corpse away (World/Fx/CorpseSweepFx); seed keeps them alike.</summary>
+        [ObserversRpc]
+        public void RpcCorpseSweep(int seed)
+        {
+            if (NetworkBootstrap.IsHeadless) return;
+            WaterRoad.World.CorpseSweepFx.Play(transform, seed);
+        }
+
         float healthCarry, energyCarry;
         float lastCombatTime = -999f;
 

@@ -337,6 +337,7 @@ namespace WaterRoad
             if (walkingHome)
             {
                 // Still idle, so they notice you on the way; but they are going somewhere.
+                if (Time.time < walkHomeAfter) return;   // standing at the stone while the download plays
                 agent.speed = Def.runSpeed * 0.7f;
                 if (!agent.hasPath && !agent.pathPending) agent.SetDestination(Home);
                 if ((transform.position - Home).sqrMagnitude < 64f) walkingHome = false;
@@ -879,8 +880,10 @@ namespace WaterRoad
         {
             Home = home;
             walkingHome = true;
+            walkHomeAfter = Time.time + 1.8f;
         }
         bool walkingHome;
+        float walkHomeAfter;
         float nextSummon;
 
         /// <summary>A bound skeleton keeps a step behind its master's shoulder, and goes home with it.</summary>
@@ -959,11 +962,22 @@ namespace WaterRoad
                     pet.Vitals.Die(null);
                 }
             }
+            // Now and then the stones take a corpse back in cyan sweeps (Bruce 12-20), a few seconds before it goes.
+            if (!IsCompanion && UnityEngine.Random.value < CorpseSweepChance) Invoke(nameof(CorpseSweep), UnityEngine.Random.Range(2.4f, 3.1f));
             Invoke(nameof(Remove), 8f);
+        }
+
+        /// <summary>Share of dead enemies whose corpse goes in cyan sweeps (dev: /sweeps 1 for every one).</summary>
+        public static float CorpseSweepChance = 0.1f;
+
+        void CorpseSweep()
+        {
+            if (IsServerInitialized && Vitals != null && Vitals.Dead.Value) Vitals.RpcCorpseSweep(UnityEngine.Random.Range(1, int.MaxValue));
         }
 
         void Remove()
         {
+            CancelInvoke(nameof(CorpseSweep));
             if (IsServerInitialized) Despawn();
         }
     }

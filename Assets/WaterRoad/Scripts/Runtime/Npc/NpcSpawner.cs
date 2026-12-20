@@ -86,7 +86,11 @@ namespace WaterRoad
                     && NavMesh.SamplePosition(stone.RespawnPoint(), out NavMeshHit sh, 6f, NavMesh.AllAreas) && WalkableBetween(sh.position, at)) at = sh.position;
                 else stone = null;
                 Npc npc = gs.SpawnNpc(def, level, at, this, linkedCamp ? (string.IsNullOrEmpty(campId) ? name : campId) : null, nameOverride);
-                if (stone != null) npc.WalkHome(hit.position);
+                if (stone != null)
+                {
+                    npc.WalkHome(hit.position);
+                    npc.GetComponent<WaterRoad.Combat.Vitals>().RpcStoneWake();   // seen downloading at the stone, like a player
+                }
                 if (!string.IsNullOrEmpty(petEnemyId) && level >= petMinLevel && Random.value < petChance) Summon(npc);
                 alive++;
                 pending--;
