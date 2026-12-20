@@ -32,9 +32,9 @@ namespace WaterRoad.EditorTools
             var spawners = GameObject.Find("Spawners")?.transform ?? root;
 
             Material wood = Mat("Bark", Bark, 0.1f), plank = Mat("Bridge Plank", Hex(0x5A4330), 0.08f), rope = Mat("Rope", Hex(0xB59E72), 0.05f);
-            Material iron = Mat("Rusted Iron", Hex(0x6E4A36), 0.35f), sheet = Mat("Corrugated Sheet", Hex(0x7C7F82), 0.45f), steel = Mat("Steel", Hex(0x5D6673), 0.55f);
+            Material iron = Mat("Rusted Iron", Hex(0x6E4A36), 0.35f);
             Material hide = Mat("Tent Hide", Color.Lerp(Ochre, Bark, 0.4f), 0.05f), red = Mat("Bandit Red", Hex(0xA8322A), 0.05f);
-            Material crate = Mat("Crate Wood", Hex(0x8A6A44), 0.08f), tin = Mat("Tin", Hex(0xA9ADB0), 0.7f), dark = Mat("Doorway", Hex(0x16130F), 0.02f);
+            Material crate = Mat("Crate Wood", Hex(0x8A6A44), 0.08f), tin = Mat("Tin", Hex(0xA9ADB0), 0.7f);
             Material flame = Emissive("Fire", SunlitGold, 2.5f);
 
             // ================= The bridge =================
@@ -113,46 +113,39 @@ namespace WaterRoad.EditorTools
                 Vector3 d = q1 - q0; d.y = 0;
                 var seg = new GameObject("Fence").transform; seg.SetParent(fence);
                 seg.SetPositionAndRotation(mid, Quaternion.LookRotation(d.normalized));
-                Part(seg, PrimitiveType.Cube, new Vector3(0, 0.6f, -d.magnitude * 0.5f), new Vector3(0.14f, 1.2f, 0.14f), steel);
-                Part(seg, PrimitiveType.Cube, new Vector3(0, 1.05f, 0), new Vector3(0.06f, 0.08f, d.magnitude), iron);
-                Part(seg, PrimitiveType.Cube, new Vector3(0, 0.55f, 0), new Vector3(0.06f, 0.08f, d.magnitude), iron);
+                // A carved sandstone balustrade (12-19, the sea temple): a post, a capped rail and a plinth.
+                Part(seg, PrimitiveType.Cube, new Vector3(0, 0.55f, -d.magnitude * 0.5f), new Vector3(0.42f, 1.1f, 0.42f), StonePale);
+                Part(seg, PrimitiveType.Cube, new Vector3(0, 1.16f, -d.magnitude * 0.5f), new Vector3(0.52f, 0.14f, 0.52f), StoneCarved);
+                Part(seg, PrimitiveType.Cube, new Vector3(0, 0.92f, 0), new Vector3(0.3f, 0.14f, d.magnitude), StonePale);
+                Part(seg, PrimitiveType.Cube, new Vector3(0, 0.16f, 0), new Vector3(0.36f, 0.32f, d.magnitude), StoneCarved);
+                for (int bb = 1; bb < 4; bb++)
+                    Part(seg, PrimitiveType.Cylinder, new Vector3(0, 0.6f, -d.magnitude * 0.5f + bb * d.magnitude * 0.25f), new Vector3(0.14f, 0.27f, 0.14f), StonePale);
                 var col = seg.gameObject.AddComponent<BoxCollider>();
                 col.center = new Vector3(0, 0.9f, 0); col.size = new Vector3(0.3f, 1.8f, d.magnitude + 0.2f);
             }
-            // Rough rock buttresses down the cliffs, so the sides read as stone and not stretched grass.
-            Material cliff = Mat("Cliff Rock", Hex(0x6A665E), 0.1f);
-            var rng = new System.Random(Seed + 1214);
-            for (int k = 0; k < 34; k++)
-            {
-                float ang = k * Mathf.PI * 2f / 34f + (float)rng.NextDouble() * 0.1f;
-                if (Mathf.Abs(Mathf.DeltaAngle(ang * Mathf.Rad2Deg, gateAng * Mathf.Rad2Deg)) < 8f) continue;
-                Vector2 e = Wilds.Rock + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * (Wilds.RockRadius(ang) + 1.5f);
-                float foot = terrain.SampleHeight(new Vector3(e.x, 0, e.y));
-                float h = Wilds.RockTop - foot;
-                if (h < 4f) continue;
-                var bt = Part(root, PrimitiveType.Cube, Vector3.zero, new Vector3(5f + (float)rng.NextDouble() * 5f, h, 4f + (float)rng.NextDouble() * 3f), cliff);
-                bt.transform.SetPositionAndRotation(new Vector3(e.x, foot + h * 0.5f - 1.2f, e.y), Quaternion.Euler((float)rng.NextDouble() * 6f - 3f, -ang * Mathf.Rad2Deg + 90f, (float)rng.NextDouble() * 6f - 3f));
-            }
+            // The cliffs themselves (layered sandstone, caves, vines) are built in WorldBuilder.GregTemple.cs.
 
             // ================= The gate =================
             Vector3 gate = RockAt(terrain, b2.x + 3f, b2.y);
             var gt = new GameObject("Town Gate").transform; gt.SetParent(root);
             gt.SetPositionAndRotation(gate, Quaternion.LookRotation(along.normalized * -1f));
+            // A split temple gate (12-19): two stepped sandstone towers, the way between them open, a red
+            // cloth knotted round each, torches either side.
             foreach (int side in new[] { -1, 1 })
             {
-                Part(gt, PrimitiveType.Cube, new Vector3(side * 2.4f, 2.6f, 0), new Vector3(0.45f, 5.2f, 0.45f), iron);
-                TorchPost(gt, new Vector3(side * 3.4f, 0, 0.6f), flame);
+                SplitGateHalf(gt, new Vector3(side * 2.9f, 0, 0), side, red);
+                TorchPost(gt, new Vector3(side * 4.6f, 0, 1.1f), flame);
             }
-            Part(gt, PrimitiveType.Cube, new Vector3(0, 5.1f, 0), new Vector3(5.6f, 0.4f, 0.5f), iron);
-            Part(gt, PrimitiveType.Cube, new Vector3(0, 4.3f, -0.05f), new Vector3(2.6f, 1f, 0.06f), red);   // the red cloth
 
             // ================= The yard =================
-            Shed(terrain, root, 1583f, 577f, 12f, 7f, 4.2f, 8f, sheet, iron, dark, "Forge");
+            // The old temple's pavilions, the bandits' sheds now (12-19): same footprints as the tin sheds.
+            Pavilion(terrain, root, 1583f, 577f, 12f, 7f, 4.2f, 8f, "Forge");
             Chimney(terrain, root, 1588f, 580f, 13f, iron, flame);
-            Shed(terrain, root, 1578f, 529f, 14f, 7f, 4f, -6f, sheet, iron, dark, "Stores");
-            Shed(terrain, root, 1607f, 581f, 13f, 6.5f, 3.6f, -4f, sheet, iron, dark, "Bunkhouse");
-            Shed(terrain, root, 1606f, 526f, 10f, 7f, 4.4f, 10f, sheet, iron, dark, "Workshop");
-            WaterTower(terrain, root, 1593f, 546f, steel, iron);
+            Pavilion(terrain, root, 1578f, 529f, 14f, 7f, 4f, -6f, "Stores");
+            Pavilion(terrain, root, 1607f, 581f, 13f, 6.5f, 3.6f, -4f, "Bunkhouse");
+            Pavilion(terrain, root, 1606f, 526f, 10f, 7f, 4.4f, 10f, "Workshop");
+            // Where the water tower stood: the great shrine, seven roofs high, on a stepped plinth.
+            Meru(terrain, root, 1593f, 546f, 7, 5.2f, 45f, "Great Shrine");
             Crane(terrain, root, 1596f, 515f, wood, rope, iron);
             // The stores: crates, barrels and tins, more than the river has ever made.
             (float x, float z, int n)[] stacks = { (1570f, 538f, 4), (1587f, 536f, 3), (1600f, 571f, 3), (1615f, 536f, 4), (1572f, 566f, 2) };
@@ -218,22 +211,6 @@ namespace WaterRoad.EditorTools
             l.type = LightType.Point; l.color = SunlitGold; l.range = 9f; l.intensity = 1.4f; l.shadows = LightShadows.None;
         }
 
-        /// <summary>A sheet-metal shed: walls, a door, a ridged roof. Solid (the navmesh goes round it).</summary>
-        static void Shed(Terrain terrain, Transform parent, float x, float z, float w, float d, float h, float yaw, Material sheet, Material iron, Material dark, string name)
-        {
-            var s = new GameObject(name).transform; s.SetParent(parent);
-            s.SetPositionAndRotation(RockAt(terrain, x, z) - Vector3.up * 0.2f, Quaternion.Euler(0, yaw, 0));
-            var body = Part(s, PrimitiveType.Cube, new Vector3(0, h * 0.5f, 0), new Vector3(w, h, d), sheet);
-            body.AddComponent<BoxCollider>();
-            body.isStatic = true;
-            foreach (int side in new[] { -1, 1 })
-                Part(s, PrimitiveType.Cube, new Vector3(0, h + 0.65f, side * d * 0.26f), new Vector3(w + 0.5f, 0.12f, d * 0.6f), iron)
-                    .transform.localRotation = Quaternion.Euler(side * -22f, 0, 0);
-            Part(s, PrimitiveType.Cube, new Vector3(0, h * 0.38f, -d * 0.5f - 0.02f), new Vector3(1.8f, h * 0.76f, 0.05f), dark);
-            for (int k = 0; k < Mathf.FloorToInt(w / 1.2f); k++)   // the ribs of the sheet
-                Part(s, PrimitiveType.Cube, new Vector3(-w * 0.5f + 0.6f + k * 1.2f, h * 0.5f, -d * 0.5f - 0.03f), new Vector3(0.06f, h, 0.04f), iron);
-        }
-
         static void Chimney(Terrain terrain, Transform parent, float x, float z, float h, Material iron, Material flame)
         {
             Vector3 p = RockAt(terrain, x, z);
@@ -243,19 +220,6 @@ namespace WaterRoad.EditorTools
             var l = new GameObject("Forge Light").AddComponent<Light>();
             l.transform.SetParent(parent); l.transform.position = p + new Vector3(-2f, 1.5f, -4f);
             l.type = LightType.Point; l.color = new Color(1f, 0.55f, 0.25f); l.range = 10f; l.intensity = 1.8f; l.shadows = LightShadows.None;
-        }
-
-        static void WaterTower(Terrain terrain, Transform parent, float x, float z, Material steel, Material iron)
-        {
-            Vector3 p = RockAt(terrain, x, z);
-            var t = new GameObject("Water Tower").transform; t.SetParent(parent); t.position = p;
-            foreach (var c in new[] { new Vector2(-1.6f, -1.6f), new Vector2(1.6f, -1.6f), new Vector2(-1.6f, 1.6f), new Vector2(1.6f, 1.6f) })
-            {
-                var leg = Part(t, PrimitiveType.Cube, new Vector3(c.x, 3.5f, c.y), new Vector3(0.25f, 7f, 0.25f), iron);
-                leg.AddComponent<BoxCollider>();
-            }
-            Part(t, PrimitiveType.Cylinder, new Vector3(0, 8.6f, 0), new Vector3(4.2f, 1.6f, 4.2f), steel);
-            Part(t, PrimitiveType.Cylinder, new Vector3(0, 10.3f, 0), new Vector3(4.4f, 0.1f, 4.4f), iron);
         }
 
         /// <summary>An A-frame crane at the south rim, its cable going down over the edge. Nobody says what comes up it.</summary>

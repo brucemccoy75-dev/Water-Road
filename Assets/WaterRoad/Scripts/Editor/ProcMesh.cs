@@ -22,14 +22,14 @@ namespace WaterRoad.EditorTools
 
         float J(float amount) => ((float)rng.NextDouble() * 2f - 1f) * amount;
 
-        void Tri(int sub, Vector3 a, Vector3 b, Vector3 c)
+        public void Tri(int sub, Vector3 a, Vector3 b, Vector3 c)
         {
             int i = verts.Count;
             verts.Add(a); verts.Add(b); verts.Add(c);
             subs[sub].Add(i); subs[sub].Add(i + 1); subs[sub].Add(i + 2);
         }
 
-        void Quad(int sub, Vector3 a, Vector3 b, Vector3 c, Vector3 d) { Tri(sub, a, b, c); Tri(sub, a, c, d); }
+        public void Quad(int sub, Vector3 a, Vector3 b, Vector3 c, Vector3 d) { Tri(sub, a, b, c); Tri(sub, a, c, d); }
 
         /// <summary>A frustum (rTop 0 makes a cone) standing on 'bottom'. Jitter moves the rings a little.</summary>
         public void Frustum(int sub, Vector3 bottom, float rBottom, float rTop, float height, int sides, float jitter = 0f, bool caps = true)

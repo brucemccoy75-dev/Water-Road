@@ -290,6 +290,21 @@ namespace WaterRoad.World
             return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.975f, 1.035f, u));
         }
 
+        /// <summary>Greg's lagoon (Bruce 12-19, the sea-temple picture): tidal water and wet rock shelves round the
+        /// west foot of the rock, the gorge the bridge crosses. 1 in the lagoon, 0 outside it.</summary>
+        public static float LagoonWeight(float x, float z)
+        {
+            Vector2 d = new Vector2(x, z) - Rock;
+            float m = d.magnitude;
+            if (m > 90f) return 0f;
+            float ang = Mathf.Atan2(d.y, d.x);
+            float a = Mathf.Abs(Mathf.DeltaAngle(ang * Mathf.Rad2Deg, 182f));
+            float arc = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(48f, 72f, a));
+            float e = m - RockRadius(ang);
+            if (e < -2f) return 0f;
+            return arc * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(16f, 28f, e)));
+        }
+
         /// <summary>On the rock, at least margin metres in from its edge.</summary>
         public static bool OnRock(float x, float z, float margin = 0f)
         {
