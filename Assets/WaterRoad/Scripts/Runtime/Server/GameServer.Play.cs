@@ -27,6 +27,7 @@ namespace WaterRoad.Server
             TidyKit(s);
             s.Pc.Recompute(true);
             OnSpawnedSystems(s);
+            MorningOnSpawn(s);
             Log($"{s.Name} enters {WorldLayout.BiomeName(WorldLayout.BiomeAt(s.Player.transform.position))}" +
                 $" (bound: {s.Character.BoundMonolith ?? "nowhere"})");
         }
