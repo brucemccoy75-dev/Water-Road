@@ -381,7 +381,7 @@ function ScaleBeats([string]$tag) {
 $tests['fxscale'] = @(
   ,@('volt', 'volt:river1914', 'Volt:modern:electronics',
     ("waitintro; hud off; say /level 6; say /god; say /class inventor; $invFx; " +
-     "say /time 13; say /tp 1300 505; wait 3; face 90; cam 10 4.5 -7; wait 1; fps 3; " +
+     "say /time 13; say /tp 1300 505; wait 3; face 90; cam 10 3.4 -9; wait 1; fps 3; " +
      "say /drain; wait 0.5; use recharge; wait 0.5; shot $fx\scale-server-a.png; wait 0.7; shot $fx\scale-server-b.png; wait 0.6; shot $fx\scale-server-c.png; wait 3; " +
      (ScaleBeats 'day') + "; " +
      "dev /fxstats 6; dev /fx recharge 3 2.8; fps 6; wait 4; " +
@@ -390,6 +390,17 @@ $tests['fxscale'] = @(
      "dev /fxq low; dev /fxstats 4; dev /fx recharge 1; fps 3; wait 2; dev /fxq high; wait 1; quit"))
 )
 if ($Test -eq 'fxscale') { New-Item -ItemType Directory -Force $fx | Out-Null }
+
+# Recharge round 2 (12-20): the gold outline sweep, the cyan flash at the pour, the wince; shots in Builds\Logs\fx\out-*.
+$tests['fxout'] = @(
+  ,@('volt', 'volt:river1915', 'Volt:modern:electronics',
+    ("waitintro; hud off; say /level 6; say /god; say /class inventor; $invFx; " +
+     "say /time 13; say /tp 1300 505; wait 3; face 90; cam 10 3.4 -9; wait 1; dev /fxspeed 0.1; dev /fx recharge; " +
+     "wait 1.5; shot $fx\out-1-sweep.png; wait 1.5; shot $fx\out-2-traced.png; wait 3; shot $fx\out-3-hold.png; wait 10; shot $fx\out-4-pour.png; " +
+     "wait 1; shot $fx\out-5-cyan.png; wait 5.3; shot $fx\out-6-wince.png; wait 0.3; shot $fx\out-7-wince.png; wait 6; dev /fxspeed 1; " +
+     "cam 160 3.4 -9; wait 1; dev /fx recharge; wait 0.3; shot $fx\out-8-front.png; wait 1.4; shot $fx\out-9-front.png; wait 3; cam 10 3.4 -9; wait 1; dev /fx recharge; record $fx\outrec 3.5 30; wait 1; quit"))
+)
+if ($Test -eq 'fxout') { New-Item -ItemType Directory -Force $fx | Out-Null }
 
 $tests['fxrec'] = @(
   ,@('volt', 'volt:river1913', 'Volt:modern:electronics',
