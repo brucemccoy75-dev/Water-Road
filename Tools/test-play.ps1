@@ -139,6 +139,10 @@ $tests = @{
     ,@('lena', 'lena:river1219', 'Lena:stone_age',
       "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; choose class:building; wait 2; say /level 5; say /god; wait 2; say /tp 560 478; wait 2; say /wendz step 2; wait 18; say /npcs; say /where; cam 90 6 14; wait 1; shot $logs\wendzlead-ahead.png; cam off; walk 600 470 30; wait 8; say /npcs; say /where; wait 20; say /npcs; quit")
   )
+  'cookie' = @(
+    ,@('crumb', 'crumb:river1220', 'Crumb:modern:building',
+      "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; say /bag; window bag; wait 1; hover bag4; wait 1; shot $logs\cookie-tooltip.png; hover; useitem warm_cookie; wait 1; shot $logs\cookie-eaten.png; say /bag; log; quit")
+  )
   'opening' = @(
     ,@('rue', 'rue:river131', 'Rue:modern:building',
       "waitintro; wait 2; shot $logs\opening-wake.png; cam 0 9 18; wait 1; shot $logs\opening-camp.png; cam off; log; talk greeter_1; wait 2; shot $logs\opening-ruth.png; choose ruth:who; wait 1; choose back; choose ruth:where; wait 1; choose back; choose ruth:cross; wait 1; shot $logs\opening-cult.png; choose back; choose ruth:new; wait 1; choose back; choose ruth:death; wait 1; choose back; choose q:where; wait 2; shot $logs\opening-wayon.png; choose bye; log; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; say /bag; log; note read; wait 1; log; window log; wait 1; shot $logs\opening-note.png; note destroy; equip cloth_shirt; equip cloth_pants; equip cloth_wraps; equip sharpened_stick; say /gear; say /tp 322 486; wait 3; fight feral_boar 70; say /give boar_hide 3; wait 2; log; shot $logs\opening-compass.png; say /tp 486 484; wait 4; log; quit")
