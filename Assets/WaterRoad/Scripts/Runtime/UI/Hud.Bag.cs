@@ -105,7 +105,7 @@ namespace WaterRoad
                 int used = v.bag.Count(x => Bags.TryParse(x.slot, out bool m, out _) && m == mats), size = Bags.Size(mats);
                 float tw = (grid.width - 6f) / 2f;
                 if (TabButton(new Rect(grid.x + side * (tw + 6f), grid.y, tw, 26f),
-                    $"{(mats ? "Materials" : "Gear")} <size=12><color={(used >= size ? "#FF8A6A" : "#a8987f")}>{used}/{size}</color></size>", bagMaterials == mats) && bagMaterials != mats)
+                    $"{(mats ? "Materials" : "Gear")} <size=12><color={(used >= size ? "#FF8A6A" : "#D8CCB4")}>{used}/{size}</color></size>", bagMaterials == mats) && bagMaterials != mats)
                 { bagMaterials = mats; selectedSlot = null; }
             }
             grid.yMin += tabH;
