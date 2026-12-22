@@ -382,7 +382,11 @@ namespace WaterRoad.EditorTools
                     float opening = PlainsOpening(x, z);
                     w[5] += w[2] * opening * 1.3f; w[0] += w[2] * opening * 0.35f; w[2] *= 1f - opening * 0.85f;
                     float rock = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(26f + 10f * meadow, 38f + 10f * meadow, slope));   // the meadow's knolls stay grass
-                    if (WorldLayout.EdgeDistance(x, z) < WorldLayout.MountainBand * 0.55f) rock = Mathf.Max(rock, 0.85f);
+                    // Bare rock past the walls. Behind the open meadow you see where it starts, so there it comes in
+                    // gradually and raggedly instead of along a ruled line.
+                    float edgeM = WorldLayout.EdgeDistance(x, z);
+                    if (meadow > 0.01f) rock = Mathf.Max(rock, 0.85f * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(45f, 92f, edgeM + (blot - 0.5f) * 40f))));
+                    else if (edgeM < WorldLayout.MountainBand * 0.55f) rock = Mathf.Max(rock, 0.85f);
                     w[4] = rock * 6f;
                     // Greg's lagoon: bare ochre ground under the water and on the shelves.
                     float lagoon = Wilds.LagoonWeight(x, z);

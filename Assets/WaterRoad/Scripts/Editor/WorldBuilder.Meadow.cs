@@ -129,6 +129,7 @@ namespace WaterRoad.EditorTools
             {
                 var s = Spawner(root, terrain, name, enemy, x, z - WorldLayout.RiverZ(x), minL, maxL, count, radius, false, null, null, respawn);
                 s.calm = true;
+                s.peaceful = true;   // one fight at a time: a second boar wandering in killed a level 1 in testing (12-22)
                 return s;
             }
             Herd("Boars Near A", "feral_boar", 200, 512, 1, 1, 3, 10);

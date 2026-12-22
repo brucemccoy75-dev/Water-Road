@@ -565,7 +565,7 @@ namespace WaterRoad
                 if (d < range && d < bestD) { bestD = d; best = c; }
             }
             if (best != null && Def.disposition == Disposition.Wary) warnOnly = bestD > range * 0.5f;
-            if (best != null && WildHunter) warnOnly = true;   // it growls; it has easier meat
+            if (best != null && (WildHunter || Spawner != null && Spawner.peaceful)) warnOnly = true;   // it growls; it has easier meat
             return best;
         }
 
