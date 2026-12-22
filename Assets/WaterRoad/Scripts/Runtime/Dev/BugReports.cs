@@ -434,8 +434,8 @@ namespace WaterRoad
             GUILayout.BeginHorizontal();
             if (GUILayout.Button($"Report ({DevConfig.Panel.reportKey})")) Begin(true, "");
             if (GUILayout.Button("Open folder")) OpenFolder();
-            if (visiting != null && GUILayout.Button("Put me back")) GoBack();
             GUILayout.EndHorizontal();
+            if (visiting != null && GUILayout.Button("Put me back")) GoBack();
             List<BugReport> list = Listed(false);
             if (list.Count == 0) GUILayout.Label("<size=10>None yet.</size>");
             foreach (BugReport r in list)
@@ -459,6 +459,8 @@ namespace WaterRoad
             if (noteOpen) DrawNote(z);
         }
 
+        static string Short(string s, int most) => s.Length <= most ? s : s.Substring(0, most - 3) + "...";
+
         static GUIStyle Sized(GUIStyle s, float z, int size, bool wrap = false) =>
             new GUIStyle(s) { fontSize = Mathf.RoundToInt(size * z), wordWrap = wrap };
 
@@ -472,15 +474,17 @@ namespace WaterRoad
 
         void DrawBanner(float z)
         {
-            float w = Mathf.Min(620f * z, Screen.width - 20f), h = 34f * z;
-            bannerRect = new Rect((Screen.width - w) / 2f, 96f * z, w, h);
+            // On top of the chat box: the top middle belongs to the compass, the target, toasts and place names.
+            Rect chat = Hud.ChatRect;
+            float w = Mathf.Min(440f * z, Screen.width - 20f), h = 46f * z;
+            bannerRect = new Rect(chat.x, Mathf.Max(0f, chat.y - h - 6f * z), w, h);
             Back(bannerRect);
-            GUIStyle text = Sized(GUI.skin.label, z, 14);
+            GUIStyle text = Sized(GUI.skin.label, z, 14, true);
             text.alignment = TextAnchor.MiddleLeft;
             text.richText = false;
             text.normal.textColor = new Color(0.95f, 0.85f, 0.55f);
-            GUI.Label(new Rect(bannerRect.x + 10f * z, bannerRect.y, w - 140f * z, h), "In a bug report, nothing is saved: " + RowText(visiting), text);
-            if (GUI.Button(new Rect(bannerRect.xMax - 122f * z, bannerRect.y + 4f * z, 116f * z, h - 8f * z), "Put me back", Sized(GUI.skin.button, z, 14))) GoBack();
+            GUI.Label(new Rect(bannerRect.x + 10f * z, bannerRect.y, w - 140f * z, h), Short("In a bug report, nothing is saved: " + RowText(visiting), 84), text);
+            if (GUI.Button(new Rect(bannerRect.xMax - 122f * z, bannerRect.y + 8f * z, 116f * z, h - 16f * z), "Put me back", Sized(GUI.skin.button, z, 14))) GoBack();
         }
 
         void DrawNote(float z)
