@@ -404,6 +404,13 @@ namespace WaterRoad.EditorTools
                     gridTrees++;
                 }
 
+            // The meadow's cells still run through all the dice below, and only the planting is skipped, so the woods
+            // east of it come out exactly as they were before the meadow (12-22).
+            void Plant(GameObject proto, Transform at, Vector3 p, float yaw, float scale)
+            {
+                if (!MeadowCuts(p.x, p.z)) Place(proto, at, p, yaw, scale);
+            }
+
             const float step = 2.6f;
             int edgeTrees = 0, deadwood = 0, scrubs = 0, tufts = 0;
             Vector3 camp = CampSpot(0), grassStone = MonolithSpot(3);
@@ -464,34 +471,34 @@ namespace WaterRoad.EditorTools
                             bool nearCamp = Vector2.Distance(new Vector2(px, pz), new Vector2(camp.x, camp.z)) < 20f;
                             if (u < pDead && !nearCamp && dt > 4.5f)
                             {
-                                if (v < 0.42f) Place(Pick(kit.logs, Hash(px, pz, 3)), root, p - Vector3.up * 0.12f, yaw, 0.85f + sc * 0.35f);
-                                else if (v < 0.78f || dt < 6f) Place(Pick(kit.stumps, Hash(px, pz, 3)), root, p - Vector3.up * 0.08f, yaw, 0.8f + sc * 0.5f);
-                                else Place(Pick(kit.snags, Hash(px, pz, 3)), root, p - Vector3.up * 0.15f, yaw, 0.8f + sc * 0.35f);
+                                if (v < 0.42f) Plant(Pick(kit.logs, Hash(px, pz, 3)), root, p - Vector3.up * 0.12f, yaw, 0.85f + sc * 0.35f);
+                                else if (v < 0.78f || dt < 6f) Plant(Pick(kit.stumps, Hash(px, pz, 3)), root, p - Vector3.up * 0.08f, yaw, 0.8f + sc * 0.5f);
+                                else Plant(Pick(kit.snags, Hash(px, pz, 3)), root, p - Vector3.up * 0.15f, yaw, 0.8f + sc * 0.35f);
                                 deadwood++;
                                 continue;
                             }
                             u -= pDead;
                             var bushes = Or(kit.dryBush, kit.bush);
                             if (u < pBush && bushes != null)
-                            { Place(Pick(bushes, v), root, p - Vector3.up * 0.1f, yaw, 0.55f + sc * 0.55f); scrubs++; continue; }
+                            { Plant(Pick(bushes, v), root, p - Vector3.up * 0.1f, yaw, 0.55f + sc * 0.55f); scrubs++; continue; }
                             u -= pBush;
                             var grasses = Or(kit.dryGrass, kit.grass);
                             if (u < pGrass && grasses != null)
-                            { Place(Pick(grasses, v), root, p - Vector3.up * 0.04f, yaw, 0.8f + sc * 0.6f); tufts++; continue; }
+                            { Plant(Pick(grasses, v), root, p - Vector3.up * 0.04f, yaw, 0.8f + sc * 0.6f); tufts++; continue; }
                             u -= pGrass;
                             if (u < pRock && kit.rocks != null)
-                            { Place(Pick(kit.rocks, v), root, p - Vector3.up * (0.3f + sc * 0.3f), yaw, 0.5f + sc * 0.8f); rocks++; continue; }
+                            { Plant(Pick(kit.rocks, v), root, p - Vector3.up * (0.3f + sc * 0.3f), yaw, 0.5f + sc * 0.8f); rocks++; continue; }
                             if (open > 0.45f) continue;   // no ferns and mushrooms out in the dry
                         }
                         // The forest floor: a fern now and then, more the deeper you go.
                         if (roll > 0.985f - 0.02f * Wilds.Canopy(px, pz) && dt > 5f && glade < 0.3f)
-                        { Place(Pick(kit.fern, rng), root, p - Vector3.up * 0.05f, yaw, 0.8f + sc * 0.7f); ferns++; }
+                        { Plant(Pick(kit.fern, rng), root, p - Vector3.up * 0.05f, yaw, 0.8f + sc * 0.7f); ferns++; }
                         else if (kit.grass != null && glade > 0.45f && under < 0.16f)
-                        { Place(Pick(kit.grass, rng), root, p - Vector3.up * 0.04f, yaw, 0.8f + sc * 0.6f); plants++; }
+                        { Plant(Pick(kit.grass, rng), root, p - Vector3.up * 0.04f, yaw, 0.8f + sc * 0.6f); plants++; }
                         else if (kit.floor != null && glade < 0.3f && dt > 3.5f && under < 0.012f + 0.012f * Wilds.Canopy(px, pz))
-                        { Place(Pick(kit.floor, rng), root, p - Vector3.up * 0.03f, yaw, 0.8f + sc * 0.6f); plants++; }
+                        { Plant(Pick(kit.floor, rng), root, p - Vector3.up * 0.03f, yaw, 0.8f + sc * 0.6f); plants++; }
                         else if (kit.rocks != null && glade < 0.3f && dt > 4f && under > 0.996f)
-                        { Place(Pick(kit.rocks, rng), root, p - Vector3.up * (0.3f + sc * 0.3f), yaw, 0.6f + sc * 0.9f); rocks++; }
+                        { Plant(Pick(kit.rocks, rng), root, p - Vector3.up * (0.3f + sc * 0.3f), yaw, 0.6f + sc * 0.9f); rocks++; }
                         continue;
                     }
                     p.y = terrain.SampleHeight(p);
@@ -523,7 +530,7 @@ namespace WaterRoad.EditorTools
                         }
                         else proto = pick < 0.25f ? Pick(kit.conifer, rng) : Pick(kit.broad, rng);
                     }
-                    Place(proto, root, p - Vector3.up * 0.15f, yaw, scale);
+                    Plant(proto, root, p - Vector3.up * 0.15f, yaw, scale);
                     Add(new Vector2(px, pz));
                     trees++;
                 }
@@ -542,8 +549,8 @@ namespace WaterRoad.EditorTools
                     if (WorldLayout.ShoreDistance(q.x, q.y) < 20f) continue;
                     var p = new Vector3(q.x, 0, q.y); p.y = terrain.SampleHeight(p);
                     if (p.y < WorldLayout.WaterLevel + 0.4f) continue;
-                    if (kit.bush != null && R() < 0.3f) Place(Pick(kit.bush, rng), root, p - Vector3.up * 0.1f, R() * 360f, 0.8f + R() * 0.5f);
-                    else Place(Pick(kit.fern, rng), root, p - Vector3.up * 0.05f, R() * 360f, 0.9f + R() * 0.7f);
+                    if (kit.bush != null && R() < 0.3f) Plant(Pick(kit.bush, rng), root, p - Vector3.up * 0.1f, R() * 360f, 0.8f + R() * 0.5f);
+                    else Plant(Pick(kit.fern, rng), root, p - Vector3.up * 0.05f, R() * 360f, 0.9f + R() * 0.7f);
                     ferns++;
                 }
             }

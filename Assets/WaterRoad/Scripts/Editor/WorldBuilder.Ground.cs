@@ -572,6 +572,20 @@ namespace WaterRoad.EditorTools
                     float cushion = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 0.7f, Mathf.PerlinNoise(x * 0.09f + 13f, z * 0.09f + 3f)));
                     float moss = (wMoss + wLitter * 0.3f) * (1f - sun * 0.7f) * (1f - glade) * cushion * allow * 2.2f;
 
+                    // The Waking Meadow (12-22): thick green grass with short turf between, seeding heads in drifts on
+                    // the knolls, and more flowers than anywhere else in the valley.
+                    float meadow = Wilds.Meadow(x, z);
+                    if (meadow > 0f)
+                    {
+                        float seed = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.52f, 0.7f, Mathf.PerlinNoise(x * 0.03f + 17f, z * 0.03f + 83f)));
+                        float k = meadow * allow;
+                        lush += k * 2.4f * (1f - seed * 0.5f);
+                        turf += k * 2.2f * (1f - seed);
+                        tall += k * seed * 1.3f;
+                        shortG *= 1f - meadow * 0.6f;
+                        flowers += k * (fl * 0.9f + 0.05f);
+                    }
+
                     int a = Round(shortG * cellArea), b = Round(lush * cellArea), c = Round(tall * cellArea);
                     int d = Round(flowers * 0.9f * cellArea), e = Round(moss * cellArea);
                     maps[(int)Cover.Short][zi, xi] = a;

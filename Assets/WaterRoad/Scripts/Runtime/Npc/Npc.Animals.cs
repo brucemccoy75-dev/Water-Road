@@ -1,5 +1,6 @@
 using FishNet.Object;
 using UnityEngine;
+using UnityEngine.AI;
 using WaterRoad.Combat;
 using WaterRoad.Data;
 using WaterRoad.World;
@@ -36,6 +37,40 @@ namespace WaterRoad
             }
         }
 
+        /// <summary>One of the meadow's wolves: hunts the newcomers' animals too, and only growls at people until one hits it.</summary>
+        public bool WildHunter => Spawner != null && Spawner.wildHunters;
+
+        /// <summary>The one a pack follows: the first of its spawner's still alive (itself, for the leader).</summary>
+        Npc PackLeader()
+        {
+            foreach (Npc n in All)
+                if (n.Spawner == Spawner && n.Mind != State.Dead) return n;
+            return this;
+        }
+
+        /// <summary>Walking the beat behind the leader: a few steps back and to one side, each its own place. False
+        /// when this one leads (or the leader is busy with a kill), so it walks the beat itself.</summary>
+        bool KeepWithPack()
+        {
+            Npc lead = PackLeader();
+            if (lead == this || lead.Mind != State.Idle) return false;
+            Home = lead.Home;   // leashes and comes back to where the pack is, not where it was born
+            patrolAt = lead.patrolAt;
+            int place = 0;
+            foreach (Npc n in All)
+            {
+                if (n == this) break;
+                if (n != lead && n.Spawner == Spawner && n.Mind != State.Dead) place++;
+            }
+            float side = place % 2 == 0 ? 1f : -1f;
+            Vector3 spot = lead.transform.position - lead.transform.forward * (3f + place * 1.5f) + lead.transform.right * (side * 2.5f);
+            float off = (transform.position - spot).sqrMagnitude;
+            if (off < 2f * 2f) return true;
+            agent.speed = off > 12f * 12f ? Def.runSpeed * 0.8f : Def.walkSpeed * 1.25f;   // left behind: a lope to catch up
+            if (NavMesh.SamplePosition(spot, out NavMeshHit h, 3f, Mask) && !Monolith.InSafeZone(h.position)) agent.SetDestination(h.position);
+            return true;
+        }
+
         /// <summary>Fed: a wolf that has just made a kill leaves the herds alone for a minute or two.</summary>
         void Sated() => nextHunt = Mathf.Max(nextHunt, Time.time + Random.Range(60f, 120f));
 
@@ -48,12 +83,14 @@ namespace WaterRoad
             Npc best = null; float bestD = ScentRange * ScentRange;
             foreach (Npc n in All)
             {
-                if (n == this || n.Mind == State.Dead || n.Mind == State.Returning || n.Calm || !Feud(Def, n.Def)) continue;
+                if (n == this || n.Mind == State.Dead || n.Mind == State.Returning || n.Calm && !WildHunter || !Feud(Def, n.Def)) continue;
+                if (n.Brain != null || n.IsCompanion) continue;   // somebody's lesson (Ruth's tutorial boar), or somebody's friend
                 if (n.Def.waterOnly || Monolith.InSafeZone(n.transform.position)) continue;
                 float d = (n.transform.position - transform.position).sqrMagnitude;
                 if (d < bestD) { bestD = d; best = n; }
             }
             if (best == null) return false;
+            Debug.Log($"[WaterRoad] hunt: {DisplayName} L{Level.Value} ({(Spawner != null ? Spawner.name : "loose")}) goes for {best.DisplayName} L{best.Level.Value} at {best.transform.position:F0}");
             AddHate(best.Combatant, 1f);
             best.AddHate(Combatant, 1f);   // it knows at once: no free first bites
             return true;

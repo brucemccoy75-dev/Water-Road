@@ -102,6 +102,7 @@ namespace WaterRoad
             Brain = null;
             Home = home;
             walkingHome = false;
+            patrolAt = -1;   // bodies are pooled: not the last one's beat
             Spawner = spawner;
             Camp = camp;
             Master = Pet = null;
@@ -345,7 +346,7 @@ namespace WaterRoad
             }
             if (Spawner != null && Spawner.patrol != null && Spawner.patrol.Length > 1)
             {
-                Patrol(Spawner.patrol);
+                if (!Spawner.pack || !KeepWithPack()) Patrol(Spawner.patrol);
                 return;
             }
             if (Time.time >= nextWander)
@@ -563,6 +564,7 @@ namespace WaterRoad
                 if (d < range && d < bestD) { bestD = d; best = c; }
             }
             if (best != null && Def.disposition == Disposition.Wary) warnOnly = bestD > range * 0.5f;
+            if (best != null && WildHunter) warnOnly = true;   // it growls; it has easier meat
             return best;
         }
 

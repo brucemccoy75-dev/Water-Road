@@ -24,6 +24,10 @@ namespace WaterRoad
         [Tooltip("How far they wander from where they stand, in metres: -1 the default (9, 3 underground), 0 stands its ground.")]
         public float wander = -1f;
         public Vector3[] patrol;         // a beat it walks, point to point and round again (Bruce 12-14: the dungeon's hall guards)
+        [Tooltip("A pack: the first of them walks the beat and the rest keep close to it.")]
+        public bool pack;
+        [Tooltip("The meadow's wolves (Bruce 12-22): they take newcomers' (calm) animals too, and leave people be unless hit.")]
+        public bool wildHunters;
         [Header("Summon Corpse (the Reborn)")]
         public string petEnemyId;        // a bound skeleton that follows each one of ours ...
         [Range(0, 1)] public float petChance;

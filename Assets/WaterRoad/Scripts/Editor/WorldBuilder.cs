@@ -87,6 +87,7 @@ namespace WaterRoad.EditorTools
             BuildGregsTemple(terrain, kit);   // after Greg's town (BuildSetPieces) and the woods' kit
             Scatter(terrain);
             ScatterWoods(terrain, kit);
+            DressMeadow(terrain, kit);
             BuildGround(terrain, sun);
             Transform[] spawns = BuildSpawns(terrain);
 
@@ -311,6 +312,15 @@ namespace WaterRoad.EditorTools
                     float sagePatch = Mathf.PerlinNoise(x * 0.06f + 90f, z * 0.06f + 12f);
                     w[2] = t * (0.6f + patch * 0.4f);
                     w[5] = t * (1f - patch) * 0.55f + band * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.5f, 0.7f, sagePatch)) * 0.9f;
+                    // The Waking Meadow: green grass over sage and a little dry, no needle litter.
+                    float meadow = Wilds.Meadow(x, z);
+                    if (meadow > 0f)
+                    {
+                        w[0] = Mathf.Lerp(w[0], 0.78f - 0.3f * patch, meadow);
+                        w[1] *= 1f - meadow;
+                        w[2] = Mathf.Lerp(w[2], 0.18f * patch, meadow);
+                        w[5] = Mathf.Lerp(w[5], 0.15f + 0.45f * sagePatch, meadow);
+                    }
                     float bare = band * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.62f, 0.78f, Mathf.PerlinNoise(x * 0.08f + 7f, z * 0.08f + 33f)));
                     bare = Mathf.Max(bare, foot * 0.35f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 0.7f, patch)));
                     float bankMud = (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(12.5f, 16.5f, d))) * (h < WorldLayout.WaterLevel + 2.2f ? 1f : 0.3f);
@@ -814,8 +824,10 @@ namespace WaterRoad.EditorTools
                         details++;
                         continue;
                     }
+                    float yaw = R() * 360f;
+                    if (Wilds.Meadow(px, pz) > 0.4f) continue;   // the meadow has its own few (DressMeadow); drawn first, so the woods stay as they were
                     var go = (GameObject)PrefabUtility.InstantiatePrefab(proto, root);
-                    go.transform.SetPositionAndRotation(p - Vector3.up * 0.15f, Quaternion.Euler(0, R() * 360f, 0));
+                    go.transform.SetPositionAndRotation(p - Vector3.up * 0.15f, Quaternion.Euler(0, yaw, 0));
                     go.transform.localScale = Vector3.one * scale;
                     if (proto.name.StartsWith("Rock")) stones++; else if (proto.name.StartsWith("Shrub")) bushes++; else trees++;
                 }

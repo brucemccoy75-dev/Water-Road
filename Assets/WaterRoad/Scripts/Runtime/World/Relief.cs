@@ -66,6 +66,16 @@ namespace WaterRoad.World
             return sw + rid * rid * rid * 9f;
         }
 
+        /// <summary>The Waking Meadow's own roll on top of the swells (12-22): rounded knolls 55 to 75 m apart, 0 to
+        /// about 6 m, only ever upward so no hollow sinks to the water that lies under the valley.</summary>
+        public static float MeadowRoll(float x, float z)
+        {
+            float bend = (N(x * 0.012f + 4.1f, z * 0.012f + 27.3f) - 0.5f) * 5f;   // so the rolls are not rows
+            float a = 0.5f + 0.5f * Mathf.Sin(x * 0.088f + z * 0.034f + bend);
+            float b = 0.5f + 0.5f * Mathf.Sin(z * 0.097f - x * 0.029f + bend * 0.8f + 1.7f);
+            return (a * 0.45f + b * 0.55f) * 6f * (0.7f + 0.6f * N(x * 0.02f + 9f, z * 0.02f + 2f));
+        }
+
         /// <summary>The butte's rim in this direction: a lobed circle with a little noise.</summary>
         static float RimRadius(in Butte b, float ang, float x, float z) =>
             b.r * (1f + 0.16f * Mathf.Sin(3f * ang + b.c.x) + 0.09f * Mathf.Sin(5f * ang + b.c.y) + (N(x * 0.05f, z * 0.05f) - 0.5f) * 0.2f);

@@ -139,7 +139,7 @@ namespace WaterRoad.World
             transform.position = p;
             float k = 1f - Mathf.Exp(-Time.deltaTime * 0.7f);
             canopy = Mathf.Lerp(canopy, Wilds.Canopy(p.x, p.z), k);
-            glade = Mathf.Lerp(glade, Wilds.GladeAmount(p.x, p.z, out _), k);
+            glade = Mathf.Lerp(glade, Mathf.Max(Wilds.GladeAmount(p.x, p.z, out _), Wilds.Meadow(p.x, p.z) * 0.8f), k);
             open = Mathf.Lerp(open, Wilds.Openness(p.x, p.z), k);
             float sun = 1f - S(0.25f, 0.75f, canopy);
             float shade = S(0.4f, 0.85f, canopy);
