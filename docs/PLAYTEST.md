@@ -42,6 +42,7 @@ F11 full screen. With a `-dev` server: F10 dev panel, F9 kill target, F8 fly, F7
 
 ## What to watch for (please note it down)
 
+- After the session, open `Tools\Playtest Heatmap.bat`: where everyone died, lingered, got stuck and fought.
 - **Fun first.** When was it boring? When was it confusing in a bad way (the doc wants "a little hectic", not lost)?
 - Combat pace: an even-level fight should take 15-21 s and feel winnable. Wolves in packs, and their howl,
   should be scary.

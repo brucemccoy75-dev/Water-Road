@@ -27,6 +27,7 @@ namespace WaterRoad.Server
             TidyKit(s);
             s.Pc.Recompute(true);
             OnSpawnedSystems(s);
+            PlaytestIn(s);
             MorningOnSpawn(s);
             Log($"{s.Name} enters {WorldLayout.BiomeName(WorldLayout.BiomeAt(s.Player.transform.position))}" +
                 $" (bound: {s.Character.BoundMonolith ?? "nowhere"})");
@@ -97,6 +98,7 @@ namespace WaterRoad.Server
             Toast(s, $"You are bound to {m.displayName}. You will wake here.");
             if (m.held) Tell(s, $"{m.heldBy} hold this stone. It takes you all the same: a stone never refuses anyone. You will wake among them.", ChatKind.Story);
             Log($"{s.Name} bound to {m.id}");
+            PlaytestBind(s, m);
             OnBound(s, m, first);
             Save(s, "bind");
         }
@@ -126,8 +128,9 @@ namespace WaterRoad.Server
                 return;
             }
             int dmg = Mathf.RoundToInt(s.Vitals.MaxHealth.Value * Mathf.Min(0.9f, (fallSpeed - 14f) * 0.04f));
+            lastDeathCause[s] = "a fall";   // before the blow: it may be the one that kills
             s.Vitals.TakeDamage(dmg, null);
-            lastDeathCause[s] = "a fall";
+            lastDeathCause.Remove(s);
             Tell(s, $"You land hard and lose {dmg} health.", ChatKind.Combat);
         }
 
@@ -142,6 +145,7 @@ namespace WaterRoad.Server
             string zone = DungeonLayout.Inside(s.Player.transform.position) ? "underground" : WorldLayout.BiomeAt(s.Player.transform.position);
             string cause = killer != null ? DisplayName(killer) : lastDeathCause.TryGetValue(s, out string c) ? c : "the world";
             lastDeathCause.Remove(s);
+            PlaytestDeath(s, killer, cause);
 
             OnPlayerDiedSystems(s, killer);
             CrawlDeath(s, zone);
@@ -184,6 +188,7 @@ namespace WaterRoad.Server
 
         public void Teleport(Session s, Vector3 pos, float yaw)
         {
+            PlaytestMoved(s);
             string from = ZoneOf(s.Player.transform.position);
             s.Player.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
             s.Actions.TargetTeleport(s.Conn, pos, yaw);
@@ -303,6 +308,7 @@ namespace WaterRoad.Server
                     int n = p.Length > 1 && int.TryParse(p[1], out int v) ? v : 10;
                     lastDeathCause[s] = "a test command";
                     s.Vitals.TakeDamage(n, null);
+                    lastDeathCause.Remove(s);
                     return;
                 case "die":
                     lastDeathCause[s] = "a test command";
