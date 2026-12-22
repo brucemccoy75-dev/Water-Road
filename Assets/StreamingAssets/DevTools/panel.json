@@ -1,14 +1,16 @@
 {
   "key": "F10",
+  "reportKey": "F8",
+  "reportsFolder": "%USERPROFILE%/Neighborhood Watch/water-road-reports",
 
   "hotkeys": [
     { "key": "F9", "cmd": "/kill" },
-    { "key": "F8", "cmd": "/fly" },
+    { "key": "F6", "cmd": "/fly" },
     { "key": "F7", "cmd": "/heal" }
   ],
 
   "buttons": [
-    { "row": "Move", "label": "Fly", "cmd": "/fly", "toggle": "fly" },
+    { "row": "Move", "label": "Fly (F6)", "cmd": "/fly", "toggle": "fly" },
     { "row": "Move", "label": "Speed x3", "cmd": "/speed", "toggle": "speed" },
     { "row": "Move", "label": "x8", "cmd": "/speed 8" },
     { "row": "Move", "label": "Bind stone", "cmd": "/tpm 1" },
@@ -42,8 +44,8 @@
     { "row": "FX Lab", "label": "Spark", "cmd": "/fx spark" },
     { "row": "FX Lab", "label": "Spark x3", "cmd": "/fx spark 3" },
     { "row": "FX Lab", "label": "Recharge", "cmd": "/fx recharge" },
-    { "row": "FX Lab", "label": "Slow-mo", "cmd": "/fxspeed 0.15" },
-    { "row": "FX Lab", "label": "Normal", "cmd": "/fxspeed 1" },
-    { "row": "FX Lab", "label": "Count", "cmd": "/fxstats 3" }
+    { "row": "FX Lab2", "label": "Slow-mo", "cmd": "/fxspeed 0.15" },
+    { "row": "FX Lab2", "label": "Normal", "cmd": "/fxspeed 1" },
+    { "row": "FX Lab2", "label": "Count", "cmd": "/fxstats 3" }
   ]
 }

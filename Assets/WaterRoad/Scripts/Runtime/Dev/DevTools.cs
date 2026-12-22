@@ -46,6 +46,7 @@ namespace WaterRoad
             DontDestroyOnLoad(go);
             Instance = go.AddComponent<DevTools>();
             if (Companion.Requested) go.AddComponent<Companion>();
+            else go.AddComponent<BugReports>();
             if (Playthrough.Requested) go.AddComponent<Playthrough>();
 #endif
         }
@@ -153,7 +154,7 @@ namespace WaterRoad
                 if (Pressed(kb, hk.key, Key.None)) DevCommands.Send(hk.cmd);
         }
 
-        static bool Pressed(Keyboard kb, string name, Key fallback)
+        internal static bool Pressed(Keyboard kb, string name, Key fallback)
         {
             Key k = Enum.TryParse(name, true, out Key parsed) ? parsed : fallback;
             return k != Key.None && kb[k].wasPressedThisFrame;
@@ -200,6 +201,7 @@ namespace WaterRoad
             if (inRow) GUILayout.EndHorizontal();
 
             DrawTimeOfDay();
+            if (BugReports.Instance != null) BugReports.Instance.DrawPanel();
 
             GUILayout.Space(6);
             launcher.DrawStatus();

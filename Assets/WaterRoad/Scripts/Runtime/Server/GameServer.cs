@@ -90,6 +90,7 @@ namespace WaterRoad.Server
                 sm.RegisterBroadcast<LoginRequest>(OnLogin);
                 sm.RegisterBroadcast<CreateCharacterRequest>(OnCreateCharacter);
                 sm.RegisterBroadcast<PlayRequest>(OnPlay);
+                RegisterReports(true);
                 nextAutosave = Time.unscaledTime + autosaveSeconds;
             }
             else if (s.ConnectionState == LocalConnectionState.Stopping || s.ConnectionState == LocalConnectionState.Stopped)
@@ -102,12 +103,14 @@ namespace WaterRoad.Server
         {
             if (db == null) return;
             SaveAll("shutdown");
+            ClosePlayLog();
             var sm = networkManager != null ? networkManager.ServerManager : null;
             if (sm != null)
             {
                 sm.UnregisterBroadcast<LoginRequest>(OnLogin);
                 sm.UnregisterBroadcast<CreateCharacterRequest>(OnCreateCharacter);
                 sm.UnregisterBroadcast<PlayRequest>(OnPlay);
+                RegisterReports(false);
             }
             db.Dispose();
             db = null;
@@ -118,9 +121,16 @@ namespace WaterRoad.Server
             if (s.ConnectionState != RemoteConnectionState.Stopped) return;
             if (!sessions.TryGetValue(conn, out Session session)) return;
             OnLogout(session);
+            ClearVisitNpc(session);
             Save(session, "logout");
+            if (session.Character != null) db?.Frozen.Remove(session.Character.Id);   // back to their own character next login
             sessions.Remove(conn);
             Debug.Log($"[WaterRoad] {session.Username} logged out");
+            if (session.Visiting && db != null && session.Player != null)   // the clock is everyone's, and saved: don't leave it at the report's hour
+            {
+                SetHour(session, session.HourBeforeVisit);
+                Log($"{session.Name} left while in a bug report: the clock is back at {World.DayNight.HourText}");
+            }
         }
 
         private void Update()
@@ -238,7 +248,7 @@ namespace WaterRoad.Server
 
         public void Save(Session s, string why)
         {
-            if (db == null || s.Character == null) return;
+            if (db == null || s.Character == null || s.Visiting) return;   // in a bug report: nothing is kept
             if (s.Player != null)
             {
                 s.Character.HasPosition = true;

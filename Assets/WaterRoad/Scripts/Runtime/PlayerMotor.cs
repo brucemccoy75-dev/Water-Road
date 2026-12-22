@@ -55,6 +55,12 @@ namespace WaterRoad
         /// <summary>Set by the client while auto-attacking, so the character turns to its target.</summary>
         public Transform FaceTarget;
         public float Yaw => yaw;
+        /// <summary>The camera as the player has it: yaw, pitch, and the distance asked for (walls may hold it closer).</summary>
+        public Vector3 View
+        {
+            get => new Vector3(yaw, pitch, cameraDistance);
+            set { yaw = value.x; pitch = Mathf.Clamp(value.y, -20f, 70f); cameraDistance = Mathf.Clamp(value.z, 2.5f, 14f); }
+        }
 
         private static readonly Color[] Palette =
         {
@@ -236,7 +242,10 @@ namespace WaterRoad
             wasGrounded = grounded;
 
             Vector3 velocity = move * speed + Vector3.up * verticalVelocity;
+            Vector3 before = transform.position;
             controller.Move(velocity * Time.deltaTime);
+            Vector3 step = transform.position - before; step.y = 0f;
+            WatchStuck(move.magnitude * speed * Time.deltaTime, step.magnitude, vitals != null && vitals.InCombat.Value);
             LocalSpeed = new Vector2(velocity.x, velocity.z).magnitude;
             LocalGrounded = controller.isGrounded;
 

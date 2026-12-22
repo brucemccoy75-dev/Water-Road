@@ -53,7 +53,25 @@ namespace WaterRoad.EditorTools
             BuildReport report = BuildPipeline.BuildPlayer(options);
             var s = report.summary;
             Debug.Log($"[WaterRoad] build {subtarget} {s.result}: {exe}, {s.totalSize / (1024 * 1024)} MB, {s.totalErrors} errors, {s.totalTime.TotalSeconds:F0} s");
+            if (s.result == BuildResult.Succeeded) File.WriteAllText(Path.Combine(Path.GetDirectoryName(exe), "build.txt"), Stamp());
             return s.result == BuildResult.Succeeded;
+        }
+
+        /// <summary>The commit and time of this build, for bug reports (Runtime/Dev/BugReports.cs reads it beside the exe).</summary>
+        static string Stamp()
+        {
+            string commit = "unknown commit";
+            try
+            {
+                var git = new System.Diagnostics.ProcessStartInfo("git", "describe --always --dirty")
+                    { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Directory.GetCurrentDirectory() };
+                using var p = System.Diagnostics.Process.Start(git);
+                string line = p.StandardOutput.ReadToEnd().Trim();
+                p.WaitForExit();
+                if (p.ExitCode == 0 && line.Length > 0) commit = line;
+            }
+            catch (System.ComponentModel.Win32Exception) { }   // no git on this machine
+            return $"{commit}, built {System.DateTime.Now:yyyy-MM-dd HH:mm}";
         }
     }
 }

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water Road playtest heatmap</title>
+<!-- The page Tools\heatmap.ps1 fills in: it swaps the two DATA lines below for the map picture and the logs.
+     #sheet at the end of the address lays out all four maps in one picture (heatmap.ps1 -Png). -->
+<style>
+  :root { --page:#121212; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --line:#333; --accent:#e76624; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1500px; margin: 0 auto; padding: 24px; display: grid; gap: 20px; }
+  h1 { font-size: 24px; margin: 0; } h2 { font-size: 17px; margin: 0 0 8px; }
+  p { margin: 0; } .muted { color: var(--ink2); }
+  .row { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+  select, button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; }
+  button { cursor: pointer; } button:hover { border-color: var(--ink2); }
+  button[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
+  .stat b { display: block; font-size: 26px; font-weight: 600; line-height: 1.25; }
+  .maps { position: relative; } canvas { display: block; width: 100%; height: auto; border-radius: 8px; }
+  .floors { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 16px; margin-top: 16px; }
+  .legend { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--ink2); flex-wrap: wrap; }
+  .ramp { width: 220px; height: 12px; border-radius: 3px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--ink2); font-weight: 500; font-size: 13px; } td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #tip { position: fixed; pointer-events: none; background: #000d; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font-size: 13px; max-width: 300px; display: none; white-space: pre-line; z-index: 5; }
+  .sheet section { border-top: 1px solid var(--line); padding-top: 16px; } .sheet .controls { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Playtest heatmap</h1><p class="muted" id="sub"></p></header>
+  <div class="row controls">
+    <label>Session <select id="run"></select></label>
+    <label>Character <select id="who"></select></label>
+    <label id="botbox"><input type="checkbox" id="bots"> Include companion bots</label>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="row controls" id="layers" role="group" aria-label="What to show"></div>
+  <div id="view"></div>
+</main>
+<div id="tip" role="status"></div>
+<script>
+const DATA = /*DATA*/null/*END*/;
+</script>
+<script>
+"use strict";
+const AWAY = 120;              // seconds standing still in one place after which the player counts as away
+const GOAL = [15, 21];         // how long a fight should take
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
+const dur = s => s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`;
+const median = a => { if (!a.length) return 0; const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+const tally = a => { const m = new Map(); for (const x of a) m.set(x, (m.get(x) || 0) + 1); return [...m].sort((x, y) => y[1] - x[1]); };
+const listed = (a, n = 3) => tally(a).slice(0, n).map(([k, c]) => c > 1 ? `${k} (${c})` : k).join(", ");
+
+const LAYERS = {
+  death: { name: "Deaths", what: "Where characters died", weight: () => 1, amount: n => plural(Math.round(n), "death"),
+    detail: ev => "Killed by " + listed(ev.map(e => e.by + (e.bylv ? ` L${e.bylv}` : ""))) },
+  stay: { name: "Lingering", what: "Where time was spent", weight: e => e.counted, amount: dur,
+    detail: ev => "Longest single stop " + dur(Math.max(...ev.map(e => Math.min(e.still, AWAY)))) },
+  stuck: { name: "Stuck", what: "Where someone kept pushing and did not move", weight: e => e.secs, amount: dur,
+    detail: ev => `${plural(ev.length, "time")}` + (ev.some(e => e.end !== "freed") ? "; ended by " + listed(ev.filter(e => e.end !== "freed").map(e => ({ moved: "a teleport", died: "dying", quit: "leaving the game" })[e.end] || e.end)) : "; got free") },
+  fight: { name: "Fights", what: "Where fights started", weight: () => 1, amount: n => plural(Math.round(n), "fight"),
+    detail: ev => { const lost = ev.filter(e => e.result === "died").length, left = ev.filter(e => e.result === "left").length;
+      return `Typically ${Math.round(median(ev.map(e => e.secs)))} s against ${listed(ev.flatMap(e => e.foes.split(", ")))}` + (lost ? `; ${lost} lost` : "") + (left ? `; ${left} broken off` : ""); } },
+};
+
+// ---- Reading the logs ----
+function readRuns(runs) {
+  return runs.map((r, i) => {
+    const text = new TextDecoder().decode(Uint8Array.from(atob(r.log), c => c.charCodeAt(0)));
+    const events = [];
+    let world = null;
+    for (const line of text.split("\n")) {
+      if (!line.trim()) continue;
+      let e; try { e = JSON.parse(line); } catch { continue; }   // the last line of a running game may be half written
+      if (e.e === "world") { world = e; continue; }
+      e.run = i;
+      if (e.e === "stay") e.counted = Math.max(0, Math.min(e.secs, AWAY - (e.still - e.secs)));
+      events.push(e);
+    }
+    return { name: r.name, events, world, start: events.length ? new Date(events[0].t) : null };
+  }).filter(r => r.events.length);
+}
+
+const runs = readRuns(DATA ? DATA.runs : []);
+runs.forEach((r, i) => r.events.forEach(e => e.run = i));
+const world = runs.map(r => r.world).filter(Boolean).pop() || { w: 2000, h: 800, stones: [], places: [], floors: [], cell: 4 };
+const inFloor = (f, p) => p.x >= f.x - 2 && p.x <= f.x + f.rows[0].length * world.cell + 2 && p.z <= f.z + 2 && p.z >= f.z - f.rows.length * world.cell - 2;
+const places = [...world.stones, ...world.places].map(p => ({ ...p, floor: (world.floors.find(f => inFloor(f, p)) || {}).id || null }));
+const floorOf = e => world.floors.some(f => f.id === e.zone) ? e.zone : null;
+
+function placeName(x, z, floor) {
+  const f = world.floors.find(q => q.id === floor);
+  let best = null, bd = 1e9;
+  for (const p of places) if (p.floor === floor) { const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; best = p; } }
+  let text = !best ? `${Math.round(x)}, ${Math.round(z)}` : bd < (f ? 8 : 20) ? best.name
+    : `${Math.round(bd / 5) * 5} m ${["east", "north-east", "north", "north-west", "west", "south-west", "south", "south-east"][(Math.round(Math.atan2(z - best.z, x - best.x) / (Math.PI / 4)) + 8) % 8]} of ${best.name}`;
+  if (f && !(best && best.name.toLowerCase() === f.name.toLowerCase() && bd < 8)) text += `, ${f.name}`;
+  return text[0].toUpperCase() + text.slice(1);
+}
+
+// ---- What is shown ----
+const state = { run: "all", who: "all", bots: false, layer: "death" };
+const picked = () => runs.flatMap(r => r.events).filter(e =>
+  (state.run === "all" || e.run === +state.run) && (state.who === "all" || e.who === state.who) && (state.bots || !e.bot));
+const ofLayer = (events, layer) => events.filter(e => e.e === layer && !(layer === "death" && e.test) && LAYERS[layer].weight(e) > 0);
+
+/** Sums what happened on 2 m squares, so hours of footsteps stay quick to draw. */
+function binned(events, layer) {
+  const m = new Map();
+  for (const e of events) {
+    const x = Math.floor(e.x / 2) * 2 + 1, z = Math.floor(e.z / 2) * 2 + 1, fl = floorOf(e), k = fl + ":" + x + ":" + z;
+    let b = m.get(k); if (!b) m.set(k, b = { x, z, floor: fl, w: 0, ev: [] });
+    b.w += LAYERS[layer].weight(e); b.ev.push(e);
+  }
+  return [...m.values()];
+}
+
+/** The busiest spots: the square with the most around it, then the next once those are taken out. */
+function topSpots(bins, layer, n = 5) {
+  let left = bins.slice(); const out = [];
+  while (left.length && out.length < n) {
+    let best = null, bw = 0;
+    for (const c of left) {
+      const R = c.floor ? 10 : 20; let w = 0;
+      for (const b of left) if (b.floor === c.floor && Math.abs(b.x - c.x) <= R && Math.hypot(b.x - c.x, b.z - c.z) <= R) w += b.w;
+      if (w > bw) { bw = w; best = c; }
+    }
+    const R = best.floor ? 10 : 20, mine = b => b.floor === best.floor && Math.hypot(b.x - best.x, b.z - best.z) <= R;
+    const got = left.filter(mine);
+    out.push({ x: best.x, z: best.z, floor: best.floor, w: bw, R, ev: got.flatMap(b => b.ev) });
+    left = left.filter(b => !mine(b));
+  }
+  return out;
+}
+
+// ---- Heat ----
+const RAMP = [[0, [70, 28, 8]], [.45, [190, 78, 22]], [.75, [244, 128, 66]], [1, [255, 226, 205]]];
+function rampAt(t) {
+  let i = 1; while (i < RAMP.length - 1 && t > RAMP[i][0]) i++;
+  const [a, ca] = RAMP[i - 1], [b, cb] = RAMP[i], k = Math.min(1, Math.max(0, (t - a) / (b - a)));
+  return ca.map((v, j) => v + (cb[j] - v) * k);
+}
+const CURVE = .6;   // lifts the quiet places so a single death still shows beside a busy spot
+const alphaAt = t => Math.min(.92, t * 1.7);
+
+/** How much happened close to each 2 m square: everything within reach, less the further away. */
+function field(bins, x0, zTop, w, h, sigma) {
+  const gw = Math.ceil(w / 2), gh = Math.ceil(h / 2), g = new Float32Array(gw * gh), r = Math.ceil(sigma * 1.5)   /* three sigma, in 2 m squares */;
+  for (const b of bins) {
+    const cx = (b.x - x0) / 2, cy = (zTop - b.z) / 2;
+    for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(gh - 1, cy + r); y++)
+      for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(gw - 1, cx + r); x++) {
+        const d2 = ((x + .5 - cx) ** 2 + (y + .5 - cy) ** 2) * 4;
+        g[y * gw + x] += b.w * Math.exp(-d2 / (2 * sigma * sigma));
+      }
+  }
+  return { g, gw, gh, x0, zTop };
+}
+const peakOf = f => { let m = 0; for (const v of f.g) if (v > m) m = v; return m; };
+function paintHeat(ctx, f, peak, W, H) {
+  if (!peak) return;
+  const c = document.createElement("canvas"); c.width = f.gw; c.height = f.gh;
+  const cx = c.getContext("2d"), im = cx.createImageData(f.gw, f.gh);
+  for (let i = 0; i < f.g.length; i++) {
+    if (f.g[i] <= 0) continue;
+    const t = Math.pow(f.g[i] / peak, CURVE), col = rampAt(t);
+    im.data[i * 4] = col[0]; im.data[i * 4 + 1] = col[1]; im.data[i * 4 + 2] = col[2]; im.data[i * 4 + 3] = 255 * alphaAt(t);
+  }
+  cx.putImageData(im, 0, 0);
+  ctx.imageSmoothingEnabled = true; ctx.drawImage(c, 0, 0, W, H);
+}
+
+// ---- Drawing ----
+let mapImage = null;
+function words(ctx, text, x, y, size, color, align = "center") {
+  ctx.font = `600 ${size}px system-ui, "Segoe UI", sans-serif`; ctx.textAlign = align; ctx.textBaseline = "middle";
+  ctx.lineWidth = size / 4; ctx.lineJoin = "round"; ctx.strokeStyle = "#101010"; ctx.strokeText(text, x, y); ctx.fillStyle = color; ctx.fillText(text, x, y);
+}
+function dots(ctx, bins, layer, to) {
+  if (layer === "stay") return;   // every footstep would be a dot
+  for (const e of bins.flatMap(b => b.ev)) {
+    const [x, y] = to(e.x, e.z);
+    ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#101010"; ctx.stroke();
+  }
+}
+function numbers(ctx, spots, floor, to, scale) {
+  spots.forEach((s, i) => {
+    if (s.floor !== floor) return;
+    const [x, y] = to(s.x, s.z), r = s.R * scale;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.lineWidth = 3; ctx.strokeStyle = "#101010"; ctx.stroke(); ctx.lineWidth = 1.5; ctx.strokeStyle = "#fff"; ctx.stroke();
+    const bx = x + r * .75, by = y - r * .75;
+    ctx.beginPath(); ctx.arc(bx, by, 14, 0, 7); ctx.fillStyle = "#efefef"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#101010"; ctx.stroke();
+    ctx.font = '700 18px system-ui, "Segoe UI", sans-serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#101010"; ctx.fillText(i + 1, bx, by + 1);
+  });
+}
+
+function drawValley(bins, f, peak, spots, layer) {
+  const c = document.createElement("canvas"), S = 1; c.width = world.w * S; c.height = world.h * S;
+  const ctx = c.getContext("2d"), to = (x, z) => [x * S, (world.h - z) * S];
+  ctx.fillStyle = "#20211f"; ctx.fillRect(0, 0, c.width, c.height);
+  if (mapImage) { ctx.filter = "grayscale(.75) brightness(.62)"; ctx.drawImage(mapImage, 0, 0, c.width, c.height); ctx.filter = "none"; }
+  paintHeat(ctx, f, peak, c.width, c.height);
+  dots(ctx, bins.filter(b => !b.floor), layer, to);
+  for (const s of world.stones.filter(s => !places.find(p => p.name === s.name && p.floor))) {
+    const [x, y] = to(s.x, s.z);
+    ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.lineTo(x + 6, y); ctx.lineTo(x, y + 9); ctx.lineTo(x - 6, y); ctx.closePath();
+    ctx.fillStyle = "#cfcfcf"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#101010"; ctx.stroke();
+    words(ctx, s.name.replace(/^the /, ""), x, y + 22, 17, "#cfcfcf");
+  }
+  numbers(ctx, spots, null, to, S);
+  if (!mapImage) words(ctx, "No map picture found: build the world once to get one", c.width / 2, 30, 18, "#9c9c9c");
+  c.setAttribute("role", "img"); c.setAttribute("aria-label", `${LAYERS[layer].what}, on the valley map. The table below lists the busiest spots.`);
+  return c;
+}
+
+function drawFloor(fl, bins, f, peak, spots, layer) {
+  const S = 6, C = world.cell, c = document.createElement("canvas"); c.width = fl.rows[0].length * C * S; c.height = fl.rows.length * C * S;
+  const ctx = c.getContext("2d"), to = (x, z) => [(x - fl.x) * S, (fl.z - z) * S];
+  ctx.fillStyle = "#191919"; ctx.fillRect(0, 0, c.width, c.height);
+  fl.rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== "#") { ctx.fillStyle = ch === "w" ? "#33403f" : ch === "P" || ch === "L" ? "#2a2a2a" : "#3d3c39"; ctx.fillRect(x * C * S, y * C * S, C * S, C * S); } }));
+  paintHeat(ctx, f, peak, c.width, c.height);
+  dots(ctx, bins.filter(b => b.floor === fl.id), layer, to);
+  numbers(ctx, spots, fl.id, to, S);
+  c.setAttribute("role", "img"); c.setAttribute("aria-label", `${LAYERS[layer].what}, in ${fl.name}`);
+  return c;
+}
+
+function hover(canvas, bins, f, floor, layer, x0, zTop, w, h) {
+  canvas.addEventListener("pointermove", ev => {
+    const r = canvas.getBoundingClientRect(), x = x0 + (ev.clientX - r.left) / r.width * w, z = zTop - (ev.clientY - r.top) / r.height * h;
+    const R = floor ? 5 : 15, near = bins.filter(b => b.floor === floor && Math.hypot(b.x - x, b.z - z) <= R), tip = $("tip");
+    if (!near.length) { tip.style.display = "none"; return; }
+    const L = LAYERS[layer], evs = near.flatMap(b => b.ev);
+    tip.textContent = `${L.amount(near.reduce((s, b) => s + b.w, 0))} within ${R} m\n${placeName(x, z, floor)}\n${L.detail(evs)}`;
+    tip.style.display = "block";
+    tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, ev.clientX + 14) + "px"; tip.style.top = Math.min(innerHeight - tip.offsetHeight - 8, ev.clientY + 14) + "px";
+  });
+  canvas.addEventListener("pointerleave", () => $("tip").style.display = "none");
+}
+
+function legend(peak, layer) {
+  const L = LAYERS[layer], d = el("div", null, "legend"), ramp = el("span", null, "ramp");
+  const stops = [...Array(11)].map((_, i) => { const t = i / 10, c = rampAt(t), a = alphaAt(t); return `rgb(${c.map(v => Math.round(v * a + 60 * (1 - a))).join(" ")}) ${t * 100}%`; });
+  ramp.style.background = `linear-gradient(90deg, ${stops.join(",")})`;
+  d.append(el("span", "none"), ramp, el("span", `most: about ${L.amount(Math.max(1, peak))} close together`));
+  if (layer !== "stay") d.append(el("span", "White dots are single events."));
+  d.append(el("span", "Rings are the busiest spots, numbered as in the table."));
+  return d;
+}
+
+function layerView(events, layer) {
+  const L = LAYERS[layer], sec = el("section"), mine = ofLayer(events, layer), bins = binned(mine, layer), spots = topSpots(bins, layer);
+  sec.append(el("h2", L.what));
+  if (!mine.length) { sec.append(el("p", `Nothing logged yet for ${L.name.toLowerCase()}.`, "muted")); }
+  const vf = field(bins.filter(b => !b.floor), 0, world.h, world.w, world.h, 14);
+  const floors = world.floors.filter(fl => events.some(e => floorOf(e) === fl.id)).map(fl => {
+    const w = fl.rows[0].length * world.cell, h = fl.rows.length * world.cell; return { fl, w, h, f: field(bins.filter(b => b.floor === fl.id), fl.x, fl.z, w, h, 4) }; });
+  const peak = Math.max(peakOf(vf), ...floors.map(q => peakOf(q.f)));
+  const maps = el("div", null, "maps"), valley = drawValley(bins, vf, peak, spots, layer);
+  hover(valley, bins, vf, null, layer, 0, world.h, world.w, world.h); maps.append(valley);
+  if (floors.length) {
+    const box = el("div", null, "floors");
+    for (const q of floors) { const d = el("div"), c = drawFloor(q.fl, bins, q.f, peak, spots, layer); hover(c, bins, q.f, q.fl.id, layer, q.fl.x, q.fl.z, q.w, q.h);
+      d.append(el("p", q.fl.name[0].toUpperCase() + q.fl.name.slice(1), "muted"), c); box.append(d); }
+    maps.append(box);
+  }
+  sec.append(maps);
+  if (mine.length) {
+    sec.append(legend(peak, layer));
+    const box = el("div", null, "scroll"), t = el("table"), hd = el("tr"); box.style.marginTop = "14px";
+    ["", "Busiest spots", "How much", "What happened"].forEach(h => hd.append(el("th", h))); t.append(hd);
+    spots.forEach((s, i) => { const r = el("tr"); r.append(el("td", i + 1, "n"), el("td", placeName(s.x, s.z, s.floor)), el("td", L.amount(s.w), "n"), el("td", L.detail(s.ev))); t.append(r); });
+    box.append(t); sec.append(box);
+  }
+  return sec;
+}
+
+function stats(events) {
+  const of = k => events.filter(e => e.e === k), stay = of("stay"), secs = stay.reduce((s, e) => s + e.counted, 0), away = stay.reduce((s, e) => s + e.secs, 0) - secs;
+  const deaths = ofLayer(events, "death"), tests = of("death").length - deaths.length, fights = of("fight"), stuck = of("stuck"), won = fights.filter(e => e.result === "won").map(e => e.secs), m = median(won);
+  const box = $("stats"); box.replaceChildren();
+  const add = (v, name, note) => { const d = el("div", null, "stat"); d.append(el("b", v), el("div", name), el("div", note, "muted")); box.append(d); };
+  add(dur(secs), "played", away >= 60 ? `${dur(away)} standing idle left out` : "standing idle over 2 min is left out");
+  add(deaths.length, deaths.length === 1 ? "death" : "deaths", (secs > 600 ? `${(deaths.length / secs * 3600).toFixed(1)} an hour` : "too little play for a rate") + (tests ? `; ${tests} by test commands left out` : ""));
+  add(won.length ? `${Math.round(m)} s` : "none", "typical won fight", !won.length ? "no fights won yet" : m < GOAL[0] ? `shorter than the ${GOAL[0]} to ${GOAL[1]} s goal` : m > GOAL[1] ? `longer than the ${GOAL[0]} to ${GOAL[1]} s goal` : `inside the ${GOAL[0]} to ${GOAL[1]} s goal`);
+  add(stuck.length, stuck.length === 1 ? "time stuck" : "times stuck", stuck.length ? `${dur(stuck.reduce((s, e) => s + e.secs, 0))} in all` : "nobody got stuck");
+}
+
+function render() {
+  const events = picked(), sheet = location.hash === "#sheet";
+  document.body.classList.toggle("sheet", sheet);
+  stats(events);
+  $("view").replaceChildren(...(sheet ? Object.keys(LAYERS) : [state.layer]).map(l => layerView(events, l)));
+  for (const b of $("layers").children) b.setAttribute("aria-pressed", b.dataset.layer === state.layer);
+}
+
+function start() {
+  const all = runs.flatMap(r => r.events), when = d => d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  $("sub").textContent = runs.length ? `${plural(runs.length, "session")}, ${when(runs[0].start)} to ${when(new Date(all[all.length - 1].t))}` : "No playtest logs yet. Play for a few minutes, then run this again.";
+  $("run").append(new Option("All sessions", "all"), ...runs.map((r, i) => new Option(when(r.start), i)).reverse());
+  $("who").append(new Option("Everyone", "all"), ...[...new Set(all.filter(e => !e.bot).map(e => e.who))].sort().map(w => new Option(w, w)));
+  $("botbox").style.display = all.some(e => e.bot) ? "" : "none";
+  $("run").onchange = e => { state.run = e.target.value; render(); }; $("who").onchange = e => { state.who = e.target.value; render(); };
+  $("bots").onchange = e => { state.bots = e.target.checked; render(); };
+  for (const [k, L] of Object.entries(LAYERS)) { const b = el("button", L.name); b.dataset.layer = k; b.onclick = () => { state.layer = k; render(); }; $("layers").append(b); }
+  addEventListener("hashchange", render);
+  render();
+}
+if (DATA && DATA.map) { const im = new Image(); im.onload = () => { mapImage = im; start(); }; im.onerror = start; im.src = "data:image/png;base64," + DATA.map; } else start();
+</script>
+</body>
+</html>

@@ -22,6 +22,12 @@ $tests = @{
     @('wren', 'bob:river456', 'Wren:modern:electronics',
       "wait 3; say hello from the riverbank; say /who; say /tpm 4; wait 1; interact; wait 1; say /status; shot $logs\m3-wren-plains.png; say /die; wait 3; client; say /status; quit")
   )
+  # The playtest log (GameServer.Playtest.cs): fights won, a push against the north wall (stuck), a real death, a test
+  # death, a bind and the dungeon. Then: Tools\heatmap.ps1 -Logs Builds\Logs\test-heatmap-playtest
+  'heatmap' = @(
+    ,@('mara', 'mara:river1222', 'Mara:modern:building',
+      "waitintro; say /class warrior; say /level 4; say /give rusty_sword; wait 1; equip rusty_sword; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; say /tp 322 486; wait 3; fight feral_boar 60; wait 8; fight feral_boar 60; wait 8; say /heal; say /tp 345 680; wait 2; say /despawn 60; walk 345 790 20; wait 1; walk 345 680 15; say /tp 400 520; wait 2; say /level 1; say /spawn grey_wolf 6; wait 1; target grey_wolf; attack; wait 25; say /tp 420 520; wait 3; say /die; wait 5; say /level 8; say /dng 0; wait 3; fight bone_minion 60; wait 9; say /status; quit")
+  )
   'm4' = @(
     @('fen', 'carol:river789', 'Fen:stone_age:building',
       "wait 2; say /tp 322 486; wait 5; say /invite Moss; wait 3; say /group; say /npcs; target feral_boar; attack; wait 5; shot $logs\m4-fen-fight.png; fight feral_boar 70; say /status; client; fight feral_boar 70; say /status; say /xp 250; wait 1; spend STR; spend CON; wait 1; say /status; say /tp 600 520; wait 2; say /spawn grey_wolf 3; wait 1; fight grey_wolf 60; say /npcs; client; say /status; quit"),
@@ -442,6 +448,28 @@ $tests['sunrise2'] = @(
 # The arrival flight alone (ArrivalFlight), recorded like the intro, to Builds\Logs\arrival-video.
 $tests['arrival'] = @(
   ,@('vega', 'vega:river1220', 'Vega:modern', "waitintro; wait 3; shot $logs\arrival-after.png; quit", '-arrivalonly -introvideo BUILDLOGS\arrival-video')
+)
+
+# Bug reports (F8, 12-22): one made in a fight with a typed note and one through the note box, then the character is
+# changed and goes to the first report (level, gear, quests, health, target, hour and view must be the report's), comes
+# back (must be the changed character), goes again, dies there and quits while still visiting. Reports land in
+# Builds\Logs\reports. Run 'report2' after with the db copied (test-report.db -> test-report2.db): the login must
+# find the changed character, with nothing from the visits.
+$rep = Join-Path $logs 'reports'
+if ($Test -eq 'report' -and -not $Keep) { Remove-Item -Recurse -Force $rep -ErrorAction SilentlyContinue }
+$tests['report'] = @(
+  ,@('dot', 'dot:river1222', 'Dot:modern',
+    ("waitintro; say /class warrior; say /level 4; say /give rusty_sword; equip rusty_sword; say /give boar_hide 3; say /time 15; say /tp 322 486; wait 4; " +
+     "say /despawn 40; wait 1; say /spawn feral_boar 3 root 5; wait 1.5; target feral_boar; face target; wait 0.5; say /hurt 30; say /status; say /gear; say /bag; client; " +
+     "dev /bug the boar floats; wait 4; dev /bug open; wait 1; shot $logs\report-note.png; dev /bug save second one from the box; wait 4; " +
+     "untarget; unequip MainHand; say /level 9; say /tp 780 380; say /time 1; wait 3; say /status; say /gear; client; " +
+     "dev /reports; dev /reports go 2; wait 4; shot $logs\report-visit.png; say /status; say /gear; say /bag; say /near 3; say /sees; say /log; client; dev /devpanel; wait 1; shot $logs\report-panel.png; dev /devpanel; " +
+     "dev /reports back; wait 4; shot $logs\report-back.png; say /status; say /gear; say /bag; say /near 2; client; " +
+     "dev /reports go 1; wait 3; say /die; wait 5; close Log; wake; wait 2; say /status; say /level 20; chat 8; quit"),
+    '-reports BUILDLOGS\reports')
+)
+$tests['report2'] = @(
+  ,@('dot', 'dot:river1222', 'Dot:modern', "waitintro; say /status; say /gear; say /bag; client; quit", '-reports BUILDLOGS\reports')
 )
 
 $bots = $tests[$Test]

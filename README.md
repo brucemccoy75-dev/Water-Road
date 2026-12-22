@@ -302,7 +302,9 @@ Materials: every Blender material is named after a game material (`Bark`, `Thatc
 
 Everything here needs a server started with `-dev` (or the editor). The desktop **Water Road - Start** shortcut starts one.
 
-**The panel.** **F10** opens it (top right). Its buttons and hotkeys come from `StreamingAssets/DevTools/panel.json` (in the build: `Builds/Client/WaterRoad_Data/StreamingAssets/DevTools/`); each button is a label and the chat line(s) it sends, so a new button is one line of JSON. The game re-reads the file within 2 s of a save; `/devreload` forces it. Hotkeys: **F9** kill target, **F8** fly, **F7** heal. `/dev` lists every command.
+**The panel.** **F10** opens it (top right). Its buttons and hotkeys come from `StreamingAssets/DevTools/panel.json` (in the build: `Builds/Client/WaterRoad_Data/StreamingAssets/DevTools/`); each button is a label and the chat line(s) it sends, so a new button is one line of JSON. The game re-reads the file within 2 s of a save; `/devreload` forces it. Hotkeys: **F9** kill target, **F7** heal, **F6** fly. `/dev` lists every command.
+
+**Bug reports.** **F8** (`Runtime/Dev/BugReports.cs`) saves a folder per report: `screenshot.png`, `report.md` (for people), `report.json` (the same as data, written last: a folder with one is complete), `log-client.txt` and `log-server.txt` (the last 30 s). The folder is `reportsFolder` in `panel.json`, else `Documents/Water Road/Reports`; `-reports DIR` overrides both. F10 lists the newest eight: **Go** puts you at that place with the report's level, class, gear, bag, quests, health, effects, hour and camera, and an enemy like the one targeted (`Server/GameServer.Report.cs`, `-dev` server). While you visit, nothing about your character is saved; **Put me back**, or logging out, returns the character you left. Bosses, crawls and the other enemies around are not rebuilt. A `status.txt` in a report's folder shows beside it in the list. Chat: `/bug note`, `/reports`, `/reports go 1`, `/reports back`. Builds write `build.txt` (commit and time) beside the exe for the report. Test: `Tools\test-play.ps1 -Test report`, then `report2`.
 
 **Commands.** Typed in chat. Client side (`Runtime/Dev/DevTools.cs`; add one with `DevCommands.Register`): `/fly` (Space up, Ctrl down, Shift faster; landing puts you back on the ground with no fall damage), `/speed [x]`, `/bots ...`, `/devpanel`, `/devreload`. Server side (`GameServer.Dev.cs`): `/god`, `/kill`, `/killall [m]`, `/despawn [m|all]` (clears enemies and stops their spawners), `/respawn [m|all]` (clears and refills every spawner), `/summon`, `/healgroup`, `/p text` (group chat, works without `-dev` too), plus the older `/tp`, `/tpto`, `/tpm`, `/level`, `/xp`, `/give`, `/spawn`, `/heal`, `/hurt`, `/die`, `/dawn`.
 
@@ -313,6 +315,19 @@ Their behaviour lives in `StreamingAssets/DevTools/bots.json`: names, follow dis
 `Tools/test-play.ps1` runs the game's own builds by default; `-Builds Test` uses `Builds\ServerTest` and `Builds\ClientTest` (made by `WaterRoadBuilds.BuildAllTest`), and `-ServerDir`/`-ClientDir` point it at any folder, so tests don't overwrite the copy Bruce plays.
 
 `Tools/test-play.ps1 -Test bots` runs it unattended: a leader adds three bots, walks, fights boars and wolves with them, tries the orders, clears and refills the world, flies, and dismisses them.
+
+## The playtest heatmap (12-22)
+
+The server quietly logs where players die, linger, get stuck, fight and bind (`Server/GameServer.Playtest.cs`; the
+kinds of line are listed at its top). Stuck means holding a direction for 2.5 s outside a fight while covering less
+than a fifth of the ground it should (`PlayerMotor.Stuck.cs`). There is one `.jsonl` file per server run, in a
+`-playtest` folder beside the save: `Builds\Server\ServerData\waterroad-playtest` for the launcher. It never leaves
+the PC, and installing new builds keeps it.
+
+Double-click `Tools\Playtest Heatmap.bat` to see it over the valley map, with the dungeon floors below: Deaths,
+Lingering, Stuck and Fights, per session or all together, and a table of the busiest spots. It works while the server
+is running. `Tools\heatmap.ps1 -Png` also writes all four maps into one picture. Standing still for over 2 minutes,
+deaths by `/die` or `/hurt`, and companion bots are left out (bots have a checkbox). Test: `test-play.ps1 -Test heatmap`.
 
 ## Art: people (animated low-poly bodies)
 

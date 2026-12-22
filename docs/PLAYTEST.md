@@ -26,7 +26,10 @@ The login is prefilled with the test account (ggg / gggg); friends should clear 
 WASD move, mouse look (hold the right button), Space jump, Shift run, Tab target, Q auto-attack, Esc drops the
 target or closes windows, 1-6 hotbar (hover a slot for its tooltip, drag to swap), E use/talk, X sit,
 C character, I gear and bag, B crafting, K skills, L Discovery Log, O interface options, Enter chat,
-F11 full screen. With a `-dev` server: F10 dev panel, F9 kill target, F8 fly, F7 heal.
+F11 full screen, F8 bug report. With a `-dev` server: F10 dev panel, F9 kill target, F7 heal, F6 fly.
+
+**Something wrong? Press F8.** It takes the screenshot, asks for a note (optional), and saves your place, gear, target,
+quests and the last 30 seconds of log. The game does not pause while you type.
 
 ## A suggested first session (about 90 minutes)
 
@@ -42,6 +45,7 @@ F11 full screen. With a `-dev` server: F10 dev panel, F9 kill target, F8 fly, F7
 
 ## What to watch for (please note it down)
 
+- After the session, open `Tools\Playtest Heatmap.bat`: where everyone died, lingered, got stuck and fought.
 - **Fun first.** When was it boring? When was it confusing in a bad way (the doc wants "a little hectic", not lost)?
 - Combat pace: an even-level fight should take 15-21 s and feel winnable. Wolves in packs, and their howl,
   should be scary.

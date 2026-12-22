@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>{{TITLE}} storyboard</title>
+<meta name="claude:search" content="A cutscene storyboard for the game Water Road: {{TITLE}}. Press play to watch {{COUNT}} stills at their real timing with subtitles, then read the shot list with camera, sound and lines. Dark plum page with a wide film frame on top. Also called an animatic or previs.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#24152f;--deep:#160c1e;--ink:#fbe9d3;--soft:#d3b9c6;--cy:#6be6ea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+header,main,footer{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+header{padding-block:22px 16px}
+h1{font:600 clamp(28px,4.4vw,46px)/1.08 Cinzel,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+h2{font:600 26px/1.15 Cinzel,Georgia,serif;margin:0 0 18px}
+h3{font-size:20px;line-height:1.25;margin:0}
+p{margin:6px 0;max-width:68ch}
+.film{background:var(--deep)}
+.film>div{max-width:1240px;margin:auto}
+#frame{position:relative;aspect-ratio:1280/544;overflow:hidden;background:#000;cursor:pointer}
+#frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden;will-change:transform}
+#frame img.on{visibility:visible}
+#sub{min-height:86px;padding:12px max(16px,3vw) 0;text-align:center;font-size:clamp(17px,2.1vw,21px);line-height:1.35}
+#sub cite{font-style:normal;font-weight:700;color:var(--cy)}
+#sub small{display:block;font-size:14px;color:var(--soft);margin-top:4px}
+.bar{display:flex;align-items:center;gap:12px;padding:6px max(16px,3vw) 18px}
+#play{font:700 16px/1 inherit;font-family:inherit;color:var(--deep);background:var(--cy);border:0;border-radius:6px;height:44px;width:92px;cursor:pointer;flex:none}
+#track{flex:1;display:flex;gap:3px;height:44px;align-items:center}
+#track button{height:44px;padding:0;border:0;background:none;cursor:pointer}
+#track span{display:block;height:10px;background:#5b4169;border-radius:2px;overflow:hidden}
+#track i{display:block;height:100%;width:0;background:var(--cy)}
+#clock{flex:none;font-variant-numeric:tabular-nums;color:var(--soft);width:84px;text-align:right}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+main{padding-block:40px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:34px}
+li{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start;scroll-margin-top:16px}
+.still{padding:0;border:0;background:none;cursor:pointer;display:block;width:100%}
+.still img{display:block;width:100%;height:auto;border-radius:4px}
+h3 b{font-size:14px;color:var(--deep);background:var(--cy);border-radius:4px;padding:2px 7px;vertical-align:2px;margin-left:4px}
+.t{color:var(--soft);font-variant-numeric:tabular-nums;margin:0 0 6px}
+blockquote{margin:10px 0;font-size:18px}
+cite{font-style:normal;font-weight:700;color:var(--cy)}
+dl{display:grid;grid-template-columns:70px minmax(0,1fr);gap:3px 10px;margin:10px 0 0;font-size:15px}
+dt{color:var(--soft)}dd{margin:0}
+.n{font-size:15px;color:var(--soft)}
+.how{background:var(--deep)}
+.how footer{padding-block:36px 44px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.how h3{margin-bottom:4px}
+@media(max-width:760px){li,.how footer{grid-template-columns:minmax(0,1fr);gap:12px}.bar{flex-wrap:wrap}#track{order:3;flex-basis:100%}#clock{margin-left:auto}}
+</style></head><body>
+<header><h1>{{TITLE}}</h1><p>{{BEAT}}, {{COUNT}} shots, {{TOTAL}} seconds. {{SUMMARY}}</p></header>
+<section class="film" aria-label="Storyboard player"><div>
+<div id="frame"></div>
+<div id="sub" aria-live="off"></div>
+<div class="bar"><button id="play">Play</button><div id="track"></div><div id="clock"></div></div>
+</div></section>
+<main><h2>Shot by shot</h2><ol>
+{{ROWS}}
+</ol></main>
+<section class="how"><footer>
+<div><h3>When it plays</h3><p>{{PLAYS}}</p></div>
+<div><h3>Light</h3><p>{{LIGHT}}</p></div>
+<div><h3>What to look at</h3><p>These stills are for framing, order, timing and words. The finished scene uses the game's own lighting, your own character and real movement. To change something, name the shot: "make 5 longer", "cut 7".</p></div>
+</footer></section>
+<script>{
+const S={{DATA}},T=S.at(-1).at+S.at(-1).len,$=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion: reduce)');
+let t=0,on=false,last=0,shown=-1;
+const imgs=S.map((s,i)=>{const m=new Image;m.src=s.id+'.jpg';m.alt='Shot '+(i+1)+': '+s.title;$('frame').append(m);return m});
+const bars=S.map((s,i)=>{const b=document.createElement('button');b.style.flex=s.len;b.title=(i+1)+'. '+s.title;b.setAttribute('aria-label','Shot '+(i+1)+', '+s.title);
+ b.innerHTML='<span><i></i></span>';b.onclick=()=>{t=s.at;draw()};$('track').append(b);return b.querySelector('i')});
+const at=()=>{let k=0;S.forEach((s,i)=>{if(t>=s.at-1e-6)k=i});return k};
+function draw(){const k=at(),s=S[k],p=Math.min(1,(t-s.at)/s.len),e=calm.matches?0:p;
+ if(k!==shown){imgs.forEach((m,i)=>m.classList.toggle('on',i===k));shown=k;const u=$('sub');u.textContent='';
+  if(s.text){const c=document.createElement('cite');c.textContent=s.who+': ';u.append(c,s.text)}
+  const n=document.createElement('small');n.textContent='Sound: '+s.sound;u.append(n)}
+ const m={in:[1+.07*e,0,0],out:[1.08-.08*e,0,0],left:[1.07,2.6-5.2*e,0],right:[1.07,-2.6+5.2*e,0],up:[1.07,0,-2.6+5.2*e],still:[1,0,0]}[s.move];
+ imgs[k].style.transform=calm.matches?'none':`translate(${m[1]}%,${m[2]}%) scale(${m[0]})`;
+ bars.forEach((b,i)=>b.style.width=(i<k?100:i===k?p*100:0)+'%');
+ $('clock').textContent=t.toFixed(1)+' / '+T+' s';$('play').textContent=on?'Pause':t>=T?'Replay':'Play'}
+function tick(n){if(!on)return;t=Math.min(T,t+(n-last)/1000);last=n;if(t>=T)on=false;draw();if(on)requestAnimationFrame(tick)}
+function toggle(){if(!on&&t>=T)t=0;on=!on;last=performance.now();draw();if(on)requestAnimationFrame(tick)}
+$('play').onclick=$('frame').onclick=toggle;
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{t=S[+b.dataset.go].at;$('frame').scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'});if(!on)toggle();else draw()});
+addEventListener('keydown',e=>{if(e.target.closest('button')&&e.key===' ')return;const k=at();if(e.key===' '){e.preventDefault();toggle()}else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){t=S[Math.max(0,Math.min(S.length-1,k+(e.key==='ArrowRight'?1:-1)))].at;draw()}});
+draw()}</script></body></html>
