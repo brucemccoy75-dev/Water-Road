@@ -177,7 +177,7 @@ $tests = @{
   )
   'cookie' = @(
     ,@('crumb', 'crumb:river1220', 'Crumb:modern:building',
-      "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; say /bag; window bag; wait 1; hover bag4; wait 1; shot $logs\cookie-tooltip.png; hover; useitem warm_cookie; wait 1; shot $logs\cookie-eaten.png; say /bag; log; quit")
+      "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; say /bag; sheet Gear materials; wait 1; hover bagm0; wait 1; shot $logs\cookie-tooltip.png; hover; useitem warm_cookie; wait 1; shot $logs\cookie-eaten.png; say /bag; log; quit")
   )
   'firstspawn' = @(
     @('nell', 'nell:river1220', 'Nell:modern:building',
@@ -490,6 +490,18 @@ $tests['report'] = @(
 )
 $tests['report2'] = @(
   ,@('dot', 'dot:river1222', 'Dot:modern', "waitintro; say /status; say /gear; say /bag; client; quit", '-reports BUILDLOGS\reports')
+)
+
+# The bag's two sides (12-22): both filled, a common left behind, quest things and rares kept, pulled in when room frees up, still there after a relog.
+$tests['bags'] = @(
+  ,@('peg', 'peg:river1223', 'Peg:modern',
+    ("waitintro; say /class warrior; say /level 5; say /bag; say /give rusty_sword 23; say /give boar_hide 7; say /give wood 30; say /give reeds 2; wait 1; say /bag; sheet Gear gear; wait 1; shot $logs\bags-gear.png; sheet Gear materials; wait 1; shot $logs\bags-materials.png; " +
+     "say /give rusty_sword 3; wait 1; shot $logs\bags-full.png; say /give archivist_robe; say /give phrase_list; wait 1; say /bag; sheet Gear gear; wait 1; shot $logs\bags-spill.png; " +
+     "say /give ration_xp 200; say /give scorched_shard; say /give sealed_box; wait 1; say /bag; sheet Gear materials; wait 1; shot $logs\bags-materials-spill.png; " +
+     "equip archivist_robe; equip rusty_sword; craft hide_cap; wait 1; say /bag; useitem ration_xp; wait 2; useitem ration_xp; wait 2; useitem ration_xp; wait 2; useitem ration_xp; wait 2; useitem ration_xp; wait 2; say /bag; sheet Gear materials; wait 1; shot $logs\bags-end.png; chat 12; quit"))
+)
+$tests['bags2'] = @(   # after 'bags' with -Keep and its save copied to test-bags2.db: the same things are there
+  ,@('peg', 'peg:river1223', 'Peg:modern', "waitintro; say /bag; sheet Gear materials; wait 1; quit")
 )
 
 $bots = $tests[$Test]

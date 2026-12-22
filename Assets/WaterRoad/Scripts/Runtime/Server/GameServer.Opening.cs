@@ -138,9 +138,9 @@ namespace WaterRoad.Server
             SetFlag(s, "compass", "1");
             SetFlag(s, "note:held", "1");
             // Somebody who already took the dawn pile from a greeter doesn't need a second set.
-            if (Flag(s, "dawnpile") == null) foreach (string item in KitClothes) AddItem(s, item, 1, false);
+            if (Flag(s, "dawnpile") == null) foreach (string item in KitClothes) AddItem(s, item, 1, false, keep: true);
             SetFlag(s, "dawnpile", "1");
-            AddItem(s, "sharpened_stick", 1, false);
+            AddItem(s, "sharpened_stick", 1, false, keep: true);
             GiveSnack(s);
             // A dim candle straight into the Light slot (the Light slot lands with the bandits work; until
             // then the item doesn't exist and this does nothing).

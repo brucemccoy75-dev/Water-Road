@@ -104,7 +104,7 @@ namespace WaterRoad.Server
             Log($"{s.Name} finishes quest {q.id}");
             Tell(s, $"Thread complete: {q.title}.", ChatKind.Story);
             if (q.xp > 0) AddXp(s, q.xp * Mathf.Max(1, s.Character.Level / 2), "quest");
-            if (!string.IsNullOrEmpty(q.rewardItem)) AddItem(s, q.rewardItem, 1);
+            if (!string.IsNullOrEmpty(q.rewardItem)) AddItem(s, q.rewardItem, 1, keep: true);
             if (!string.IsNullOrEmpty(q.lore)) Tell(s, "Discovery Log: " + q.lore, ChatKind.Story);
             if (!string.IsNullOrEmpty(q.echo)) LearnEcho(s, q.echo);
             if (!string.IsNullOrEmpty(q.next)) StartQuest(s, q.next);

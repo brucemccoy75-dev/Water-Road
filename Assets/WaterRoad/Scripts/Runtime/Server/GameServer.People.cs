@@ -139,8 +139,8 @@ namespace WaterRoad.Server
                 if (t.id != RuthId && Flag(s, "dawnpile") == null && Flag(s, "kit") == null)
                 {
                     SetFlag(s, "dawnpile", "1");
-                    foreach (string item in DawnPile) AddItem(s, item, 1, false);
-                    AddItem(s, "ration_recovery", 1, false);
+                    foreach (string item in DawnPile) AddItem(s, item, 1, false, keep: true);
+                    AddItem(s, "ration_recovery", 1, false, keep: true);
                     text.Append("\n\nA bundle is pushed into your arms: a cloth shirt, cloth pants, wraps for your feet, a ration. \"Every dawn there's a pile by the stone. Nobody's ever seen it arrive.\"");
                     Tell(s, "You are given a cloth shirt, cloth pants, cloth wraps and a ration. Open your bag (I) to put them on.", ChatKind.Loot);
                     Log($"{s.Name} takes the dawn pile from {t.id}");
@@ -186,7 +186,7 @@ namespace WaterRoad.Server
                 if (give == null || get == null) return false;
                 if (CountItem(s, tr.give) < tr.n) { Say(s, t, $"\"{tr.n} {give.displayName.ToLower()}. You have {CountItem(s, tr.give)}. Come back when you can count.\""); return true; }
                 RemoveItem(s, tr.give, tr.n);
-                AddItem(s, tr.get, tr.m);
+                AddItem(s, tr.get, tr.m, keep: true);
                 Log($"{s.Name} trades {tr.n} {tr.give} for {tr.m} {tr.get} with {t.id}");
                 Say(s, t, "\"Done. A fair swap. They're all fair here; nobody's worked out how to cheat yet.\"");
                 SendState(s);

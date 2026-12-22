@@ -460,12 +460,13 @@ namespace WaterRoad
         IEnumerator DressUp()
         {
             yield return PutOnBetter();
-            // With the bag nearly full, throw away spare plain gear, as a player would: a full bag loses what drops next.
-            if (BagUsed >= Server.GameServer.BagSize) Note("snag", "The bag was full", $"All {Server.GameServer.BagSize} slots used at level {Level}: anything found now is left behind. The bot throws away spare gear from here.");
+            // With the gear side nearly full, throw away spare plain gear, as a player would: a full side loses what plain things drop next.
+            if (BagUsed >= Bags.GearSlots) Note("snag", "The gear bag was full", $"All {Bags.GearSlots} slots used at level {Level}: plain gear found now is left behind. The bot throws away spare gear from here.");
+            if (SlotsUsed(true) >= Bags.MaterialSlots) Note("snag", "The materials bag was full", $"All {Bags.MaterialSlots} slots used at level {Level}: plain materials found now are left behind.");
             GameData gd = GameData.Get();
-            while (!Dead && BagUsed > Server.GameServer.BagSize - 6)
+            while (!Dead && BagUsed > Bags.GearSlots - 6)
             {
-                PlayerView.Slot spare = View.bag.FirstOrDefault(b => gd.Item(b.item) is ItemDef d && d.Equippable && !d.rare && !d.ultra);
+                PlayerView.Slot spare = View.bag.FirstOrDefault(b => gd.Item(b.item) is ItemDef d && d.Equippable && !Bags.Kept(d));
                 if (spare.item == null) yield break;
                 int before = BagUsed;
                 PlayerActions.Local.CmdItem("destroy", spare.slot, null);
@@ -474,7 +475,9 @@ namespace WaterRoad
             }
         }
 
-        static int BagUsed => View.bag.Count(b => b.item != null && b.count > 0);
+        /// <summary>Slots used on one side of the bag.</summary>
+        static int SlotsUsed(bool materials) => View.bag.Count(b => b.item != null && b.count > 0 && Bags.TryParse(b.slot, out bool m, out _) && m == materials);
+        static int BagUsed => SlotsUsed(false);   // the gear side
 
         IEnumerator PutOnBetter()
         {

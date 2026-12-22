@@ -140,6 +140,7 @@ namespace WaterRoad.Server
             foreach (PlayerView.Slot i in st.items)
                 if (data.Item(i.item) != null) c.Items[i.slot] = new ItemCount(i.item, i.count);
                 else Tell(s, $"This build has no item called {i.item}: left out.");
+            SortBags(c);
 
             SetHour(s, st.hour);
             Become(s, c);
@@ -158,6 +159,7 @@ namespace WaterRoad.Server
             if (!s.Visiting) return;
             CharacterRecord c = db.LoadCharacter(s.Character.AccountId, s.Character.Id);
             if (c == null) return;
+            SortBags(c);
             SetHour(s, s.HourBeforeVisit);
             Become(s, c);
             RestoreEffects(s);

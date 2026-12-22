@@ -599,7 +599,7 @@ namespace WaterRoad
             yield return Reach(desk, 8f, 900f);
             yield return Boss("librarian", 1, desk, () => beaten == "librarian" || View.Count("phrase_list") > 0);
             if (beaten == "librarian" && View.Count("phrase_list") == 0)
-                Note("snag", "The Librarian's list of phrases was lost", $"He fell, and no list came into the bag ({BagUsed} of {Server.GameServer.BagSize} slots used). The door should still open to the words.");
+                Note("snag", "The Librarian's list of phrases was lost", $"He fell, and no list came into the bag ({SlotsUsed(true)} of {Bags.MaterialSlots} material slots used), though quest things should always fit. The door should still open to the words.");
             else if (View.Count("phrase_list") == 0)
             {
                 Note("softlock", "The Librarian's list of phrases never came", "Without it the lab door stays shut and the way down is closed.", true);

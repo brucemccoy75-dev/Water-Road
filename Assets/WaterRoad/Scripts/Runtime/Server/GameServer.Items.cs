@@ -17,7 +17,6 @@ namespace WaterRoad.Server
     /// </summary>
     public sealed partial class GameServer
     {
-        public const int BagSize = 24;
         public const double DawnSeconds = 7200;   // a dawn every 2 real hours
 
         public static readonly string[] EquipSlots =
@@ -26,7 +25,6 @@ namespace WaterRoad.Server
             "Neck", "Ring1", "Ring2", "Waist", "Charm", "Implant", "Light",
         };
 
-        static string Bag(int i) => "bag" + i;
         static string Eq(string slot) => "eq:" + slot;
 
         Dictionary<string, ItemCount> ItemsOf(Session s) => s.Character.Items;
@@ -34,47 +32,111 @@ namespace WaterRoad.Server
         ItemDef ItemAt(Session s, string slot) =>
             ItemsOf(s).TryGetValue(slot, out ItemCount c) && c.count > 0 ? data.Item(c.item) : null;
 
+        /// <summary>The filled bag slots, gear side first, in slot order (spill-over last on each side).</summary>
+        static List<string> BagKeys(Dictionary<string, ItemCount> items) => items
+            .Where(kv => kv.Value.count > 0 && Bags.TryParse(kv.Key, out _, out _))
+            .Select(kv => { Bags.TryParse(kv.Key, out bool m, out int i); return (kv.Key, m, i); })
+            .OrderBy(x => x.m).ThenBy(x => x.i).Select(x => x.Key).ToList();
+
+        static bool SlotFree(Dictionary<string, ItemCount> items, string slot) => !items.TryGetValue(slot, out ItemCount c) || c.count <= 0;
+
         public int CountItem(Session s, string item)
         {
             int n = 0;
-            for (int i = 0; i < BagSize; i++)
-                if (ItemsOf(s).TryGetValue(Bag(i), out ItemCount c) && c.item == item) n += c.count;
+            foreach (var kv in ItemsOf(s))
+                if (kv.Value.item == item && kv.Value.count > 0 && Bags.TryParse(kv.Key, out _, out _)) n += kv.Value.count;
             return n;
         }
 
-        int FreeBagSlots(Session s)
+        /// <summary>Free slots on the side of the bag this item goes in.</summary>
+        int FreeBagSlots(Session s, ItemDef d)
         {
+            bool m = Bags.IsMaterial(d);
             int n = 0;
-            for (int i = 0; i < BagSize; i++) if (!ItemsOf(s).TryGetValue(Bag(i), out ItemCount c) || c.count <= 0) n++;
+            for (int i = 0; i < Bags.Size(m); i++) if (SlotFree(ItemsOf(s), Bags.Slot(m, i))) n++;
             return n;
         }
 
-        /// <summary>Put items in the bag: onto stacks first, then empty slots. Returns how many did not fit.</summary>
-        public int AddItem(Session s, string item, int count, bool tell = true, string how = "receive")
+        /// <summary>
+        /// Put items in their side of the bag: onto stacks first, then empty slots. Returns how many did not fit.
+        /// Quest things, curious objects and rares always fit (they spill over the side's size), and so does
+        /// anything with keep: what you were promised or already owned.
+        /// </summary>
+        public int AddItem(Session s, string item, int count, bool tell = true, string how = "receive", bool keep = false)
         {
             ItemDef def = data.Item(item);
             if (def == null || count <= 0) return count;
-            int left = count;
-            var bag = ItemsOf(s);
-            for (int i = 0; i < BagSize && left > 0 && def.Stackable; i++)
-            {
-                if (!bag.TryGetValue(Bag(i), out ItemCount c) || c.item != item || c.count >= def.stack) continue;
-                int put = Mathf.Min(left, def.stack - c.count);
-                bag[Bag(i)] = new ItemCount(item, c.count + put);
-                left -= put;
-            }
-            for (int i = 0; i < BagSize && left > 0; i++)
-            {
-                if (bag.TryGetValue(Bag(i), out ItemCount c) && c.count > 0) continue;
-                int put = Mathf.Min(left, def.stack);
-                bag[Bag(i)] = new ItemCount(item, put);
-                left -= put;
-            }
+            int left = StoreItem(ItemsOf(s), def, count, keep || Bags.Kept(def));
             int got = count - left;
             if (tell && got > 0) { Tell(s, $"You {how} {Count(def, got)}.", ChatKind.Loot); LootPop(s, PopWords(def, got)); }
-            if (left > 0 && tell) Tell(s, $"Your bag is full. {Cap(Count(def, left))} {(left == 1 && !def.Stackable ? "is" : "are")} left behind.", ChatKind.Loot);
+            if (left > 0 && tell)
+            {
+                Tell(s, $"Your {Bags.Name(Bags.IsMaterial(def))} is full. {Cap(Count(def, left))} {(left == 1 && !def.Stackable ? "is" : "are")} left behind.", ChatKind.Loot);
+                Log($"bag full: {s.Name} leaves {left} {def.id}");
+                if (Time.time >= s.NextFullToast)   // on screen too, but not for every kill
+                {
+                    s.NextFullToast = Time.time + 20f;
+                    Toast(s, $"Your {Bags.Name(Bags.IsMaterial(def))} is full: loot is being left behind");
+                }
+            }
             if (got > 0) { OnGotItem(s, item, got); SendState(s); }
             return left;
+        }
+
+        static int StoreItem(Dictionary<string, ItemCount> bag, ItemDef def, int left, bool spill)
+        {
+            bool m = Bags.IsMaterial(def);
+            if (def.Stackable)
+                foreach (string slot in BagKeys(bag))
+                {
+                    if (left <= 0) break;
+                    ItemCount c = bag[slot];
+                    Bags.TryParse(slot, out bool side, out _);
+                    if (side != m || c.item != def.id || c.count >= def.stack) continue;
+                    int put = Mathf.Min(left, def.stack - c.count);
+                    bag[slot] = new ItemCount(def.id, c.count + put);
+                    left -= put;
+                }
+            for (int i = 0; left > 0 && (spill || i < Bags.Size(m)); i++)
+            {
+                string slot = Bags.Slot(m, i);
+                if (!SlotFree(bag, slot)) continue;
+                int put = Mathf.Min(left, Mathf.Max(1, def.stack));
+                bag[slot] = new ItemCount(def.id, put);
+                left -= put;
+            }
+            return left;
+        }
+
+        /// <summary>Things that spilled over a full side move into its slots as they free up.</summary>
+        static void PullIn(Dictionary<string, ItemCount> bag)
+        {
+            foreach (string slot in BagKeys(bag))
+            {
+                Bags.TryParse(slot, out bool m, out int at);
+                if (at < Bags.Size(m)) continue;
+                for (int i = 0; i < Bags.Size(m); i++)
+                    if (SlotFree(bag, Bags.Slot(m, i))) { bag[Bags.Slot(m, i)] = bag[slot]; bag.Remove(slot); break; }
+            }
+        }
+
+        /// <summary>Saves (and bug reports) from before the bag had two sides: move everything to its own side. Nothing is lost.</summary>
+        void SortBags(CharacterRecord c)
+        {
+            foreach (string slot in BagKeys(c.Items))
+            {
+                ItemCount it = c.Items[slot];
+                ItemDef d = data.Item(it.item);
+                if (d == null || !Bags.TryParse(slot, out bool m, out _) || m == Bags.IsMaterial(d)) continue;
+                c.Items.Remove(slot);
+                StoreItem(c.Items, d, it.count, true);
+            }
+        }
+
+        public sealed partial class Session
+        {
+            /// <summary>When "your bag is full" may show on screen again.</summary>
+            public float NextFullToast;
         }
 
         /// <summary>The floating words for an item: "Rabbit pelt", or "Rabbit pelt x3" for a stack.</summary>
@@ -93,8 +155,7 @@ namespace WaterRoad.Server
         {
             if (CountItem(s, item) < count) return false;
             var bag = ItemsOf(s);
-            foreach (string slot in Enumerable.Range(0, BagSize).Select(Bag)
-                .Where(k => bag.TryGetValue(k, out ItemCount c) && c.item == item).OrderBy(k => bag[k].count).ToList())
+            foreach (string slot in BagKeys(bag).Where(k => bag[k].item == item).OrderBy(k => bag[k].count).ToList())
             {
                 if (count <= 0) break;
                 ItemCount c = bag[slot];
@@ -149,7 +210,7 @@ namespace WaterRoad.Server
             // A two-handed weapon in the main hand leaves no hand for an off-hand weapon: it goes back in the bag.
             if (target == Eq("MainHand") && d.TwoHanded && ItemAt(s, Eq("OffHand")) is ItemDef offW && offW.IsWeapon)
             {
-                if (FreeBagSlots(s) > 0) { items.Remove(Eq("OffHand")); AddItem(s, offW.id, 1, false); Tell(s, $"You need both hands for the {d.displayName.ToLower()}: the {offW.displayName.ToLower()} goes in your bag.", ChatKind.Loot); }
+                if (FreeBagSlots(s, offW) > 0) { items.Remove(Eq("OffHand")); AddItem(s, offW.id, 1, false); Tell(s, $"You need both hands for the {d.displayName.ToLower()}: the {offW.displayName.ToLower()} goes in your bag.", ChatKind.Loot); }
             }
             ApplyGear(s);
             Tell(s, $"You equip {AOrAn(d.displayName)}{(target == Eq("OffHand") && d.IsWeapon ? " in your off hand" : "")}.", ChatKind.Loot);
@@ -163,7 +224,7 @@ namespace WaterRoad.Server
             if (d == null || eqSlot == null || !eqSlot.StartsWith("eq:")) return;
             var items = ItemsOf(s);
             // Dragged onto a bag slot: empty takes it; one holding gear for the same socket swaps.
-            if (!string.IsNullOrEmpty(toBag) && toBag.StartsWith("bag") && int.TryParse(toBag.Substring(3), out int bi) && bi >= 0 && bi < 24)
+            if (!string.IsNullOrEmpty(toBag) && Bags.TryParse(toBag, out bool toMaterials, out int bi) && !toMaterials && bi < Bags.GearSlots)
             {
                 ItemDef there = ItemAt(s, toBag);
                 if (there != null && there.Equippable && Fits(s, there, eqSlot)) { Equip(s, toBag, eqSlot); return; }
@@ -177,7 +238,7 @@ namespace WaterRoad.Server
                     return;
                 }
             }
-            if (FreeBagSlots(s) == 0) { Tell(s, "Your bag is full."); return; }
+            if (FreeBagSlots(s, d) == 0) { Tell(s, "Your gear bag is full."); return; }
             items.Remove(eqSlot);
             AddItem(s, d.id, 1, false);
             ApplyGear(s);
@@ -264,8 +325,10 @@ namespace WaterRoad.Server
                 }
                 case "move":   // bag slot to bag slot (swap)
                 {
-                    if (!slot.StartsWith("bag") || arg == null || !arg.StartsWith("bag")) return;
+                    // Within one side only, and not into spill-over slots.
+                    if (!Bags.TryParse(slot, out bool fromM, out _) || !Bags.TryParse(arg, out bool toM, out int to) || fromM != toM || slot == arg) return;
                     var items = ItemsOf(s);
+                    if (to >= Bags.Size(toM) && SlotFree(items, arg)) return;
                     items.TryGetValue(slot, out ItemCount x);
                     items.TryGetValue(arg, out ItemCount y);
                     if (y.count > 0) items[slot] = y; else items.Remove(slot);
@@ -291,9 +354,9 @@ namespace WaterRoad.Server
             int n = ItemsOf(s)[slot].count;
             ItemsOf(s).Remove(slot);
             int left = AddItem(other, d.id, n, false);
-            if (left > 0) AddItem(s, d.id, left, false);
+            if (left > 0) AddItem(s, d.id, left, false, keep: true);
             int given = n - left;
-            if (given == 0) { Tell(s, $"{other.Name}'s bag is full."); return; }
+            if (given == 0) { Tell(s, $"{other.Name}'s {Bags.Name(Bags.IsMaterial(d))} is full."); return; }
             Tell(s, $"You hand {Count(d, given)} to {other.Name}.", ChatKind.Loot);
             Tell(other, $"{s.Name} hands you {Count(d, given)}.", ChatKind.Loot);
             Log($"{s.Name} gives {given} {d.id} to {other.Name}");
@@ -367,8 +430,8 @@ namespace WaterRoad.Server
         {
             if (!id.StartsWith("item:")) return;
             string item = id.Substring(5);
-            for (int i = 0; i < BagSize; i++)
-                if (ItemsOf(s).TryGetValue(Bag(i), out ItemCount c) && c.item == item) { UseItem(s, Bag(i)); return; }
+            foreach (string slot in BagKeys(ItemsOf(s)))
+                if (ItemsOf(s)[slot].item == item) { UseItem(s, slot); return; }
             Tell(s, $"You have no {data.Item(item)?.displayName.ToLower()} left.");
         }
 
@@ -515,7 +578,7 @@ namespace WaterRoad.Server
             long dawn = DawnIndex;
             if (s.Character.LastDawn >= dawn) return false;
             string kind = RationKinds[(int)(((dawn % 3) + 3) % 3)];
-            if (AddItem(s, kind, 1, false) > 0) { Tell(s, "Your bag is full. The ration waits."); return true; }
+            if (AddItem(s, kind, 1, false) > 0) { Tell(s, "Your materials bag is full. The ration waits."); return true; }
             s.Character.LastDawn = dawn;
             s.Pc.RationReady.Value = false;
             Toast(s, $"You take {AOrAn(data.Item(kind).displayName)} from {m.displayName}.");
@@ -593,9 +656,9 @@ namespace WaterRoad.Server
             foreach (ItemCount input in r.inputs)
                 if (CountItem(s, input.item) < input.count)
                 { Tell(s, $"You need {input.count} {data.Item(input.item).displayName.ToLower()} (you have {CountItem(s, input.item)})."); return; }
-            if (FreeBagSlots(s) == 0 && CountItem(s, r.output) == 0) { Tell(s, "Your bag is full."); return; }
+            if (FreeBagSlots(s, output) == 0 && (!output.Stackable || CountItem(s, r.output) == 0)) { Tell(s, $"Your {Bags.Name(Bags.IsMaterial(output))} is full."); return; }
             foreach (ItemCount input in r.inputs) RemoveItem(s, input.item, input.count);
-            AddItem(s, r.output, r.count, true, "make");
+            AddItem(s, r.output, r.count, true, "make", keep: true);
             bool first = !s.Character.Flags.ContainsKey("crafted:" + r.id);
             s.Character.Flags["crafted:" + r.id] = "1";
             int xp = Mathf.RoundToInt(4 * r.rank * s.Character.Level * (first ? 3f : 1f) * SkillXpBonus(s));
@@ -610,6 +673,7 @@ namespace WaterRoad.Server
 
         void FillViewItems(Session s, PlayerView v)
         {
+            PullIn(ItemsOf(s));
             foreach (var kv in ItemsOf(s))
             {
                 if (kv.Value.count <= 0) continue;
