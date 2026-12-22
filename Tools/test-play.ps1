@@ -215,6 +215,17 @@ $tests = @{
        "say /god; say /tpnpc grey_wolf 3; say /near watch 30; say /near 3 grey_wolf; fight grey_wolf 4; say /near 3 grey_wolf; fight grey_wolf 22; say /near 3 grey_wolf; wait 6; say /near 3 grey_wolf; say /status; " +
        "say /tpnpc grey_wolf 3; say /near watch 30; say /near 3 grey_wolf; fight grey_wolf 4; say /near 3 grey_wolf; fight grey_wolf 22; say /near 3 grey_wolf; wait 6; say /near 3 grey_wolf; say /status; quit"))
   )
+  # The meadow's herds (12-22): a level 1 newcomer stands within 5 m of a boar for over 20 s and must not be attacked
+  # ("fighting Birch: 0", full health); then it hits a boar, which must fight back ("Engaged with Birch", health lost).
+  'meadowboar' = @(
+    ,@('birch', 'birch:river1222', 'Birch:modern:building',
+      ("waitintro; say /time 11 quiet; say /tp 200 512; wait 3; say /status; say /near watch 26; " +
+       "say /tpnpc feral_boar 2; wait 2; say /near 2 feral_boar; wait 2; say /near 2 feral_boar; wait 2; say /near 2 feral_boar; " +
+       "say /tpnpc feral_boar 2; wait 2; say /near 2 feral_boar; wait 2; say /near 2 feral_boar; wait 2; say /near 2 feral_boar; " +
+       "say /tpnpc feral_boar 2; wait 2; say /near 2 feral_boar; wait 2; say /near 2 feral_boar; wait 2; say /near 2 feral_boar; " +
+       "say /tpnpc feral_boar 2; wait 2; say /near 2 feral_boar; wait 2; say /near 2 feral_boar; wait 2; say /near 2 feral_boar; wait 4; say /status; " +
+       "say /give sharpened_stick; wait 1; equip sharpened_stick; say /tpnpc feral_boar 2; say /near watch 12; fight feral_boar 6; say /near 2 feral_boar; say /status; fight feral_boar 40; wait 2; say /status; quit"))
+  )
   'opening' = @(
     ,@('rue', 'rue:river131', 'Rue:modern:building',
       "waitintro; wait 2; shot $logs\opening-wake.png; cam 0 9 18; wait 1; shot $logs\opening-camp.png; cam off; log; talk greeter_1; wait 2; shot $logs\opening-ruth.png; choose ruth:who; wait 1; choose back; choose ruth:where; wait 1; choose back; choose ruth:cross; wait 1; shot $logs\opening-cult.png; choose back; choose ruth:new; wait 1; choose back; choose ruth:death; wait 1; choose back; choose q:where; wait 2; shot $logs\opening-wayon.png; choose bye; log; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; say /bag; log; note read; wait 1; log; window log; wait 1; shot $logs\opening-note.png; note destroy; equip cloth_shirt; equip cloth_pants; equip cloth_wraps; equip sharpened_stick; say /gear; say /tp 322 486; wait 3; fight feral_boar 70; say /give boar_hide 3; wait 2; log; shot $logs\opening-compass.png; say /tp 486 484; wait 4; log; quit")
