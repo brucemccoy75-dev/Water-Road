@@ -26,6 +26,7 @@ namespace WaterRoad.Server
 
         void OnLogoutSystems(Session s)
         {
+            PlaytestOut(s);
             CancelReadying(s);
             CombatOnGone(s);
             MoneyGone(s);
@@ -47,6 +48,7 @@ namespace WaterRoad.Server
             DrownTick();
             CompanionTick();
             MapTick();
+            PlaytestTick();
         }
 
         void OnPlayerDiedSystems(Session s, GameObject killer)
@@ -82,6 +84,7 @@ namespace WaterRoad.Server
 
         partial void OnKillSystems(Session owner, List<Session> members, Npc npc)
         {
+            PlaytestKill(members, npc);
             RollLoot(owner, members, npc);
             RollCoin(owner, members, npc);
             CompanionsOnKill(members, npc);
