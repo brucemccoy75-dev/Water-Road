@@ -662,13 +662,27 @@ namespace WaterRoad
 
         static Npc Ezra() => Npcs().FirstOrDefault(n => Living(n) && n.DefId.Value == "ezra");
 
+        /// <summary>One of her three bodies (100-66 %, 66-33 %, 33-5 %). She has a group's health, so alone it takes
+        /// far too long: after a few minutes the pace is written down and she is set on to the next one.</summary>
+        IEnumerator EzraStage(Npc e)
+        {
+            int Stage() { float f = e.Vitals.HealthFraction; return f > 0.66f ? 0 : f > 0.33f ? 1 : 2; }
+            int stage = Stage();
+            float from = e.Vitals.HealthFraction, t0 = Time.time, limit = quick ? 120f : 240f;
+            yield return Fight(e.Combatant, limit + 60f, () => e.Form.Value == "woman" || Stage() != stage || Time.time - t0 > limit, "stage over");
+            if (Dead || !Living(e) || e.Form.Value == "woman" || Stage() != stage || Time.time - t0 <= limit) yield break;
+            Note("pace", $"Ezra is too much for one player: her {(stage == 0 ? "first" : stage == 1 ? "second (golem)" : "third")} body", $"{from:P0} to {e.Vitals.HealthFraction:P0} in {limit:F0} s alone at level {Level}. Set on to her next body to see the rest.");
+            yield return Assist("/dng phase " + (stage + 2));
+            yield return new WaitForSeconds(2f);
+        }
+
         IEnumerator Basement()
         {
             yield return QuickLevel(6);
             Begin("basement", "Dungeon floor 3: the waves, the cat, Ezra");
             Vector3 middle = DungeonLayout.Floors[2].Center('C');
             int died = 0;
-            float until = Time.time + 1200f;
+            float until = Time.time + 2400f;
             bool caught = false;
             while (Time.time < until && !TimeUp)
             {
@@ -694,13 +708,13 @@ namespace WaterRoad
                     if (Ezra() is Npc still && still.Form.Value == "cat") Note("softlock", "The cat didn't turn into Ezra", "Talked to it and called it over.", true);
                     continue;
                 }
-                if (e != null) { yield return Fight(e.Combatant, 600f, () => e == null || e.Form.Value == "woman"); continue; }
+                if (e != null) { yield return EzraStage(e); continue; }
                 // One of a wave can give up and stand where it rose. The next wave waits for it, so go and find it.
                 Npc left = Npcs().Where(n => Living(n) && !LeftAlone(n) && !n.DefId.Value.StartsWith("companion") && DungeonLayout.FloorAt(n.transform.position)?.index == 2)
                     .OrderBy(n => Flat(n.transform.position, Here)).FirstOrDefault();
                 if (left != null)
                 {
-                    if (left.Combatant.TargetCombatant == null) Note("snag", "A wave enemy gave up and stood waiting", "The next wave only comes once it is dead, so a player has to go and look for it.");
+                    if (waves > 0 && left.Combatant.TargetCombatant == null) Note("snag", "A wave enemy gave up and stood waiting", "The next wave only comes once it is dead, so a player has to go and look for it.");
                     yield return Rest();
                     yield return Go(left.transform.position, 12f, 60f);
                     if (!Dead && Living(left)) yield return Fight(left.Combatant, 120f);
@@ -712,7 +726,7 @@ namespace WaterRoad
             yield return God(false);
             if (!caught)
             {
-                if (!TimeUp) Note("softlock", "The basement never got to Ezra's capture", $"20 minutes on the floor, {died} deaths.", true);
+                if (!TimeUp) Note("softlock", "The basement never got to Ezra's capture", $"40 minutes on the floor, {died} deaths.", true);
                 EndLeg("failed");
                 yield break;
             }
