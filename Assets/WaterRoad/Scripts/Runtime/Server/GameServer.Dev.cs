@@ -85,7 +85,7 @@ namespace WaterRoad.Server
                     int n = p.Length > 1 && int.TryParse(p[1], out int k) ? k : 4;
                     Combat.Combatant mine = CombatantOf(s);
                     var near = Npc.All.Where(x => x != null && !x.Vitals.Dead.Value && (p.Length < 3 || x.DefId.Value == p[2])).OrderBy(x => Flat(x.transform.position, me)).Take(n)
-                        .Select(x => $"{x.DefId.Value} {x.Mind} centre {Flat(x.transform.position, me):F2} reach {(mine != null ? mine.DistanceTo(x.Combatant) : -1f):F2} speed {(x.GetComponent<UnityEngine.AI.NavMeshAgent>() is UnityEngine.AI.NavMeshAgent ag && ag.enabled ? ag.velocity.magnitude : 0f):F2}");
+                        .Select(x => $"{x.DefId.Value} {x.Mind}{(x.Mind == Npc.State.Engaged && x.Combatant.TargetCombatant != null ? " with " + x.Combatant.TargetCombatant.DisplayName : "")} centre {Flat(x.transform.position, me):F2} reach {(mine != null ? mine.DistanceTo(x.Combatant) : -1f):F2} speed {(x.GetComponent<UnityEngine.AI.NavMeshAgent>() is UnityEngine.AI.NavMeshAgent ag && ag.enabled ? ag.velocity.magnitude : 0f):F2}");
                     string line = $"near {s.Name} at ({me.x:F2}, {me.y:F2}, {me.z:F2}): " + string.Join("; ", near);
                     Log(line); Tell(s, line);
                     return true;
@@ -190,22 +190,25 @@ namespace WaterRoad.Server
             Vector3 start = s.Player.transform.position;
             float moved = 0f, closest = float.MaxValue, end = Time.time + seconds;
             string who = "-";
-            var engaged = new HashSet<string>();
+            var engaged = new HashSet<string>(); var onYou = new HashSet<int>(); int atOnce = 0;
             while (Time.time < end && s.Player != null)
             {
                 Vector3 me = s.Player.transform.position;
                 moved = Mathf.Max(moved, Flat(me, start));
+                int now = 0;
                 foreach (Npc x in Npc.All)
                 {
                     if (x == null || x.Vitals.Dead.Value || x.Mind != Npc.State.Engaged) continue;
+                    if (x.HateOf(CombatantOf(s)) > 0f) { onYou.Add(x.GetInstanceID()); now++; }
                     float d = Flat(x.transform.position, me);
                     if (d > 12f) continue;
                     engaged.Add(x.DefId.Value + "#" + x.GetInstanceID());
                     if (d < closest) { closest = d; who = x.DefId.Value; }
                 }
+                atOnce = Mathf.Max(atOnce, now);
                 yield return null;
             }
-            string line = $"nearwatch {s.Name} {seconds:F1} s: moved {moved:F2} m; {engaged.Count} engaged, closest {(closest < 1e6f ? closest.ToString("F2") : "-")} m centre ({who})";
+            string line = $"nearwatch {s.Name} {seconds:F1} s: moved {moved:F2} m; {engaged.Count} engaged; fighting {s.Name}: {onYou.Count}, at once {atOnce}; closest {(closest < 1e6f ? closest.ToString("F2") : "-")} m centre ({who})";
             Log(line); Tell(s, line);
         }
 

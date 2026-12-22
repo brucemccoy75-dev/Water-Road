@@ -43,6 +43,17 @@ namespace WaterRoad.EditorTools
             return SS(12f, 34f, d);
         }
 
+        /// <summary>The importer's coarse mesh LODs drop the leaf cards: nobody sees it deep in a wood, but a lone tree on
+        /// open grass stood there bare from 40 m. These few keep the full mesh at any distance.</summary>
+        static void Leafy(GameObject tree)
+        {
+            foreach (MeshRenderer r in tree.GetComponentsInChildren<MeshRenderer>())
+            {
+                r.forceMeshLod = 0;
+                UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(r);
+            }
+        }
+
         static void DressMeadow(Terrain terrain, WoodKit kit)
         {
             var root = new GameObject("Meadow").transform;
@@ -54,16 +65,6 @@ namespace WaterRoad.EditorTools
                 !Excluded(q.x, q.y) && PathWeight(q.x, q.y) < 0.03f && Wilds.TrailDistance(q.x, q.y) > trail && WorldLayout.ShoreDistance(q.x, q.y) > 24f && Steep(q) < 24f;
             Vector2 Any() { float x = Mathf.Lerp(x0, Wilds.MeadowMaxX, R()); float zr = WorldLayout.RiverZ(x) + 20f; return new Vector2(x, Mathf.Lerp(zr, z1, R())); }
             int trees = 0, boulders = 0, skirt = 0;
-            // The importer's coarse mesh LODs drop the leaf cards: nobody sees it deep in a wood, but a lone tree on
-            // open grass stood there bare from 40 m. These few keep the full mesh at any distance.
-            void Leafy(GameObject tree)
-            {
-                foreach (MeshRenderer r in tree.GetComponentsInChildren<MeshRenderer>())
-                {
-                    r.forceMeshLod = 0;
-                    UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(r);
-                }
-            }
 
             // Lone broadleaf trees, far apart: shade to steer by, never a wood.
             var lone = new List<Vector2>();

@@ -149,14 +149,30 @@ namespace WaterRoad.EditorTools
             GameObject bush = kit.bush?.Find(b => b.name == "Nature_Bush");
             var brush = new GameObject("Raid Brush").transform;
             if (bush != null)
-                foreach (var (dx, dy, k) in new[] { (-2.5f, 2.6f, .95f), (-1.9f, -1.9f, .8f), (.6f, 3.2f, 1.3f), (2.5f, 2.6f, 1.25f), (-.6f, -3.6f, .9f), (-1.2f, 3.9f, 1.2f) })
+                foreach (var (dx, dy, k) in new[] { (-2.5f, 2.6f, .95f), (-1.9f, -1.9f, .8f), (.6f, 3.2f, 1.3f), (2.5f, 2.6f, 1.25f), (-.6f, -3.6f, .9f), (-1.2f, 3.9f, 1.2f),
+                    // more of it since the wood round it became the meadow (12-22): a copse to be hidden in, not a lawn
+                    (-4.4f, 3.9f, 1.05f), (-6.6f, 5f, 1.2f), (-9f, 6.2f, 1f), (-3.7f, -3.5f, .75f), (-6.2f, -4.4f, .7f), (1.9f, -3.4f, .95f), (4.4f, 3.6f, 1.3f), (6.4f, 1.9f, 1.1f), (3f, 5.6f, 1.2f), (-3.4f, 6.4f, 1.15f) })
                 {
                     Vector2 q = stone + Cutscenes.RaidScene.Hide + new Vector2(dx, dy);
                     var at = new Vector3(q.x, 0f, q.y);
                     at.y = terrain.SampleHeight(at) - 0.08f;
                     Place(bush, brush, at, dx * 90f + dy * 50f, k);
                 }
-            Debug.Log($"[WaterRoad] raid view: {gone} trees and plants cleared between the brush and the Waking Stone");
+            // Its trees: north and east of the spot, so the wood stands behind and beside you and the view west stays open.
+            int trees = 0;
+            foreach (var (dx, dy, pine, k) in new[]
+                { (-3.2f, 8.6f, false, 1f), (2.2f, 9.4f, true, .95f), (7.6f, 6.6f, false, 1.05f), (-8.8f, 11.4f, true, .9f), (-3.4f, 14f, false, 1.1f), (4.6f, 14.2f, true, 1.05f), (12.6f, 3.4f, true, .9f), (11.4f, 10.4f, false, 1f) })
+            {
+                List<GameObject> kind = pine ? kit.conifer : kit.broad;
+                Vector2 p = Cutscenes.RaidScene.Hide + new Vector2(dx, dy), q = stone + p;
+                if (Wilds.TrailDistance(q.x, q.y) < 3f) continue;
+                var at = new Vector3(q.x, 0f, q.y);
+                at.y = terrain.SampleHeight(at) - 0.15f;
+                GameObject tree = Place(kind[(trees * 2 + 1) % kind.Count], brush, at, dx * 70f + dy * 30f, k);
+                Leafy(tree);
+                trees++;
+            }
+            Debug.Log($"[WaterRoad] raid view: {gone} trees and plants cleared between the brush and the Waking Stone, {trees} trees round the brush");
         }
 
         // ---- Lighting ----

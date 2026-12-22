@@ -212,7 +212,8 @@ $tests = @{
        "say /tpnpc grey_wolf 5; say /near watch 8; wait 9; say /near 3 grey_wolf; say /status; chat 6; " +
        "say /give cloth_shirt; say /give cloth_pants; say /give cloth_wraps; say /give sharpened_stick; wait 1; equip cloth_shirt; equip cloth_pants; equip cloth_wraps; equip sharpened_stick; " +
        "say /tp 200 512; wait 1; say /near 3 feral_boar; wait 2; say /near 3 feral_boar; fight feral_boar 60; say /near 3 feral_boar; say /status; wait 6; say /near 3 feral_boar; say /heal; say /tp 200 560; wait 2; " +
-       "say /tpnpc grey_wolf 3; wait 1; say /god; target grey_wolf; attack; wait 6; say /near 3 grey_wolf; say /status; quit"))
+       "say /god; say /tpnpc grey_wolf 3; say /near watch 30; say /near 3 grey_wolf; fight grey_wolf 4; say /near 3 grey_wolf; fight grey_wolf 22; say /near 3 grey_wolf; wait 6; say /near 3 grey_wolf; say /status; " +
+       "say /tpnpc grey_wolf 3; say /near watch 30; say /near 3 grey_wolf; fight grey_wolf 4; say /near 3 grey_wolf; fight grey_wolf 22; say /near 3 grey_wolf; wait 6; say /near 3 grey_wolf; say /status; quit"))
   )
   'opening' = @(
     ,@('rue', 'rue:river131', 'Rue:modern:building',
