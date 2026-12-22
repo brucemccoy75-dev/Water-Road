@@ -198,7 +198,8 @@ namespace WaterRoad.Server
         /// <summary>The enemy the report had targeted: one of its kind that is already near, or (ordinary ones only) a new one.</summary>
         Combatant StandIn(Session s, BugState.Creature was)
         {
-            Npc near = Npc.All.Where(n => n != null && !n.Vitals.Dead.Value && n.DefId.Value == was.id && n.DisplayName == was.name)
+            Npc near = Npc.All.Where(n => n != null && !n.Vitals.Dead.Value && n.DefId.Value == was.id && n.DisplayName == was.name
+                    && (!was.ordinary || n.Level.Value == was.level))   // the wrong level would be another fight
                 .OrderBy(n => Vector3.Distance(n.transform.position, was.position)).FirstOrDefault();
             if (near != null && Vector3.Distance(near.transform.position, was.position) <= SameEnemyMetres) return near.Combatant;
             EnemyDef def = was.ordinary ? data.Enemy(was.id) : null;
