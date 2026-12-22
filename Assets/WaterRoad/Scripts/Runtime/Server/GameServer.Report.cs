@@ -119,6 +119,7 @@ namespace WaterRoad.Server
             if (!s.Visiting)
             {
                 Save(s, "before visiting a bug report");
+                PlaytestOut(s);   // a visit is not play: the playtest log stops here and starts again on the way back
                 db.Frozen.Add(s.Character.Id);
                 s.Visiting = true;
                 s.HourBeforeVisit = DayNight.Hour;
@@ -163,6 +164,7 @@ namespace WaterRoad.Server
             s.Pc.Recompute(true);
             s.Visiting = false;
             db.Frozen.Remove(c.Id);
+            PlaytestIn(s);
             Log($"{s.Name} is back from the bug report: L{c.Level} at ({c.Position.x:F1},{c.Position.z:F1})");
         }
 

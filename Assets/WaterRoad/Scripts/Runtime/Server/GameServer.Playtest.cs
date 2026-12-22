@@ -184,7 +184,7 @@ namespace WaterRoad.Server
 
         void PlayLine(Session s, string what, Vector3 at, params (string key, object value)[] more)
         {
-            if (!OpenPlayLog()) return;
+            if (s.Visiting || !OpenPlayLog()) return;   // inside a bug report (GameServer.Report.cs): not play
             var sb = StartLine(what);
             Field(sb, "who", s.Name); Field(sb, "lv", s.Character.Level);
             Field(sb, "x", at.x); Field(sb, "y", at.y); Field(sb, "z", at.z);
