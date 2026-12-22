@@ -510,7 +510,8 @@ namespace WaterRoad.EditorTools
                     }
                     if (h < WorldLayout.WaterLevel + 0.5f) continue;   // the muddy strip at the water stays bare (12-20)
                     float slope = td.GetSteepness(nx, nz);
-                    if (slope > 34f) continue;
+                    float meadow = Wilds.Meadow(x, z), steepOk = 10f * meadow;   // the meadow's knolls are grass to the top
+                    if (slope > 34f + steepOk) continue;
                     if (GroundExcluded(x, z)) continue;
 
                     // Small props where things collect: pebbles along earth edges and down paths, stones at the
@@ -532,7 +533,7 @@ namespace WaterRoad.EditorTools
                     // The grass line: right where grass gives way to bare ground it grows a little denser and
                     // taller (nothing grazes or treads it), so edges read as an edge, not a colour change.
                     float fringe = Mathf.Clamp01(1f - Mathf.Abs(bareRaw - 0.3f) / 0.17f);
-                    float allow = (1f - bare) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(24f, 34f, slope)));
+                    float allow = (1f - bare) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(24f + steepOk, 34f + steepOk, slope)));
                     if (allow <= 0.01f) continue;
                     float canopy = canopyHere;
                     float glade = Wilds.GladeAmount(x, z, out _);
@@ -574,7 +575,6 @@ namespace WaterRoad.EditorTools
 
                     // The Waking Meadow (12-22): thick green grass with short turf between, seeding heads in drifts on
                     // the knolls, and more flowers than anywhere else in the valley.
-                    float meadow = Wilds.Meadow(x, z);
                     if (meadow > 0f)
                     {
                         float seed = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.52f, 0.7f, Mathf.PerlinNoise(x * 0.03f + 17f, z * 0.03f + 83f)));

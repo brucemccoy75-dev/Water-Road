@@ -333,7 +333,7 @@ namespace WaterRoad.EditorTools
                     // Plains openings: greener ground (sage) under the short turf.
                     float opening = PlainsOpening(x, z);
                     w[5] += w[2] * opening * 1.3f; w[0] += w[2] * opening * 0.35f; w[2] *= 1f - opening * 0.85f;
-                    float rock = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(26f, 38f, slope));
+                    float rock = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(26f + 10f * meadow, 38f + 10f * meadow, slope));   // the meadow's knolls stay grass
                     if (WorldLayout.EdgeDistance(x, z) < WorldLayout.MountainBand * 0.55f) rock = Mathf.Max(rock, 0.85f);
                     w[4] = rock * 6f;
                     // Greg's lagoon: bare ochre ground under the water and on the shelves.

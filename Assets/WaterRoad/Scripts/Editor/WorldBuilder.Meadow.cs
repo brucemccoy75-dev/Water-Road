@@ -36,6 +36,16 @@ namespace WaterRoad.EditorTools
                 !Excluded(q.x, q.y) && PathWeight(q.x, q.y) < 0.03f && Wilds.TrailDistance(q.x, q.y) > trail && WorldLayout.ShoreDistance(q.x, q.y) > 24f && Steep(q) < 24f;
             Vector2 Any() { float x = Mathf.Lerp(x0, Wilds.MeadowMaxX, R()); float zr = WorldLayout.RiverZ(x) + 20f; return new Vector2(x, Mathf.Lerp(zr, z1, R())); }
             int trees = 0, boulders = 0, skirt = 0;
+            // The importer's coarse mesh LODs drop the leaf cards: nobody sees it deep in a wood, but a lone tree on
+            // open grass stood there bare from 40 m. These few keep the full mesh at any distance.
+            void Leafy(GameObject tree)
+            {
+                foreach (MeshRenderer r in tree.GetComponentsInChildren<MeshRenderer>())
+                {
+                    r.forceMeshLod = 0;
+                    UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(r);
+                }
+            }
 
             // Lone broadleaf trees, far apart: shade to steer by, never a wood.
             var lone = new List<Vector2>();
@@ -49,7 +59,7 @@ namespace WaterRoad.EditorTools
                 foreach (Vector2 o in lone) if ((o - q).sqrMagnitude < 38f * 38f) close = true;
                 if (close) continue;
                 lone.Add(q);
-                Place(kit.broad[which], root, Ground(terrain, q) - Vector3.up * 0.15f, yaw, sc);
+                Leafy(Place(kit.broad[which], root, Ground(terrain, q) - Vector3.up * 0.15f, yaw, sc));
                 trees++;
             }
 
@@ -85,7 +95,7 @@ namespace WaterRoad.EditorTools
                     if (m < 0.12f || m > 0.85f || !Clear(q, 4.5f)) continue;
                     float edge = 4f * m * (1f - m);
                     if (roll < 0.2f * edge) Place(bushes[bush], root, Ground(terrain, q) - Vector3.up * 0.1f, yaw, 0.65f + sc * 0.6f);
-                    else if (roll > 1f - 0.05f * edge) Place(kit.broad[young], root, Ground(terrain, q) - Vector3.up * 0.1f, yaw, 0.45f + sc * 0.25f);
+                    else if (roll > 1f - 0.05f * edge) Leafy(Place(kit.broad[young], root, Ground(terrain, q) - Vector3.up * 0.1f, yaw, 0.45f + sc * 0.25f));
                     else continue;
                     skirt++;
                 }
