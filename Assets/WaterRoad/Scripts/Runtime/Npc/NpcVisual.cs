@@ -306,6 +306,7 @@ namespace WaterRoad
             if (Far()) { lastPos = transform.position; return; }
             Vitals v = npc.Vitals;
             bool dead = v != null && v.Dead.Value;
+            if (person != null) person.Sitting = v != null && v.Sitting.Value;
             float speed = (transform.position - lastPos).magnitude / Mathf.Max(Time.deltaTime, 0.001f);
             lastPos = transform.position;
             if (anim != null) { Animate(dead, speed); return; }

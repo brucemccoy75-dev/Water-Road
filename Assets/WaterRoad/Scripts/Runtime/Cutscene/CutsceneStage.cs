@@ -18,6 +18,9 @@ namespace WaterRoad.Cutscenes
         /// <summary>This moment: the shot, seconds into it, its length, and the time since the last frame.</summary>
         public abstract void Tick(string shot, float s, float length, float dt);
 
+        /// <summary>The camera is in place for this frame: anything that has to face it can.</summary>
+        public virtual void Seen(Transform camera) { }
+
         /// <summary>Take everything away and give the world back. Called once, at the end, on a skip, or if the scene breaks off.</summary>
         public abstract void Strike();
 

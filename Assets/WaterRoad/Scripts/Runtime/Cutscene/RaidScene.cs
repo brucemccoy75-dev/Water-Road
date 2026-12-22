@@ -85,6 +85,14 @@ namespace WaterRoad.Cutscenes
             return p;
         }
 
+        /// <summary>In the water at the bank, never deeper than a hand's width over the knees of someone kneeling.</summary>
+        Vector3 Shallow(float x, float y)
+        {
+            Vector3 p = Ground(1, x, y);
+            p.y = Mathf.Max(p.y, WorldLayout.WaterLevel - .22f);
+            return p;
+        }
+
         Vector3 Slope(Vector3 at)
         {
             float h(float dx, float dz) => Water.GroundY(at + new Vector3(dx, 0, dz));
@@ -164,7 +172,7 @@ namespace WaterRoad.Cutscenes
         {
             if (bush == null)
                 foreach (LODGroup g in FindObjectsByType<LODGroup>(FindObjectsSortMode.None))
-                    if (g.name.StartsWith("Nature_Bush")) { bush = g; break; }
+                    if (g.name.StartsWith("Nature_Bush") && !g.name.Contains("Flowers")) { bush = g; break; }
             if (bush == null) return null;
             GameObject go = Instantiate(bush.gameObject, parent);
             foreach (Collider c in go.GetComponentsInChildren<Collider>()) Destroy(c);
@@ -195,7 +203,7 @@ namespace WaterRoad.Cutscenes
             g.transform.SetParent(transform, false);
             Vector3 cam = Point(0, new Vector3(Hide.x, Hide.y, 1.15f)), d = (Point(0, new Vector3(3.5f, -.5f, 1.2f)) - cam).normalized;
             Vector3 side = Vector3.Cross(Vector3.up, d).normalized;
-            foreach (var (s, ahead, up, h) in new[] { (-1.02f, 3.4f, -1.2f, 1.5f), (1.05f, 3.0f, -1.15f, 1.6f), (.1f, 3.2f, -1.72f, 1.2f) })
+            foreach (var (s, ahead, up, h) in new[] { (-1.05f, 3.4f, -1.4f, 1.5f), (1.05f, 3.0f, -1.3f, 1.6f), (.1f, 3.2f, -1.72f, 1.2f) })
                 Bush(g.transform, cam + d * ahead + side * s + Vector3.up * up, h, s * 80f);
             g.SetActive(false);
             return g;
@@ -215,7 +223,7 @@ namespace WaterRoad.Cutscenes
                 foreach (Renderer r in c.GetComponentsInChildren<Renderer>(true)) Off(r);
                 foreach (Light l in c.GetComponentsInChildren<Light>()) if (l.enabled) { l.enabled = false; hiddenLights.Add(l); }
             }
-            foreach (Npc n in Npc.All) Whole(n, 140f);
+            foreach (Npc n in FindObjectsByType<Npc>(FindObjectsSortMode.None)) Whole(n, 140f);   // Npc.All is the server's
             foreach (Talker t in FindObjectsByType<Talker>(FindObjectsSortMode.None)) Whole(t, 140f);
             foreach (PlayerCharacter p in FindObjectsByType<PlayerCharacter>(FindObjectsSortMode.None)) Whole(p, 140f);
         }
@@ -285,11 +293,10 @@ namespace WaterRoad.Cutscenes
             if (id != shot) { shot = id; Cut(id); }
             if (realHidden)
             {
-                if (Time.unscaledTime > nextHide) { nextHide = Time.unscaledTime + .3f; HideReal(); }
+                if (Time.unscaledTime > nextHide) { nextHide = Time.unscaledTime + .5f; HideReal(); }
                 // Bodies switch their own renderers back on (their distance check), so say it again every frame.
                 foreach (Renderer r in hidden) if (r != null) r.forceRenderingOff = true;
             }
-            float flareWas = flare.Power;
             flare.Power = 0f;
             switch (id)
             {
@@ -303,9 +310,10 @@ namespace WaterRoad.Cutscenes
                 case "s8": UpToTheLight(s); break;
                 case "s9": RiverSound.Duck = Mathf.Lerp(.55f, 1f, s / length); break;
             }
-            Camera cam = Camera.main;
-            if (cam != null && (flare.Power > 0f || flareWas > 0f)) flare.Face(cam.transform.position);
         }
+
+        public override void Seen(Transform camera) { lens = camera.position; flare.Face(lens); }
+        Vector3 lens;
 
         /// <summary>The set for a shot: who is in it at all.</summary>
         void Cut(string id)
@@ -412,7 +420,7 @@ namespace WaterRoad.Cutscenes
             float lift = .10f * jerk * (1f - down);
             you.Pose(pose, at + Vector3.up * lift, To(0, at, 38f + hx - 44f, hy - 4.4f));
 
-            Vector3 w = Ground(0, hx + 1.98f, hy - 2.95f);
+            Vector3 w = Vector3.Lerp(Ground(0, hx + 1.74f, hy - 3.0f), Ground(0, hx + 1.55f, hy - 2.75f), down);
             BodyPose lunge = BodyPose.Crouch;
             lunge.lean = Mathf.Lerp(26f, 8f, jerk); lunge.look = -6;
             lunge.thighL = new Vector3(.35f, .7f, -.6f); lunge.thighR = new Vector3(-.2f, -.1f, -1); lunge.calfR = new Vector3(-.05f, -.6f, -.8f);
@@ -422,7 +430,7 @@ namespace WaterRoad.Cutscenes
             wendz.Reach("r", collar, S(.12f, .4f, s));
 
             fill.transform.position = Point(0, new Vector3(hx - .4f, hy - 6.6f, 2.6f));
-            fill.intensity = 3f;
+            fill.intensity = 10f;
             sounds.Once("leaves", s > .3f, "leaves", .8f);
             sounds.Once("thud", s > 1.55f, "thud", .8f);
             sounds.Once("leaves2", s > 1.5f, "leaves", .4f, .8f);
@@ -452,7 +460,7 @@ namespace WaterRoad.Cutscenes
             tall.turnHood = 0f;
             tall.nodHood = Mathf.Lerp(8f, 14f, lift) + 3f * Mathf.Sin(s * 2f) * open;
             tall.Place(at, To(1, at, Dead[0].x, Dead[0].y - .4f));
-            Vector3 hand = dead[0].Hand("r");
+            Vector3 hand = dead[0].Bone("pelvis").position + Vector3.up * .16f;
             Vector3 reach = tall.HandAt(hand + Vector3.up * .06f);
             reach = Vector3.ClampMagnitude(reach - new Vector3(-.24f, 0, 1.2f), 1.0f) + new Vector3(-.24f, 0, 1.2f);
             Vector3 readL = new Vector3(.13f, .5f, 1.12f), readR = new Vector3(-.13f, .5f, 1.12f), away = new Vector3(-.5f, .5f, .85f);
@@ -483,7 +491,7 @@ namespace WaterRoad.Cutscenes
             Loot(s, 0, 1, 2);
             dead[0].Show(s < .45f);
             flare.Power = S(0f, .45f, s) * (1f - .55f * S(1.6f, 4.2f, s)) * (1f + .1f * Mathf.Sin(s * 23f));
-            Vector3 at = Ground(1, 1.1f, -8.4f);
+            Vector3 at = Shallow(1.1f, -8.4f);
             float up = S(2.6f, 4.6f, s);
             BodyPose p = BodyPose.Lerp(BodyPose.Fours, Kneeling(), up * .55f);
             float cough = Cough(s - 2.45f);
@@ -514,7 +522,7 @@ namespace WaterRoad.Cutscenes
         {
             Loot(s, 0, 1, 2);
             acolytes[0].Show(true); acolytes[2].Show(false);
-            Vector3 at = Ground(1, 1.0f, -7.2f), t = Ground(1, 2.75f, -5.95f);
+            Vector3 at = Shallow(1.0f, -7.2f), t = Ground(1, 2.75f, -5.95f);
             float give = S(.5f, 1.4f, s), taken = S(1.75f, 1.95f, s), read = S(2.0f, 2.7f, s), drop = S(3.7f, 4.05f, s);
             tall.kneel = 0f;
             tall.lean = 12f - 4f * read; tall.turnHood = 0f; tall.nodHood = 10f + 8f * read;
@@ -535,7 +543,7 @@ namespace WaterRoad.Cutscenes
             tall.Hold();
 
             note.Show(true);
-            note.Open = .35f + .65f * read;
+            note.Open = .75f + .25f * read;
             Vector3 held = Vector3.Lerp(hers + Vector3.up * .06f, tall.Hand(false) + Vector3.up * .08f, taken);
             Vector3 face = Vector3.Slerp(To(1, at, 1.8f, -11f).normalized + Vector3.up * .7f, (tall.Eyes - held).normalized + To(1, at, 1.8f, -11f).normalized * .5f, read);
             float fall = s - 3.95f;
@@ -568,10 +576,10 @@ namespace WaterRoad.Cutscenes
             wendz.Pose(q, w, To(0, w, 0, 0));
 
             yours.Show(hasNote && s > 1.2f && s < 3.05f);
-            yours.Open = .06f;
+            yours.Open = .95f;
             yours.Hold(you.Hand("l") + Vector3.up * .05f, new Vector3(-1f, .35f, -.1f), .2f);
             fill.transform.position = Point(0, new Vector3(Hide.x - 3f, Hide.y - 1.6f, 2.2f));
-            fill.intensity = 2.2f;
+            fill.intensity = 6f;
             for (int i = 0; i < 4; i++) sounds.Once("beat" + i, s > .2f + i * .82f, "beat", .75f);
             Hum(.12f, 1f);
             RiverSound.Duck = .35f;
@@ -597,8 +605,7 @@ namespace WaterRoad.Cutscenes
             tall.Hold();
             note.Show(true);
             note.Open = 1f;
-            Camera cam = Camera.main;
-            Vector3 face = cam != null ? (cam.transform.position - tall.Hand(true)).normalized : Vector3.up;
+            Vector3 face = (lens - tall.Hand(true)).normalized;
             note.Hold(tall.Hand(true) + Vector3.up * .12f, face + Vector3.up * .15f, Mathf.Lerp(1.1f, .4f, lower));
             Hum(s < 3.1f ? .32f + .12f * s / 3.1f : 0f, 1f);     // stops dead as the hood turns
             RiverSound.Duck = s < 3.1f ? .7f : .12f;

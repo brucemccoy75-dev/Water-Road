@@ -51,6 +51,8 @@ namespace WaterRoad
         SkinnedMeshRenderer skin;
         MaterialPropertyBlock mpb;
         Vitals vitals;
+        /// <summary>A follower's body hangs under its NPC and has no Vitals of its own: NpcVisual says when it is sitting.</summary>
+        public bool Sitting;
         Vector3 lastPos;
         float speed, airTime, lastHit, vy;
         int lastHealth = -1;
@@ -308,7 +310,7 @@ namespace WaterRoad
             Anim.SetFloat("Speed", Mathf.Min(speed, 6f));
             Anim.SetFloat("MoveRate", speed > 6f ? speed / 6f : 1f);
             Anim.SetBool("Grounded", airTime < 0.18f || PlayerMotor.DevFly && owner == (PlayerCharacter.Local != null ? PlayerCharacter.Local.transform : null));
-            Anim.SetBool("Sit", vitals != null && vitals.Sitting.Value && !dead);
+            Anim.SetBool("Sit", (Sitting || vitals != null && vitals.Sitting.Value) && !dead);
             Anim.SetBool("Dead", dead);
             if (gatherUntil > 0f && Time.time > gatherUntil) { gatherUntil = 0f; Anim.SetBool("Gathering", false); }
             bool gathering = Anim.GetBool("Gathering") && speed < 1f;

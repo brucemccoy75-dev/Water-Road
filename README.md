@@ -764,7 +764,7 @@ The first is **the raid at the Waking Stone**: 9 shots, 37 s.
 - The scene's time of day is its own (`DayNight.HoldSky` / `ReleaseSky`, look only).
 - Tests: `raidscene` (watched, hurt then skipped, killed half-way, never twice; again with `-Keep` for after a logout),
   `raidvideo` and `raidpocket` (filmed with `-scenevideo <folder>`; raidpocket has the note destroyed). Bot commands
-  `waitscene` and `skipscene`.
+  `waitscene` and `skipscene`; a bot whose script has neither gets the raid in chat lines, as before there were scenes.
 
 ## The story up to Ezra: Mom's snack, the raid, Wendz (Bruce's beats 2 and 3, 12-18)
 

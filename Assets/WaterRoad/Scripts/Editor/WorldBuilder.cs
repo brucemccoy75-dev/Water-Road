@@ -87,7 +87,7 @@ namespace WaterRoad.EditorTools
             BuildGregsTemple(terrain, kit);   // after Greg's town (BuildSetPieces) and the woods' kit
             Scatter(terrain);
             ScatterWoods(terrain, kit);
-            OpenRaidView();
+            OpenRaidView(terrain, kit);
             BuildGround(terrain, sun);
             Transform[] spawns = BuildSpawns(terrain);
 
@@ -129,7 +129,7 @@ namespace WaterRoad.EditorTools
 
         /// <summary>From the brush where Wendz hides you, the Waking Stone and the raid round it are in plain sight
         /// (Cutscene/RaidScene.cs): the trees and tall plants in between go. After the scatter, so nothing else moves.</summary>
-        static void OpenRaidView()
+        static void OpenRaidView(Terrain terrain, WoodKit kit)
         {
             Vector2 stone = new Vector2(MonolithSpot(0).x, MonolithSpot(0).z);
             int gone = 0;
@@ -144,6 +144,17 @@ namespace WaterRoad.EditorTools
                 UnityEngine.Object.DestroyImmediate(g.gameObject);
                 gone++;
             }
+            // The brush itself, round the spot: open toward the stone and toward the trail.
+            GameObject bush = kit.bush?.Find(b => b.name == "Nature_Bush");
+            var brush = new GameObject("Raid Brush").transform;
+            if (bush != null)
+                foreach (var (dx, dy, k) in new[] { (-2.5f, 2.6f, .95f), (-1.9f, -1.9f, .8f), (.6f, 3.2f, 1.3f), (2.5f, 2.6f, 1.25f), (-.6f, -3.6f, .9f), (-1.2f, 3.9f, 1.2f) })
+                {
+                    Vector2 q = stone + Cutscenes.RaidScene.Hide + new Vector2(dx, dy);
+                    var at = new Vector3(q.x, 0f, q.y);
+                    at.y = terrain.SampleHeight(at) - 0.08f;
+                    Place(bush, brush, at, dx * 90f + dy * 50f, k);
+                }
             Debug.Log($"[WaterRoad] raid view: {gone} trees and plants cleared between the brush and the Waking Stone");
         }
 

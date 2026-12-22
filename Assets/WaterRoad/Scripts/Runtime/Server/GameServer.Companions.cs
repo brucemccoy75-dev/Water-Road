@@ -210,7 +210,7 @@ namespace WaterRoad.Server
             bool leaderDead = s.Vitals.Dead.Value;
             if (c.waiting) return WaitingBrain(c);
             // Crouched beside you in the brush (Wendz) until one of you moves off.
-            if (me.Vitals.Sitting.Value && ((lp - mp).sqrMagnitude > 3f * 3f || c.leaderSpeed > 1f)) me.Vitals.SetSitting(false);
+            if (me.Vitals.Sitting.Value && !InScene(s) && ((lp - mp).sqrMagnitude > 3f * 3f || c.leaderSpeed > 1f)) me.Vitals.SetSitting(false);
 
             // How fast the leader is going (sampled), to tell a run from a fight.
             if (c.lastLeaderAt < 0f) { c.lastLeaderPos = lp; c.lastLeaderAt = Time.time; }

@@ -64,6 +64,9 @@ namespace WaterRoad.Cutscenes
         {
             if (NetworkBootstrap.IsHeadless || Playing || Hud.IntroPlaying) return false;
             if (PlayerCharacter.Local == null || PlayerCharacter.Local.Vitals.Dead.Value || Camera.main == null) return false;
+            // A test bot whose script doesn't expect a scene (waitscene, skipscene) is told the moment in words, as before scenes.
+            string script = Arg("-script");
+            if (script != null && !script.Contains("scene")) return false;
             var prefab = Resources.Load<GameObject>("Cutscenes/" + id);
             if (prefab == null) { Debug.LogWarning($"[WaterRoad] no cutscene {id}"); return false; }
             var go = Instantiate(prefab);
@@ -188,6 +191,8 @@ namespace WaterRoad.Cutscenes
             stage.Tick(s.id, at, s.length, dt);
             float sharp = s.cam.Apply(stage, at / s.length, play, playFov, cam.aspect, playClip);
             brain.ManualUpdate();
+            stage.Seen(cam.transform);
+            volume.weight = Mathf.Clamp01((length - clock) / 1.5f);   // the look of it goes as the camera comes home
             dof.active = s.cam.fstop > 0f;
             if (dof.active)
             {
