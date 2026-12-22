@@ -21,7 +21,8 @@ namespace WaterRoad
         [SerializeField] private Texture2D mapTexture;   // top-down picture of the valley, from the world builder
 
         /// <summary>True while the chat line (or any text field) has the keyboard.</summary>
-        public static bool Typing { get; private set; }
+        public static bool Typing { get => typing || BugReports.NoteOpen; private set => typing = value; }
+        static bool typing;
         /// <summary>True while the mouse is over one of our windows (so right-drag does not turn the camera).</summary>
         public static bool PointerOverWindow { get; private set; }
 
@@ -134,7 +135,7 @@ namespace WaterRoad
             UpdateModern();
             if (IntroPlaying) return;
 
-            if (flashShowing && fade >= 1f && (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
+            if (flashShowing && fade >= 1f && !BugReports.NoteOpen && (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
                 flashShowing = false;
 
             if (!Typing)
@@ -214,7 +215,7 @@ namespace WaterRoad
             Vector2 mouse = Event.current.mousePosition;
             if (Event.current.type == EventType.Repaint)
             {
-                bool over = DevPanelRect.Contains(mouse) || PointerOverHud || moving != null || sizing != null;
+                bool over = DevPanelRect.Contains(mouse) || BugReports.Covers(mouse) || PointerOverHud || moving != null || sizing != null;
                 Vector2 scaled = mouse / (Modern ? GuiScale : 1f);
                 foreach (Rect r in windowRects) if (r.Contains(scaled)) over = true;
                 PointerOverWindow = over;

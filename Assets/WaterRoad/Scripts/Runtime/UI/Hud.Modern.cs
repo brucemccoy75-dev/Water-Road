@@ -40,6 +40,19 @@ namespace WaterRoad
         readonly List<(VisualElement box, Label name, HBar hp)> partyRows = new List<(VisualElement, Label, HBar)>();
         // Target
         VisualElement targetFrame;
+
+        /// <summary>Where the chat box is on the screen, in pixels from the top left.</summary>
+        public static Rect ChatRect
+        {
+            get
+            {
+                Rect panel = instance != null && instance.root != null ? instance.root.worldBound : Rect.zero;
+                if (!Modern || instance.chatBox == null || !(panel.height > 0f)) return new Rect(16f, Screen.height * 0.72f, 440f, Screen.height * 0.24f);
+                Rect c = instance.chatBox.worldBound;
+                float k = Screen.height / panel.height;
+                return new Rect((c.x - panel.x) * k, (c.y - panel.y) * k, c.width * k, c.height * k);
+            }
+        }
         Label targetName, targetSub;
         HBar targetHp, targetCast;
         float targetCastMax; NetworkObject targetCastOf;

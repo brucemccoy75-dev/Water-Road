@@ -35,6 +35,7 @@ namespace WaterRoad.Server
         {
             public Vector3 Anchor; public string AnchorZone; public float Secs, Still; public bool Staying;
             public bool Fighting; public float FightStart; public Vector3 FightAt; public int Kills;
+            public float LastKill = float.NegativeInfinity;
             public readonly List<string> Foes = new List<string>();
             public bool Stuck; public float StuckSecs; public Vector3 StuckAt;
         }
@@ -79,7 +80,21 @@ namespace WaterRoad.Server
         void PlaytestKill(List<Session> members, Npc npc)
         {
             foreach (Session m in members)
-                if (tracks.TryGetValue(m, out PlayTrack t)) { AddFoe(t, npc); t.Kills++; }
+                if (tracks.TryGetValue(m, out PlayTrack t))
+                {
+                    if (!t.Fighting) ClearOldKills(t);
+                    AddFoe(t, npc);
+                    t.Kills++;
+                    t.LastKill = Time.time;
+                }
+        }
+
+        /// <summary>A kill with the first blow comes just before FightStep sees the fight: it belongs to that fight.</summary>
+        static void ClearOldKills(PlayTrack t)
+        {
+            if (Time.time - t.LastKill <= 2f * FightTick) return;
+            t.Kills = 0;
+            t.Foes.Clear();
         }
 
         void PlaytestBind(Session s, Monolith m) => PlayLine(s, "bind", s.Player.transform.position, ("stone", m.displayName));
@@ -146,7 +161,7 @@ namespace WaterRoad.Server
         void FightStep(Session s, PlayTrack t, float now)
         {
             bool fighting = s.Vitals.InCombat.Value;
-            if (fighting && !t.Fighting) { t.Fighting = true; t.FightStart = now; t.FightAt = s.Player.transform.position; t.Kills = 0; t.Foes.Clear(); }
+            if (fighting && !t.Fighting) { t.Fighting = true; t.FightStart = now; t.FightAt = s.Player.transform.position; ClearOldKills(t); }
             if (!t.Fighting) return;
             Combatant target = CombatantOf(s)?.TargetCombatant;
             if (fighting && target != null && target.Npc != null && target.Alive && target.Vitals.InCombat.Value) AddFoe(t, target.Npc);
@@ -184,7 +199,7 @@ namespace WaterRoad.Server
 
         void PlayLine(Session s, string what, Vector3 at, params (string key, object value)[] more)
         {
-            if (!OpenPlayLog()) return;
+            if (s.Visiting || !OpenPlayLog()) return;   // inside a bug report (GameServer.Report.cs): not play
             var sb = StartLine(what);
             Field(sb, "who", s.Name); Field(sb, "lv", s.Character.Level);
             Field(sb, "x", at.x); Field(sb, "y", at.y); Field(sb, "z", at.z);

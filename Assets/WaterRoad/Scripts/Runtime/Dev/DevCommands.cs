@@ -110,6 +110,9 @@ namespace WaterRoad
         [Serializable] public sealed class PanelFile
         {
             public string key = "F10";
+            public string reportKey = "F8";
+            /// <summary>Where bug reports go (%NAME% is an environment variable). Used if its parent folder exists; else Documents/Water Road/Reports.</summary>
+            public string reportsFolder = "";
             public PanelButton[] buttons = new PanelButton[0];
             public PanelKey[] hotkeys = new PanelKey[0];
         }

@@ -55,6 +55,12 @@ namespace WaterRoad
         /// <summary>Set by the client while auto-attacking, so the character turns to its target.</summary>
         public Transform FaceTarget;
         public float Yaw => yaw;
+        /// <summary>The camera as the player has it: yaw, pitch, and the distance asked for (walls may hold it closer).</summary>
+        public Vector3 View
+        {
+            get => new Vector3(yaw, pitch, cameraDistance);
+            set { yaw = value.x; pitch = Mathf.Clamp(value.y, -20f, 70f); cameraDistance = Mathf.Clamp(value.z, 2.5f, 14f); }
+        }
 
         private static readonly Color[] Palette =
         {
