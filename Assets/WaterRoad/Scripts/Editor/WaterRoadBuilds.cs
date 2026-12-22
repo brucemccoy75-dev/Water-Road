@@ -37,6 +37,13 @@ namespace WaterRoad.EditorTools
             if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
         }
 
+        /// <summary>Only the test client: for changes the server doesn't see (a cutscene's shots).</summary>
+        public static void BuildClientTest()
+        {
+            bool ok = Build("Builds/ClientTest/WaterRoad.exe", StandaloneBuildSubtarget.Player);
+            if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
+        }
+
         static bool Build(string exe, StandaloneBuildSubtarget subtarget)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(exe));

@@ -35,6 +35,16 @@ namespace WaterRoad
             return worn;
         }
 
+        /// <summary>Clothes, weapon and shield on a body that isn't a player's (a cutscene's stand-in).</summary>
+        public static void Dress(PersonBody body, ItemDef[] worn)
+        {
+            if (body == null || body.Human == null || worn == null) return;
+            var gv = body.gameObject.AddComponent<GearVisual>();
+            gv.root = body.transform;
+            body.Dress(body.Look, worn);
+            gv.OnBody(body, worn.Length > 0 ? worn[0] : null, worn.Length > 1 ? worn[1] : null, null, null);
+        }
+
         static Material Mat(Color c)
         {
             if (mats.TryGetValue(c, out Material m) && m != null) return m;

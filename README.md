@@ -742,9 +742,33 @@ portrait otherwise. Test: `Tools\test-icons.ps1`.
 - **World map** (M, or click the minimap or "World map (M)" under it; `Hud.Map.cs`, `GameServer.Map.cs`): the valley picture with the trails you have found; gold ! pins where each open thread leads next (marker, stone, person, or nearest enemy to kill), blue ? pins for places found, cyan stones you have unlocked (came within 12 m of, flag `stone:<id>`, or bound; bound one ringed). Things under the hill are drawn at the hill door. Hover for details; click a thread or place to point the compass at it (cleared on arrival or second click); click a stone (or Go in the list) to be carried there once per game day (`/maprecall <id>`, flag `maprecall` = dawn index; not mid-fight). The minimap clock now shows the time of day.
 - The death fade and flash screen are dark instead of white (the mouse shows).
 
+## Cutscenes (12-22)
+
+Every one is storyboarded and approved first (`Tools/storyboard/README.md`), then built in Timeline with Cinemachine 3.
+The first is **the raid at the Waking Stone**: 9 shots, 37 s.
+
+- **The player is reusable** (`Scripts/Runtime/Cutscene/`): `Cutscene.Play(id, done)` loads `Resources/Cutscenes/<id>`,
+  a prefab with the Timeline (one Cinemachine clip per shot, and a track of spoken lines), one CinemachineCamera per
+  shot with its move (`ShotCamera`: the storyboard's own metres and lens), and the scene's `CutsceneStage`. It hides the
+  HUD, takes the keys, draws the bars and lines, and puts everything back the same way at the end, on Esc, on a death,
+  or if the player or the connection goes.
+- **Water Road > Build Cutscenes** (`CutsceneBuilder`) makes the Timeline and the prefab from the storyboard's
+  `scene.json` (lengths and lines) and the camera table for that scene. Run it after changing either; the results are
+  committed. For a new scene: a `CutsceneStage`, a camera table, one line in `Build`.
+- **People** in a scene are stand-ins on your client only: `StandIn` (a modular person in the look and gear you give it,
+  played by the game's animations or posed by aiming bones) and `RobedActor` (a Reborn that can kneel, lean and use
+  its hands). `RaidScene` keeps everyone real, and the trees across the view, out of the picture until the last shot.
+- **The server** (`GameServer.Scenes.cs`, `PlayScene`) first does everything the scene leads to (move, quest step, flag),
+  then lets the client show it. Meanwhile the player is `Vitals.Protected`: no damage, not noticed, not a target. When
+  the client reports back (watched, skipped or couldn't play it), or after a minute without an answer, what follows runs.
+- The scene's time of day is its own (`DayNight.HoldSky` / `ReleaseSky`, look only).
+- Tests: `raidscene` (watched, hurt then skipped, killed half-way, never twice; again with `-Keep` for after a logout),
+  `raidvideo` and `raidpocket` (filmed with `-scenevideo <folder>`; raidpocket has the note destroyed). Bot commands
+  `waitscene` and `skipscene`; a bot whose script has neither gets the raid in chat lines, as before there were scenes.
+
 ## The story up to Ezra: Mom's snack, the raid, Wendz (Bruce's beats 2 and 3, 12-18)
 
-No cutscenes yet (the terminal opening and the death flashes come later). Code: `Server/GameServer.Wendz.cs`, the quest
+The raid opens with the first storyboarded cutscene (see "Cutscenes" below). Code: `Server/GameServer.Wendz.cs`, the quest
 `stop_ezra` in `StoryTables.cs`, Ezra's new answers in `GameServer.Dungeon.cs`.
 
 - **Mom's snack** (beat 2): the welcome kit now holds one comfort snack for your era: a honeyed nut cake in a leaf
@@ -760,8 +784,11 @@ No cutscenes yet (the terminal opening and the death flashes come later). Code: 
 - **The raid**: within 170 m of the stone the scene is there for you: six new arrivals lie dead round the stone
   (`story_arrival`, laid down without being corpses), five Reborn acolytes go through their things, and a tall one in
   purple goes from body to body reading their notes. They are story people: they never attack.
-- **Wendz**: at 70 m she hauls you into the brush 58 m out from the stone and talks to you (target her and press E
-  to talk again). From the brush you watch the beats: the dead wake at the stone one by one and get searched again.
+- **Wendz**: at 70 m the cutscene plays, once per character (flag `wz:scene`): she hauls you into the brush 58 m east
+  of the stone (always the same spot; the shots are composed from it) and you see what the Reborn do and what the tall
+  one is looking for. You come out of it crouched beside her and she talks to you (target her and press E to talk
+  again). The dead go on waking at the stone one by one and get searched again; the chat lines that used to tell it
+  (`RaidBeats`) are only sent when a client couldn't play the scene.
   Topics: what's happening, who the Reborn are, what the tall one is reading (and what your note said), who leads
   them (Ezra: under the hill), and Greg (somebody feeds him). "We can't just watch this" -> she marks Ezra on your
   map and insists; "Lead the way" makes her your companion, "Not yet" sends her to wait at your stone. The raid walks

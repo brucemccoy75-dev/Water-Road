@@ -20,9 +20,27 @@ namespace WaterRoad.EditorTools
         {
             float m = Wilds.Meadow(x, z);
             if (m <= 0.02f) return false;
+            if (FromRaidBrush(x, z) < 12f) return false;   // the thicket Wendz hauls you into stays: one small copse by the bank path
             float clump = Mathf.PerlinNoise(x * 0.06f + 143f, z * 0.06f + 29f) - 0.5f;
             float cut = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.12f, 0.7f, m + clump * 0.5f));
             return m > 0.9f || Hash(x, z, 11) < cut;
+        }
+
+        /// <summary>Metres from the brush east of the Waking Stone where you watch the raid (Cutscene/RaidScene.cs).</summary>
+        static float FromRaidBrush(float x, float z)
+        {
+            Vector3 stone = MonolithSpot(0);
+            return Vector2.Distance(new Vector2(x, z), new Vector2(stone.x, stone.z) + Cutscenes.RaidScene.Hide);
+        }
+
+        /// <summary>0 on the ground the raid is watched across (stone to brush), 1 well off it: the meadow's knolls keep
+        /// out of that view, and the brush stays at the height the cutscene was shot from.</summary>
+        static float OffRaidView(float x, float z)
+        {
+            Vector3 stone = MonolithSpot(0);
+            var a = new Vector2(stone.x, stone.z);
+            SegT(a, a + Cutscenes.RaidScene.Hide, new Vector2(x, z), out float d);
+            return SS(12f, 34f, d);
         }
 
         static void DressMeadow(Terrain terrain, WoodKit kit)

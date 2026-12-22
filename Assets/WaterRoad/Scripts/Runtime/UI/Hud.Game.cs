@@ -45,6 +45,9 @@ namespace WaterRoad
         }
         public static void Close(Window w) => open.Remove(SheetTabOf(w) != null ? Window.Bag : w);
 
+        /// <summary>A cutscene starts: nothing is open when it ends.</summary>
+        public static void CloseWindows() => open.Clear();
+
         /// <summary>Esc closes the top window first, then drops the target; returns true if it did something.</summary>
         public static bool CloseTopWindow()
         {

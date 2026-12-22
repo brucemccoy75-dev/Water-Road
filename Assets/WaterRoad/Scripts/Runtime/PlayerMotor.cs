@@ -226,6 +226,16 @@ namespace WaterRoad
             if (swim) { SwimMove(move * speed, rise, dive && !dead); return; }
 
             bool grounded = controller.isGrounded;
+            // Sitting on a slope: stay put (the small push that keeps you on the ground walks you downhill, 6 m a minute).
+            if (grounded && !moving && !jump && vitals != null && vitals.Sitting.Value &&
+                Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, 0.42f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                verticalVelocity = -1f;
+                fallSpeed = 0f;
+                wasGrounded = LocalGrounded = true;
+                LocalSpeed = 0f;
+                return;
+            }
             if (grounded)
             {
                 if (!wasGrounded && fallSpeed > 14f && !softLanding) actions.CmdLanded(fallSpeed);

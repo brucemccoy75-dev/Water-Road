@@ -14,6 +14,9 @@ namespace WaterRoad.World
         const int Bolts = 4;
         const int Segments = 12;
 
+        /// <summary>A cutscene has its own light at the stone: no stirring meanwhile.</summary>
+        public static bool Still;
+
         static Material mat;
         Bounds stone;
         LineRenderer[] lines;
@@ -214,6 +217,7 @@ namespace WaterRoad.World
             }
             // The stone stirs now and then (every 6 to 16 s, each stone on its own clock): a second or
             // two of lightning and a surge in the glyphs, then quiet.
+            if (Still) { stirUntil = 0f; nextStir = Mathf.Max(nextStir, Time.time + 8f); }
             if (Time.time >= nextStir)
             {
                 stirUntil = Time.time + Random.Range(0.8f, 2.2f);

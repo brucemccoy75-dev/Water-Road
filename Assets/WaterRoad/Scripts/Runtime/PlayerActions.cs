@@ -58,6 +58,7 @@ namespace WaterRoad
         [ServerRpc] public void CmdCraft(string recipeId) => Server?.Craft(this, recipeId);
         [ServerRpc] public void CmdDialog(string talker, string option) => Server?.DialogChoice(this, talker, option);
         [ServerRpc] public void CmdIntroDone() => Server?.IntroDone(this);
+        [ServerRpc] public void CmdCutsceneDone(string id, bool played, bool skipped) => Server?.CutsceneDone(this, id, played, skipped);
         [ServerRpc] public void CmdRequestState() => Server?.SendState(this);
 
         // ---- Server -> client ----
@@ -87,6 +88,15 @@ namespace WaterRoad
         }
 
         /// <summary>You came into the world: the sky starts dark and races up to the morning (DayNight, 12-20).</summary>
+        /// <summary>Play a cutscene here, then tell the server it is over (GameServer.Scenes.cs).</summary>
+        [TargetRpc]
+        public void TargetCutscene(NetworkConnection conn, string id)
+        {
+            GetComponent<PlayerMotor>().BotGoal = null;
+            if (!Cutscenes.Cutscene.Play(id, skipped => { if (this != null && IsClientInitialized) CmdCutsceneDone(id, true, skipped); }))
+                CmdCutsceneDone(id, false, false);
+        }
+
         [TargetRpc] public void TargetSunrise(NetworkConnection conn) => WaterRoad.World.DayNight.BeginSunrise();
         [TargetRpc] public void TargetToast(NetworkConnection conn, string text) => Toast?.Invoke(text);
         /// <summary>A toast from client code (the tutorial's bounds, PlayerMotor).</summary>

@@ -11,6 +11,8 @@ namespace WaterRoad.World
     public sealed class RiverSound : MonoBehaviour
     {
         AudioSource source;
+        /// <summary>A cutscene turns the river down (1 = as it is).</summary>
+        public static float Duck = 1f;
 
         private void Start()
         {
@@ -39,7 +41,7 @@ namespace WaterRoad.World
             source.transform.position = w;
             // Rapids roar (12-17): louder and a little lower by the white water.
             float rapid = Water.RapidAt(w.x);
-            source.volume = 0.55f + 0.35f * rapid;
+            source.volume = (0.55f + 0.35f * rapid) * Duck;
             source.pitch = 1f - 0.12f * rapid;
         }
 

@@ -14,7 +14,9 @@ namespace WaterRoad
 
         bool introPlaying, introSent;
 
-        public static bool IntroPlaying { get; private set; }
+        static bool introShowing;
+        /// <summary>The opening or a cutscene has the screen: the keys, the HUD and the camera are its own.</summary>
+        public static bool IntroPlaying { get => introShowing || Cutscenes.Cutscene.Playing; private set => introShowing = value; }
 
         void IntroUpdate(PlayerCharacter me, Keyboard kb)
         {
@@ -192,10 +194,38 @@ namespace WaterRoad
                     PlayerActions.Local?.CmdItem("note", p.Length > 1 ? p[1] : "read", null);
                     e = Pause(0.6f);
                     return;
+                case "waitscene":    // waitscene: a cutscene is about to play; wait for it to end
+                    e = BotScene(false);
+                    return;
+                case "skipscene":    // the same, but press Esc three seconds in
+                    e = BotScene(true);
+                    return;
                 case "waitintro":
                     e = WaitIntro();
                     return;
             }
+        }
+
+        IEnumerator BotScene(bool skip)
+        {
+            int before = Cutscenes.Cutscene.Finished;
+            float until = Time.unscaledTime + 6f;
+            while (Time.unscaledTime < until && !Cutscenes.Cutscene.Playing && Cutscenes.Cutscene.Finished == before) yield return null;
+            if (!Cutscenes.Cutscene.Playing) { Debug.Log("[WaterRoad] bot: no cutscene plays"); yield break; }
+            until = Time.unscaledTime + 1500f;    // a recording runs far slower than life
+            while (Time.unscaledTime < until && Cutscenes.Cutscene.Playing)
+            {
+                var c = Cutscenes.Cutscene.Current;
+                if (skip && c.Seconds > 3f) { skip = false; Cutscenes.Cutscene.Skip(); }
+                yield return null;
+            }
+            yield return new WaitForSeconds(1.5f);
+            var me = PlayerCharacter.Local;
+            Vector3 at = me.transform.position;
+            Camera cam = Camera.main;
+            Debug.Log($"[WaterRoad] bot: scene over: at ({at.x:F1},{at.z:F1}) {(me.Vitals.Sitting.Value ? "crouched" : "standing")}, health {me.Vitals.Health.Value}/{me.Vitals.MaxHealth.Value}, " +
+                $"dialog {(IsOpen(Window.Dialog) ? dialogSpeaker : "none")}, hud {(Hidden ? "hidden" : "shown")}, keys {(IntroPlaying ? "off" : "on")}, director {(PlayerMotor.Director == null ? "none" : "still set")}, " +
+                $"brain {(cam.GetComponent<Unity.Cinemachine.CinemachineBrain>() == null ? "gone" : "still there")}, fov {cam.fieldOfView:F0}, camera {Vector3.Distance(cam.transform.position, at):F1} m from you, sky {WaterRoad.World.DayNight.HourText}");
         }
 
         IEnumerator WaitIntro()
