@@ -25,7 +25,8 @@ namespace WaterRoad.Server
             "/sweeps x - share of dead enemies taken by the cyan corpse sweeps (0.1; 1 = all)",
             "/tp x z;  /tpto name;  /tpm n;  /heal;  /hurt n;  /die;  /dawn;  /time hh[:mm]",
             "/spawnhidden enemy [level] - spawn one out of your sight behind a wall, rooted 40 s;  /sees - line of sight to your target",
-            "/near [n] - your exact position and the n (4) nearest enemies: centre distance, reach distance, state, speed",
+            "/near [n] [enemy] - your exact position and the n (4) nearest enemies (of that kind): centre distance, reach distance, state, speed",
+            "/tpnpc enemy [m] - go to a spot m (12) in front of the nearest one of that kind",
             "/near watch [s] - for s (5) seconds, every frame: how far you were moved and the closest any engaged enemy came",
         };
 
@@ -63,6 +64,15 @@ namespace WaterRoad.Server
                     Log($"spawnhidden {def.id} L{lv} {Vector3.Distance(at, me):F1} m from {s.Name}, out of sight");
                     return true;
                 }
+                case "tpnpc":
+                {
+                    Npc to = p.Length < 2 ? null : Npc.All.Where(x => x != null && !x.Vitals.Dead.Value && x.DefId.Value == p[1]).OrderBy(x => Flat(x.transform.position, me)).FirstOrDefault();
+                    if (to == null) { Tell(s, "None of those."); Log($"tpnpc: none"); return true; }
+                    float ahead = p.Length > 2 && float.TryParse(p[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float am) ? am : 12f;
+                    Teleport(s, Ground(to.transform.position + to.transform.forward * ahead), to.transform.eulerAngles.y + 180f);
+                    Log($"tpnpc: {s.Name} {ahead:F0} m in front of {to.DisplayName} ({(to.Spawner != null ? to.Spawner.name : "loose")}) at {to.transform.position:F0}, {to.Mind}");
+                    return true;
+                }
                 case "near":
                 {
                     // Melee spacing checks (test-play meleestop): exact position, then how far each enemy stands.
@@ -74,7 +84,7 @@ namespace WaterRoad.Server
                     }
                     int n = p.Length > 1 && int.TryParse(p[1], out int k) ? k : 4;
                     Combat.Combatant mine = CombatantOf(s);
-                    var near = Npc.All.Where(x => x != null && !x.Vitals.Dead.Value).OrderBy(x => Flat(x.transform.position, me)).Take(n)
+                    var near = Npc.All.Where(x => x != null && !x.Vitals.Dead.Value && (p.Length < 3 || x.DefId.Value == p[2])).OrderBy(x => Flat(x.transform.position, me)).Take(n)
                         .Select(x => $"{x.DefId.Value} {x.Mind} centre {Flat(x.transform.position, me):F2} reach {(mine != null ? mine.DistanceTo(x.Combatant) : -1f):F2} speed {(x.GetComponent<UnityEngine.AI.NavMeshAgent>() is UnityEngine.AI.NavMeshAgent ag && ag.enabled ? ag.velocity.magnitude : 0f):F2}");
                     string line = $"near {s.Name} at ({me.x:F2}, {me.y:F2}, {me.z:F2}): " + string.Join("; ", near);
                     Log(line); Tell(s, line);

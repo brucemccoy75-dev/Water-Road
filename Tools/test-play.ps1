@@ -171,8 +171,8 @@ $tests = @{
       "waitintro; wait 2; cam 160 3.5 12; wait 10; shot $logs\critters-10s.png; wait 8; shot $logs\critters-18s.png; wait 7; shot $logs\critters-25s.png; cam 20 3.5 12; wait 1; shot $logs\critters-25s-b.png; wait 6; shot $logs\critters-32s.png; walk 150 500; shot $logs\critters-walked.png; cam off; quit")
   )
   # The Waking Meadow (12-22): looks over it from the stone, the river, the middle, the north wall and the tree line with
-  # the frame rate at each, then a level 1 newcomer stands on the wolves' beat for a while: they must leave it be and
-  # hunt the herds (server lines "hunt:"), then it fights a boar and hits a wolf (one wolf only may answer).
+  # the frame rate at each. 'meadowlife': a level 1 newcomer stands in front of the wolves, three times: they must leave it be
+  # and hunt the herds (server lines "hunt:"); then it fights a boar in the welcome kit, and hits a wolf.
   'meadow' = @(
     ,@('fern', 'fern:river1222', 'Fern:modern:building',
       ("waitintro; hud off; say /time 11 quiet; wait 2; " +
@@ -182,10 +182,17 @@ $tests = @{
        "say /tp 200 655; wait 4; face 170; cam 0 5 10; wait 2; fps 3; shot $logs\meadow-5-north-wall.png; " +
        "say /tp 262 540; wait 4; face 90; cam 0 4 6; wait 2; fps 3; shot $logs\meadow-6-treeline.png; " +
        "say /tp 330 520; wait 4; face 270; cam 0 4 6; wait 2; fps 3; shot $logs\meadow-7-from-woods.png; " +
-       "say /tp 200 560; wait 3; face 60; cam 0 60 45; wait 2; fps 3; shot $logs\meadow-8-above.png; cam off; hud on; " +
-       "say /tp 304 556; wait 3; say /near 8; wait 45; shot $logs\meadow-9-wolves.png; say /status; say /near 8; " +
-       "say /tp 190 552; wait 60; shot $logs\meadow-10-wolves2.png; say /status; say /near 8; " +
-       "say /tp 200 512; wait 3; fight feral_boar 60; say /status; quit"))
+       "say /tp 200 560; wait 3; face 60; cam 0 60 45; wait 2; fps 3; shot $logs\meadow-8-above.png; cam off; quit"))
+  )
+  'meadowlife' = @(
+    ,@('sorrel', 'sorrel:river1222', 'Sorrel:modern:building',
+      ("waitintro; say /time 11 quiet; say /tp 200 560; wait 3; " +
+       "say /tpnpc grey_wolf 14; wait 2; say /near 3 grey_wolf; shot $logs\meadow-9-wolves.png; wait 5; say /near 3 grey_wolf; wait 5; say /near 3 grey_wolf; say /status; " +
+       "say /tpnpc grey_wolf 5; say /near watch 8; wait 9; say /near 3 grey_wolf; shot $logs\meadow-10-wolves2.png; wait 25; say /near 3 grey_wolf; say /status; " +
+       "say /tpnpc grey_wolf 5; say /near watch 8; wait 9; say /near 3 grey_wolf; say /status; chat 6; " +
+       "say /give cloth_shirt; say /give cloth_pants; say /give cloth_wraps; say /give sharpened_stick; wait 1; equip cloth_shirt; equip cloth_pants; equip cloth_wraps; equip sharpened_stick; " +
+       "say /tp 200 512; wait 3; fight feral_boar 60; say /status; wait 6; say /heal; say /tp 200 560; wait 2; " +
+       "say /tpnpc grey_wolf 3; wait 1; say /god; target grey_wolf; attack; wait 6; say /near 3 grey_wolf; say /status; quit"))
   )
   'opening' = @(
     ,@('rue', 'rue:river131', 'Rue:modern:building',
