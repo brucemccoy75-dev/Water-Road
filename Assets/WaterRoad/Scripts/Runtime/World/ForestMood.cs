@@ -50,7 +50,7 @@ namespace WaterRoad.World
             if (baseLodBias < 0f) baseLodBias = QualitySettings.lodBias;
             // In the opening wood (clearings too, which are walled by trees), not out on the river.
             float wood = (1f - Relief.Plains(p.x)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(15f, 45f, WorldLayout.ShoreDistance(p.x, p.z)))
-                       * (1f - Wilds.Meadow(p.x, p.z));   // from the meadow you see the whole tree line
+                       * (1f - 0.35f * Wilds.Meadow(p.x, p.z));   // from the meadow you see the tree line: more detail than in the wood, not all of it (full cost 10%)
             float bias = baseLodBias * Mathf.Lerp(1f, DeepwoodLodScale, wood * (1f - DungeonMood.Below));
             if (Mathf.Abs(bias - QualitySettings.lodBias) > 0.02f) QualitySettings.lodBias = bias;
             Clearing = Mathf.Lerp(Clearing, glade, k);

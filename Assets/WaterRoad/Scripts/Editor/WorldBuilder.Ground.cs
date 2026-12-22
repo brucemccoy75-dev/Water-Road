@@ -579,8 +579,8 @@ namespace WaterRoad.EditorTools
                     {
                         float seed = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.52f, 0.7f, Mathf.PerlinNoise(x * 0.03f + 17f, z * 0.03f + 83f)));
                         float k = meadow * allow;
-                        lush += k * 2.4f * (1f - seed * 0.5f);
-                        turf += k * 2.2f * (1f - seed);
+                        lush += k * 1.4f * (1f - seed * 0.5f);   // on top of the moss's own 1.7: more than this was 18% off the frame rate from above
+                        turf += k * 1.1f * (1f - seed);
                         tall += k * seed * 1.3f;
                         shortG *= 1f - meadow * 0.6f;
                         flowers += k * (fl * 0.9f + 0.05f);
