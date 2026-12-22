@@ -242,7 +242,10 @@ namespace WaterRoad
             wasGrounded = grounded;
 
             Vector3 velocity = move * speed + Vector3.up * verticalVelocity;
+            Vector3 before = transform.position;
             controller.Move(velocity * Time.deltaTime);
+            Vector3 step = transform.position - before; step.y = 0f;
+            WatchStuck(move.magnitude * speed * Time.deltaTime, step.magnitude, vitals != null && vitals.InCombat.Value);
             LocalSpeed = new Vector2(velocity.x, velocity.z).magnitude;
             LocalGrounded = controller.isGrounded;
 

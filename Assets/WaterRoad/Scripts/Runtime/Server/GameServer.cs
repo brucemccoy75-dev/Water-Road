@@ -103,6 +103,7 @@ namespace WaterRoad.Server
         {
             if (db == null) return;
             SaveAll("shutdown");
+            ClosePlayLog();
             var sm = networkManager != null ? networkManager.ServerManager : null;
             if (sm != null)
             {

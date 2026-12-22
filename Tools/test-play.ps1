@@ -22,6 +22,12 @@ $tests = @{
     @('wren', 'bob:river456', 'Wren:modern:electronics',
       "wait 3; say hello from the riverbank; say /who; say /tpm 4; wait 1; interact; wait 1; say /status; shot $logs\m3-wren-plains.png; say /die; wait 3; client; say /status; quit")
   )
+  # The playtest log (GameServer.Playtest.cs): fights won, a push against the north wall (stuck), a real death, a test
+  # death, a bind and the dungeon. Then: Tools\heatmap.ps1 -Logs Builds\Logs\test-heatmap-playtest
+  'heatmap' = @(
+    ,@('mara', 'mara:river1222', 'Mara:modern:building',
+      "waitintro; say /class warrior; say /level 4; say /give rusty_sword; wait 1; equip rusty_sword; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; say /tp 322 486; wait 3; fight feral_boar 60; wait 8; fight feral_boar 60; wait 8; say /heal; say /tp 345 680; wait 2; say /despawn 60; walk 345 790 20; wait 1; walk 345 680 15; say /tp 400 520; wait 2; say /level 1; say /spawn grey_wolf 6; wait 1; target grey_wolf; attack; wait 25; say /tp 420 520; wait 3; say /die; wait 5; say /level 8; say /dng 0; wait 3; fight bone_minion 60; wait 9; say /status; quit")
+  )
   'm4' = @(
     @('fen', 'carol:river789', 'Fen:stone_age:building',
       "wait 2; say /tp 322 486; wait 5; say /invite Moss; wait 3; say /group; say /npcs; target feral_boar; attack; wait 5; shot $logs\m4-fen-fight.png; fight feral_boar 70; say /status; client; fight feral_boar 70; say /status; say /xp 250; wait 1; spend STR; spend CON; wait 1; say /status; say /tp 600 520; wait 2; say /spawn grey_wolf 3; wait 1; fight grey_wolf 60; say /npcs; client; say /status; quit"),

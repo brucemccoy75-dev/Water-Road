@@ -316,6 +316,19 @@ Their behaviour lives in `StreamingAssets/DevTools/bots.json`: names, follow dis
 
 `Tools/test-play.ps1 -Test bots` runs it unattended: a leader adds three bots, walks, fights boars and wolves with them, tries the orders, clears and refills the world, flies, and dismisses them.
 
+## The playtest heatmap (12-22)
+
+The server quietly logs where players die, linger, get stuck, fight and bind (`Server/GameServer.Playtest.cs`; the
+kinds of line are listed at its top). Stuck means holding a direction for 2.5 s outside a fight while covering less
+than a fifth of the ground it should (`PlayerMotor.Stuck.cs`). There is one `.jsonl` file per server run, in a
+`-playtest` folder beside the save: `Builds\Server\ServerData\waterroad-playtest` for the launcher. It never leaves
+the PC, and installing new builds keeps it.
+
+Double-click `Tools\Playtest Heatmap.bat` to see it over the valley map, with the dungeon floors below: Deaths,
+Lingering, Stuck and Fights, per session or all together, and a table of the busiest spots. It works while the server
+is running. `Tools\heatmap.ps1 -Png` also writes all four maps into one picture. Standing still for over 2 minutes,
+deaths by `/die` or `/hurt`, and companion bots are left out (bots have a checkbox). Test: `test-play.ps1 -Test heatmap`.
+
 ## Art: people (animated low-poly bodies)
 
 Players are no longer capsules. Each one gets a faceted body of about 2,100 triangles in a grail-cloth
