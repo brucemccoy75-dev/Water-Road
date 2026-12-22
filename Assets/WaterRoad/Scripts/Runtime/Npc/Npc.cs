@@ -181,6 +181,7 @@ namespace WaterRoad
         public void AddHate(Combatant who, float amount, bool shareWithCamp = true)
         {
             if (who == null || !who.Alive || Mind == State.Dead || Mind == State.Returning) return;
+            if (who.Vitals.Protected) return;   // watching a cutscene
             if (IsCompanion) return;   // companions choose their own fights (GameServer.Companions.cs)
             // Beasts fight each other only when one hunts the other; anyone fights a player's companion that hits it.
             if (!who.IsPlayer && (who.Npc == null || !(who.Npc.IsCompanion || Feud(Def, who.Npc.Def)))) return;
@@ -556,7 +557,7 @@ namespace WaterRoad
             Combatant best = null; float bestD = float.MaxValue;
             foreach (Combatant c in PlayerCombatants())
             {
-                if (!c.Alive || Monolith.InSafeZone(c.transform.position) || InArrivalGrace(c)) continue;
+                if (!c.Alive || c.Vitals.Protected || Monolith.InSafeZone(c.transform.position) || InArrivalGrace(c)) continue;
                 // Far weaker players are beneath notice (grey con), unless it is fearful.
                 if (Def.disposition != Disposition.Fearful && CombatRules.Consider(c.Level, Level.Value) == Con.Grey) continue;
                 float d = Vector3.Distance(c.transform.position, transform.position);

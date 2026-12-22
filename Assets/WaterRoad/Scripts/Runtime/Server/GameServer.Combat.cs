@@ -84,7 +84,7 @@ namespace WaterRoad.Server
             if (s == null) return;
             Combatant me = CombatantOf(s);
             Combatant t = target != null ? target.GetComponent<Combatant>() : null;
-            if (t == me) t = null;
+            if (t == me || (t != null && t.Vitals.Protected) || me.Vitals.Protected) t = null;
             if (t != null && (t.transform.position - me.transform.position).sqrMagnitude > 80f * 80f) t = null;
             me.SetTarget(t);
             if (t != null && t.Npc != null)

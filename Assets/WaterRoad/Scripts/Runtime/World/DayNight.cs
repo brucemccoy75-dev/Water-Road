@@ -80,8 +80,35 @@ namespace WaterRoad.World
             }
         }
 
-        /// <summary>The phase the sky shows: the real phase, unless the waking sunrise is playing.</summary>
-        public static float SkyPhase => PhaseAt(Clock - SkyLag);
+        // ---- A cutscene's own time of day (Cutscene/): only the look, only here ----
+        static float held = -1f, releasedAt = -1f, releaseSeconds;
+
+        /// <summary>Client: the sky stands at this phase, whatever the clock says, until ReleaseSky.</summary>
+        public static void HoldSky(float phase) { held = phase; releasedAt = -1f; }
+
+        /// <summary>Client: the sky goes back to the clock over this many seconds.</summary>
+        public static void ReleaseSky(float seconds)
+        {
+            if (held < 0f || releasedAt >= 0f) return;
+            releasedAt = Time.unscaledTime;
+            releaseSeconds = Mathf.Max(0.01f, seconds);
+        }
+
+        /// <summary>The phase the sky shows: the real phase, unless the waking sunrise is playing or a cutscene holds it.</summary>
+        public static float SkyPhase
+        {
+            get
+            {
+                float real = PhaseAt(Clock - SkyLag);
+                if (held < 0f) return real;
+                if (releasedAt < 0f) return held;
+                float t = (Time.unscaledTime - releasedAt) / releaseSeconds;
+                if (t >= 1f) { held = -1f; return real; }
+                // The short way round the day.
+                float d = Mathf.Repeat(real - held + 0.5f, 1f) - 0.5f;
+                return Mathf.Repeat(held + d * t * t * (3f - 2f * t), 1f);
+            }
+        }
 
         /// <summary>The 24-hour face as the sky shows it: dawn is 6:00.</summary>
         public static float Hour => (6f + SkyPhase * 24f) % 24f;

@@ -44,7 +44,7 @@ namespace WaterRoad.Data
         public string leashText = "";
         /// <summary>Bump when the server and the client must come from the same build (the world layout,
         /// the gather flow...). A client that hears another number from its server says so on screen.</summary>
-        public const int Build = 5;
+        public const int Build = 6;
         public int build;
         public List<string> party = new List<string>();   // the other members of this player's group
         /// <summary>Followers met so far (the sheet's Followers tab, Bruce 12-16).</summary>
