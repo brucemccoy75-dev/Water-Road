@@ -26,7 +26,7 @@ namespace WaterRoad.Server
         public string Hotbar;            // six entries separated by '|': ability, item or echo ids
         public string SavedEffects;      // id:magnitude:seconds;...
         public Dictionary<string, string> Flags = new Dictionary<string, string>();
-        /// <summary>Bag and equipment: slot ("bag0".."bag23", "eq:MainHand", "eq:Ring2"...) to item and count.</summary>
+        /// <summary>Bag and equipment: slot ("bag0".. gear, "bagm0".. materials, "eq:MainHand", "eq:Ring2"...) to item and count.</summary>
         public Dictionary<string, ItemCount> Items = new Dictionary<string, ItemCount>();
 
         public Stats TotalStats(GameData data)

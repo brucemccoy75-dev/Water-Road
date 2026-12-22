@@ -62,9 +62,8 @@ namespace WaterRoad
             string[] keys = { "I", "C", "K", "", "O" };
             const float tw = 88f, gap = 4f;
             float tabsX = r.xMax - 92f - names.Length * (tw + gap);
-            string extra = sheetTab == SheetTab.Gear ? $"   bag {v.bag.Count}/24" : "";
             UI.Label(new Rect(r.x + 12, r.y + 3, Mathf.Max(60f, tabsX - r.x - 16), 28),
-                $"<b><color=#FFD27A>{me.CharacterName.Value}</color></b>   <size=13>level {me.Level.Value}{extra}</size>", title);
+                $"<b><color=#FFD27A>{me.CharacterName.Value}</color></b>   <size=13>level {me.Level.Value}</size>", title);
             for (int i = 0; i < names.Length; i++)
             {
                 Rect b = new Rect(tabsX + i * (tw + gap), r.y + 4, tw, 24);

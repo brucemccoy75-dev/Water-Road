@@ -8,7 +8,8 @@ using WaterRoad.Data;
 namespace WaterRoad
 {
     /// <summary>
-    /// The character sheet's Gear tab (I): a paper doll with a socket for every equipment slot beside the bag grid.
+    /// The character sheet's Gear tab (I): a paper doll with a socket for every equipment slot beside the bag,
+    /// which has two sides, Gear and Materials (Bags).
     /// Drag an item onto a socket to wear it, onto a bag slot to move it or take it off; right-click
     /// or double-click to wear, use or take off. Every item shows a detailed tooltip under the mouse.
     /// </summary>
@@ -22,6 +23,8 @@ namespace WaterRoad
         Vector2 pressAt;
         bool dragging;
         float lastClickTime;
+        /// <summary>The bag side showing: false Gear, true Materials.</summary>
+        bool bagMaterials;
 
         static readonly Color BagSand = new Color(0.96f, 0.92f, 0.85f), Muted = new Color(0.87f, 0.83f, 0.74f, 1f), Cyan = new Color(0.37f, 0.95f, 1f);
         static readonly Color HudGold = new Color(1f, 0.82f, 0.48f);
@@ -94,13 +97,28 @@ namespace WaterRoad
             small.normal.textColor = BagSand;
             UI.Label(new Rect(cap.x, cap.y + 4, cap.width, cap.height - 4), $"Armour {armour}\n{(wpn != null ? $"{wpn.Dps:0.0} dps" : "bare hands")}", small);
 
-            // ---- The bag: 4 by 6 ----
-            const int cols = 4, rows = 6;
-            float c = Mathf.Clamp(Mathf.Min((grid.width - (cols - 1) * 6f) / cols, (grid.height - (rows - 1) * 6f) / rows), 30f, 96f);
-            float gx = grid.x + (grid.width - (cols * c + (cols - 1) * 6f)) / 2f;
-            for (int i = 0; i < cols * rows; i++)
+            // ---- The bag: two sides, 4 by 6 each (more rows only while something spills over) ----
+            const float tabH = 32f;
+            for (int side = 0; side < 2; side++)
             {
-                string slot = "bag" + i;
+                bool mats = side == 1;
+                int used = v.bag.Count(x => Bags.TryParse(x.slot, out bool m, out _) && m == mats), size = Bags.Size(mats);
+                float tw = (grid.width - 6f) / 2f;
+                if (TabButton(new Rect(grid.x + side * (tw + 6f), grid.y, tw, 26f),
+                    $"{(mats ? "Materials" : "Gear")} <size=12><color={(used >= size ? "#FF8A6A" : "#a8987f")}>{used}/{size}</color></size>", bagMaterials == mats) && bagMaterials != mats)
+                { bagMaterials = mats; selectedSlot = null; }
+            }
+            grid.yMin += tabH;
+            const int cols = 4;
+            int cellCount = Bags.Size(bagMaterials);
+            foreach (var x in v.bag)
+                if (Bags.TryParse(x.slot, out bool m, out int n) && m == bagMaterials) cellCount = Mathf.Max(cellCount, n + 1);
+            int rows = Mathf.CeilToInt(cellCount / (float)cols);
+            float c = Mathf.Clamp(Mathf.Min((grid.width - (cols - 1) * 6f) / cols, (grid.height - (rows - 1) * 6f) / rows), 20f, 96f);
+            float gx = grid.x + (grid.width - (cols * c + (cols - 1) * 6f)) / 2f;
+            for (int i = 0; i < cellCount; i++)
+            {
+                string slot = Bags.Slot(bagMaterials, i);
                 var it = v.bag.FirstOrDefault(x => x.slot == slot);
                 ItemCell(new Rect(gx + (i % cols) * (c + 6f), grid.y + (i / cols) * (c + 6f), c, c), slot, gd.Item(it.item), it.count, null, false);
             }
