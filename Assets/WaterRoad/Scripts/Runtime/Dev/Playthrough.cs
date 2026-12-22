@@ -459,6 +459,7 @@ namespace WaterRoad
                     string by = lastKiller;
                     yield return ComeBack();
                     if (died >= (quick ? 2 : 3) && !god) { Wall(died, by); yield return God(true); }
+                    until = Time.time + budget;   // the whole stretch over again, from the stone
                     continue;
                 }
                 if (Time.time < until) continue;
@@ -518,12 +519,15 @@ namespace WaterRoad
         IEnumerator Stacks()
         {
             yield return QuickLevel(5);
+            beaten = null;
             Begin("stacks", "Dungeon floor 2: the Librarian and the lab door");
             DungeonLayout.Floor f = DungeonLayout.Floors[1];
             Vector3 desk = f.Center('B');
             yield return Reach(desk, 8f, 900f);
-            yield return Boss("librarian", 1, desk, () => View.Count("phrase_list") > 0);
-            if (View.Count("phrase_list") == 0)
+            yield return Boss("librarian", 1, desk, () => beaten == "librarian" || View.Count("phrase_list") > 0);
+            if (beaten == "librarian" && View.Count("phrase_list") == 0)
+                Note("snag", "The Librarian's list of phrases was lost", $"He fell, and no list came into the bag ({BagUsed} of {Server.GameServer.BagSize} slots used). The door should still open to the words.");
+            else if (View.Count("phrase_list") == 0)
             {
                 Note("softlock", "The Librarian's list of phrases never came", "Without it the lab door stays shut and the way down is closed.", true);
                 yield return Assist("/dng words");
@@ -543,15 +547,18 @@ namespace WaterRoad
                 Note("softlock", "The lab door didn't open to the words", $"Said \"Open up\" and stayed at ({Here.x:F0}, {Here.z:F0}).", true);
                 yield return Assist("/dng lab");
             }
+            labOpen = true;
             yield return TakeStairs(DungeonLayout.Landing(2), 2);
             EndLeg();
         }
 
         /// <summary>After a death: down again from the Cellar Stone. The walk back was played once already, so it is skipped.</summary>
+        bool labOpen;
         IEnumerator BackToFloor(int floor)
         {
             Say("back to floor " + floor);
-            PlayerActions.Local.CmdChat("/dng " + floor);
+            // The lab door shuts behind you: once it has been opened honestly, start again inside it.
+            PlayerActions.Local.CmdChat(floor == 1 && labOpen ? "/dng lab" : "/dng " + floor);
             yield return new WaitForSeconds(2f);
         }
 
@@ -616,6 +623,17 @@ namespace WaterRoad
                     continue;
                 }
                 if (e != null) { yield return Fight(e.Combatant, 600f, () => e == null || e.Form.Value == "woman"); continue; }
+                // One of a wave can give up and stand where it rose. The next wave waits for it, so go and find it.
+                Npc left = Npcs().Where(n => Living(n) && !LeftAlone(n) && !n.DefId.Value.StartsWith("companion") && DungeonLayout.FloorAt(n.transform.position)?.index == 2)
+                    .OrderBy(n => Flat(n.transform.position, Here)).FirstOrDefault();
+                if (left != null)
+                {
+                    if (left.Combatant.TargetCombatant == null) Note("snag", "A wave enemy gave up and stood waiting", "The next wave only comes once it is dead, so a player has to go and look for it.");
+                    yield return Rest();
+                    yield return Go(left.transform.position, 12f, 60f);
+                    if (!Dead && Living(left)) yield return Fight(left.Combatant, 120f);
+                    continue;
+                }
                 if (Flat(Here, middle) > 10f) { yield return Go(middle, 6f, 120f); continue; }
                 yield return new WaitForSeconds(1f);   // between waves
             }

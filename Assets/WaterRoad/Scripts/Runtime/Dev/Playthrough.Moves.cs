@@ -37,12 +37,14 @@ namespace WaterRoad
 
         bool god, wasDead, arrived;
         string lastKiller = "something";
+        string beaten;   // the last enemy won against, by its def id
         int lastLevel = 1;
         float lastStirred, readyUntil, nextAbility, nextSkin;
         Vector3 stirredAt;
         readonly Dictionary<string, float> cooldowns = new Dictionary<string, float>();
         readonly Dictionary<int, float> leaveAlone = new Dictionary<int, float>();      // enemies given up on, until when
         readonly Dictionary<NpcSpawner, float> lookedAt = new Dictionary<NpcSpawner, float>();
+        readonly List<string> pressed = new List<string>();      // skills used in the fight now on
         readonly HashSet<string> wontWear = new HashSet<string>();
 
         static Npc[] npcs = new Npc[0];
@@ -94,6 +96,7 @@ namespace WaterRoad
             }
             if (now < nextSave) return;
             nextSave = now + 5f;
+            if (Hud.IsOpen(Hud.Window.Log)) Hud.Close(Hud.Window.Log);   // it opens itself for a new thread and hides every screenshot
             rep.seconds = Clock;
             rep.level = Level;
             rep.Save(ReportFile);
@@ -167,7 +170,7 @@ namespace WaterRoad
                 if (on != null)
                 {
                     rep.walking += Time.time - mark;
-                    yield return Fight(on, 90f);
+                    yield return Fight(on, 300f);   // a named one takes minutes alone; a fight going nowhere ends itself after 25 s
                     if (!Dead && AttackerOnMe() == null) yield return Rest();
                     mark = headway = Time.time; best = float.MaxValue; nextPath = 0f;
                     continue;
@@ -263,6 +266,7 @@ namespace WaterRoad
         {
             if (c == null || c.Npc == null) yield break;
             Npc foe = c.Npc;
+            string defId = foe.DefId.Value;
             var row = new PlaythroughReport.FightRow { enemy = foe.DisplayName, enemyLevel = foe.Level.Value, level = Level, leg = leg?.title ?? "", at = Clock, assisted = god, hpStart = Me.Vitals.HealthFraction };
             if (Me.Vitals.Sitting.Value) PlayerActions.Local.CmdSit(false);
             PlayerActions.Local.CmdTarget(foe.NetworkObject);
@@ -272,6 +276,7 @@ namespace WaterRoad
             float t0 = Time.time, until = t0 + seconds, first = -1f, moved = Time.time, nextPath = 0f, nextSwing = 0f;
             int foeHp = c.Vitals.Health.Value, myHp = Me.Vitals.Health.Value;
             string result = "gave up";
+            pressed.Clear();
             while (Time.time < until)
             {
                 if (Dead) { result = "died"; break; }
@@ -315,11 +320,13 @@ namespace WaterRoad
             }
             if (Me != null) Motor.BotGoal = null;
             row.result = result;
+            row.skills = string.Join(", ", pressed);
             row.seconds = first < 0f ? 0f : Time.time - first;
             row.hpEnd = Me != null ? Me.Vitals.HealthFraction : 0f;
             rep.fighting += Time.time - t0;
             if (first >= 0f) rep.fights.Add(row);
-            Say($"fight {row.enemy} L{row.enemyLevel} at my L{row.level}: {result} in {row.seconds:F1} s, health {row.hpStart:P0} to {row.hpEnd:P0}, {row.attackers} on me");
+            if (result == "won") beaten = defId;
+            Say($"fight {row.enemy} L{row.enemyLevel} at my L{row.level}: {result} in {row.seconds:F1} s, health {row.hpStart:P0} to {row.hpEnd:P0}, {row.attackers} on me, skills: {(row.skills == "" ? "none" : row.skills)}");
             if (result == "gave up")
             {
                 if (foe != null) leaveAlone[foe.GetInstanceID()] = Time.time + 60f;
@@ -351,6 +358,7 @@ namespace WaterRoad
             if (pick == null) return;
             if (pick == "charge_skin") nextSkin = Time.time + 170f;
             PlayerActions.Local.CmdUseAbility(pick);
+            pressed.Add(pick);
             nextAbility = Time.time + 1.3f;
             cooldowns[pick] = Time.time + 1.5f;   // until the server's own cooldown arrives
         }
@@ -443,6 +451,25 @@ namespace WaterRoad
         /// <summary>Puts on anything in the bag better than what is worn in its place. No bows (the bot fights close)
         /// and no second weapon.</summary>
         IEnumerator DressUp()
+        {
+            yield return PutOnBetter();
+            // With the bag nearly full, throw away spare plain gear, as a player would: a full bag loses what drops next.
+            if (BagUsed >= Server.GameServer.BagSize) Note("snag", "The bag was full", $"All {Server.GameServer.BagSize} slots used at level {Level}: anything found now is left behind. The bot throws away spare gear from here.");
+            GameData gd = GameData.Get();
+            while (!Dead && BagUsed > Server.GameServer.BagSize - 6)
+            {
+                PlayerView.Slot spare = View.bag.FirstOrDefault(b => gd.Item(b.item) is ItemDef d && d.Equippable && !d.rare && !d.ultra);
+                if (spare.item == null) yield break;
+                int before = BagUsed;
+                PlayerActions.Local.CmdItem("destroy", spare.slot, null);
+                yield return new WaitForSeconds(0.5f);
+                if (BagUsed >= before) yield break;
+            }
+        }
+
+        static int BagUsed => View.bag.Count(b => b.item != null && b.count > 0);
+
+        IEnumerator PutOnBetter()
         {
             GameData gd = GameData.Get();
             for (int guard = 0; guard < 12 && !Dead; guard++)

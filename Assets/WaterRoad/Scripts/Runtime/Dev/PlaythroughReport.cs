@@ -33,6 +33,7 @@ namespace WaterRoad
         [Serializable] public sealed class FightRow
         {
             public string enemy, leg, result;   // won, died, gave up, vanished
+            public string skills = "";           // what was pressed, in order
             public int enemyLevel, level, attackers;
             public float at, seconds, hpStart, hpEnd;
             public bool assisted;
