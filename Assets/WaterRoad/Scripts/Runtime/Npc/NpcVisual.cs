@@ -41,7 +41,7 @@ namespace WaterRoad
             v.Make();
         }
 
-        static Material Mat(Color c)
+        internal static Material Mat(Color c)
         {
             if (mats.TryGetValue(c, out Material m) && m != null) return m;
             m = WaterRoad.World.Look.Make(c, 0.12f, WaterRoad.World.Look.Kind.Person);
@@ -59,7 +59,7 @@ namespace WaterRoad
         }
 
         /// <summary>The Reborn's eyes: ember red, bright enough for the bloom to catch in the dark.</summary>
-        static Material RedGlow()
+        internal static Material RedGlow()
         {
             if (redGlow != null) return redGlow;
             redGlow = WaterRoad.World.Look.Make(EyeRed, 0.4f, WaterRoad.World.Look.Kind.Architect);
@@ -69,7 +69,7 @@ namespace WaterRoad
         }
 
         /// <summary>A tapered tube (r0 at the bottom, r1 at the top, 1 m tall): robes and hoods. Cached by shape.</summary>
-        static Mesh Frustum(float r0, float r1)
+        internal static Mesh Frustum(float r0, float r1)
         {
             int key = Mathf.RoundToInt(r0 * 1000) * 10000 + Mathf.RoundToInt(r1 * 1000);
             if (frusta.TryGetValue(key, out Mesh m) && m != null) return m;
@@ -306,6 +306,7 @@ namespace WaterRoad
             if (Far()) { lastPos = transform.position; return; }
             Vitals v = npc.Vitals;
             bool dead = v != null && v.Dead.Value;
+            if (person != null) person.Sitting = v != null && v.Sitting.Value;
             float speed = (transform.position - lastPos).magnitude / Mathf.Max(Time.deltaTime, 0.001f);
             lastPos = transform.position;
             if (anim != null) { Animate(dead, speed); return; }

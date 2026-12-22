@@ -101,7 +101,13 @@ namespace WaterRoad
             float top = any ? b.max.y : t.transform.position.y + 1.9f;
             Vector3 look = new Vector3(t.transform.position.x, top - 0.42f, t.transform.position.z);
             Vector3 dir = Quaternion.AngleAxis(22f, Vector3.up) * t.transform.forward;
-            portraitCam.transform.position = look + dir * 2.3f + Vector3.up * 0.12f;
+            float away = 2.3f;
+            // Someone crouched (Wendz in the brush): their head is lower than their bounds say, and there may be leaves in front.
+            PersonBody person = t.GetComponentInChildren<PersonBody>();
+            Transform head = person != null && person.Sitting && person.Human != null ? person.Human.Bone("Head") : null;
+            if (head != null) { look = head.position - Vector3.up * 0.1f; away = 1.2f; }
+            portraitCam.fieldOfView = 2f * Mathf.Atan(Mathf.Tan(13f * Mathf.Deg2Rad) * 2.3f / away) * Mathf.Rad2Deg;
+            portraitCam.transform.position = look + dir * away + Vector3.up * 0.12f;
             portraitCam.transform.LookAt(look);
         }
 
