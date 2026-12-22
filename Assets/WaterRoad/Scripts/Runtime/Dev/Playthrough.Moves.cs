@@ -275,7 +275,7 @@ namespace WaterRoad
 
         /// <summary>Fights one enemy to the end and writes the fight down. The clock starts at the first blow
         /// either way, so walking up to it doesn't count.</summary>
-        IEnumerator Fight(Combatant c, float seconds, Func<bool> enough = null, string enoughIs = "won")
+        IEnumerator Fight(Combatant c, float seconds)
         {
             if (c == null || c.Npc == null) yield break;
             Npc foe = c.Npc;
@@ -296,7 +296,6 @@ namespace WaterRoad
                 if (sceneOver > t0) { result = "vanished"; break; }   // a cutscene ended the fight
                 if (foe == null || !foe.IsSpawned) { result = "vanished"; break; }
                 if (c.Vitals.Dead.Value) { result = "won"; break; }
-                if (enough != null && enough()) { result = enoughIs; break; }
                 if (c.Vitals.Health.Value != foeHp || Me.Vitals.Health.Value < myHp)
                 {
                     if (first < 0f) first = Time.time;
@@ -316,17 +315,7 @@ namespace WaterRoad
                 }
                 bool windup = foe.Fx != null && foe.Fx.Has(EffectIds.WindupBeam);
                 float d = Flat(foe.transform.position, Here);
-                if (windup && foe.Form.Value == "golem")
-                {
-                    // "Get out from under it."
-                    Vector3 off = Here - foe.transform.position; off.y = 0;
-                    off = (off.sqrMagnitude > 0.1f ? off.normalized : Vector3.back) * 9f;
-                    // Of the ways out, the one that stays nearest the middle: straight back every time drags her off her leash.
-                    Vector3 hall = DungeonLayout.Floors[2].Center('C');
-                    Motor.BotGoal = new[] { 0f, 60f, -60f, 100f, -100f }.Select(turn => foe.transform.position + Quaternion.Euler(0, turn, 0) * off)
-                        .OrderBy(spot => Flat(spot, hall)).First();
-                }
-                else if (Time.time < readyUntil) Motor.BotGoal = null;
+                if (Time.time < readyUntil) Motor.BotGoal = null;
                 else if (d > 2.2f)
                 {
                     if (Time.time >= nextPath) { nextPath = Time.time + 0.4f; corners = FindWay(foe.transform.position, path) ? path.corners : new Vector3[0]; }

@@ -812,7 +812,8 @@ The raid opens with the first storyboarded cutscene (see "Cutscenes" below). Cod
 
 Double-click `Tools\playthrough.bat` (or run `Tools\playthrough.ps1`). It never runs by itself. A bot makes a new
 character on its own throwaway server and plays Ruth's quest, the Ford, hunting to level 4, the bridge, the Reborn
-town and the dungeon down to Ezra, then opens a report of crashes, softlocks, stuck points and balance drift
+town and the dungeon until Ezra appears (her fight is left out: it is being redesigned), then goes back to the
+Waking Stone for the raid's cutscene, which it sits through, checking that control comes back. Then it opens a report of crashes, softlocks, stuck points and balance drift
 (against the 15 to 21 s fight target, and against the last run of the same kind). Your save isn't touched.
 
 - `-Quick` cuts the hunting short; `-Class warrior` or `-Class both`; `-Builds Test` plays the test builds.
