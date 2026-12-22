@@ -14,7 +14,7 @@ namespace WaterRoad.Data
     {
         [Serializable] public struct Rank { public string expertise; public int rank; public bool learning; }
         [Serializable] public struct Slot { public string slot; public string item; public int count; }
-        [Serializable] public struct LogEntry { public string id; public string kind; public string title; public string source; public string step; public string hint; public bool done; public string text; }
+        [Serializable] public struct LogEntry { public string id; public string kind; public string title; public string source; public string step; public string hint; public bool done; public string text; public string stepId; }
 
         public List<Rank> ranks = new List<Rank>();
         public int expertisePoints;            // unspent

@@ -46,6 +46,7 @@ namespace WaterRoad
             DontDestroyOnLoad(go);
             Instance = go.AddComponent<DevTools>();
             if (Companion.Requested) go.AddComponent<Companion>();
+            if (Playthrough.Requested) go.AddComponent<Playthrough>();
 #endif
         }
 

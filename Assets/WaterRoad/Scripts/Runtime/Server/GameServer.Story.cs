@@ -517,6 +517,8 @@ namespace WaterRoad.Server
                     id = q.id, kind = "quest", title = q.title, source = q.source, done = done,
                     step = done ? "Done." : step.text + progress, hint = done ? "" : step.hint,
                     text = done ? q.lore : (shown > 1 ? $"Step {Mathf.Max(1, at)} of {shown}" : ""),
+                    // Which step this is, whatever its wording: the bot playthrough reads it (Dev/Playthrough.cs).
+                    stepId = done || step == null ? "" : step.id ?? $"{step.kind}:{step.target ?? step.item}",
                 });
             }
             foreach (FlashDef f in StoryTables.Flashes)

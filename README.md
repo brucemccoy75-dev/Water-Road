@@ -765,3 +765,14 @@ No cutscenes yet (the terminal opening and the death flashes come later). Code: 
 - Dev: `/wendz [step n | reset]`. Test: `Tools\test-play.ps1 -Test ezra` (kit and cookie, the screams, the raid,
   Wendz's talk, the lead, the gate, the hill, the basement, the capture and Ezra's answers, Ruth).
 
+
+## Bot playthrough of the first hour (on demand)
+
+Double-click `Tools\playthrough.bat` (or run `Tools\playthrough.ps1`). It never runs by itself. A bot makes a new
+character on its own throwaway server and plays Ruth's quest, the Ford, hunting to level 4, the bridge, the Reborn
+town and the dungeon down to Ezra, then opens a report of crashes, softlocks, stuck points and balance drift
+(against the 15 to 21 s fight target, and against the last run of the same kind). Your save isn't touched.
+
+- `-Quick` cuts the hunting short; `-Class warrior` or `-Class both`; `-Builds Test` plays the test builds.
+- Reports are kept in `Builds\Playthroughs\<time>-<class>\report.html`, with both logs and screenshots.
+- The bot is `Scripts/Runtime/Dev/Playthrough*.cs`, started by the client flag `-playthrough full|quick -report DIR`.
