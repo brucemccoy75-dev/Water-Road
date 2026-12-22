@@ -3,13 +3,13 @@
 #   ... -Quick              the same route with the hunting cut short (about 25 minutes instead of over an hour)
 #   ... -Class warrior      inventor (default), warrior, or both (one after the other)
 #   ... -Builds Test        play Builds\ServerTest and Builds\ClientTest instead of the launcher's builds
-# A real client makes a new character on its own test server (port 7773, a throwaway save; your own save and
-# server are left alone) and plays: Ruth and her tutorial, the Ford, hunting to level 4, the bridge, the Reborn
+# A real client makes a new character on its own test server (port 7881, or the next free one up to 7889;
+# a throwaway save; your own save and server are left alone) and plays: Ruth and her tutorial, the Ford, hunting to level 4, the bridge, the Reborn
 # town, and the dungeon down to Ezra (Assets/WaterRoad/Scripts/Runtime/Dev/Playthrough.cs).
 # The report opens at the end: Builds\Playthroughs\<time>-<class>\report.html, with run.json, both logs and
 # screenshots beside it. Balance is measured against the design targets and against the last run of the same kind.
 # -FromRun FOLDER writes the report again from a run already made.
-param([ValidateSet('inventor', 'warrior', 'both')][string]$Class = 'inventor', [switch]$Quick, [int]$Minutes = 0, [int]$Port = 7773,
+param([ValidateSet('inventor', 'warrior', 'both')][string]$Class = 'inventor', [switch]$Quick, [int]$Minutes = 0, [int]$Port = 7881,
   [string]$Builds = '', [string]$ServerDir = '', [string]$ClientDir = '', [string]$Out = '', [string]$FromRun = '',
   [int]$Width = 960, [int]$Height = 540, [switch]$NoOpen)
 $ErrorActionPreference = 'Stop'
@@ -41,6 +41,14 @@ function Get-LogExceptions([string]$path) {
     if ($found.ContainsKey($key)) { $found[$key]++ } else { $found[$key] = 1 }
   }
   @($found.GetEnumerator() | ForEach-Object { [pscustomobject]@{ title = $_.Key; count = $_.Value } })
+}
+
+# Anyone but the bot who came into its world (another test's client on the same port): the run proves nothing then.
+function Get-Strangers([string]$dir, [string]$cls) {
+  $own = 'Pilot'; if ($cls -eq 'warrior') { $own = 'Strider' }
+  $log = Join-Path $dir 'server.log'
+  if (-not (Test-Path $log)) { return @() }
+  @(Get-Content $log | ForEach-Object { if ($_ -match '^\[WaterRoad\] (.+?) enters .+ \(bound: ') { $Matches[1] } } | Where-Object { $_ -ne $own } | Sort-Object -Unique)
 }
 
 # Everything the report says, worked out from a run's folder.
@@ -80,18 +88,20 @@ function Get-Summary([string]$dir) {
     serverErrors = @(Get-LogExceptions (Join-Path $dir 'server.log')) }
 }
 
-# The last finished run of the same class and mode, for drift.
+# The last finished, undisturbed run of the same class and mode, for drift.
 function Get-LastRun([string]$dir, $run) {
   $me = (Get-Item $dir).FullName
   Get-ChildItem (Split-Path $me -Parent) -Directory | Where-Object { $_.FullName -ne $me -and $_.Name -lt (Split-Path $me -Leaf) -and (Test-Path (Join-Path $_.FullName 'run.json')) } |
     Sort-Object Name -Descending | ForEach-Object {
       $r = $null; try { $r = Get-Content (Join-Path $_.FullName 'run.json') -Raw | ConvertFrom-Json } catch { }
-      if ($r -and $r.cls -eq $run.cls -and $r.mode -eq $run.mode -and $r.finished) { $_.FullName }
+      if ($r -and $r.cls -eq $run.cls -and $r.mode -eq $run.mode -and $r.finished -and @(Get-Strangers $_.FullName $r.cls).Count -eq 0) { $_.FullName }
     } | Select-Object -First 1
 }
 
 function Write-Report([string]$dir) {
   $s = Get-Summary $dir; $run = $s.run
+  $strangers = @(Get-Strangers $dir $run.cls); $disturbed = ''
+  if ($strangers.Count) { $disturbed = "This run was disturbed: $($strangers -join ', ') joined the bot's server. Don't rely on its findings; later runs aren't compared with it." }
   $lastDir = Get-LastRun $dir $run
   $last = $null; if ($lastDir) { $last = (Get-Summary $lastDir).numbers }
 
@@ -152,7 +162,9 @@ h1{font-size:28px;margin:0}h2{font-size:21px;margin:36px 0 10px;border-bottom:1p
     $c = ''; if ($t[1] -gt 0 -and $t[0] -notlike 'Deaths') { $c = ' class=bad' }
     Add "<div class=tile><b$c>$($t[1])</b>$($t[0])</div>"
   }
-  Add '</div><h2>Crashes and errors</h2>'
+  Add '</div>'
+  if ($disturbed) { Add "<div class=issue><h3 class=bad>$(Enc $disturbed)</h3></div>" }
+  Add '<h2>Crashes and errors</h2>'
   foreach ($c in $s.crashes) { Add "<div class=issue><h3 class=bad>$(Enc $c)</h3></div>" }
   if ($crashCount -eq 0) { Add '<p class=ok>None.</p>' }
   if ($exceptions.Count) { IssueList $exceptions '' }
@@ -188,6 +200,7 @@ h1{font-size:28px;margin:0}h2{font-size:21px;margin:36px 0 10px;border-bottom:1p
   [IO.File]::WriteAllText($file, $h.ToString(), (New-Object Text.UTF8Encoding($false)))
 
   Write-Host "== playthrough: $($run.cls), $($run.mode) =="
+  if ($disturbed) { Write-Host "  DISTURBED $disturbed" }
   Write-Host "$ending Level $($run.level) after $(Mmss $run.seconds)."
   Write-Host "Crashes and errors $crashCount, softlocks $($soft.Count), stuck points $($stuck.Count), balance notes $($drift.Count), deaths $(@($run.deaths).Count), cheats needed $($run.cheats)"
   foreach ($x in $s.crashes) { Write-Host "  CRASH $x" }
@@ -197,6 +210,9 @@ h1{font-size:28px;margin:0}h2{font-size:21px;margin:36px 0 10px;border-bottom:1p
   Write-Host "Report: $file"
   $file
 }
+
+# Who holds a UDP port here (process ids), so the bot can never end up on somebody else's server.
+function Get-PortOwners([int]$p) { @(Get-NetUDPEndpoint -LocalPort $p -ErrorAction SilentlyContinue | ForEach-Object { $_.OwningProcess } | Sort-Object -Unique) }
 
 function Invoke-Run([string]$cls) {
   foreach ($p in @((Join-Path $ServerDir 'WaterRoadServer.exe'), (Join-Path $ClientDir 'WaterRoad.exe'))) { if (-not (Test-Path $p)) { throw "No build at $p" } }
@@ -208,15 +224,26 @@ function Invoke-Run([string]$cls) {
   $db = Join-Path $dir 'save.db'
   Remove-Item "$db*" -ErrorAction SilentlyContinue
   $server = $null; $client = $null
+  $use = $Port
+  $lastPort = [math]::Max($Port, 7889)
+  while (@(Get-PortOwners $use).Count) { $use++; if ($use -gt $lastPort) { throw "Every port from $Port to $lastPort is taken by another server. Close one, or pass -Port." } }
+  if ($use -ne $Port) { Write-Host "Port $Port is taken by another server; using $use." }
   $done = $false; $froze = $false; $serverDied = $false
   try {
     $server = Start-Process (Join-Path $ServerDir 'WaterRoadServer.exe') -PassThru -WindowStyle Hidden `
-      -ArgumentList @('-batchmode', '-nographics', '-dev', '-port', "$Port", "`"-db=$db`"", '-logFile', "`"$dir\server.log`"")
+      -ArgumentList @('-batchmode', '-nographics', '-dev', '-port', "$use", "`"-db=$db`"", '-logFile', "`"$dir\server.log`"")
     $null = $server.Handle   # keeps the exit code readable after it ends
-    Start-Sleep 5
+    # Its own server must be the one listening before the bot connects.
+    $by = (Get-Date).AddSeconds(60)
+    while (@(Get-PortOwners $use) -notcontains $server.Id) {
+      if ($server.HasExited) { throw "The test server stopped before it was listening: see $dir\server.log" }
+      if ((Get-Date) -gt $by) { throw "The test server never listened on port ${use}: see $dir\server.log" }
+      Start-Sleep 1
+    }
+    Start-Sleep 2
     $era = 'modern'; $who = 'Pilot'; if ($cls -eq 'warrior') { $era = 'stone_age'; $who = 'Strider' }
     $client = Start-Process (Join-Path $ClientDir 'WaterRoad.exe') -PassThru -ArgumentList @('-screen-fullscreen', '0', '-screen-width', "$Width", '-screen-height', "$Height",
-      '-connect', '127.0.0.1', '-port', "$Port", '-login', 'pilot:river2212', '-character', "${who}:$era", '-playthrough', $mode, '-class', $cls, '-minutes', "$Minutes",
+      '-connect', '127.0.0.1', '-port', "$use", '-login', 'pilot:river2212', '-character', "${who}:$era", '-playthrough', $mode, '-class', $cls, '-minutes', "$Minutes",
       '-report', "`"$dir`"", '-quitafter', "$(($Minutes + 12) * 60)", '-logFile', "`"$dir\client.log`"")
     $null = $client.Handle
     Write-Host "A bot is playing the first hour as a new $cls (up to $Minutes minutes). Leave its window open; you can use the PC meanwhile."
