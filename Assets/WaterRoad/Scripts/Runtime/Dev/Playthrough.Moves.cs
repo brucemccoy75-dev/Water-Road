@@ -88,7 +88,7 @@ namespace WaterRoad
                 if (Level > lastLevel) rep.levels.Add(new PlaythroughReport.LevelRow { level = Level, at = Clock, leg = leg?.title ?? "" });
                 lastLevel = Level;
             }
-            if (Flat(Here, stirredAt) > 3f || Me.Vitals.InCombat.Value || Me.Vitals.Sitting.Value || leg?.id == "intro") { stirredAt = Here; lastStirred = now; }
+            if (Cutscenes.Cutscene.Playing || Flat(Here, stirredAt) > 3f || Me.Vitals.InCombat.Value || Me.Vitals.Sitting.Value || leg?.id == "intro") { stirredAt = Here; lastStirred = now; }
             if (now - lastStirred > FreezeSeconds)
             {
                 lastStirred = now;
@@ -163,8 +163,15 @@ namespace WaterRoad
             Vector3[] corners = new Vector3[0];
             float until = Time.time + seconds, nextPath = 0f, best = float.MaxValue, headway = Time.time, mark = Time.time;
             int shakes = 0;
+            float begun = Time.time;
             while (!Dead && Time.time < until && !TimeUp)
             {
+                if (sceneOver > begun)
+                {
+                    // A cutscene came between, and may have moved us: none of its time counts against this walk.
+                    until += sceneOver - Mathf.Max(begun, headway); begun = Time.time;
+                    headway = mark = Time.time; best = float.MaxValue; nextPath = 0f; shakes = 0;
+                }
                 if (Flat(Here, to) <= stop && Mathf.Abs(Here.y - to.y) < 5f) { arrived = true; break; }
                 Combatant on = AttackerOnMe();
                 if (on != null)
@@ -280,6 +287,7 @@ namespace WaterRoad
             while (Time.time < until)
             {
                 if (Dead) { result = "died"; break; }
+                if (sceneOver > t0) { result = "vanished"; break; }   // a cutscene ended the fight
                 if (foe == null || !foe.IsSpawned) { result = "vanished"; break; }
                 if (c.Vitals.Dead.Value) { result = "won"; break; }
                 if (enough != null && enough()) { result = "won"; break; }

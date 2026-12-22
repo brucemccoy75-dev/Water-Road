@@ -92,11 +92,14 @@ namespace WaterRoad
             stack.Push(root);
             while (stack.Count > 0)
             {
+                // A cutscene has the screen: whatever the bot was doing waits, as a player would.
+                if (Cutscenes.Cutscene.Playing && !watching) { stack.Push(WatchScene()); continue; }
                 object next = null;
                 bool more;
                 try { more = stack.Peek().MoveNext(); if (more) next = stack.Peek().Current; }
                 catch (Exception e)
                 {
+                    watching = false;
                     Debug.LogException(e);
                     Note("bot", "The bot itself broke and stopped", e.ToString());
                     EndLeg("failed", "the bot broke here");
@@ -215,6 +218,7 @@ namespace WaterRoad
             if (!TimeUp) yield return Stacks();
             if (!TimeUp) yield return Basement();
             yield return God(false);
+            if (!TimeUp) yield return RaidAtTheStone();
             rep.finished = !TimeUp;
             rep.timeUp = TimeUp;
             Finish();
@@ -233,6 +237,74 @@ namespace WaterRoad
                 yield return new WaitForSeconds(2f);
             }
             EndLeg();
+        }
+
+        // ---- Cutscenes: sat through, then on with it ----
+
+        bool watching;
+        int scenesSeen;
+        float sceneOver = -1f;   // when the last one ended
+
+        /// <summary>Sits through a cutscene and makes sure control really comes back: the HUD, the keys, the
+        /// camera, and legs that walk.</summary>
+        IEnumerator WatchScene()
+        {
+            watching = true;
+            float t0 = Time.realtimeSinceStartup;
+            int finished = Cutscenes.Cutscene.Finished;
+            Motor.BotGoal = null;
+            Say("a cutscene plays: watching");
+            while (Cutscenes.Cutscene.Playing && Time.realtimeSinceStartup - t0 < 120f) yield return null;
+            if (Cutscenes.Cutscene.Playing)
+            {
+                Note("softlock", "A cutscene never ended", $"Still playing after 120 s, at shot {Cutscenes.Cutscene.Current.ShotId}. The bot skipped it.", true);
+                assists++; rep.cheats++;
+                Cutscenes.Cutscene.Skip();
+                float t = Time.realtimeSinceStartup + 5f;
+                while (Cutscenes.Cutscene.Playing && Time.realtimeSinceStartup < t) yield return null;
+            }
+            float took = Time.realtimeSinceStartup - t0;
+            yield return new WaitForSeconds(2f);
+            string wrong = Hud.IntroPlaying ? "the keys are still off" : Hud.Hidden ? "the HUD is still hidden" : PlayerMotor.Director != null ? "the camera is still the scene's" : null;
+            yield return CloseDialogs();
+            if (Me.Vitals.Sitting.Value) { PlayerActions.Local.CmdSit(false); yield return new WaitForSeconds(0.6f); }
+            Vector3 from = Here;
+            for (int i = 0; i < 4 && !Dead && Flat(Here, from) < 1.5f; i++)
+            {
+                float t = Time.time + 1.5f;
+                while (Time.time < t && !Dead && Flat(Here, from) < 1.5f) { Motor.BotGoal = from + Quaternion.Euler(0, i * 90f, 0) * Vector3.forward * 4f; yield return null; }
+            }
+            Motor.BotGoal = null;
+            if (!Dead && Flat(Here, from) < 1.5f) wrong = (wrong == null ? "" : wrong + ", and ") + "the body doesn't walk";
+            if (wrong != null) Note("softlock", "Control never came back after a cutscene", $"The scene was over for some seconds and {wrong}.", true);
+            scenesSeen++;
+            if (leg != null) leg.note = (leg.note == "" || leg.note == null ? "" : leg.note + "; ") + $"a cutscene played, {took:F0} s";
+            Say($"the cutscene is over after {took:F0} s ({(Cutscenes.Cutscene.Finished > finished ? "ended" : "did not end")}), control {(wrong == null ? "is back" : "is NOT back: " + wrong)}");
+            sceneOver = Time.time;
+            lastStirred = Time.realtimeSinceStartup;
+            watching = false;
+        }
+
+        /// <summary>The raid's cutscene plays near the Waking Stone from level 4, and the route doesn't lead back there.
+        /// So it comes last, where Wendz can't change the fights measured before it. The bot is put down a walk away.</summary>
+        IEnumerator RaidAtTheStone()
+        {
+            Monolith stone = Monolith.Find("forest_1");
+            if (scenesSeen > 0 || Level < 4 || stone == null) yield break;
+            Begin("raid", "Back to the Waking Stone: the raid");
+            float t0 = Time.time;
+            while (Quest("stop_ezra").id == null && Time.time - t0 < 15f) yield return null;
+            Motor.Teleport(OnFoot(Grounded(stone.transform.position + new Vector3(110f, 0f, 20f))), 0f);
+            yield return new WaitForSeconds(6f);
+            for (int i = 0; i < 3 && scenesSeen == 0 && !TimeUp; i++)
+            {
+                yield return Go(OnFoot(Grounded(stone.transform.position + new Vector3(12f, 0f, 0f))), 6f, 120f);
+                if (Dead) yield return ComeBack();
+                float t = Time.time + 10f;
+                while (scenesSeen == 0 && Time.time < t) yield return null;
+            }
+            if (scenesSeen == 0) Note("softlock", "The raid's cutscene never played", $"At level {Level}, walked to the Waking Stone. The quest is at \"{Quest("stop_ezra").step}\".", true);
+            EndLeg(null, scenesSeen > 0 ? leg.note : "no cutscene");
         }
 
         // ---- "Where Are We?": whatever its steps are, in the order the log gives them ----
