@@ -1,14 +1,16 @@
 {
   "key": "F10",
+  "reportKey": "F8",
+  "reportsFolder": "%USERPROFILE%/Neighborhood Watch/water-road-reports",
 
   "hotkeys": [
     { "key": "F9", "cmd": "/kill" },
-    { "key": "F8", "cmd": "/fly" },
+    { "key": "F6", "cmd": "/fly" },
     { "key": "F7", "cmd": "/heal" }
   ],
 
   "buttons": [
-    { "row": "Move", "label": "Fly", "cmd": "/fly", "toggle": "fly" },
+    { "row": "Move", "label": "Fly (F6)", "cmd": "/fly", "toggle": "fly" },
     { "row": "Move", "label": "Speed x3", "cmd": "/speed", "toggle": "speed" },
     { "row": "Move", "label": "x8", "cmd": "/speed 8" },
     { "row": "Move", "label": "Bind stone", "cmd": "/tpm 1" },

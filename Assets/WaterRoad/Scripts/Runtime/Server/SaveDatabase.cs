@@ -50,6 +50,9 @@ namespace WaterRoad.Server
         readonly Sqlite db;
         public string Path { get; }
 
+        /// <summary>Characters visiting a bug report (GameServer.Report.cs): nothing they do is written.</summary>
+        public readonly HashSet<long> Frozen = new HashSet<long>();
+
         public SaveDatabase(string path = null)
         {
             Path = path ?? DefaultPath();
@@ -240,11 +243,15 @@ namespace WaterRoad.Server
         }
 
         /// <summary>The class chosen at the first stone ("" = none yet).</summary>
-        public void SetClass(long characterId, string classId) =>
+        public void SetClass(long characterId, string classId)
+        {
+            if (Frozen.Contains(characterId)) return;
             db.Execute("UPDATE characters SET expertise = ? WHERE id = ?;", classId ?? "", characterId);
+        }
 
         public void SaveCharacter(CharacterRecord c)
         {
+            if (Frozen.Contains(c.Id)) return;
             db.Transaction(() =>
             {
                 db.Execute(@"UPDATE characters SET level = ?, xp = ?, str = ?, con = ?, dex = ?, int = ?, wis = ?, luck = ?,
@@ -268,8 +275,11 @@ namespace WaterRoad.Server
 
         // ---- Deaths ----
 
-        public void RecordDeath(long characterId, string zone, bool flash) =>
+        public void RecordDeath(long characterId, string zone, bool flash)
+        {
+            if (Frozen.Contains(characterId)) return;
             db.Execute("INSERT INTO deaths (character_id, zone, time, flash_rolled) VALUES (?,?,?,?);", characterId, zone, Now(), flash ? 1 : 0);
+        }
 
         public int DeathCount(long characterId) => (int)(long)db.Query("SELECT COUNT(*) AS n FROM deaths WHERE character_id = ?;", characterId)[0]["n"];
 

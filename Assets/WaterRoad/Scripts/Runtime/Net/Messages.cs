@@ -24,7 +24,33 @@ namespace WaterRoad.Net
         public long CharacterId;
     }
 
+    /// <summary>F8 (Dev/BugReports.cs): send me my whole character and what is around me. Id comes back in the answer.</summary>
+    public struct BugStateRequest : IBroadcast
+    {
+        public string Id;
+    }
+
+    /// <summary>Dev: put me into this report (a packed BugState), or back to my own saved character.</summary>
+    public struct BugVisitRequest : IBroadcast
+    {
+        public bool Back;
+        public byte[] State;
+    }
+
     // Server -> client
+    public struct BugStateReply : IBroadcast
+    {
+        public string Id;
+        public byte[] State;
+    }
+
+    public struct BugVisitReply : IBroadcast
+    {
+        public bool Ok;
+        public bool Visiting;
+        public string Message;
+    }
+
     public struct CharacterSummary
     {
         public long Id;
