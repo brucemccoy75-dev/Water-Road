@@ -26,7 +26,7 @@ $tests = @{
   # death, a bind and the dungeon. Then: Tools\heatmap.ps1 -Logs Builds\Logs\test-heatmap-playtest
   'heatmap' = @(
     ,@('mara', 'mara:river1222', 'Mara:modern:building',
-      "waitintro; say /class warrior; say /level 4; say /give rusty_sword; equip rusty_sword; say /tpm 1; wait 1; interact; wait 2; say /tp 322 486; wait 3; fight feral_boar 60; wait 8; fight feral_boar 60; wait 8; say /heal; say /tp 345 680; wait 2; say /despawn 60; walk 345 790 20; wait 1; walk 345 680 15; say /tp 400 520; wait 2; say /level 1; say /spawn grey_wolf 6; wait 1; target grey_wolf; attack; wait 25; say /tp 420 520; wait 3; say /die; wait 5; say /level 8; say /dng 0; wait 3; fight bone_minion 60; wait 9; say /status; quit")
+      "waitintro; say /class warrior; say /level 4; say /give rusty_sword; wait 1; equip rusty_sword; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; say /tp 322 486; wait 3; fight feral_boar 60; wait 8; fight feral_boar 60; wait 8; say /heal; say /tp 345 680; wait 2; say /despawn 60; walk 345 790 20; wait 1; walk 345 680 15; say /tp 400 520; wait 2; say /level 1; say /spawn grey_wolf 6; wait 1; target grey_wolf; attack; wait 25; say /tp 420 520; wait 3; say /die; wait 5; say /level 8; say /dng 0; wait 3; fight bone_minion 60; wait 9; say /status; quit")
   )
   'm4' = @(
     @('fen', 'carol:river789', 'Fen:stone_age:building',
