@@ -27,7 +27,11 @@ namespace WaterRoad
         static Vector3 Here => Me.transform.position;
         static PlayerMotor Motor => Me.GetComponent<PlayerMotor>();
         static Combatant Mine => Me.GetComponent<Combatant>();
-        static bool Dead => Me != null && Me.Vitals.Dead.Value;
+        static bool DownNow => Me != null && Me.Vitals.Dead.Value;
+        /// <summary>Dead, and until ComeBack has dealt with it: you wake at the stone within seconds, and a death
+        /// nobody looked at in time would go uncounted (and its sickness unrested).</summary>
+        static bool Dead => DownNow || fell;
+        static bool fell;
         static int Level => Me != null ? Me.Level.Value : 1;
         static float Flat(Vector3 a, Vector3 b) { a.y = 0; b.y = 0; return Vector3.Distance(a, b); }
 
@@ -75,8 +79,8 @@ namespace WaterRoad
                 Finish();
                 return;
             }
-            if (Dead && !wasDead) StartCoroutine(RecordDeath());
-            wasDead = Dead;
+            if (DownNow && !wasDead) { fell = true; StartCoroutine(RecordDeath()); }
+            wasDead = DownNow;
             if (Level != lastLevel)
             {
                 if (Level > lastLevel) rep.levels.Add(new PlaythroughReport.LevelRow { level = Level, at = Clock, leg = leg?.title ?? "" });
@@ -110,20 +114,24 @@ namespace WaterRoad
         {
             Motor.BotGoal = null;
             float until = Time.time + 20f;
-            while (Dead && Time.time < until) yield return null;
-            if (Dead)
+            while (DownNow && Time.time < until) yield return null;
+            if (DownNow)
             {
                 Note("softlock", "Died and never woke at a stone", "Still dead after 20 s.", true);
                 yield return Assist("/heal");
                 yield return new WaitForSeconds(5f);
-                if (Dead) { Finish(); while (true) yield return null; }
+                if (DownNow) { Finish(); while (true) yield return null; }
             }
+            fell = false;
             yield return new WaitForSeconds(1.5f);
             Hud.CloseFlash();
             yield return Rest(Rules.RebirthSeconds(Level));
         }
 
         // ---- Walking ----
+
+        /// <summary>A spot given only as x and z, put on the ground there.</summary>
+        static Vector3 Grounded(Vector3 p) { float g = Water.GroundY(p); if (!float.IsNegativeInfinity(g)) p.y = g; return p; }
 
         static Vector3 OnFoot(Vector3 p) => NavMesh.SamplePosition(p, out NavMeshHit h, 6f, Water.LandMask) ? h.position + Vector3.up * 0.2f : p;
 
@@ -169,6 +177,13 @@ namespace WaterRoad
                     nextPath = Time.time + 0.5f;
                     if (!FindWay(to, path))
                     {
+                        if (!NavMesh.SamplePosition(to, out NavMeshHit _, 6f, Water.LandMask))
+                        {
+                            // The goal's fault, not this spot's: jumping there would drop the bot through the ground.
+                            Note("bot", $"The bot was sent to a place with no walkable ground: ({to.x:F0}, {to.y:F0}, {to.z:F0})", "It gave up on this walk.", true);
+                            yield return new WaitForSeconds(1f);   // callers try again at once
+                            break;
+                        }
                         Note("stuck", "No footing here to walk from", $"The bot was at ({Here.x:F0}, {Here.y:F1}, {Here.z:F0}), off the walkable ground, on its way to ({to.x:F0}, {to.z:F0}).", true);
                         assists++; rep.cheats++;
                         Motor.Teleport(OnFoot(to), 0f);

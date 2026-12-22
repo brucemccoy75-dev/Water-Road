@@ -209,7 +209,7 @@ namespace WaterRoad
             yield return FirstQuest();
             if (!TimeUp) yield return Ford();
             if (!TimeUp) yield return HuntToLevel("hunt_ford", "Hunting round the Ford, to level 4", 4, 1500f, 500f);
-            if (!TimeUp) yield return Trek("bridge", "Over the Ford Bridge", new Vector3(Wilds.FordX, 0f, WorldLayout.RiverZ(Wilds.FordX) - 45f), 6f);
+            if (!TimeUp) yield return Trek("bridge", "Over the Ford Bridge", Grounded(new Vector3(Wilds.FordX, 0f, WorldLayout.RiverZ(Wilds.FordX) - 45f)), 6f);
             if (!TimeUp) yield return Trek("town", "Through the Reborn town to the hill stairs", StairsPosition("hill"), 3f);
             if (!TimeUp) yield return Cellars();
             if (!TimeUp) yield return Stacks();
