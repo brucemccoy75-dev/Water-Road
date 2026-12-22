@@ -100,6 +100,33 @@ namespace WaterRoad.Data
         }
     }
 
+    /// <summary>
+    /// The two sides of the bag (Bruce 12-22): Gear (anything you wear) and Materials (crafting stuff, food,
+    /// batteries, kits, trinkets, quest things), 24 slots each. Slots are "bag0".. and "bagm0"..; numbers past
+    /// the size are spill-over, used only by things that must never be lost to a full bag (Kept).
+    /// </summary>
+    public static class Bags
+    {
+        public const int GearSlots = 24, MaterialSlots = 24;
+        const string GearKey = "bag", MaterialKey = "bagm";
+
+        public static bool IsMaterial(ItemDef d) => !d.Equippable;
+        public static int Size(bool materials) => materials ? MaterialSlots : GearSlots;
+        public static string Slot(bool materials, int i) => (materials ? MaterialKey : GearKey) + i;
+        public static string Name(bool materials) => materials ? "materials bag" : "gear bag";
+
+        public static bool TryParse(string slot, out bool materials, out int i)
+        {
+            materials = false; i = -1;
+            if (slot == null || !slot.StartsWith(GearKey)) return false;
+            materials = slot.StartsWith(MaterialKey);
+            return int.TryParse(slot.Substring((materials ? MaterialKey : GearKey).Length), out i) && i >= 0;
+        }
+
+        /// <summary>Always picked up, even with that side full: quest things, curious objects and rares.</summary>
+        public static bool Kept(ItemDef d) => d.kind == ItemKind.Quest || d.kind == ItemKind.Curious || d.rare || d.boss || d.ultra;
+    }
+
     /// <summary>Gold and silver (Bruce 12-14): one number of silver, 100 to the gold.</summary>
     public static class Money
     {

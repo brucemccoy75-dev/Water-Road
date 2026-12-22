@@ -206,7 +206,7 @@ namespace WaterRoad.Server
             }
             if (step.id == "reward")
             {
-                AddItem(s, "copper_baton", 1);
+                AddItem(s, "copper_baton", 1, keep: true);
                 int toLevel = (int)System.Math.Max(1L, Rules.XpToNext(s.Character.Level) - s.Character.Xp);
                 Toast(s, "Ruth's gift: a wire baton, and a pack of experience");
                 AddXp(s, toLevel, "ruth gift");

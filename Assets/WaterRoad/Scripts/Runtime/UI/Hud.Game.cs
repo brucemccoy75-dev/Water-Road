@@ -208,11 +208,12 @@ namespace WaterRoad
                     for (int i = Mathf.Max(0, chat.Count - n); i < chat.Count; i++) Debug.Log($"[WaterRoad] bot: chat {chat[i].kind} {chat[i].text}");
                     return Pause(0.2f);
                 }
-                case "sheet":   // sheet <Gear|Stats|Skills|Options> [Skills|Abilities|Special|Actions]: open the character sheet there
+                case "sheet":   // sheet <Gear|Stats|Skills|Options> [Skills|Abilities|Special|Actions], or sheet Gear [gear|materials]: open the character sheet there
                     Show(Window.Bag);
                     if (p.Length > 1 && System.Enum.TryParse(p[1], true, out SheetTab st)) sheetTab = st;
                     if (p.Length > 2 && System.Enum.TryParse(p[2], true, out SkillTab kt)) skillTab = kt;
-                    Debug.Log($"[WaterRoad] bot: sheet {sheetTab} {skillTab}");
+                    if (p.Length > 2 && sheetTab == SheetTab.Gear) bagMaterials = p[2].ToLowerInvariant() == "materials";
+                    Debug.Log($"[WaterRoad] bot: sheet {sheetTab} {(sheetTab == SheetTab.Gear ? (bagMaterials ? "materials" : "gear") : skillTab.ToString())}");
                     return Pause(0.4f);
                 case "plates": BotPlates(); return Pause(0.2f);
                 case "floats": BotFloats(); return Pause(0.2f);       // log floating numbers by kind so far
