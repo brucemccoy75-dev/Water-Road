@@ -177,7 +177,7 @@ $tests = @{
   )
   'cookie' = @(
     ,@('crumb', 'crumb:river1220', 'Crumb:modern:building',
-      "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; say /bag; window bag; wait 1; hover bag4; wait 1; shot $logs\cookie-tooltip.png; hover; useitem warm_cookie; wait 1; shot $logs\cookie-eaten.png; say /bag; log; quit")
+      "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; say /bag; sheet Gear materials; wait 1; hover bagm0; wait 1; shot $logs\cookie-tooltip.png; hover; useitem warm_cookie; wait 1; shot $logs\cookie-eaten.png; say /bag; log; quit")
   )
   'firstspawn' = @(
     @('nell', 'nell:river1220', 'Nell:modern:building',
