@@ -27,6 +27,7 @@ namespace WaterRoad.Server
         void OnLogoutSystems(Session s)
         {
             PlaytestOut(s);
+            SceneGone(s);
             CancelReadying(s);
             CombatOnGone(s);
             MoneyGone(s);
@@ -47,6 +48,7 @@ namespace WaterRoad.Server
             WildsTick();
             DrownTick();
             CompanionTick();
+            ScenesTick();
             MapTick();
             PlaytestTick();
         }

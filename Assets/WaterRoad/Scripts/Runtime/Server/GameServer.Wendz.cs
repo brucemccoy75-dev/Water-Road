@@ -31,7 +31,7 @@ namespace WaterRoad.Server
     public sealed partial class GameServer
     {
         const string WendzKey = "w", WakingStoneId = "forest_1";
-        const float RaidSpawnRange = 170f, RaidCatchRange = 70f, HideDistance = 58f;
+        const float RaidSpawnRange = 170f, RaidCatchRange = 70f;
 
         sealed class Raid
         {
@@ -44,6 +44,7 @@ namespace WaterRoad.Server
             public float startedAt, nextBeat, leaveAt = -1f, goneAt = -1f;
             public int beat;
             public int nextBody;
+            public bool watched;   // they saw the cutscene: no need to tell it again in the chat
         }
 
         readonly Dictionary<Session, Raid> raids = new Dictionary<Session, Raid>();
@@ -212,7 +213,8 @@ namespace WaterRoad.Server
             return true;
         }
 
-        /// <summary>What you watch from the brush while Wendz talks: the dead wake at the stone and get read again.</summary>
+        /// <summary>What you watch from the brush while Wendz talks: the dead wake at the stone and get read again. Told in
+        /// words only when the cutscene couldn't show it.</summary>
         static readonly string[] RaidBeats =
         {
             "Down by the stone, the tall one in purple kneels by a body, takes something from its hand, unfolds it and reads it. Then lets it fall into the water.",
@@ -236,7 +238,7 @@ namespace WaterRoad.Server
             // While you watch (after Wendz pulls you in): beats, and the dead wake one by one.
             if (StepOf(s, StoryTables.WendzQuest) >= 1 && t >= r.nextBeat && r.nextBeat > 0f)
             {
-                if (r.beat < RaidBeats.Length) Tell(s, RaidBeats[r.beat], ChatKind.Story);
+                if (r.beat < RaidBeats.Length && !r.watched) Tell(s, RaidBeats[r.beat], ChatKind.Story);
                 r.beat++;
                 r.nextBeat = t + 13f;
                 WakeOneBody(r);
@@ -277,24 +279,38 @@ namespace WaterRoad.Server
         void PulledAside(Session s, Vector3 stone)
         {
             if (s.Vitals.Dead.Value || !raids.TryGetValue(s, out Raid r)) return;
-            Vector3 from = s.Player.transform.position - stone; from.y = 0f;
-            if (from.sqrMagnitude < 1f) from = Vector3.right;
-            Vector3 hide = NearOnLand(stone + from.normalized * HideDistance, 0.5f, 0f);
-            if (Flat(hide - stone) < HideDistance - 15f) hide = NearOnLand(stone + Vector3.right * HideDistance, 0.5f, 0f);
+            // Always the same brush, east of the stone above the trail: the cutscene's shots are composed from it.
+            Vector2 h = Cutscenes.RaidScene.Hide, w = Cutscenes.RaidScene.WendzFromYou;
+            Vector3 hide = NearOnLand(stone + new Vector3(h.x, 0f, h.y), 0f, 0f);
             Vector3 look = stone - hide; look.y = 0f;
             Teleport(s, hide + Vector3.up * 0.2f, Quaternion.LookRotation(look).eulerAngles.y);
+            s.Vitals.SetSitting(true);
 
             SetFlag(s, "comp:" + WendzKey, "met");
             Companion c = CompanionOf(s, WendzKey);
             if (c == null || c.npc == null) c = SpawnCompanion(s, WendzKey, hide, 1.6f);
             if (c == null) return;
             c.waiting = false;
-            c.nextDialog = Time.time + 60f;
-            Tell(s, "A hand closes on your collar and hauls you sideways into the brush, hard enough to knock the wind out of you. A woman's voice, right at your ear: \"Down! Stay down. They'll see you.\"", ChatKind.Story);
+            c.nextDialog = Time.time + 120f;
+            c.npc.CompanionWarp(hide + new Vector3(w.x, 0f, w.y));
+            c.npc.CompanionFace(stone);
+            c.npc.Vitals.SetSitting(true);
             CompleteStep(s, StoryTables.Quest(StoryTables.WendzQuest), false);
-            r.nextBeat = Time.time + 9f;
             Log($"{s.Name}: Wendz pulls them aside at ({hide.x:F0},{hide.z:F0})");
-            WendzOpen(s, c);
+            // Everything above is already done and saved: the scene only shows it. Once per character.
+            if (Flag(s, "wz:scene") != null) { Hidden(false); return; }
+            SetFlag(s, "wz:scene", "1");
+            r.nextBeat = Time.time + 120f;   // the dead stay down until the scene is over (Hidden sets it again)
+            PlayScene(s, Cutscenes.RaidScene.Id, 37f, Hidden);
+
+            void Hidden(bool played)
+            {
+                if (!played) Tell(s, "A hand closes on your collar and hauls you sideways into the brush, hard enough to knock the wind out of you. A woman's voice, right at your ear: \"Down! Stay down. They'll see you.\"", ChatKind.Story);
+                r.watched = played;
+                r.nextBeat = Time.time + 9f;
+                c.nextDialog = Time.time + 60f;
+                if (c.npc != null) WendzOpen(s, c);
+            }
         }
 
         /// <summary>She is your companion before you have answered her: keep her with you until you do.</summary>
@@ -353,7 +369,7 @@ namespace WaterRoad.Server
             bool first = Flag(s, "wz:met") == null;
             SetFlag(s, "wz:met", "1");
             string text = first
-                ? "A woman is crouched beside you in the brush, a sword across her knees, her hand still fisted in your collar. About your age here, a fighter by the scars on her knuckles. She lets go. \"Don't. Don't go down there. That's Reborn, a dozen of them, and you're one.\" She peers through the leaves toward the stone. \"I'm Wendz. I've been following this lot since the Ford.\""
+                ? "A woman is crouched beside you in the brush, a sword across her knees, her hand still fisted in your collar. About your age here, a fighter by the scars on her knuckles. She lets go. \"Don't. Don't go down there. That's Reborn, six of them, and you're one.\" She peers through the leaves toward the stone. \"I'm Wendz. I've been following this lot since the Ford.\""
                 : CompanionState(s, WendzKey) == "waiting"
                     ? "Wendz is waiting by your stone, sword across her knees. \"Changed your mind? Good. They're still out there, and she's still under that hill.\""
                     : "Wendz keeps low, watching the stone through the leaves. \"Quietly.\"";
@@ -409,11 +425,12 @@ namespace WaterRoad.Server
                         scene ? WendzOptions(s) : new[] { ("back", "Back."), ("bye", "Let's keep moving.") });
                     return true;
                 case "stop":
-                    NpcDialog(s, n, "\"No. We can't.\" She grips your arm. \"Not here, though. Not twelve of them in the open. But all of this is her: the raids, the dead, the notes. Cut off the head.\" She marks your map with the charcoal: the hill behind the Reborn town. \"Ezra. We go and find her, and we make her stop. I'll take you. I know the way to the Ford and over, and I know their gate.\"",
+                    NpcDialog(s, n, "\"No. We can't.\" She grips your arm. \"Not here, though. Not six of them in the open. But all of this is her: the raids, the dead, the notes. Cut off the head.\" She marks your map with the charcoal: the hill behind the Reborn town. \"Ezra. We go and find her, and we make her stop. I'll take you. I know the way to the Ford and over, and I know their gate.\"",
                         ("wz:go", "Lead the way."), ("wz:later", "Not yet."));
                     return true;
                 case "go":
                 {
+                    n.Vitals.SetSitting(false);
                     CompanionJoins(s, c);
                     QuestDef q = StoryTables.Quest(StoryTables.WendzQuest);
                     if (StepOf(s, q.id) == 1) CompleteStep(s, q, false);
@@ -423,6 +440,7 @@ namespace WaterRoad.Server
                     return true;
                 }
                 case "later":
+                    n.Vitals.SetSitting(false);
                     DismissCompanion(c, "waiting", "\"Not yet? People keep dying down there while we wait.\" She lets go of your arm. \"I'll be at your stone. Don't make me wait long.\"");
                     EndRaid(s, false);
                     return true;

@@ -20,7 +20,7 @@ changing a finished Timeline scene costs an afternoon.
 3. **Get the OK.** Publish `site/` as an artifact and ask. For changes, edit the shot, re-render it, and republish
    the same page. **Nothing is built in Timeline before the yes.** Write the yes, and any changed lines, in the
    scene's `scene.json` (`"approved": "2026-12-22"`).
-4. **Build it.** (The first scene also adds the Cinemachine package; it is not installed yet.) One Timeline asset per scene, one Cinemachine camera per shot, clip lengths from `scene.json`.
+4. **Build it.** (Main README, "Cutscenes": Water Road > Build Cutscenes makes the assets from `scene.json`.) One Timeline asset per scene, one Cinemachine camera per shot, clip lengths from `scene.json`.
    House rules: client only; HUD hidden under letterbox bars; the player can't be targeted meanwhile; Esc skips to
    the same end state; no lip sync, so give lines to shots where the speaker's mouth isn't the picture.
 5. **Check it against the board.** Record it and compare shot for shot before merging.
