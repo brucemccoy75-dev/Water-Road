@@ -1,0 +1,33 @@
+﻿A bot is playing the first hour as a new inventor (up to 100 minutes). Leave its window open; you can use the PC meanwhile.
+  0:00  level 1  The opening and the arrival
+  0:35  level 1  Quest: Find someone who isn't panicking.
+  0:45  level 1  Quest: Put your hand on the stone for your welcome kit.
+  0:50  level 1  Quest: Put your kit on: open your bag (I) and right click what fits.
+  0:55  level 1  Quest: Try Ruth's battery on the wild boar past the stones.
+  1:05  level 1  Quest: Get some practice: bring down 3 deer and 3 boar.
+  3:45  level 2  Quest: Go back to Ruth for your gift.
+  4:10  level 3  Quest: Follow your compass down to the village.
+  5:25  level 3  Story: the people at the Ford
+  7:20  level 3  Story: the Edge
+ 12:15  level 3  Story: a death and its dream
+ 14:00  level 4  Story: the screaming, the raid, Wendz
+ 18:30  level 4  Story: the Reborn estate
+ 32:46  level 5  The house, ground floor: the hall and the cloakroom
+ 36:56  level 5  The house, upstairs: the portrait gallery to the back stair
+ 39:21  level 5  The house, top floor: the Librarian, the clock and the hatch
+ 43:22  level 6  Under the house: the workroom, the iron door and the still water
+ 46:07  level 6  The deep room: the waves, the cat, Ezra
+ 47:27  level 6  Story: Ezra caught, and what she says
+Most memory used: client 1.93 GB, server 0.42 GB (stopped above 8 GB).
+== playthrough: inventor, story ==
+The bot played the whole route. Level 6 after 50:47.
+Crashes and errors 0, softlocks 0, stuck points 5, balance notes 2, deaths 1, cheats needed 13
+  STUCK x1 Stuck: could not walk on at (588, 470)
+  STUCK x1 Stuck: could not walk on at (640, -98)
+  STUCK x1 Stuck: could not walk on at (685, -94)
+  STUCK x1 Stuck: could not walk on at (987, -87)
+  STUCK x1 Stuck: could not walk on at (1017, -44)
+  BALANCE Even fights are too short: 7.36 s on average over 5 (target 15 to 21 s).
+  BALANCE Health lost in an even fight, %: 8, was 16 in the last run.
+Report: Builds\Playthroughs\2026-12-23_1645-inventor-story\report.html
+What the player was told: Builds\Playthroughs\2026-12-23_1645-inventor-story\story.md
