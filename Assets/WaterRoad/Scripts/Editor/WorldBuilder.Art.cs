@@ -65,7 +65,7 @@ namespace WaterRoad.EditorTools
             Need("Estate Window", Hex(0xFF8A4A), 0.5f, 1.6f);
             Need("Estate Dark", Hex(0x0C0B10), 0.6f);
             Need("Estate Wood", Hex(0x4A3A30), 0.1f);
-            Need("Estate Hedge", Hex(0x39482C), 0f);
+            Need("Estate Hedge", Hex(0x66804C), 0f);
             Need("Estate Yew", Hex(0x27331F), 0f);
             Need("Estate Grave", Hex(0x8D8A84), 0.1f);
             Need("Estate Pane", Hex(0x9FB8AE), 0.6f);

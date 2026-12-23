@@ -562,7 +562,8 @@ namespace WaterRoad
                 // Far weaker players are beneath notice (grey con), unless it is fearful.
                 if (Def.disposition != Disposition.Fearful && CombatRules.Consider(c.Level, Level.Value) == Con.Grey) continue;
                 float d = Vector3.Distance(c.transform.position, transform.position);
-                if (d < range && d < bestD) { bestD = d; best = c; }
+                if (d >= range || d >= bestD || Combatant.WallBetween(Combatant, c)) continue;   // not through the wall of the next room
+                { bestD = d; best = c; }
             }
             if (best != null && Def.disposition == Disposition.Wary) warnOnly = bestD > range * 0.5f;
             if (best != null && (WildHunter || Spawner != null && Spawner.peaceful)) warnOnly = true;   // it growls; it has easier meat
@@ -622,7 +623,7 @@ namespace WaterRoad
             if ((transform.position - Home).magnitude > LeashDistance) { ResetCamp("leashed"); return; }
             float reach = Combatant.Gear.Range;
             // Shooters and casters need a clear line too: behind a wall they close in instead.
-            bool inReach = Combatant.InReach(target, reach) && (!Combatant.Gear.Ranged || Combatant.Sees(Combatant, target));
+            bool inReach = Combatant.InReach(target, reach) && (Combatant.Gear.Ranged ? Combatant.Sees(Combatant, target) : !Combatant.WallBetween(Combatant, target));
             // Underground the halls are narrow: one waiting behind another at a door is still in the fight, so
             // close by counts as progress there (it gave up, healed and ran off home, which reads as fleeing).
             if (inReach || StandsGround && Combatant.DistanceTo(target) < 10f) lastProgress = Time.time;
@@ -727,7 +728,7 @@ namespace WaterRoad
             chasingStraight = (goal - tp).sqrMagnitude < 0.01f;
             // Straight at the target: stop at a comfortable melee distance, never in its face. Already standing
             // within reach it stays put until the target steps out of reach (no shuffling after every step).
-            if (chasingStraight && (Combatant.DistanceTo(target) <= CloseIn || inReach && !agent.hasPath)) { StopMoving(); return; }
+            if (chasingStraight && inReach && (Combatant.DistanceTo(target) <= CloseIn || !agent.hasPath)) { StopMoving(); return; }
             if (NavMesh.SamplePosition(goal, out NavMeshHit gh, 4f, Mask) && !Monolith.InSafeZone(gh.position) && (!Def.waterOnly || InRiver(gh.position, 0f)))
                 agent.SetDestination(gh.position);
         }

@@ -79,6 +79,8 @@ Shader "WaterRoad/Ground"
     float4 _Strata;
     half4 _StrataA, _StrataB, _StrataC, _StrataD, _StrataE;
     CBUFFER_END
+    // Extra ambient, linear, set globally by World/DungeonMood (the estate's grounds, night sight).
+    half3 _WRAmbientAdd;
 
     TEXTURE2D(_Ctrl0); SAMPLER(sampler_Ctrl0);
     TEXTURE2D(_Ctrl1);
@@ -297,7 +299,7 @@ Shader "WaterRoad/Ground"
                 #endif
                 // Hollows take the cavity tint (blue in snow), so shadowed relief carries colour.
                 half3 cavCol = lerp(_CavityTint.rgb, half3(1, 1, 1), ao);
-                half3 color = SampleSH(n) * albedo * ao * cavCol;
+                half3 color = (SampleSH(n) + _WRAmbientAdd) * albedo * ao * cavCol;
                 Light sun = GetMainLight(TransformWorldToShadowCoord(v.world), v.world, half4(1, 1, 1, 1));
                 half ndl = saturate(dot(n, sun.direction));
                 half sunVis = sun.shadowAttenuation * sun.distanceAttenuation;

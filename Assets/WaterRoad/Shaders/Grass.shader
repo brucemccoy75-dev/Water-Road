@@ -29,6 +29,8 @@ Shader "WaterRoad/Grass"
     half4 _BaseColor, _TipColor, _DryColor;
     half _DryAmount, _UseMacro, _WindStrength, _WindSpeed, _FadeDistance, _Translucency, _GustBright;
     CBUFFER_END
+    // Extra ambient, linear, set globally by World/DungeonMood (the estate's grounds, night sight).
+    half3 _WRAmbientAdd;
 
     float4 _WR_Pusher;     // xyz = the local player's feet, w = push radius (0 = none)
     float _WR_GrassFade;   // a global override of the draw-out distance (0 = use the material's)
@@ -132,7 +134,7 @@ Shader "WaterRoad/Grass"
                     AmbientOcclusionFactor aof = GetScreenSpaceAmbientOcclusion(screenUV);
                     ao *= aof.indirectAmbientOcclusion;
                 #endif
-                half3 color = SampleSH(n) * albedo * ao;
+                half3 color = (SampleSH(n) + _WRAmbientAdd) * albedo * ao;
                 Light sun = GetMainLight(TransformWorldToShadowCoord(v.world), v.world, half4(1, 1, 1, 1));
                 // Shadow only: the main light's distanceAttenuation is unity_LightData.z, a per-draw value
                 // that instanced terrain details never get (it reads 0), so it blacked out every blade.

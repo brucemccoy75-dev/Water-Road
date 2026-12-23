@@ -106,6 +106,13 @@ namespace WaterRoad.Combat
             return Clear(eye, bp + Vector3.up * 0.8f) || Clear(eye, bp + Vector3.up * 1.6f);
         }
 
+        /// <summary>Server: is there a wall between two who are close enough to touch? Asked only inside the Reborn house and its
+        /// maze, where the next room or path is an arm's length away: a blade or a claw must not go through.</summary>
+        public static bool WallBetween(Combatant a, Combatant b) =>
+            a != null && b != null && (Walled(a.transform.position) || Walled(b.transform.position)) && !Sees(a, b);
+
+        static bool Walled(Vector3 p) => World.DungeonLayout.Inside(p) || World.EstateLayout.InMaze(p);
+
         static bool Clear(Vector3 from, Vector3 to)
         {
             Vector3 d = to - from;
@@ -159,7 +166,7 @@ namespace WaterRoad.Combat
                 }
                 return;
             }
-            if (Gear.Ranged && !Sees(this, t))
+            if (Gear.Ranged ? !Sees(this, t) : WallBetween(this, t))
             {
                 if (IsPlayer && Time.time - lastOutOfRangeWarn > 3f)
                 {

@@ -27,13 +27,13 @@ namespace WaterRoad.World
         const float WetDensity = 0.022f, HouseDensity = 0.009f;
         internal static float FogDensity { get; private set; } = HouseDensity;
         static readonly Color WetFilter = new Color(0.86f, 0.95f, 0.92f), HouseFilter = new Color(1f, 0.95f, 0.92f);
-        static readonly Color GroundsAdd = new Color(0.2f, 0.185f, 0.19f);
+        static readonly Color GroundsAdd = new Color(0.2f, 0.185f, 0.19f), MazeAdd = new Color(0.4f, 0.38f, 0.37f);
         static readonly Color AmbientAdd = new Color(0.27f, 0.27f, 0.255f);   // working light: people get things done down here (Bruce 12-13)
         static readonly Color HouseAdd = new Color(0.42f, 0.4f, 0.39f);        // the three floors above ground: people live here
         static readonly int AmbientAddId = Shader.PropertyToID("_WRAmbientAdd");
         // Bitter tea's night sight (the Reborn's first gift): a dim, faintly red light on everything, anywhere.
         static readonly Color NightAdd = new Color(0.34f, 0.25f, 0.23f);
-        float night, grounds, wet, dark;
+        float night, grounds, maze, wet, dark;
         int lastFloor = -2;
         Vector3 lastAt;
         ColorAdjustments grade;
@@ -130,6 +130,7 @@ namespace WaterRoad.World
             grade.postExposure.value = Mathf.Lerp(0.55f, 0.35f, wet);
             grade.saturation.value = Mathf.Lerp(-6f, -22f, wet);
             grounds = Mathf.MoveTowards(grounds, EstateLayout.Inside(p) ? 1f : 0f, Time.deltaTime * 0.6f);
+            maze = Mathf.MoveTowards(maze, EstateLayout.InMaze(p) ? 1f : 0f, Time.deltaTime * 0.6f);
             Below = Mathf.MoveTowards(Below, below ? 1f : 0f, Time.deltaTime * (below ? 1.5f : 3f));
             if (below != wasBelow)
             {
@@ -150,7 +151,7 @@ namespace WaterRoad.World
             // the dungeon black whatever colours were set.
             var fx = PlayerCharacter.Local != null ? PlayerCharacter.Local.GetComponent<StatusEffects>() : null;
             night = Mathf.MoveTowards(night, fx != null && fx.Has(EffectIds.NightSight) ? 1f : 0f, Time.deltaTime * 0.7f);
-            Shader.SetGlobalVector(AmbientAddId, (Vector4)(Color.Lerp(HouseAdd, AmbientAdd, wet) * k + NightAdd * night + GroundsAdd * (grounds * (1f - k))));
+            Shader.SetGlobalVector(AmbientAddId, (Vector4)(Color.Lerp(HouseAdd, AmbientAdd, wet) * k + NightAdd * night + Color.Lerp(GroundsAdd, MazeAdd, maze) * (grounds * (1f - k))));
             if (k <= 0f && lantern != null) lantern.enabled = false;
             draught.volume = 0.22f * k;
             if (k <= 0f) return;

@@ -52,6 +52,7 @@ namespace WaterRoad.World
         public static float WildGrass(float x, float z)
         {
             float outside = Distance(x, z);
+            if (outside > 0f && Vector2.Distance(Map(x, z), Gate) < 26f) return 0.06f;   // the ground before the gate is worn bare
             if (outside > 0f) return Mathf.Lerp(0.3f, 1f, Mathf.InverseLerp(6f, 20f, outside));   // trodden along the fence, so the gate shows
             Vector2 m = Map(x, z);
             if (In(Glass, m, 1f)) return 0f;

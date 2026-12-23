@@ -10,7 +10,7 @@ import artkit
 from estate_data import *
 from mathutils import Vector, Matrix, Euler, noise
 artkit.PALETTE.update({'Estate Stone':('#6E6468',.85,0),'Estate Trim':('#554C50',.8,0),'Estate Roof':('#3A343C',.8,0),'Estate Window':('#FF8A4A',.5,1.6),'Estate Dark':('#0C0B10',.3,0),
-    'Estate Wood':('#4A3A30',.85,0),'Estate Hedge':('#39482C',.95,0),'Estate Yew':('#27331F',.95,0),'Estate Grave':('#8D8A84',.85,0),'Estate Pane':('#9FB8AE',.2,0),'Estate Soil':('#3B2F28',.95,0),'Estate Flower':('#8A3FB5',.6,.35),'Estate Stem':('#3C5A33',.9,0),'Estate Apple':('#B3201C',.35,0),'Weapon Steel':('#8E918D',.42,0),'Estate Clock':('#FFB070',.5,1.8)})
+    'Estate Wood':('#4A3A30',.85,0),'Estate Hedge':('#66804C',.95,0),'Estate Yew':('#27331F',.95,0),'Estate Grave':('#8D8A84',.85,0),'Estate Pane':('#9FB8AE',.2,0),'Estate Soil':('#3B2F28',.95,0),'Estate Flower':('#8A3FB5',.6,.35),'Estate Stem':('#3C5A33',.9,0),'Estate Apple':('#B3201C',.35,0),'Weapon Steel':('#8E918D',.42,0),'Estate Clock':('#FFB070',.5,1.8)})
 WALL,TRIM,ROOF,WIN,DARK,WOOD='Estate Stone','Estate Trim','Estate Roof','Estate Window','Estate Dark','Estate Wood'
 IRON,EMB,PUR='Reborn Iron','Reborn Ember','Reborn Purple'
 R=random.Random(11); pi=math.pi; X=lambda x,y,z:Vector((x,-y,z))
