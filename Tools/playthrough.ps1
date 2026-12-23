@@ -216,6 +216,17 @@ h1{font-size:28px;margin:0}h2{font-size:21px;margin:36px 0 10px;border-bottom:1p
 # Who holds a UDP port here (process ids), so the bot can never end up on somebody else's server.
 function Get-PortOwners([int]$p) { @(Get-NetUDPEndpoint -LocalPort $p -ErrorAction SilentlyContinue | ForEach-Object { $_.OwningProcess } | Sort-Object -Unique) }
 
+# The bot swaps run.json for a newer one every 5 s, so for an instant it can be missing or in use: look again.
+# If the game died in the middle of a swap, the newer one is still beside it as run.json.tmp.
+function Read-Run([string]$path) {
+  for ($try = 0; $try -lt 20; $try++) {
+    try { $got = Get-Content $path -Raw -ErrorAction Stop | ConvertFrom-Json; if ($got) { return $got } } catch { }
+    Start-Sleep -Milliseconds 150
+  }
+  if (-not (Test-Path $path) -and (Test-Path "$path.tmp")) { Copy-Item "$path.tmp" $path }
+  Get-Content $path -Raw | ConvertFrom-Json
+}
+
 function Invoke-Run([string]$cls) {
   foreach ($p in @((Join-Path $ServerDir 'WaterRoadServer.exe'), (Join-Path $ClientDir 'WaterRoad.exe'))) { if (-not (Test-Path $p)) { throw "No build at $p" } }
   $name = (Get-Date -Format 'yyyy-MM-dd_HHmm') + "-$cls"; if ($Quick) { $name += '-quick' }
@@ -249,7 +260,7 @@ function Invoke-Run([string]$cls) {
       '-report', "`"$dir`"", '-quitafter', "$(($Minutes + 12) * 60)", '-logFile', "`"$dir\client.log`"")
     $null = $client.Handle
     Write-Host "A bot is playing the first hour as a new $cls (up to $Minutes minutes). Leave its window open; you can use the PC meanwhile."
-    $begun = Get-Date; $said = ''
+    $begun = Get-Date; $said = ''; $wrote = $null
     while (-not $client.HasExited) {
       Start-Sleep 2
       foreach ($p in @(@('client', $client), @('server', $server))) {
@@ -260,23 +271,25 @@ function Invoke-Run([string]$cls) {
       }
       if ($over) { Write-Host "The $($over.who) uses $($over.gb) GB of memory, more than $MemoryLimitGB GB: stopping the run."; break }
       if ($server.HasExited -and -not $serverDied) { $serverDied = $true; Write-Host 'The server has stopped.'; Start-Sleep 10 }
-      if (-not (Test-Path $json)) {
+      $file = Get-Item $json -ErrorAction SilentlyContinue
+      if ($file) { $wrote = $file.LastWriteTime }
+      if (-not $wrote) {
         if (((Get-Date) - $begun).TotalSeconds -gt 180) { throw "The game never started the playthrough. This build is probably older than the playthrough tool: rebuild, or pass -Builds Test." }
         continue
       }
       # The bot saves every 5 s while it plays (and not while logging in and loading, so be patient at the start).
-      $quiet = ((Get-Date) - (Get-Item $json).LastWriteTime).TotalSeconds
+      $quiet = ((Get-Date) - $wrote).TotalSeconds
       if ($quiet -gt 150 -or ($serverDied -and $quiet -gt 30)) { $froze = -not $serverDied; break }
-      try { $r = Get-Content $json -Raw | ConvertFrom-Json } catch { continue }
+      try { $r = Read-Run $json } catch { continue }
       if (@($r.legs).Count) { $now = @($r.legs)[-1].title; if ($now -ne $said) { $said = $now; Write-Host ("{0,6}  level {1}  {2}" -f (Mmss $r.seconds), $r.level, $now) } }
     }
     if ($over) {
       # Stopped before anything else, reading the run included.
       foreach ($p in @($client, $server)) { if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; [void]$p.WaitForExit(10000) } }
       $over.at = [math]::Round(((Get-Date) - $begun).TotalSeconds); $over.leg = 'starting up, before the bot began'
-      if (-not (Test-Path $json)) { [IO.File]::WriteAllText($json, (@{ mode = $mode; cls = $cls; build = ''; started = $begun.ToString('yyyy-MM-dd HH:mm'); finished = $false; timeUp = $false; seconds = 0; level = 1; cheats = 0; walking = 0; fighting = 0; resting = 0; legs = @(); issues = @(); fights = @(); levels = @(); deaths = @() } | ConvertTo-Json)) }
+      if (-not $wrote) { [IO.File]::WriteAllText($json, (@{ mode = $mode; cls = $cls; build = ''; started = $begun.ToString('yyyy-MM-dd HH:mm'); finished = $false; timeUp = $false; seconds = 0; level = 1; cheats = 0; walking = 0; fighting = 0; resting = 0; legs = @(); issues = @(); fights = @(); levels = @(); deaths = @() } | ConvertTo-Json)) }
     }
-    $r = Get-Content $json -Raw | ConvertFrom-Json
+    $r = Read-Run $json
     if ($over -and @($r.legs).Count) { $over.at = $r.seconds; $over.leg = @($r.legs)[-1].title }
     $done = $r.finished -or $r.timeUp
     if ($server.HasExited -and -not $over) { $serverDied = $true }
