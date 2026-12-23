@@ -378,8 +378,12 @@ namespace WaterRoad
 
         static readonly Color DeathDark = new Color(0.035f, 0.035f, 0.045f), DeathInk = new Color(0.93f, 0.9f, 0.82f);
 
+        /// <summary>How black the screen is while you go from one floor of the Reborn house to another, 0..1 (DungeonMood).</summary>
+        public static float Blackout;
+
         void DrawFade()
         {
+            if (Blackout > 0.001f) Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0f, 0f, 0f, Blackout));
             if (fade <= 0.001f) return;
             // Bruce 12-16: dark, not white, so the mouse shows on the flash screen.
             Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(DeathDark.r, DeathDark.g, DeathDark.b, fade));

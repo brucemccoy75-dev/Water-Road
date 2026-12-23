@@ -77,24 +77,24 @@ namespace WaterRoad.Server
             var options = new List<(string, string)>();
             if (crawl.active)
             {
-                sb.Append($"Chalk on the door frame, fresh: a tally. Someone is crawling the dungeon below ({CrawlLine()}).\n\n");
+                sb.Append($"Chalk on the door frame, fresh: a tally. Someone is crawling the house ({CrawlLine()}).\n\n");
                 sb.Append(CrawlRules());
-                options.Add(("crawl:join", "Go down and join the crawl."));
+                options.Add(("crawl:join", "Go in and join the crawl."));
             }
             else if (below > 0)
             {
-                sb.Append("Behind the door there is no hall, only a stair going down. Voices far below, and the scrape of boots on wet stone: others are already down there.\n\nA crawl can only begin when nobody is under the hill.");
-                options.Add(("crawl:normal", "Go down."));
+                sb.Append("The door is not locked. Voices somewhere above, and boots on bare boards: others are already in there.\n\nA crawl can only begin when nobody is in the house.");
+                options.Add(("crawl:normal", "Go in."));
             }
             else
             {
-                sb.Append("Behind the door there is no hall, only a stone stair going down into the dark, a long way further than the house is tall. Nobody is below.\n\n");
+                sb.Append("The door is not locked. It opens a hand's width by itself, and stops. Candlelight, floor polish, a piano a long way off. Nobody else is in there. Nobody you would call anybody.\n\n");
                 sb.Append("<b>Normal</b>: the dungeon as it is. What you kill comes back in time.\n\n");
                 sb.Append("<b>Crawl</b>: the whole dungeon wakes fresh, and you try to clear it.\n");
                 sb.Append(CrawlRules());
                 string wait = CrawlWait(s);
                 if (wait != null) sb.Append($"\n\n<color=#ff9a4a>You started a crawl not long ago: you can start another in {wait}.</color>");
-                options.Add(("crawl:normal", "Normal: go down."));
+                options.Add(("crawl:normal", "Normal: go in."));
                 if (wait == null) options.Add(("crawl:start", "Crawl: wake the dungeon and clear it."));
             }
             options.Add(("bye", "Not now."));
@@ -105,7 +105,7 @@ namespace WaterRoad.Server
 
         static string CrawlRules() =>
             "  - Nothing you kill gets up again until the crawl is over.\n" +
-            "  - Everything down there has 10% more health.\n" +
+            "  - Everything in there has 10% more health.\n" +
             "  - A tally on screen counts the dead. Clear it all for a crawler's cache.";
 
         string CrawlLine() => $"{crawl.killed} / {crawl.total}, {CrawlPercent()}%{(crawl.deaths > 0 ? $", {Deaths(crawl.deaths)}" : "")}";
@@ -161,15 +161,15 @@ namespace WaterRoad.Server
         void GoDown(Session s)
         {
             WorldMarker to = WorldMarker.Find(DungeonLayout.Landing(0));
-            if (to == null) { Tell(s, "The stairs go down into rubble. (This way is not built yet.)"); return; }
+            if (to == null) { Tell(s, "The door opens on a brick wall. (This way is not built yet.)"); return; }
             Teleport(s, to.transform.position + Vector3.up * 0.2f, to.transform.eulerAngles.y);
-            Toast(s, crawl.active ? $"The Cellars. Crawl: {CrawlLine()}" : "The Cellars");
+            Toast(s, crawl.active ? $"The Reborn House. Crawl: {CrawlLine()}" : "The Reborn House");
             if (crawl.active)
             {
                 crawl.crawlers.Add(s.Character.Id);
                 Tell(s, $"You are in the crawl: {CrawlLine()}.", ChatKind.Story);
             }
-            Log($"{s.Name} goes down the hill stairs ({(crawl.active ? "crawl" : "normal")})");
+            Log($"{s.Name} goes into the house ({(crawl.active ? "crawl" : "normal")})");
             SendState(s);
         }
 
@@ -272,7 +272,7 @@ namespace WaterRoad.Server
                 crawl.halfDone = true;
                 foreach (Session m in here)
                 {
-                    Tell(m, "Half the dungeon lies still. The tally on the door frame upstairs gets a line through it.", ChatKind.Story);
+                    Tell(m, "Half the house lies still. The tally on the front door's frame gets a line through it.", ChatKind.Story);
                     AddXp(m, Mathf.RoundToInt(Rules.XpToNext(m.Pc.Level.Value) * CrawlHalfXp), "crawl half");
                 }
             }
@@ -290,7 +290,7 @@ namespace WaterRoad.Server
             foreach (Session m in here)
             {
                 Toast(m, $"Crawl cleared in {time}{(crawl.deaths == 0 ? ", deathless!" : $", {Deaths(crawl.deaths)}.")}");
-                Tell(m, "Nothing under the hill moves. In a niche by the stairs, where there was nothing before, a crawler's cache is waiting for each of you.", ChatKind.Story);
+                Tell(m, "Nothing in the house moves. On the hall table, where there was nothing before, a crawler's cache is waiting for each of you.", ChatKind.Story);
                 AddXp(m, Mathf.RoundToInt(Rules.XpToNext(m.Pc.Level.Value) * CrawlClearXp), "crawl cleared");
                 // Each crawler's own cache: one of the dungeon's rares, and a small chance at an ultra.
                 string id = rares[Random.Range(0, rares.Length)];
@@ -308,7 +308,7 @@ namespace WaterRoad.Server
                 Save(m, "crawl cleared");
             }
             string names = here.Count > 0 ? string.Join(", ", here.Select(m => m.Name)) : "Someone";
-            TellAll($"{names} cleared the dungeon under the Reborn town on a crawl, in {time}{(crawl.deaths == 0 ? " without a death" : $" with {Deaths(crawl.deaths)}")}.", ChatKind.Story);
+            TellAll($"{names} cleared the Reborn house on a crawl, in {time}{(crawl.deaths == 0 ? " without a death" : $" with {Deaths(crawl.deaths)}")}.", ChatKind.Story);
             Log($"crawl cleared in {secs} s by {names}, {Deaths(crawl.deaths)}");
         }
 

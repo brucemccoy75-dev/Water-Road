@@ -6,11 +6,13 @@ using WaterRoad.Combat;
 namespace WaterRoad.World
 {
     /// <summary>
-    /// How the Reborn dungeon feels from inside, client only: the sky and sun go away, the fog closes
-    /// in dark and wet, a vignette squeezes the edges, the butterflies and grass stay upstairs, water
-    /// drips round you from the ceiling, and the place makes noises: drips close by, a low draught,
-    /// and now and then a long creak of wood or iron somewhere you can't see. Runs after Atmosphere
-    /// (which sets the outdoor light every frame) and wins while you are below.
+    /// How the Reborn house feels from inside, client only: the sky and sun go away and a vignette
+    /// squeezes the edges. The three floors above ground are warm and dry with a thin plum haze; under
+    /// the house it is cold, close and wet, and water drips round you from the ceiling. Everywhere there
+    /// is a low draught, and now and then a long creak of wood or iron somewhere you can't see. Going
+    /// from one floor to another is a short fade up from black. Runs after Atmosphere (which sets the
+    /// outdoor light every frame) and wins while you are inside. It also lifts the shade in the estate's
+    /// grounds, where the hedges and the graveyard pines would otherwise be black at noon.
     /// </summary>
     [DefaultExecutionOrder(500)]
     public sealed class DungeonMood : MonoBehaviour
@@ -19,14 +21,21 @@ namespace WaterRoad.World
         // the player's own lantern and the fog do the rest. These are gamma colours and Unity turns
         // them into the ambient probe in linear light, so a "dark" 0.07 is 0.006 on screen: the first
         // cut (ambient 0.07, fog 0.048) drew a black screen with a few orange dots in the built client.
-        internal static readonly Color Fog = new Color(0.05f, 0.065f, 0.063f);
+        static readonly Color WetFog = new Color(0.05f, 0.065f, 0.063f), HouseFog = new Color(0.085f, 0.06f, 0.075f);
+        internal static Color Fog { get; private set; } = HouseFog;
         static readonly Color AmbSky = new Color(0.36f, 0.40f, 0.42f), AmbEq = new Color(0.27f, 0.30f, 0.30f), AmbGround = new Color(0.14f, 0.15f, 0.14f);
-        internal const float FogDensity = 0.022f;
+        const float WetDensity = 0.022f, HouseDensity = 0.009f;
+        internal static float FogDensity { get; private set; } = HouseDensity;
+        static readonly Color WetFilter = new Color(0.86f, 0.95f, 0.92f), HouseFilter = new Color(1f, 0.95f, 0.92f);
+        static readonly Color GroundsAdd = new Color(0.105f, 0.09f, 0.1f);
         static readonly Color AmbientAdd = new Color(0.27f, 0.27f, 0.255f);   // working light: people get things done down here (Bruce 12-13)
         static readonly int AmbientAddId = Shader.PropertyToID("_WRAmbientAdd");
         // Bitter tea's night sight (the Reborn's first gift): a dim, faintly red light on everything, anywhere.
         static readonly Color NightAdd = new Color(0.34f, 0.25f, 0.23f);
-        float night;
+        float night, grounds, wet, dark;
+        int lastFloor = -2;
+        Vector3 lastAt;
+        ColorAdjustments grade;
 
         /// <summary>0 outside, 1 below (smoothed).</summary>
         public static float Below { get; private set; }
@@ -58,7 +67,8 @@ namespace WaterRoad.World
             var col = volume.profile.Add<ColorAdjustments>(true);
             col.saturation.Override(-22f);
             col.postExposure.Override(0.35f);
-            col.colorFilter.Override(new Color(0.86f, 0.95f, 0.92f));
+            col.colorFilter.Override(HouseFilter);
+            grade = col;
             foreach (Light l in FindObjectsByType<Light>())
                 if (l.type == LightType.Directional) { sun = l; break; }
             var life = FindAnyObjectByType<GroundLife>();
@@ -82,7 +92,7 @@ namespace WaterRoad.World
             far.minDistance = 6f; far.maxDistance = 40f;
         }
 
-        private void OnDisable() => Shader.SetGlobalVector(AmbientAddId, Vector4.zero);
+        private void OnDisable() { Shader.SetGlobalVector(AmbientAddId, Vector4.zero); Hud.Blackout = 0f; }
 
         AudioSource Source(string name, float spatial, AudioClip clip, bool loop, float volume)
         {
@@ -100,6 +110,24 @@ namespace WaterRoad.World
             Vector3 p = PlayerCharacter.Local != null ? PlayerCharacter.Local.transform.position
                       : Camera.main != null ? Camera.main.transform.position : Vector3.zero;
             bool below = DungeonLayout.Inside(p);
+            // Through a door between floors (or the front door): a moment of black, then the room comes up.
+            DungeonLayout.Floor floor = DungeonLayout.FloorAt(p);
+            int index = floor?.index ?? -1;
+            if (lastFloor != -2 && (index != lastFloor || below && (p - lastAt).sqrMagnitude > 12f * 12f))
+            {
+                dark = 1f;
+                if (below) { Below = 1f; wet = index == DungeonLayout.Under ? 1f : 0f; }
+            }
+            lastFloor = PlayerCharacter.Local != null ? index : -2;
+            lastAt = p;
+            dark = Mathf.MoveTowards(dark, 0f, Time.deltaTime / 0.9f);
+            Hud.Blackout = Mathf.Clamp01(dark * 1.6f);
+            wet = Mathf.MoveTowards(wet, index == DungeonLayout.Under ? 1f : 0f, Time.deltaTime);
+            Fog = Color.Lerp(HouseFog, WetFog, wet);
+            FogDensity = Mathf.Lerp(HouseDensity, WetDensity, wet);
+            grade.colorFilter.value = Color.Lerp(HouseFilter, WetFilter, wet);
+            grade.saturation.value = Mathf.Lerp(-6f, -22f, wet);
+            grounds = Mathf.MoveTowards(grounds, EstateLayout.Inside(p) ? 1f : 0f, Time.deltaTime * 0.6f);
             Below = Mathf.MoveTowards(Below, below ? 1f : 0f, Time.deltaTime * (below ? 1.5f : 3f));
             if (below != wasBelow)
             {
@@ -111,8 +139,8 @@ namespace WaterRoad.World
                     if (below) { outdoorClear = cam.clearFlags; cam.clearFlags = CameraClearFlags.SolidColor; }
                     else cam.clearFlags = outdoorClear;
                 }
-                var em = drips.emission; em.enabled = below;
             }
+            var em = drips.emission; em.enabled = below && wet > 0.5f;
             float k = Below;
             volume.weight = k;
             // Ambient the Stylized shader adds straight on (linear light): it does not depend on how the
@@ -120,7 +148,7 @@ namespace WaterRoad.World
             // the dungeon black whatever colours were set.
             var fx = PlayerCharacter.Local != null ? PlayerCharacter.Local.GetComponent<StatusEffects>() : null;
             night = Mathf.MoveTowards(night, fx != null && fx.Has(EffectIds.NightSight) ? 1f : 0f, Time.deltaTime * 0.7f);
-            Shader.SetGlobalVector(AmbientAddId, (Vector4)(AmbientAdd * k + NightAdd * night));
+            Shader.SetGlobalVector(AmbientAddId, (Vector4)(AmbientAdd * k + NightAdd * night + GroundsAdd * (grounds * (1f - k))));
             if (k <= 0f && lantern != null) lantern.enabled = false;
             draught.volume = 0.22f * k;
             if (k <= 0f) return;
@@ -141,7 +169,7 @@ namespace WaterRoad.World
             lantern.brightness = 1.1f * k;
             lantern.transform.position = p + Vector3.up * 1.7f;
             float t = Time.time;
-            if (below && t >= nextDrip)
+            if (below && wet > 0.5f && t >= nextDrip)
             {
                 nextDrip = t + Random.Range(3f, 9f);   // Bruce 12-14: drips were far too frequent (every 0.4-2.2 s)
                 near.transform.position = p + new Vector3(Random.Range(-6f, 6f), 1f, Random.Range(-6f, 6f));

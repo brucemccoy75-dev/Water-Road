@@ -1,170 +1,125 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace WaterRoad.World
 {
     /// <summary>
-    /// The Reborn dungeon under the hill behind their town: three floors, shared by the editor world
-    /// builder (geometry, lights, spawns) and the server and client (where am I, which floor).
+    /// The Reborn house from inside, the dungeon since Bruce's redesign (12-23): the ground floor, the gallery floor, the
+    /// top floor and what is under the house. HouseLayout has the rooms; this puts the floors in the world and answers
+    /// "where am I" for the server, the client and the world builder.
     ///
-    /// The floors are laid out on a 4 m grid and built off the map, south of the valley's south edge
-    /// (z below 0), so nothing on the surface is ever above or near them: the minimap, flat-distance
-    /// checks and safe zones never see them. The stairs in the hill take you there.
-    ///
-    /// Map legend (row 0 is north): '#' rock, '.' stone floor, ',' damp floor, 'w' standing water,
-    /// 'g' iron grate, 'P' pillar, 'U' landing from the hill, 'A' landing from the floor above,
-    /// 'D' stairs down, 'E' the way back up, 'b' barrels and crates, 'c' cots and coffins,
-    /// 'L' bookshelf, 'B' the Librarian's desk, 'X' the lab door, 't' lab table, 'T' vat,
-    /// 'C' where the cat sits, 'W' where the dead climb out in the basement, '1'-'9' spawn points.
+    /// The floors are built off the map, south of the valley's south edge (z below 0), side by side, so nothing on the
+    /// surface is ever above or near them: the minimap, flat-distance checks and safe zones never see them. The front
+    /// door and the stairs take you there. They lie the way the house outside does (Map to world as in EstateLayout).
     /// </summary>
     public static class DungeonLayout
     {
-        public const float Cell = 4f;
-        public const float WallHeight = 5f;
+        public const int Ground = 0, Upper = 1, Top = 2, Under = 3;
 
         public sealed class Floor
         {
             public int index;
             public string id, name;
-            public Vector3 origin;        // north-west corner of cell (0,0), at floor height
-            public string[] map;
-            public int Width => map[0].Length;
-            public int Height => map.Length;
+            public Vector3 zero;          // the plan's top left corner, at floor height; plan x runs toward -x, plan y toward +z
+            public float width, depth;    // the plan's size
 
-            public Vector3 CellCenter(int cx, int cy) => origin + new Vector3((cx + 0.5f) * Cell, 0f, -(cy + 0.5f) * Cell);
+            public Vector3 World(float x, float y, float up = 0f) => new Vector3(zero.x - x, zero.y + up, zero.z + y);
+            public Vector3 World(Vector2 plan, float up = 0f) => World(plan.x, plan.y, up);
+            public Vector2 Plan(Vector3 p) => new Vector2(zero.x - p.x, p.z - zero.z);
 
-            public char At(int cx, int cy) => cx < 0 || cy < 0 || cy >= Height || cx >= Width ? '#' : map[cy][cx];
-
-            public bool Contains(Vector3 p) =>
-                p.x >= origin.x - 2f && p.x <= origin.x + Width * Cell + 2f &&
-                p.z <= origin.z + 2f && p.z >= origin.z - Height * Cell - 2f &&
-                p.y > origin.y - 6f && p.y < origin.y + WallHeight + 6f;
-
-            /// <summary>The middle of every cell marked c (a 2x2 'DD' block gives the middle of the block).</summary>
-            public Vector3 Center(char c)
+            public bool Contains(Vector3 p)
             {
-                Vector3 sum = Vector3.zero; int n = 0;
-                for (int y = 0; y < Height; y++)
-                    for (int x = 0; x < Width; x++)
-                        if (map[y][x] == c) { sum += CellCenter(x, y); n++; }
-                return n > 0 ? sum / n : origin;
+                Vector2 m = Plan(p);
+                return m.x > -8f && m.x < width + 4f && m.y > -4f && m.y < depth + 4f && p.y > zero.y - 6f && p.y < zero.y + 14f;
             }
+
+            /// <summary>The floor as rows of characters, north at the top and west on the left, '.' where you can stand:
+            /// for the playtest map. Its first cell's corner is <see cref="Corner"/>.</summary>
+            public IEnumerable<string> Rows()
+            {
+                var row = new System.Text.StringBuilder();
+                for (float y = depth - Cell / 2f; y > 0f; y -= Cell)
+                {
+                    row.Clear();
+                    for (float x = width - Cell / 2f; x > 0f; x -= Cell) row.Append(RoomAtPlan(index, new Vector2(x, y)) != null ? '.' : '#');
+                    yield return row.ToString();
+                }
+            }
+
+            public Vector3 Corner => World(width, depth);
         }
+
+        /// <summary>The playtest map's squares.</summary>
+        public const float Cell = 2f;
 
         public static readonly Floor[] Floors =
         {
-            new Floor
-            {
-                index = 0, id = "cellars", name = "the Cellars", origin = new Vector3(600f, 0f, -60f),
-                map = new[]
-                {
-                    "##############################",
-                    "#UUU...#####bbb.bbb###,,,,,,,#",
-                    "#UUU...#####b.....b###,ww,,w,#",
-                    "#......#####b..3..b###,ww,2,,#",
-                    "#......#####b.....b###,,,,,ww#",
-                    "#......######..########,,..,,#",
-                    "#..........P....P.....P......#",
-                    "#........1..................P#",
-                    "#####..#####..####..######..##",
-                    "#.......#.........#.......#..#",
-                    "#.c.c.c.#.c..c..c.#.ggggg.#..#",
-                    "#...4...#....5....#.gw7wg.#..#",
-                    "#.c.c.c.#.c..c..c.#.ggggg.#..#",
-                    "#.......#.........#.......#..#",
-                    "#.c.c.c.####..#########.###..#",
-                    "#.......####..#####.........##",
-                    "#####..#####.......P...6..P.##",
-                    "#####..........P.........DD.##",
-                    "#####...8.........#......DD.##",
-                    "##############################",
-                },
-            },
-            new Floor
-            {
-                index = 1, id = "stacks", name = "the Stacks", origin = new Vector3(760f, -8f, -60f),
-                map = new[]
-                {
-                    "##############################",
-                    "#AAA.....#####################",
-                    "#AAA.....#LLLLLLLLLLLLLLLLLL##",
-                    "#........#L................L##",
-                    "#...P....#L..L.L..L.L..L.L.L##",
-                    "#..........................L##",
-                    "#..........................L##",
-                    "#####..###L..L.L..2.L..L.L.L##",
-                    "#####..###L........B.......L##",
-                    "#####..###L..L.L..L.L..L.L.L##",
-                    "#####..###L................L##",
-                    "#####..###LLLLLLL..LLLLLLLLL##",
-                    "#.....3..........P...........#",
-                    "#.........................P..#",
-                    "####..##########..######X#####",
-                    "#.........#.....4...#ttt.ttt.#",
-                    "#..5...P..#..P....P.#........#",
-                    "#.........#.........#T..7..DD#",
-                    "#...................#t.....DD#",
-                    "#.........#....6....#ttt.ttt.#",
-                    "##############################",
-                },
-            },
-            new Floor
-            {
-                index = 2, id = "basement", name = "the Basement", origin = new Vector3(920f, -16f, -60f),
-                map = new[]
-                {
-                    "##############################",
-                    "########AA####################",
-                    "########AA####################",
-                    "#######....###################",
-                    "#######....###################",
-                    "#######....###################",
-                    "########..####################",
-                    "########..####################",
-                    "####....1......#########EE####",
-                    "###.............#####......###",
-                    "##...P....P....P.###...W..W.##",
-                    "##W..........................#",
-                    "#...P..www.....P.......WWW...#",
-                    "#......www.............P.....#",
-                    "#..P........C....ww......P...#",
-                    "##W............www.........W.#",
-                    "###...P...P...........P....###",
-                    "#####.......W.....W.....######",
-                    "########.............#########",
-                    "##############################",
-                },
-            },
+            new Floor { index = Ground, id = "ground", name = "the Ground Floor", zero = new Vector3(690f, -14f, -112f), width = 80f, depth = 78f },
+            new Floor { index = Upper, id = "upper", name = "the Gallery Floor", zero = new Vector3(804f, -14f, -112f), width = 80f, depth = 56f },
+            new Floor { index = Top, id = "top", name = "the Top Floor", zero = new Vector3(918f, -14f, -112f), width = 80f, depth = 78f },
+            new Floor { index = Under, id = "under", name = "Under the House", zero = new Vector3(1062f, -14f, -112f), width = 111f, depth = 90f },
         };
 
-        /// <summary>The floor a point is on, or null on the surface.</summary>
+        /// <summary>The floor a point is on, or null outside the house.</summary>
         public static Floor FloorAt(Vector3 p)
         {
+            if (p.z > 0f) return null;
             foreach (Floor f in Floors) if (f.Contains(p)) return f;
             return null;
         }
 
         public static bool Inside(Vector3 p) => FloorAt(p) != null;
 
+        static HouseLayout.Room RoomAtPlan(int floor, Vector2 m)
+        {
+            foreach (HouseLayout.Room r in HouseLayout.Rooms) if (r.floor == floor && r.Contains(m)) return r;
+            return null;
+        }
+
+        /// <summary>The room a point is in, or null (outside, or in a doorway's thickness).</summary>
+        public static HouseLayout.Room RoomAt(Vector3 p) => FloorAt(p) is Floor f ? RoomAtPlan(f.index, f.Plan(p)) : null;
+
+        /// <summary>A point in a room, by its fraction across and down the plan.</summary>
+        public static Vector3 In(string room, float u = 0.5f, float v = 0.5f)
+        {
+            HouseLayout.Room r = HouseLayout.Find(room);
+            return Floors[r.floor].World(r.At(u, v));
+        }
+
+        /// <summary>One of the plan's named places, and the way it faces.</summary>
+        public static Vector3 Spot(string name, out float yaw)
+        {
+            foreach (HouseLayout.Place p in HouseLayout.Places)
+                if (p.name == name) { yaw = Yaw(p.face); return Floors[p.floor].World(p.x, p.y, p.z); }
+            yaw = 0f;
+            return Floors[0].zero;
+        }
+
+        public static Vector3 Spot(string name) => Spot(name, out _);
+
+        /// <summary>A direction on the plan (0 up the page, 90 to the right) as a yaw in the world.</summary>
+        public static float Yaw(float face) => Mathf.Repeat(180f + face, 360f);
+
+        /// <summary>The middle of Ezra's room.</summary>
+        public static Vector3 Deep => Spot("ezra");
+        public static bool InDeep(Vector3 p) => RoomAt(p)?.id == "ezra";
+
         // Marker and interactable ids the builder places and the server looks up.
-        public const string HillDoor = "dungeon_hill_door";        // the town's sealed stair door: goes down
-        public const string LabDoor = "lab_door";                  // talker outside the lab
-        public const string LabDoorInside = "lab_door_inside";     // talker inside it
-        public static string Landing(int floor) => "dungeon_landing_" + floor;     // where you arrive on a floor
-        public static string StairsDown(int floor) => "dungeon_down_" + floor;
-        public static string StairsUp(int floor) => "dungeon_up_" + floor;
-        public const string WayOut = "dungeon_way_out";            // the basement's stair back to the hill
-        public const string HillLanding = "dungeon_hill_landing";  // outside the hill door, on the surface
+        public const string LabDoor = "lab_door";                  // the word door, from the neck
+        public const string LabDoorInside = "lab_door_inside";     // and from the water's side
+        public static string Landing(int floor) => "dungeon_landing_" + floor;     // where you arrive on a floor the first time
+        public const string FootHall = "house_foot_hall", FootBack = "house_foot_back";   // back down the two stairs
+        public const string FromHatch = "house_from_hatch";        // under the clock room's hatch, in the chapel
+        public const string FromHearth = "house_from_hearth";      // in front of the drawing room's fire
+        public const string HillLanding = "dungeon_hill_landing";  // outside the front door, on the surface
+        public const string ClockWarden = "the Clock Warden";      // has the hearth key
         public const string CatSpot = "dungeon_cat";
         public const string LabInside = "dungeon_lab_inside", LabOutside = "dungeon_lab_outside";
 
-        /// <summary>The rebirth stone in the Cellars' empty landing room (Bruce 12-14): bindable like any
-        /// monolith, its safe ring only the room itself.</summary>
+        /// <summary>The rebirth stone (Bruce 12-14), in the cloakroom off the entrance hall since the redesign: bindable
+        /// like any monolith, its safe ring only the cloakroom. Characters are bound to it by this id: keep it.</summary>
         public const string CellarStoneId = "cellar_stone";
-        /// <summary>Only the nook it stands in (Bruce 12-14: at 11 m in the middle of the room the ring reached
-        /// the hall, and the patrolling guards' fights kept landing in it).</summary>
-        public const float CellarStoneSafeRadius = 6f;
-        /// <summary>In the landing room's north-east nook, beside the stairs' foot (between cells (5,1) and
-        /// (6,2)): 4 m off both walls, out of the way down to the hall and 20 m from it.</summary>
-        public static Vector3 CellarStone => Floors[0].origin + new Vector3(6f * Cell, 0f, -2f * Cell);
+        public const float CellarStoneSafeRadius = 5f;
+        public static Vector3 CellarStone => Spot("stone");
     }
 }

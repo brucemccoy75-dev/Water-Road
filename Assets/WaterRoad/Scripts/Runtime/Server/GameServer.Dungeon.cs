@@ -66,10 +66,11 @@ namespace WaterRoad.Server
             CrawlTick();
             LibrarianTick();
             BasementTick();
+            HouseTick();
         }
 
-        IEnumerable<Session> OnFloor(int floor) => Playing.Where(o => o.Character != null && !o.Vitals.Dead.Value
-            && DungeonLayout.FloorAt(o.Player.transform.position) is DungeonLayout.Floor f && f.index == floor);
+        /// <summary>Everyone alive in Ezra's room.</summary>
+        IEnumerable<Session> InDeep() => Playing.Where(o => o.Character != null && !o.Vitals.Dead.Value && DungeonLayout.InDeep(o.Player.transform.position));
 
         void DungeonSay(Vector3 at, string text, float radius = 60f)
         {
@@ -84,11 +85,14 @@ namespace WaterRoad.Server
         {
             if (!(target is DungeonStairs st)) return false;
             if (st.id == "hill" && HillDoor(s, st)) return true;
+            if (HouseWayShut(s, st)) return true;
             WorldMarker to = WorldMarker.Find(st.to);
             if (to == null) { Tell(s, "The stairs go down into rubble. (This way is not built yet.)"); return true; }
+            int fromFloor = DungeonLayout.FloorAt(s.Player.transform.position)?.index ?? -1;
             Teleport(s, to.transform.position + Vector3.up * 0.2f, to.transform.eulerAngles.y);
             DungeonLayout.Floor f = DungeonLayout.FloorAt(to.transform.position);
-            if (f != null) Toast(s, Cap(f.name));
+            if (f != null && f.index != fromFloor) Toast(s, Cap(f.name));
+            if (HouseWayText(st) is string way) Tell(s, way, ChatKind.Story);
             Log($"{s.Name} takes the stairs {st.id} -> {st.to}");
             return true;
         }
@@ -214,7 +218,7 @@ namespace WaterRoad.Server
         {
             EzraState b = basement;
             float t = Time.time;
-            var here = OnFloor(2).ToList();
+            var here = InDeep().ToList();
             b.adds.RemoveAll(a => a == null || a.Mind == Npc.State.Dead);
             switch (b.stage)
             {
@@ -222,9 +226,9 @@ namespace WaterRoad.Server
                 {
                     WorldMarker cat = WorldMarker.Find(DungeonLayout.CatSpot);
                     if (cat == null) return;
-                    if (!here.Any(o => (o.Player.transform.position - cat.transform.position).sqrMagnitude < 26f * 26f)) return;
+                    if (!here.Any(o => (o.Player.transform.position - cat.transform.position).sqrMagnitude < 13f * 13f)) return;
                     b.stage = Basement.Waves; b.wave = 0; b.nextWave = t + 3f; b.emptySince = -1f;
-                    DungeonSay(cat.transform.position, "The basement is very quiet. Then, under the flagstones, something scrapes. And again, in a different place. The floor is full of the dead, and they have heard you.", 80f);
+                    DungeonSay(cat.transform.position, "The room is very quiet. Then, under the flagstones, something scrapes. And again, in a different place. The floor is full of the dead, and they have heard you.", 80f);
                     Log("basement wakes");
                     return;
                 }
@@ -293,11 +297,9 @@ namespace WaterRoad.Server
 
         void SpawnWave(EzraState b, List<Session> here)
         {
-            DungeonLayout.Floor f = DungeonLayout.Floors[2];
             var points = new List<Vector3>();
-            for (int y = 0; y < f.Height; y++)
-                for (int x = 0; x < f.Width; x++)
-                    if (f.At(x, y) == 'W') points.Add(f.CellCenter(x, y));
+            foreach (HouseLayout.Place pl in HouseLayout.Places)
+                if (pl.name == "grave") points.Add(DungeonLayout.Floors[pl.floor].World(pl.x, pl.y, pl.z));
             if (points.Count == 0) return;
             // Bruce 12-13: no crowd control yet, so never a horde. One or two more than there are of
             // you (2 for a pair or less, at most 4), and the next wave only once this one is down.
@@ -352,7 +354,7 @@ namespace WaterRoad.Server
             float t = Time.time;
             b.nextRaise = t + 12f; b.nextSlam = b.nextBolt = b.nextUnmaking = 0f;
             DungeonSay(e.transform.position, "The cat looks at you a moment too long. Then it stands up, and keeps on standing up, and the grey of it runs like water into a long torn gown that does not reach the floor, because she does not either. Two red eyes open, and a ring of iron hangs behind her head with nothing holding it. A woman's voice, bored: \"You came all this way to pet the cat?\"", 80f);
-            foreach (Session o in OnFloor(2)) e.AddHate(CombatantOf(o), o == who ? 5f : 1f, false);
+            foreach (Session o in InDeep()) e.AddHate(CombatantOf(o), o == who ? 5f : 1f, false);
             Log($"{who?.Name} wakes ezra");
         }
 
@@ -746,6 +748,7 @@ namespace WaterRoad.Server
         void DungeonOnKill(Session owner, List<Session> members, Npc npc)
         {
             string id = npc.DefId.Value;
+            HouseOnKill(members, npc);
             if (id == LibrarianId)
             {
                 foreach (Session m in members)
@@ -792,25 +795,64 @@ namespace WaterRoad.Server
 
         static readonly (string id, string title, string first, string log)[] DungeonCurios =
         {
-            ("curio_dungeon_cellars", "The Cellars",
-             "The stairs go down further than the house is tall. At the bottom the air is cold and wet, and the walls sweat. Somewhere a pipe knocks, twice, and stops.",
-             "Under the Reborn house: long damp halls of cut stone, iron grates and pipes that go nowhere. The Reborn sleep down here in rows, and the dead walk the halls. Nobody upstairs admits to digging it."),
-            ("curio_dungeon_stacks", "The Stacks",
-             "Shelves, floor to ceiling and further than your light reaches, and every one of them full. The books are swollen with damp. Someone has been dusting them anyway.",
-             "A library under a town of people who say they can't read the old tongues. The Librarian keeps it, and he does not like visitors. Past the stacks, an iron door with no handle."),
-            ("curio_dungeon_lab", "The lab",
-             "Tables in rows, and on the tables, people. Not dead: not anything. Their chests do not move. In the vats the water glows the colour of the Reborn's eyes.",
-             "This is where the Reborn's dead go between dying and waking. Somebody here has learned to catch them on the way. The stairs at the back go down again."),
-            ("curio_dungeon_basement", "The Basement",
-             "A great low room held up by pillars, with standing water in the hollows of the floor. It smells of old stone and, faintly, of cat.",
-             "The bottom of the Reborn's dig. The floor is full of the dead, and they do not stay buried. Whatever the Reborn worship lives down here, and it was here before them."),
+            ("curio_house_hall", "The entrance hall",
+             "The door shuts behind you without being pushed. A hall two floors high, a stair, a stopped clock, and a chandelier with every candle lit and none of them any shorter than the rest. Somebody is playing a piano, two rooms away.",
+             "Nobody has walked in this hall enough to wear the floor. The carpet is new. The dust on it is new too: it lies as evenly as paint."),
+            ("curio_house_dining", "The dining room",
+             "A table laid for ten. The bread is warm. The candles are lit, the wine is poured, and not one of the chairs has ever been pulled out. There are cards at the places. One of them has your name on it.",
+             "They were expecting you, or somebody told the room to."),
+            ("curio_house_music", "The music room",
+             "It was playing until you came through the door. Now the lid is up, the candle on it is burning, and there is nobody on the stool. The last note is still going.",
+             "The piano plays when nobody is in the room to hear it. You have checked. It always knows."),
+            ("curio_house_hunt", "The hunt room",
+             "Heads on the walls. A stag, near enough. Something with a stag's horns and a cat's jaw. Something with its eyes on the wrong way up. Whoever mounted them had been told about animals.",
+             "None of the animals on those walls have ever lived in this valley. You are not sure any of them have ever lived."),
+            ("curio_house_servants", "The servants' hall",
+             "Two long tables, twenty wooden bowls, all clean. Above the door, ten brass bells on springs, one for each room. One of them is still swinging. It says NURSERY.",
+             "The bells in the servants' hall ring for rooms nobody is in."),
+            ("curio_house_chapel", "The chapel",
+             "You are on your feet before you have finished falling. Benches, a stone table, candles, and over the table a ring of iron with two red lamps in it, set a face's width apart. The pews are worn by knees.",
+             "The Reborn pray to a pair of eyes in a ring. You have seen that somewhere, or you are going to."),
+            ("curio_house_gallery", "The portrait gallery",
+             "Sixteen portraits in gold frames, forty paces of them. You know that face. You know that one too: she sold you bread. The old man from the Ford is here in a lace collar, painted by somebody who died, by the look of the varnish, two hundred years ago.",
+             "Everyone you have met on this river is hanging in the Reborn's gallery, in the clothes of some other century. There are hooks at the far end with nothing on them yet."),
+            ("curio_house_nursery", "The nursery",
+             "A cot, a rug, a dolls' house, and a ball, a rocking horse and a doll in a small chair. No child has ever been born on this river. Someone has turned down the blanket.",
+             "In the dolls' house there is a very small nursery, and in the nursery there is a dolls' house."),
+            ("curio_house_sick", "The sickroom",
+             "Seven beds, made so tight you could bounce a coin. Seven pairs of slippers. In a place where dying is over by morning, somebody has built a room for being ill in.",
+             "The Reborn keep a ward. They don't seem to know what one is for."),
+            ("curio_house_nursery2", "The nursery, again",
+             "You came up a floor. You are certain that you came up a floor. The cot, the rug, the dolls' house, the ball, the horse, the doll in the small chair.",
+             "One room, twice. The windows look out on the other side of the house, and the light in them is the same light."),
+            ("curio_dungeon_stacks", "The library",
+             "Shelves twice your height, and every one of them full. Someone has dusted them. In the middle, under the only good lamp, a man sits reading and does not look up, and you have the feeling that you are what is on the page.",
+             "A library in a house of people who say they can't read the old tongues. The Librarian keeps it, and he does not like visitors. Half the books have the same first chapter."),
+            ("curio_house_map", "The map room",
+             "The whole valley on a table, wall to wall, with the river laid in blue glass. There is the Waking Stone. There is the Ford. Small pegs stand all along the bank, and while you are looking at it one of them falls over.",
+             "The Reborn's map shows a pin for everyone on the river. The estate is not on it. There is only a clean square, where one would go."),
+            ("curio_house_still", "The still room",
+             "Nothing in here has finished falling. A chair, a jug, a cup with the tea coming out of it in a long brown rope, forty books. You push one with a finger. It lets you, and then it goes back.",
+             "They stopped a room. Not the people in it: there was nobody in it. They were practising."),
+            ("curio_house_clock", "The clock room",
+             "Wheels as tall as you are, all of them turning, and none of them touching. The three great faces glow from behind. The hands have not moved since you first saw them from the river, and the whole room is ticking.",
+             "The tower clock is driven by nothing and tells nothing. What stood guard over it was only holding still, like the rest."),
+            ("curio_dungeon_lab", "The workroom",
+             "Tables in rows, and on the tables, people. Not dead: not anything. Their chests do not move. In the vats the water glows the colour of the Reborn's eyes, and overhead the roots of the tree in the court have come down through the roof to drink.",
+             "This is where the Reborn's dead go between dying and waking. Somebody here has learned to catch them on the way."),
+            ("curio_house_water", "The still water",
+             "A black room, and boards laid over black water from this side to the other, a hundred of them. You kneel and look along the surface. The torches are in the water, upside down. So are some of the boards.",
+             "Only what is really there has a reflection. The rest of it is a picture. You have started looking for reflections in other places too."),
+            ("curio_dungeon_basement", "The deep room",
+             "A round room, as high as a church, with pillars standing in a ring. The flagstones between them have been lifted and put back. It smells of old stone and, faintly, of cat.",
+             "The bottom of the Reborn house. The floor is full of the dead, and they do not stay buried. Whatever the Reborn worship lives down here, and it was here before them."),
         };
 
         static IEnumerable<(string id, string title, string first, string log)> AllCurios => Curios.Concat(DungeonCurios);
 
         // ---- Testing ----
 
-        /// <summary>Dev: /dng [0-2 | hill | out | lab | ezra | words | forget | waves | cat | phase n | reset]</summary>
+        /// <summary>Dev: /dng [0-3 | room <id> | key | hill | out | lab | ezra | words | forget | waves | cat | phase n | reset]</summary>
         bool DungeonCommand(Session s, string cmd, string[] p)
         {
             if (!devMode || cmd != "dng") return false;
@@ -818,7 +860,7 @@ namespace WaterRoad.Server
             WorldMarker m;
             switch (a)
             {
-                case "0": case "1": case "2":
+                case "0": case "1": case "2": case "3":
                     m = WorldMarker.Find(DungeonLayout.Landing(int.Parse(a)));
                     if (m != null) Teleport(s, m.transform.position + Vector3.up * 0.2f, 0);
                     else Tell(s, "No such landing (build the world).");
@@ -827,6 +869,17 @@ namespace WaterRoad.Server
                 case "out":
                     m = WorldMarker.Find(DungeonLayout.HillLanding);
                     if (m != null) Teleport(s, m.transform.position + Vector3.up * 0.2f, 0);
+                    return true;
+                case "room":   // into the middle of any room, by its id (HouseLayout.Data.cs), or a point in it: /dng room hall 0.5 0.8
+                {
+                    if (p.Length < 3 || HouseLayout.Find(p[2]) == null) { Tell(s, "Rooms: " + string.Join(", ", HouseLayout.Rooms.Select(r => r.id))); return true; }
+                    float u = p.Length > 4 && float.TryParse(p[3], out float pu) ? pu : 0.5f, w = p.Length > 4 && float.TryParse(p[4], out float pv) ? pv : 0.5f;
+                    Teleport(s, DungeonLayout.In(p[2], u, w) + Vector3.up * 0.2f, 0f);
+                    return true;
+                }
+                case "key":
+                    SetFlag(s, "estate:" + EstateState.Key, "1"); SendState(s);
+                    Tell(s, "You have the hearth key.");
                     return true;
                 case "ezra":   // stand a few steps from where the cat sits
                     m = WorldMarker.Find(DungeonLayout.CatSpot);
@@ -838,11 +891,14 @@ namespace WaterRoad.Server
                     return true;
                 case "words":
                     SetFlag(s, "phrase:open_up", "1");
-                    Tell(s, "You know the words for the lab door.");
+                    Tell(s, "You know the words for the iron door.");
                     return true;
                 case "forget":
                     SetFlag(s, "phrase:open_up", null); SetFlag(s, "magic", null); SetFlag(s, "magic_from", null); SetFlag(s, "ezra_caught", null);
-                    Tell(s, "Forgot the lab words, Ezra and the magic choice.");
+                    foreach (string what in new[] { EstateState.Key, EstateState.Hearth }) SetFlag(s, "estate:" + what, null);
+                    foreach (string what in new[] { "ball", "horse", "doll", "moved_up", "moved_down", "told" }) SetFlag(s, "toy:" + what, null);
+                    SetFlag(s, "closet", null); SendState(s);
+                    Tell(s, "Forgot the house, the door's words, Ezra and the magic choice.");
                     return true;
                 case "waves":
                     ClearList(basement.adds);

@@ -47,6 +47,26 @@ namespace WaterRoad.World
         /// <summary>On the gate's side of the maze or in it: the player still has to find the way.</summary>
         public static bool BeforeYard(Vector3 p) => Inside(p) && Map(p).y > Maze.y;
 
+        /// <summary>How much of the wild grass may grow here: 1 outside the fence, a third on the yard's lawns (kept, once), a
+        /// trace among the graves and in the court, none under glass. Something short grows where the long grass doesn't.</summary>
+        public static float WildGrass(float x, float z)
+        {
+            if (Distance(x, z) > 0f) return 1f;
+            Vector2 m = Map(x, z);
+            if (In(Glass, m, 1f)) return 0f;
+            if (In(Graves, m, 3f) || In(new Vector4(100f, 34f, 164f, 92f), m, 2f)) return 0.06f;
+            return 0.3f;
+        }
+
+        /// <summary>Low mist lies among the graves and round the pond, 0..1.</summary>
+        public static float Mist(float x, float z)
+        {
+            Vector2 m = Map(x, z);
+            float gx = Mathf.Max(Graves.x - m.x, m.x - Graves.z, 0f), gy = Mathf.Max(Graves.y - m.y, m.y - Graves.w, 0f);
+            float d = Mathf.Min(new Vector2(gx, gy).magnitude, Mathf.Max(0f, PondDistance(x, z) - PondRadius));
+            return Mathf.Clamp01(1f - d / 14f);
+        }
+
         public static float PondDistance(float x, float z) => Vector2.Distance(Map(x, z), Pond);
 
         /// <summary>The line the trees keep clear of, so the top of the tower shows from the Waking Stone.</summary>

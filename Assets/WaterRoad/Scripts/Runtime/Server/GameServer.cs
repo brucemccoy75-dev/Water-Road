@@ -201,7 +201,7 @@ namespace WaterRoad.Server
             s.Character = c;
 
             Vector3 pos; Quaternion rot;
-            if (c.HasPosition) { pos = c.Position + Vector3.up * 0.1f; rot = Quaternion.Euler(0, c.Yaw, 0); }
+            if (c.HasPosition) { pos = SafeInHouse(c.Position) + Vector3.up * 0.1f; rot = Quaternion.Euler(0, c.Yaw, 0); }
             else NextSpawn(out pos, out rot);
 
             NetworkObject nob = networkManager.GetPooledInstantiated(playerPrefab, pos, rot, true);

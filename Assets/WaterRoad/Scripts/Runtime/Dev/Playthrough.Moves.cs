@@ -221,9 +221,7 @@ namespace WaterRoad
                         continue;
                     }
                 }
-                // The dungeon's stairs down aren't on the NavMesh, only a link past them: from their top step the way found
-                // leads back to the link's start, and the bot dithered on the lip. In front of them (north), just walk down.
-                Vector3 aim = Here.y - to.y > 2f && DungeonLayout.Inside(Here) && Mathf.Abs(Here.x - to.x) < 3f && Here.z > to.z && Here.z - to.z < 7.5f ? to : NextCorner(corners, to);
+                Vector3 aim = NextCorner(corners, to);
                 Motor.BotWalk = false;
                 Motor.BotGoal = aim;
                 if (Time.time - headway > SnagSeconds)

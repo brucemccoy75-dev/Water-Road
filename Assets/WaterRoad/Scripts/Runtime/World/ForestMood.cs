@@ -54,7 +54,7 @@ namespace WaterRoad.World
             float bias = baseLodBias * Mathf.Lerp(1f, DeepwoodLodScale, wood * (1f - DungeonMood.Below));
             if (Mathf.Abs(bias - QualitySettings.lodBias) > 0.02f) QualitySettings.lodBias = bias;
             Clearing = Mathf.Lerp(Clearing, glade, k);
-            // Under the hill there is no canopy and no glade (off the map, Wilds still reads a canopy there).
+            // In the Reborn house there is no canopy and no glade (off the map, Wilds still reads a canopy there).
             float open = 1f - DungeonMood.Below;
             if (canopyVolume != null) canopyVolume.weight = Canopy * open;
             if (clearingVolume != null) clearingVolume.weight = Clearing * open;
@@ -63,7 +63,7 @@ namespace WaterRoad.World
             {
                 mist.transform.position = p + Vector3.up * 0.4f;
                 var em = mist.emission;
-                em.rateOverTime = Mathf.Clamp01((Canopy - 0.6f) / 0.3f) * 6f;
+                em.rateOverTime = Mathf.Max(Mathf.Clamp01((Canopy - 0.6f) / 0.3f), EstateLayout.Mist(p.x, p.z) * open) * 6f;
             }
         }
 

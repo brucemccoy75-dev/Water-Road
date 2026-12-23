@@ -229,7 +229,7 @@ This replaces the start of "Where Are We?" and the Waking Camp's layout. Code: `
 
 ## The Reborn bank: the estate across the river
 
-The south side of the river past the Ford (levels 3 to 5) belongs to the Reborn. Since 12-23 their town is a walled estate: a hedge maze, a yard, and an iron-grown house with the dungeon under it. Code: `Runtime/World/EstateLayout.cs` (the shape), `Editor/WorldBuilder.Reborn.cs` (the build), `Runtime/World/EstateGate.cs`, `StaticStone.cs`, `NamedStone.cs`, `WatchfulFlowers.cs`, `Undertaker.cs` (gates, flowers, the undertaker, the static stone), `Server/GameServer.Estate.cs`, `Editor/ContentTables.Reborn.cs` (enemies, items, loot), `Server/GameServer.Reborn.cs` (curios, the Stair Keeper's drop).
+The south side of the river past the Ford (levels 3 to 5) belongs to the Reborn. Since 12-23 their town is a walled estate: a hedge maze, a yard, and an iron-grown house that is the dungeon. Code: `Runtime/World/EstateLayout.cs` (the shape), `Editor/WorldBuilder.Reborn.cs` (the build), `Runtime/World/EstateGate.cs`, `StaticStone.cs`, `NamedStone.cs`, `WatchfulFlowers.cs`, `Undertaker.cs` (gates, flowers, the undertaker, the static stone), `Server/GameServer.Estate.cs`, `Editor/ContentTables.Reborn.cs` (enemies, items, loot), `Server/GameServer.Reborn.cs` (curios, the Stair Keeper's drop).
 
 - **Measurements live in one file**, `Art/Blender/estate_data.py`. `estate.py` makes the models from it (`Art/Estate.fbx`, kept out of LFS) and `estate_layout.py` writes `EstateLayout.Data.cs` (hedges, fences, places). Run both after a change; they need only `pip install bpy`. A plan point (x, y) is world (870 - x, 198 + y). The gate, huts, cages and braziers still come from `reborn.py` -> `Reborn.fbx`.
 - **Where:** x 680 to 870, z 198 to 398, right on the river. The River Road (`trail_e`) runs from the Ford bridge along the bank to the great gate (x 700, z 398). The South Woods trail goes round the back by the mast.
@@ -249,21 +249,26 @@ The south side of the river past the Ford (levels 3 to 5) belongs to the Reborn.
 - **Mood:** a local post-processing volume over the estate makes it darker, colder and a little red.
 - Test: `Tools\test-play.ps1 -Test reborn` (three bots, screenshots `estate-*.png`).
 
-## The Reborn dungeon: under the hill, and Ezra
+## The Reborn house: the dungeon, room by room, and Ezra
 
-The front door of the Reborn house opens on a stair down to three floors (levels 4 to 7 since 12-14; it was 6 to 10). Code: `Runtime/World/DungeonLayout.cs`
-(the maps; built off the map south of the valley), `Editor/WorldBuilder.Dungeon.cs` (the build), `Editor/ContentTables.Dungeon.cs`
-(enemies and loot), `Server/GameServer.Dungeon.cs` (the Librarian, the lab door, the basement and Ezra).
+Since 12-23 the dungeon is the inside of the house itself (levels 4 to 7). The rooms stand off the map, south of the
+valley, one floor beside the other, at 1.25 times the size on the plan so a fight fits in them.
 
-- **The floors**: the Cellars (4-5), the Stacks (5-6, the Librarian 6) and the Basement (5-6, Ezra 7). Damp stone
-  and iron halls wide enough for a group of five, built from KayKit's CC0 dungeon kit (fetched on the PC by
-  `Tools/fetch-kaykit.ps1`). E on a stairway takes you up or down. The zone label reads the floor's name.
-- **Light**: torches, candles and a working light (`DungeonMood`), with a lantern light round the player. Bitter tea
-  (a Reborn ration) gives ten minutes of night sight.
-- **No hordes**: there is no crowd control in the game yet, so enemies stand one or two to a spot, 16 m apart, and only
-  a neighbour joins a fight.
-- **Who is down there**: risen skeletons, skeleton guards, archers and mages, bound readers, pale shades, and Reborn.
-- **The Librarian** (the Stacks) Readies a Recital that raises one reader to help him; an Inventor stun or snare
+- **One plan**, `Art/Blender/house.py`: rooms, doors, furniture, lamps, pictures and boards. It writes the model
+  (`Art/House.fbx`, not in LFS), and `house_layout.py` writes `HouseLayout.Data.cs` from the same numbers. After a change:
+  run both, then Build World (`Editor/WorldBuilder.House.cs`). `Runtime/World/DungeonLayout.cs` turns plan metres into
+  world ones; `DungeonLayout.In("library", 0.5f, 0.2f)` is a point in a room.
+- **The way through:** the entrance hall (4-5), up to the **portrait gallery** (5, the main fight), the back stair, the
+  top floor (5-6): the **Librarian** has the words for the iron door, the **Clock Warden** has the key to the hearth. The
+  clock room's hatch drops you in the chapel; the drawing room's fireplace opens to the key; under the house (6) are the
+  wine cellar, the workroom, the iron door, the **still water** (only boards with a reflection hold) and **Ezra** (7). The
+  well is the way out once she is caught. `Server/GameServer.House.cs` keeps it, in flags `estate:hearth_key`, `estate:hearth`.
+- **The rooms that notice you:** a place card with your name, a piano that stops when you come in, portraits of people you
+  have met, a locked closet that knocks back, one nursery on two floors (what you move in one has moved in the other), a
+  room where nothing has finished falling.
+- **Light:** `HouseLights` keeps only the nearest lamps lit. `DungeonMood` is warm and dry upstairs, cold and dripping
+  under the house, and fades up from black between floors (`Hud.Blackout`).
+- **The Librarian** Readies a Recital that raises one reader to help him; an Inventor stun or snare
   breaks it. He drops hint books and the phrase list.
 - **The lab door** answers "..." when you touch it. Answer "Open up" and it opens, but only once you know the words
   (the phrase list, or flag `phrase:open_up`).
@@ -274,7 +279,7 @@ The front door of the Reborn house opens on a stair down to three floors (levels
   Unmaking every 20 s, which an Inventor stun or snare breaks), and at 5% a woman saying "Stop. Stop." She cannot
   go lower: that is the capture. The group gets the kill, and each player may ask her to teach Life, Death or Pain.
   Only the choice is recorded for now (flag `magic`). The basement wakes again about 30 minutes later.
-- Dev: `/dng 0|1|2|hill|out|lab|ezra|words|forget|waves|cat|phase n|reset`. Test: `Tools\test-play.ps1 -Test dungeon`.
+- Dev: `/dng 0|1|2|3|hill|out|room <id> [u v]|lab|ezra|words|key|forget|waves|cat|phase n|reset`. Test: `Tools\test-play.ps1 -Test dungeon` and `-Test house`.
 
 ## Milestone 8: the Plains, the Warden, and the end of the MVP
 
@@ -645,20 +650,20 @@ in `Resources/Icons/{Items,Skills,Faces}`; raw paintings go to the git-ignored `
 id in the bag, tooltips, hotbars and crafting; the talk window shows the painted face if there is one, the live
 portrait otherwise. Test: `Tools\test-icons.ps1`.
 
-## Dungeon crawls and the Cellar Stone (12-14)
+## Dungeon crawls and the Cloakroom Stone (12-14)
 
-- **The hill door** asks: **Normal** (the dungeon as always) or **Crawl**. A crawl can only begin when nobody is
-  under the hill; it wakes the whole dungeon fresh. Rules: nothing killed respawns until the crawl ends, everything
+- **The front door** asks: **Normal** (the dungeon as always) or **Crawl**. A crawl can only begin when nobody is
+  in the house; it wakes the whole house fresh. Rules: nothing killed respawns until the crawl ends, everything
   under the hill has +10% health, kills give 10% less XP, and a tally (killed / total, %, time) shows top centre
   (Hud.Crawl.cs). Counted: everything the dungeon's spawners place (the Librarian too) plus Ezra if she is home;
   raised dead and the basement waves are not.
 - **One dungeon, shared state**: whoever goes down while a crawl runs is in it (the door offers to join; waking at
-  the Cellar Stone counts too). Five minutes with nobody below ends it and normal respawns resume. A character may
+  the Cloakroom Stone counts too). Five minutes with nobody below ends it and normal respawns resume. A character may
   start a crawl once an hour (joining is free), so a fresh dungeon can't skip boss timers.
 - **Rewards**: at 50% each crawler gets 3% of a level in XP; at 100% 10% of a level, a crawler's cache (one
   Librarian/Ezra rare each, 5% chance of an ultra instead), a server-wide line with the time, flags `crawl_clears`
   and `crawl_best` (seconds).
-- **The Cellar Stone** (`cellar_stone`): a bindable monolith in the Cellars' empty landing room, scaled to fit under
+- **The Cloakroom Stone** (`cellar_stone`; the Cellar Stone until 12-23): a bindable monolith in the cloakroom off the hall, scaled to fit under
   the ceiling. Its safe ring is only the room (`Monolith.safeRadius` 11 m, same floor only); `underground` keeps it
   out of `/tpm n` and place names. Since 12-14 it stands in the landing room's north-east nook by the stairs with a 6 m
   ring, so the guard fights in the room are not inside its safe zone.
@@ -802,8 +807,8 @@ The raid opens with the first storyboarded cutscene (see "Cutscenes" below). Cod
   off east when she joins. Afterwards the notes in the shallows can be read (every one different), and Ruth has a
   new question ("Where were you when the Reborn came?": in her hut; they never go in).
 - **She leads**: while the quest has somewhere to go she walks ahead and waits when you fall 15 m behind ("This
-  way!"): the Reborn gate, the stairs in the hill, the stairs down in the Cellars, the Librarian (if you lack the
-  door's words) and the lab door in the Stacks, then the basement and 10 m short of the cat. Fights come first, as
+  way!"): the Reborn gate, the house's stairs up to the Librarian (if you lack the
+  words) and the clock warden (the key), the hatch, the hearth, the iron door, and 10 m short of the cat. Fights come first, as
   before. She remarks once at each stage: Greg's tins and coffee stacked at the Reborn gate is the first Greg hint.
 - **Ezra, caught**: the quest step completes on the capture (a capture from before the quest reached that step
   doesn't count). Her first words use your name and ask whether Mom's snack was still warm (or say it will stay warm

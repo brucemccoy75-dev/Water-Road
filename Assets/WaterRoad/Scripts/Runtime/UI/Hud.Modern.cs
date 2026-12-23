@@ -625,13 +625,13 @@ namespace WaterRoad
             for (int i = used; i < pips.Count; i++) pips[i].style.display = DisplayStyle.None;
 
             DungeonLayout.Floor floor = DungeonLayout.FloorAt(p);
-            string zone = floor != null ? floor.name : EstateLayout.InMaze(p) ? "the Hedge Maze" : EstateLayout.Inside(p) ? "the Reborn Estate" : WorldLayout.BiomeName(WorldLayout.BiomeAt(p));
+            string zone = floor != null ? DungeonLayout.RoomAt(p)?.name ?? lastZone ?? floor.name : EstateLayout.InMaze(p) ? "the Hedge Maze" : EstateLayout.Inside(p) ? "the Reborn Estate" : WorldLayout.BiomeName(WorldLayout.BiomeAt(p));
             Monolith near = floor != null ? null : Monolith.Nearest(p, Monolith.SafeRadius);
             zoneLabel.text = near != null ? Cap(near.displayName) : floor != null ? Cap(zone) : zone;
-            coordLabel.text = floor != null ? $"under the hill, floor {floor.index + 1}" : PlayerView.Current.nextDawn > 0 ? $"{WaterRoad.World.DayNight.HourText}  ·  dawn in {Mathf.CeilToInt(Mathf.Max(0, PlayerView.Current.nextDawn - (Time.time - PlayerView.Current.receivedAt)) / 60f)} min" : "";
+            coordLabel.text = floor != null ? $"the Reborn house, {(floor.index == DungeonLayout.Under ? "under it" : "floor " + (floor.index + 1))}" : PlayerView.Current.nextDawn > 0 ? $"{WaterRoad.World.DayNight.HourText}  ·  dawn in {Mathf.CeilToInt(Mathf.Max(0, PlayerView.Current.nextDawn - (Time.time - PlayerView.Current.receivedAt)) / 60f)} min" : "";
             if (zone != lastZone)
             {
-                if (lastZone != null || true) { zoneTitle.text = zone.ToUpperInvariant(); zoneSub.text = floor != null ? (floor.index == 0 ? "Cold, wet, and not empty" : floor.index == 1 ? "Someone kept these books" : "Nothing down here sleeps") : zone == "the Plains" ? "Wide grass, raiders, and the last stones" : "Where everyone wakes"; zoneTitleUntil = Time.unscaledTime + 4.5f; }
+                if (lastZone != null || true) { zoneTitle.text = zone.ToUpperInvariant(); zoneSub.text = floor != null ? (floor.index == DungeonLayout.Ground ? "Nobody has worn the carpet" : floor.index == DungeonLayout.Upper ? "Faces you know" : floor.index == DungeonLayout.Top ? "Under the clock" : "Nothing down here sleeps") : zone == "the Plains" ? "Wide grass, raiders, and the last stones" : "Where everyone wakes"; zoneTitleUntil = Time.unscaledTime + 4.5f; }
                 lastZone = zone;
             }
             float za = Mathf.Clamp01(zoneTitleUntil - Time.unscaledTime) * Mathf.Clamp01((4.5f - (zoneTitleUntil - Time.unscaledTime)) * 2f);

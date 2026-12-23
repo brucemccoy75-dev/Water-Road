@@ -63,7 +63,7 @@ namespace WaterRoad.Server
         {
             if (target is Talker t) InteractTalk(s, t);
             else if (target is GatherNode n) Gather(s, n);
-            else if (UseEstate(s, target) || UseStairs(s, target) || TalkToNpc(s, target)) { }
+            else if (UseEstate(s, target) || UseHouse(s, target) || UseStairs(s, target) || TalkToNpc(s, target)) { }
             else InteractMore(s, target);
         }
 
@@ -113,6 +113,7 @@ namespace WaterRoad.Server
             FillViewCrawl(s, v);
             FillViewMoney(s, v);
             FillViewEstate(s, v);
+            FillViewHouse(s, v);
         }
 
         bool AbilityCommand(Session s, string cmd, string[] p)

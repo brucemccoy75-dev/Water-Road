@@ -670,7 +670,7 @@ namespace WaterRoad
 
         void Move(Combatant target, bool inReach)
         {
-            Vector3 tp = target.transform.position;
+            Vector3 tp = Reachable(target);
             if (Shoots)
             {
                 float d = Vector3.Distance(transform.position, tp);
@@ -748,6 +748,15 @@ namespace WaterRoad
             agent.velocity = Vector3.zero;
         }
 
+        /// <summary>Where to go to get at a target. For an eel that is the bed under it: aimed at someone on a jetty, the
+        /// nearest ground was the jetty, and the way there was over the bank, so it left the water and gave up.</summary>
+        Vector3 Reachable(Combatant target)
+        {
+            Vector3 p = target.transform.position;
+            if (Def.waterOnly && Terrain.activeTerrain is Terrain t && InRiver(p, 0f)) p.y = Mathf.Min(p.y, t.SampleHeight(p) + t.transform.position.y);
+            return p;
+        }
+
         /// <summary>
         /// Can it walk to somewhere it can hit the target from? A partial path still counts when it ends within
         /// reach: in the woods a player often stands where the NavMesh has a hole (between trunks, on a root,
@@ -756,7 +765,7 @@ namespace WaterRoad
         /// </summary>
         bool CanGetAt(Combatant target, float reach)
         {
-            Vector3 tp = target.transform.position;
+            Vector3 tp = Reachable(target);
             if (!NavMesh.SamplePosition(tp, out NavMeshHit th, 4f, Mask)) return false;
             var path = new NavMeshPath();
             if (!agent.CalculatePath(th.position, path) || path.status == NavMeshPathStatus.PathInvalid) return false;

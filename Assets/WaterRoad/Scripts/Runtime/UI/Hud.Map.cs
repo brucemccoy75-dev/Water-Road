@@ -117,7 +117,7 @@ namespace WaterRoad
             foreach (var st in stones)
             {
                 if (y > list.yMax - 34) break;
-                string label = (st.kind == "bound" ? "<color=#FFD27A>" + st.title + "</color>  <size=11>(bound)</size>" : st.title) + (st.below ? "  <size=11>(under the hill)</size>" : "");
+                string label = (st.kind == "bound" ? "<color=#FFD27A>" + st.title + "</color>  <size=11>(bound)</size>" : st.title) + (st.below ? "  <size=11>(in the Reborn house)</size>" : "");
                 UI.Label(new Rect(list.x + 8, y, list.width - 86, 24), label, row);
                 bool was = UI.enabled;
                 UI.enabled = was && v.recallReady;
@@ -157,7 +157,7 @@ namespace WaterRoad
             {
                 var pin = hover.Value;
                 string kind = pin.kind == "quest" ? "Thread: where it leads next" : pin.kind == "clue" ? "A place you found" : pin.kind == "bound" ? "Your stone" : "A stone you know";
-                string body = $"<b><color=#FFD27A>{pin.title}</color></b>\n<size=12><color=#a8987f>{kind}{(pin.below ? ", under the hill" : "")}</color></size>" +
+                string body = $"<b><color=#FFD27A>{pin.title}</color></b>\n<size=12><color=#a8987f>{kind}{(pin.below ? ", in the Reborn house" : "")}</color></size>" +
                               (string.IsNullOrEmpty(pin.text) ? "" : "\n" + pin.text) +
                               $"\n<size=12><color=#a8987f>{(pin.kind == "stone" || pin.kind == "bound" ? "Click to go there (once a day)." : "Click to point your compass here.")}</color></size>";
                 var tip = new GUIStyle(UI.skin.label) { fontSize = 14, richText = true, wordWrap = true };

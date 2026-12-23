@@ -586,6 +586,14 @@ namespace WaterRoad.EditorTools
                         flowers += k * (fl * 0.9f + 0.05f);
                     }
 
+                    // The Reborn's lawns: cut short, and nothing at all under glass.
+                    float wild = EstateLayout.WildGrass(x, z);
+                    if (wild < 1f)
+                    {
+                        if (wild > 0f) turf += (wMoss + grassy) * allow * 1.6f;
+                        shortG *= wild; lush *= wild; tall *= wild; flowers *= wild; moss *= wild;
+                    }
+
                     int a = Round(shortG * cellArea), b = Round(lush * cellArea), c = Round(tall * cellArea);
                     int d = Round(flowers * 0.9f * cellArea), e = Round(moss * cellArea);
                     maps[(int)Cover.Short][zi, xi] = a;

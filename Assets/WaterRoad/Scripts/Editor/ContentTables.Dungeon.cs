@@ -96,7 +96,7 @@ namespace WaterRoad.EditorTools
             // Read with Examine: the Librarian's list, and the books his stacks are full of.
             I("phrase_list", "Phrase list", ItemKind.Curious, EquipSlot.None, 0xDDD2B0,
                 "A sheet of good paper in the Librarian's small, careful hand, headed DOORS. Most lines are crossed out. What is left:\n" +
-                "\"Open up.\" (the iron door past the stacks)\n\"Let the river in.\" (?)\n\"Rest now.\" (the long room. Do NOT say this to the long room.)\n\"Who keeps the keeper?\" (upstairs. Never worked.)\n" +
+                "\"Open up.\" (the iron door under the house)\n\"Let the river in.\" (?)\n\"Rest now.\" (the long room. Do NOT say this to the long room.)\n\"Who keeps the keeper?\" (upstairs. Never worked.)\n" +
                 "At the bottom, smaller: They are not passwords. The doors are listening for a voice that means it.");
             I("hint_book_stones", "Damp book", ItemKind.Curious, EquipSlot.None, 0x5A4632,
                 "Notes on the stones, in several hands. Every stone takes anyone; a stone a people holds still takes you, and you wake among them. The broken stone under the north mountains does not hum like the others. In the margin, in red: \"It hums for one man. Break the man's hold and it is only a stone.\"");

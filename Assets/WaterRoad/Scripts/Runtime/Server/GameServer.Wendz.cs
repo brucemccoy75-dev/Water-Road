@@ -18,7 +18,7 @@ namespace WaterRoad.Server
     /// close enough to see faces, Wendz (a fighter of your level) hauls you into the brush. From there you watch the
     /// dead wake again at the stone, one by one, and get searched again. She tells you about the Reborn and Ezra,
     /// marks Ezra on your map (the quest pin), and insists you go and stop her. She leads: over the Ford bridge, to
-    /// the Reborn gate, through the town to the stairs in the hill, down through the Cellars and the Stacks (the
+    /// the Reborn gate, to the house, up through it to the Librarian and the clock, down behind the hearth (the
     /// Librarian has the door's words), to the basement and the cat. Capturing Ezra and making her talk ends it.
     ///
     /// The hints this beat carries (nothing says Ezra is not human, docs/REBORN.md): she reads every note looking for
@@ -466,26 +466,37 @@ namespace WaterRoad.Server
                 case 4:
                     if (floor == null && EstateLayout.BeforeYard(lp)) return null;
                     if (floor == null) return MarkerAt(DungeonLayout.HillLanding) is Vector3 hill && Flat(hill - lp) > 6f ? hill : (Vector3?)null;
-                    if (floor.index == 0) return Interactables.Find("stairs:down_0")?.Position;
-                    if (floor.index == 1)
-                    {
-                        if (MarkerAt(DungeonLayout.LabInside) is Vector3 lab && Flat(lab - lp) < 14f) return Interactables.Find("stairs:down_1")?.Position;
-                        if (!HasLabWords(s))
-                        {
-                            Npc lib = Npc.All.FirstOrDefault(x => x != null && x.DefId.Value == LibrarianId && x.Vitals != null && !x.Vitals.Dead.Value);
-                            if (lib != null) return lib.transform.position;
-                        }
-                        return Talker.Find(DungeonLayout.LabDoor)?.transform.position;
-                    }
-                    return null;
+                    return HouseLead(s, floor);
                 case 5:
                 {
-                    if (floor == null || floor.index != 2 || !(MarkerAt(DungeonLayout.CatSpot) is Vector3 cat)) return null;
-                    Vector3 from = (MarkerAt(DungeonLayout.Landing(2)) ?? lp) - cat; from.y = 0f;
+                    if (!DungeonLayout.InDeep(lp) || !(MarkerAt(DungeonLayout.CatSpot) is Vector3 cat)) return null;
+                    Vector3 from = DungeonLayout.In("way") - cat; from.y = 0f;
                     return cat + from.normalized * 10f;
                 }
             }
             return null;
+        }
+
+        /// <summary>The next part of the way through the house: up to the Librarian's words and the clock warden's key, down
+        /// the hatch, in at the hearth, and as far as the still water. Which boards hold is yours to see.</summary>
+        Vector3? HouseLead(Session s, DungeonLayout.Floor floor)
+        {
+            bool words = HasLabWords(s), key = Flag(s, "estate:" + EstateState.Key) != null;
+            Vector3 lp = s.Player.transform.position;
+            switch (floor.index)
+            {
+                case DungeonLayout.Ground: return Interactables.Find(words && key ? "stairs:hearth" : "stairs:up_hall")?.Position;
+                case DungeonLayout.Upper: return Interactables.Find("stairs:up_back")?.Position;
+                case DungeonLayout.Top:
+                    if (words && key) return Interactables.Find("stairs:hatch")?.Position;
+                    Npc boss = Npc.All.FirstOrDefault(x => x != null && x.Vitals != null && !x.Vitals.Dead.Value && (words ? x.NameOverride.Value == DungeonLayout.ClockWarden : x.DefId.Value == LibrarianId));
+                    return boss != null ? boss.transform.position : (Vector3?)null;
+                default:
+                    string room = DungeonLayout.RoomAt(lp)?.id;
+                    if (room == "water" || room == "way" || room == "ezra") return null;
+                    if (room == "neck" && Flat(DungeonLayout.Spot("word_in") - lp) < 5f) return null;
+                    return Talker.Find(DungeonLayout.LabDoor)?.transform.position;
+            }
         }
 
         static Vector3? MarkerAt(string id) => WorldMarker.Find(id) is WorldMarker m ? m.transform.position : (Vector3?)null;
@@ -556,7 +567,7 @@ namespace WaterRoad.Server
             string about = Flag(s, "snack:eaten") != null
                 ? $"\"Hello, {s.Name}.\" Nobody has said your name down here. \"Was the {snack} still warm? I always worry about that part.\""
                 : $"\"Hello, {s.Name}.\" Nobody has said your name down here. \"You never ate the {snack}. It's still warm, you know. It will be warm for as long as you carry it.\"";
-            AddWrong(s, "ezra_snack", "Ezra", "the Basement", "Ezra knew my name, and she knew about Mom's " + snack + ".");
+            AddWrong(s, "ezra_snack", "Ezra", "the deep room", "Ezra knew my name, and she knew about Mom's " + snack + ".");
             return about + "\n\n";
         }
 
@@ -576,7 +587,7 @@ namespace WaterRoad.Server
                         (read ? "\"Yours said captain, didn't it. 'He should be waiting for you.'\" Something like pity crosses her face. \"He isn't. He never waits. He's very bad at it.\""
                               : "\"Yours is still sealed. You haven't even read it.\" She smiles at that. \"It says captain. Go on, look. I'll wait.\""),
                         ("ezra:died", "How do you know any of this?"), ("ezra:greg", "What about Greg?"), ("back", "Back"));
-                    AddWrong(s, "ezra_note", "Ezra", "the Basement", "Ezra knew the words of my note before I told her.");
+                    AddWrong(s, "ezra_note", "Ezra", "the deep room", "Ezra knew the words of my note before I told her.");
                     QuestDef q = StoryTables.Quest(StoryTables.WendzQuest);
                     if (StepOf(s, q.id) == 6) CompleteStep(s, q, false);
                     return true;
@@ -584,7 +595,7 @@ namespace WaterRoad.Server
                 case "ezra:died":
                     NpcDialog(s, n, "\"I know how you got here.\" " + EraDeath(s) + " She says it gently, the way you'd tell someone their shoe is untied. \"I know how all of you got here. It's the first thing I read.\"",
                         ("ezra:greg", "What about Greg?"), ("back", "Back"));
-                    AddWrong(s, "ezra_death", "Ezra", "the Basement", "Ezra knew how I died.");
+                    AddWrong(s, "ezra_death", "Ezra", "the deep room", "Ezra knew how I died.");
                     return true;
                 case "ezra:greg":
                     NpcDialog(s, n, "\"Greg.\" She laughs, one short breath through her nose. \"Tinned meat. Coffee. Knives with a maker's stamp, on a river with no forges and no factories. He thinks he earned them. Ask him who leaves them for him. Ask him what he gives back.\" She tilts her head. \"And enjoy his bridge while it's there.\"",

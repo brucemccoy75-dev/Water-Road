@@ -236,7 +236,7 @@ namespace WaterRoad.Server
             sb.Append(",\"places\":[").Append(string.Join(",", WorldMarker.All.Select(m => Place(m.displayName, m.transform.position)))).Append(']');
             sb.Append(",\"cell\":").Append(Json(DungeonLayout.Cell));
             sb.Append(",\"floors\":[").Append(string.Join(",", DungeonLayout.Floors.Select(f =>
-                "{" + $"\"id\":{Json(f.id)},\"name\":{Json(f.name)},\"x\":{Json(f.origin.x)},\"z\":{Json(f.origin.z)},\"rows\":[{string.Join(",", f.map.Select(r => Json(r)))}]" + "}"))).Append(']');
+                "{" + $"\"id\":{Json(f.id)},\"name\":{Json(f.name)},\"x\":{Json(f.Corner.x)},\"z\":{Json(f.Corner.z)},\"rows\":[{string.Join(",", f.Rows().Select(r => Json(r)))}]" + "}"))).Append(']');
             return sb;
         }
 

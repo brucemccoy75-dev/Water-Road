@@ -214,9 +214,11 @@ namespace WaterRoad
             if (!TimeUp) yield return HuntToLevel("hunt_ford", "Hunting round the Ford, to level 4", 4, 1500f, 500f);
             if (!TimeUp) yield return Trek("bridge", "Over the Ford Bridge", Grounded(new Vector3(Wilds.FordX, 0f, WorldLayout.RiverZ(Wilds.FordX) - 45f)), 6f);
             if (!TimeUp) yield return Trek("town", "Through the maze to the door of the Reborn house", StairsPosition("hill"), 3f);
-            if (!TimeUp) yield return Cellars();
-            if (!TimeUp) yield return Stacks();
-            if (!TimeUp) yield return Basement();
+            if (!TimeUp) yield return HouseGround();
+            if (!TimeUp) yield return HouseUpstairs();
+            if (!TimeUp) yield return HouseTop();
+            if (!TimeUp) yield return HouseUnder();
+            if (!TimeUp) yield return DeepRoom();
             yield return God(false);
             if (!TimeUp) yield return RaidAtTheStone();
             rep.finished = !TimeUp;
@@ -576,61 +578,86 @@ namespace WaterRoad
 
         IEnumerator QuickLevel(int level) { if (quick && Level < level) { yield return Assist("/level " + level); yield return SpendPoints(); } }
 
-        IEnumerator Cellars()
+        IEnumerator HouseGround()
         {
             yield return QuickLevel(5);
-            Begin("cellars", "Dungeon floor 1: the Cellars");
-            yield return TakeStairs(DungeonLayout.Landing(0), 0);
+            Begin("house", "The house, ground floor: the hall and the cloakroom");
+            yield return TakeStairs(DungeonLayout.Landing(DungeonLayout.Ground), DungeonLayout.Ground);
             yield return Reach(DungeonLayout.CellarStone, 4f, 120f);
             yield return Bind(DungeonLayout.CellarStoneId);
-            if (Me.BoundMonolith.Value != DungeonLayout.CellarStoneId) Note("softlock", "Could not bind to the Cellar Stone", "", true);
-            yield return TakeStairs(DungeonLayout.Landing(1), 1);
+            if (Me.BoundMonolith.Value != DungeonLayout.CellarStoneId) Note("softlock", "Could not bind to the Cloakroom Stone", "", true);
+            yield return TakeStairs(DungeonLayout.Landing(DungeonLayout.Upper), DungeonLayout.Upper);
             EndLeg();
         }
 
-        IEnumerator Stacks()
+        IEnumerator HouseUpstairs()
         {
             yield return QuickLevel(5);
+            Begin("gallery", "The house, upstairs: the portrait gallery to the back stair");
+            yield return TakeStairs(DungeonLayout.Landing(DungeonLayout.Top), DungeonLayout.Top);
+            EndLeg();
+        }
+
+        /// <summary>The top floor: the words off the Librarian, the key off the clock warden, and down the hatch.</summary>
+        IEnumerator HouseTop()
+        {
+            yield return QuickLevel(5);
+            Begin("top", "The house, top floor: the Librarian, the clock and the hatch");
             beaten = null;
-            Begin("stacks", "Dungeon floor 2: the Librarian and the lab door");
-            DungeonLayout.Floor f = DungeonLayout.Floors[1];
-            Vector3 desk = f.Center('B');
+            Vector3 desk = DungeonLayout.Spot("librarian");
             yield return Reach(desk, 8f, 900f);
-            yield return Boss("librarian", 1, desk, () => beaten == "librarian" || View.Count("phrase_list") > 0);
+            yield return Boss("librarian", DungeonLayout.Top, desk, () => beaten == "librarian" || View.Count("phrase_list") > 0);
             if (beaten == "librarian" && View.Count("phrase_list") == 0)
                 Note("snag", "The Librarian's list of phrases was lost", $"He fell, and no list came into the bag ({SlotsUsed(true)} of {Bags.MaterialSlots} material slots used), though quest things should always fit. The door should still open to the words.");
             else if (View.Count("phrase_list") == 0)
             {
-                Note("softlock", "The Librarian's list of phrases never came", "Without it the lab door stays shut and the way down is closed.", true);
+                Note("softlock", "The Librarian's list of phrases never came", "Without it the iron door stays shut and the way down is closed.", true);
                 yield return Assist("/dng words");
             }
-            // The door, and the words for it.
-            Vector3 inside = WorldMarker.Find(DungeonLayout.LabInside) is WorldMarker w ? w.transform.position : f.Center('t');
+            Vector3 clock = DungeonLayout.Spot("clock");
+            yield return Reach(clock, 8f, 900f);
+            yield return Boss("reborn_warden", DungeonLayout.Top, clock, () => EstateState.Has(EstateState.Key));
+            if (!EstateState.Has(EstateState.Key))
+            {
+                Note("softlock", "The clock warden's key never came", "Without it the hearth stays shut and the way down is closed.", true);
+                yield return Assist("/dng key");
+            }
+            yield return TakeStairs(DungeonLayout.FromHatch, DungeonLayout.Ground);
+            yield return TakeStairs(DungeonLayout.Landing(DungeonLayout.Under), DungeonLayout.Under);
+            EndLeg();
+        }
+
+        /// <summary>Behind the hearth: the workroom, the door that wants the words, and the boards over the still water.</summary>
+        IEnumerator HouseUnder()
+        {
+            yield return QuickLevel(6);
+            Begin("under", "Under the house: the workroom, the iron door and the still water");
+            Vector3 inside = DungeonLayout.Spot("word_in");
             if (Talker.Find(DungeonLayout.LabDoor) is Talker door)
             {
-                yield return Reach(door.transform.position, 2.5f, 900f);
+                yield return Reach(DungeonLayout.Spot("word_out"), 1.5f, 900f);
                 PlayerActions.Local.CmdInteract(door.InteractId);
                 yield return new WaitForSeconds(1.2f);
                 if (Hud.OpenDialogOptions().Contains("dng:openup")) Hud.PickReply("dng:openup");
                 yield return new WaitForSeconds(2f);
             }
-            if (Flat(Here, inside) > 8f)
+            if (Flat(Here, inside) > 4f)
             {
-                Note("softlock", "The lab door didn't open to the words", $"Said \"Open up\" and stayed at ({Here.x:F0}, {Here.z:F0}).", true);
+                Note("softlock", "The iron door didn't open to the words", $"Said \"Open up\" and stayed at ({Here.x:F0}, {Here.z:F0}).", true);
                 yield return Assist("/dng lab");
             }
             labOpen = true;
-            yield return TakeStairs(DungeonLayout.Landing(2), 2);
+            yield return Reach(DungeonLayout.In("way"), 2f, 600f);
             EndLeg();
         }
 
-        /// <summary>After a death: down again from the Cellar Stone. The walk back was played once already, so it is skipped.</summary>
+        /// <summary>After a death: back in from the Cloakroom Stone. The walk back was played once already, so it is skipped.</summary>
         bool labOpen;
         IEnumerator BackToFloor(int floor)
         {
             Say("back to floor " + floor);
-            // The lab door shuts behind you: once it has been opened honestly, start again inside it.
-            PlayerActions.Local.CmdChat(floor == 1 && labOpen ? "/dng lab" : "/dng " + floor);
+            // The iron door shuts behind you: once it has been opened honestly, start again inside it.
+            PlayerActions.Local.CmdChat(floor == DungeonLayout.Under && labOpen ? "/dng lab" : "/dng " + floor);
             yield return new WaitForSeconds(2f);
         }
 
@@ -658,15 +685,15 @@ namespace WaterRoad
             yield return God(false);
         }
 
-        // ---- The basement: the waves, the cat, Ezra ----
+        // ---- The deep room: the waves, the cat, Ezra ----
 
         static Npc Ezra() => Npcs().FirstOrDefault(n => Living(n) && n.DefId.Value == "ezra");
 
-        IEnumerator Basement()
+        IEnumerator DeepRoom()
         {
             yield return QuickLevel(6);
-            Begin("basement", "Dungeon floor 3: the waves, the cat, Ezra");
-            Vector3 middle = DungeonLayout.Floors[2].Center('C');
+            Begin("deep", "The deep room: the waves, the cat, Ezra");
+            Vector3 middle = DungeonLayout.Spot("ezra");
             int died = 0;
             float until = Time.time + 1200f;
             bool met = false;
@@ -679,7 +706,7 @@ namespace WaterRoad
                     yield return ComeBack();
                     if (died >= 2 && !god) { Wall(died, by); yield return God(true); }
                 }
-                if (FloorNow != 2) { yield return BackToFloor(2); yield return Rest(); }
+                if (FloorNow != DungeonLayout.Under) { yield return BackToFloor(DungeonLayout.Under); yield return Rest(); }
                 Npc e = Ezra();
                 string form = e != null ? e.Form.Value : null;
                 if (e != null && form != "cat") { met = true; break; }   // her fight is being redesigned (Bruce 12-22): this is far enough
@@ -695,7 +722,7 @@ namespace WaterRoad
                     continue;
                 }
                 // One of a wave can give up and stand where it rose. The next wave waits for it, so go and find it.
-                Npc left = Npcs().Where(n => Living(n) && !LeftAlone(n) && !n.DefId.Value.StartsWith("companion") && DungeonLayout.FloorAt(n.transform.position)?.index == 2)
+                Npc left = Npcs().Where(n => Living(n) && !LeftAlone(n) && !n.DefId.Value.StartsWith("companion") && DungeonLayout.InDeep(n.transform.position))
                     .OrderBy(n => Flat(n.transform.position, Here)).FirstOrDefault();
                 if (left != null)
                 {
@@ -711,7 +738,7 @@ namespace WaterRoad
             yield return God(false);
             if (!met)
             {
-                if (!TimeUp) Note("softlock", "The basement never got to the cat and Ezra", $"20 minutes on the floor, {died} deaths.", true);
+                if (!TimeUp) Note("softlock", "The deep room never got to the cat and Ezra", $"20 minutes in the room, {died} deaths.", true);
                 EndLeg("failed");
                 yield break;
             }

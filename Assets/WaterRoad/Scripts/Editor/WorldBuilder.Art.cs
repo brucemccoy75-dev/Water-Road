@@ -74,6 +74,31 @@ namespace WaterRoad.EditorTools
             Need("Estate Stem", Hex(0x3C5A33), 0.05f);
             Need("Estate Apple", Hex(0xB3201C), 0.6f);
             Need("Estate Clock", Hex(0xFFB070), 0.5f, 1.8f);
+            // The rooms inside the house (Art/Blender/house.py, 12-23); patterns and glows: WorldBuilder.House.cs HouseMaterials.
+            Need("House Panel", Hex(0x4A3226), 0.35f);
+            Need("House Wood", Hex(0x5E4230), 0.3f);
+            Need("House Boards", Hex(0x5B4333), 0.32f);
+            Need("House Paper", Hex(0x5C3A5A), 0.05f);
+            Need("House Plaster", Hex(0x7D766C), 0.05f);
+            Need("House Nursery", Hex(0x6C8286), 0.05f);
+            Need("House Paint", Hex(0xA9A294), 0.25f);
+            Need("House Ceiling", Hex(0x4E4844), 0.05f);
+            Need("House Flags", Hex(0x6B6660), 0.3f);
+            Need("House Stone", Hex(0x67626A), 0.15f);
+            Need("House Cloth", Hex(0x53305E), 0.05f);
+            Need("House Linen", Hex(0xC9BDA4), 0.05f);
+            Need("House Gold", Hex(0xB58A3C), 0.65f);
+            Need("House Black", Hex(0x15131A), 0.5f);
+            Need("House Moon", Hex(0x8FA0E8), 0.5f, 0.9f);
+            Need("House Flame", Hex(0xFFA850), 0.5f, 4f);
+            Need("House Wax", Hex(0xE0D2B0), 0.3f);
+            Need("House China", Hex(0xD8D2C6), 0.7f);
+            Need("House Meat", Hex(0x8A4A24), 0.4f);
+            Need("House Red", Hex(0x8E2420), 0.25f);
+            Need("House Blue", Hex(0x2F4F7C), 0.25f);
+            Need("House Green", Hex(0x3F5A34), 0.2f);
+            Need("House Bone", Hex(0xCFC6AC), 0.2f);
+            Need("House Vat", Hex(0xC2304A), 0.6f, 1.6f);
             // The temple ruins and the hoodoos (Art/Blender/ruins.py, Bruce 12-17).
             Need("Ruin Stone", Hex(0x8C8574), 0.12f);
             Need("Ruin Stone Dark", Hex(0x6B665B), 0.1f);
