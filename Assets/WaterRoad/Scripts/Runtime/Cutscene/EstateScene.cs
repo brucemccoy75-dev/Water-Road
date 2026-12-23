@@ -22,7 +22,7 @@ namespace WaterRoad.Cutscenes
         public static readonly Vector2 Stone = new Vector2(52f, -24f), Own = new Vector2(76f, -34.1f);
         static readonly Vector2 You = Stone + new Vector2(.28f, -.8f), Waiting = new Vector2(97f, -128f);
 
-        const float Dusk = .475f, Above = .40f, Before = .13f;        // the sky's phase: about 17:25, 15:35 and 9:00
+        const float Dusk = .585f, Above = .51f, Before = .13f;        // the sky's phase (sunset is DayNight.DayFrac, .62): low sun, late afternoon, morning
         static readonly Color Cyan = new Color(.37f, .95f, 1f);
         static readonly int ArriveId = Shader.PropertyToID("_WRArrive"), ParmId = Shader.PropertyToID("_WRArriveParm"), BoxId = Shader.PropertyToID("_WRArriveBox"),
             MarkId = Shader.PropertyToID("_Arrive"), GlowId = Shader.PropertyToID("_EmissionColor");
