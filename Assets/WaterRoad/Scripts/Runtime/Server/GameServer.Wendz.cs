@@ -337,8 +337,8 @@ namespace WaterRoad.Server
             if (state != "with" || c.waiting) return false;
             string line = step switch
             {
-                2 => "Wendz keeps her voice low. \"East to the Ford, over the bridge, then the trail south. Their gate's at the end of it. I'll go first.\"",
-                3 => "\"The stairs are at the back of the town, in the hill. Through the middle, or round. Your call. Don't stop to stare at anything.\"",
+                2 => "Wendz keeps her voice low. \"East to the Ford, over the bridge, then along the river. Their gate's at the end of it. I'll go first.\"",
+                3 => "\"The house is behind the hedges, and the hedges are a maze. I don't know the way through any more than you do. You pick, I'll watch our backs. Don't stop to stare at anything.\"",
                 4 => "Wendz is breathing hard. \"Down, and down again. Somewhere there's a door that talks. I've heard the Librarian has its words on a list.\"",
                 5 => "\"She's down here. I can feel it, like the air before a storm.\" She glances at you. \"Ezra can look like anyone. Or anything. Don't trust anything that looks harmless.\"",
                 6 => "Wendz watches the woman on the floor without blinking. \"Make her talk. Whatever she was looking for up there, I want to know what it was.\"",
@@ -461,8 +461,10 @@ namespace WaterRoad.Server
             switch (step)
             {
                 case 2: return floor == null ? MarkerAt("curio_reborn_gate") : null;
-                case 3: return floor == null ? MarkerAt(DungeonLayout.HillLanding) : null;
+                // In the maze she follows: finding the way is yours (Bruce 12-23).
+                case 3: return floor == null && !EstateLayout.BeforeYard(lp) ? MarkerAt(DungeonLayout.HillLanding) : null;
                 case 4:
+                    if (floor == null && EstateLayout.BeforeYard(lp)) return null;
                     if (floor == null) return MarkerAt(DungeonLayout.HillLanding) is Vector3 hill && Flat(hill - lp) > 6f ? hill : (Vector3?)null;
                     if (floor.index == 0) return Interactables.Find("stairs:down_0")?.Position;
                     if (floor.index == 1)
@@ -497,7 +499,7 @@ namespace WaterRoad.Server
             string line = step switch
             {
                 3 => "Wendz stops by the gate, beside a stack of crates under a tarp, and lifts one corner. Tins. Rows of tins with no labels, and a sack that smells, impossibly, of coffee. \"That's Greg's. Same as his bandits eat.\" She lets the tarp fall. \"So he trades with them. Or pays them. Either way, they know each other.\"",
-                4 => "At the top of the stone steps Wendz looks back at the iron town, then down into the dark. \"Bottom of the hill. That's what they said.\" She takes a breath. \"After you. No, wait. Me first.\"",
+                4 => "On the porch Wendz looks back at the hedges, then up at the clock, which says the same time it said from the river. The door opens on a stair going down. \"The bottom. That's what they said.\" She takes a breath. \"After you. No, wait. Me first.\"",
                 5 => "Wendz stops at the foot of the last stair and listens. Nothing. Water dripping. \"She's here,\" she whispers. \"Whatever she looks like, don't trust it.\"",
                 6 => "Wendz lowers her sword slowly. \"That's her? That's Ezra?\" She doesn't sound sure. \"Ask her. Ask her what she wanted with the notes.\"",
                 7 => "Wendz is quiet the whole way back to the stairs. At the bottom step she says, \"Greg's going to hear about this. Everyone's going to hear. Somebody always fills a hole like that.\"",

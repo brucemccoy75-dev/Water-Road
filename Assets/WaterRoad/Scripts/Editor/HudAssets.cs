@@ -81,6 +81,9 @@ namespace WaterRoad.EditorTools
                     float under = WorldLayout.WaterLevel - terrain.SampleHeight(new Vector3(wx, 0, wz));
                     if (under > 0.05f) { px[i] = Color.Lerp(water, deep, Mathf.Clamp01(under / 6f)); continue; }
                 }
+                // The maze is not on anybody's map: a plain dark hedge-green from above.
+                float mx = (i % w + 0.5f) / w * WorldLayout.SizeX, mz = (i / w + 0.5f) / h * WorldLayout.SizeZ;
+                if (EstateLayout.InMaze(mx, mz, 0.6f)) c = new Color(0.17f, 0.23f, 0.13f) * (0.94f + 0.12f * Mathf.PerlinNoise(mx * 0.3f, mz * 0.3f));
                 float l = c.grayscale;
                 c = Color.Lerp(new Color(l, l, l), c, 1.15f);
                 px[i] = Color.Lerp(c, new Color(0.95f, 0.88f, 0.72f), 0.12f);

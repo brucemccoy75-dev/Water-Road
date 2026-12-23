@@ -213,12 +213,14 @@ namespace WaterRoad
         {
             if (NetworkBootstrap.IsHeadless || !HumanBodies.Available) return null;
             HumanCatalog cat = HumanCatalog.Get();
+            bool black = false;
             HumanLook look = HumanLook.Default(seed);
             look.Female = suit == "risen" || suit == "robe" && look.Female;
             look.Hair = suit == "risen" ? 4 : 0;   // long and white, or nothing under a hood
             look.Beard = false;
             string sex = look.Female ? "F" : "M";
             HumanCatalog.Part torso = cat.Find(sex + "/Ranger/Torso");
+            if (suit == "death") { suit = "robe"; black = true; }   // the undertaker: the robe, all black, and no face
             Shape shape = torso != null ? Load(suit + (look.Female ? "_f" : "_m"), torso, false) : null;
             if (shape == null) return null;
             PersonBody person = PersonBody.Attach(parent, seed, look.Encode());
@@ -236,6 +238,7 @@ namespace WaterRoad
                 case "robe":
                     // The def's own purple, a shade down, so an acolyte and an adept are told apart at a distance.
                     main = Color.Lerp(cloth, Purple, 0.6f); mantle = Color.Lerp(cloth, Lilac, 0.5f);
+                    if (black) { main = cloth; mantle = Color.Lerp(cloth, Color.black, 0.4f); }
                     under[Slot.Torso] = Dyed(1, main);
                     under[Slot.Feet] = Dyed(1, Dim);
                     break;
@@ -264,9 +267,9 @@ namespace WaterRoad
             float tone = 1f - 0.12f * look.Skin;
             // Under the hill the picture is exposed for the dark and Ezra stands in her own light: her eyes and her
             // skin both come down, or the one is lost in the other.
-            Material eye = Eye(suit == "risen" ? 1.1f : 2.6f);
+            Material eye = Eye(black ? 0f : suit == "risen" ? 1.1f : 2.6f);
             Material hand = Skin(cat, look.Female, grey, dead ? 1f : 0.85f * tone, 0f);
-            Material face = dead ? hand : Skin(cat, look.Female, null, 0.36f * tone, 0.035f);
+            Material face = dead ? hand : black ? Skin(cat, look.Female, null, 0.015f, 0f) : Skin(cat, look.Female, null, 0.36f * tone, 0.035f);
             Put(mh, Slot.Head, cat.Find(sex + "/Head"), face);
             if (suit != "iron") Put(mh, Slot.Hands, cat.Find(sex + "/Hands"), hand);
             Put(mh, Slot.Eyes, cat.Find(sex + "/Eyes"), eye);
@@ -285,7 +288,7 @@ namespace WaterRoad
                     "cloth" => Stuff("cloth", main),
                     "mantle" => Stuff("cloth", mantle),
                     "dark" => Stuff("cloth", Deep),
-                    "cord" => Stuff("cord", Cord),
+                    "cord" => Stuff("cord", black ? Dim : Cord),
                     "hot" => Stuff("hot", HotCord),
                     "iron" => Stuff("iron", Iron),
                     "skin" => hand,

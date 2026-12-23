@@ -337,6 +337,8 @@ namespace WaterRoad
             float cameraDistance = BotCam.HasValue ? BotCam.Value.y : this.cameraDistance;
             // Walls and ground pull the camera in (and it eases back out); trees, bushes and props
             // in the way fade with a dither instead (PlayerMotor.Camera.cs, World/CameraFade.cs).
+            // In the maze the camera stays under the hedges' shoulders: looking over the top would solve it.
+            if (!BotCam.HasValue && World.EstateLayout.InMaze(pivot)) cameraDistance = Mathf.Min(cameraDistance, 5f);
             float dist = OccludedDistance(pivot, -(rot * Vector3.forward), cameraDistance);
             cam.position = pivot - rot * Vector3.forward * dist;
             cam.rotation = rot;

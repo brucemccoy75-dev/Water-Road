@@ -60,6 +60,22 @@ namespace WaterRoad.EditorTools
             penitent.model = "suit_bound";
             penitent.considerText = "No robe on this one. Purple rope is wound round its arms and chest and throat, and over its eyes, and some of the strands are lit from inside. The eyes burn through all the same. You cannot see where the rope ends, or who tied it.";
 
+            // The glasshouse's people (Bruce 12-23): they look after the purple flowers, with a pruning hook.
+            var botanist = E(dir, "reborn_botanist", "Reborn botanist", "reborn", EnemyShape.Robed, 0x5A6A3C, 1f);
+            botanist.healthScale = 0.9f; botanist.damageMin = 2; botanist.damageMax = 6; botanist.attackDelay = 2.2f; botanist.armour = 6;
+            botanist.walkSpeed = 1.7f; botanist.runSpeed = 5.2f; botanist.behaviour = Tactic.Melee; botanist.disposition = Disposition.Hostile;
+            botanist.aggression = 4; botanist.courage = 7; botanist.social = 3; botanist.cunning = 6;
+            botanist.model = "suit_robe";
+            botanist.considerText = "Soil under the nails, a hooked knife for cuttings, and a robe stained green to the elbow. It was talking to the flowers. When you came in, they stopped listening to it and looked at you.";
+
+            // The black pond's eels (Bruce 12-23): "low hp but bite fast". They come in threes to fives, so each bite is small.
+            var screamer = E(dir, "screaming_eel", "screaming eel", "screamers", EnemyShape.Eel, 0x1A1420, 0.75f);
+            screamer.healthScale = 0.22f; screamer.damageMin = 1; screamer.damageMax = 2; screamer.attackDelay = 1.0f; screamer.armour = 0;
+            screamer.walkSpeed = 2.0f; screamer.runSpeed = 5.4f; screamer.behaviour = Tactic.Melee; screamer.disposition = Disposition.Hostile;
+            screamer.aggression = 6; screamer.courage = 10; screamer.social = 6; screamer.cunning = 2; screamer.waterOnly = true; screamer.resistShock = -20;
+            screamer.xpScale = 0.3f;
+            screamer.considerText = "Thin as rope and all mouth. It lifts its head out of the black water and screams, high and human, and something answers it from below.";
+
             // Skeletons: the dead of this bank, walking. No blood to spill and no breath to stop; fire takes them.
             var skeleton = E(dir, "skeleton", "skeleton", "skeletons", EnemyShape.Skeleton, 0xDDD6C4, 1f);
             skeleton.healthScale = 0.85f; skeleton.damageMin = 2; skeleton.damageMax = 6; skeleton.attackDelay = 2.4f; skeleton.armour = 6;
@@ -77,7 +93,7 @@ namespace WaterRoad.EditorTools
             bound.model = "Skeleton_Bound";
             bound.considerText = "It walks a step behind one of the Reborn, the way a dog does. When its master looks at you, so does it.";
 
-            return new[] { acolyte, adept, warden, keeper, penitent, skeleton, bound };
+            return new[] { acolyte, adept, warden, keeper, penitent, botanist, screamer, skeleton, bound };
         }
 
         static partial void ItemsReborn()
@@ -149,6 +165,9 @@ namespace WaterRoad.EditorTools
                     new LootEntry("keepers_key", 0.15f), new LootEntry("sealed_box", 0.25f), new LootEntry("dark_iron", 0.6f, 1, 3) },
                 "reborn_penitent" => new[] { new LootEntry("purple_cloth", 0.5f, 1, 2), new LootEntry("dark_iron", 0.3f), new LootEntry("purple_sash", 0.12f), new LootEntry("iron_bracers", 0.08f),
                     new LootEntry("iron_ring", 0.08f), new LootEntry("bitter_tea", 0.1f), new LootEntry("stamped_tin", 0.12f), new LootEntry("ember_eye", 0.02f, 1, 1, 5) },
+                "reborn_botanist" => new[] { new LootEntry("purple_cloth", 0.2f), new LootEntry("bitter_tea", 0.15f, 1, 2), new LootEntry("iron_knife", 0.1f), new LootEntry("purple_hood", 0.06f),
+                    new LootEntry("purple_robe", 0.05f), new LootEntry("purple_sash", 0.06f), new LootEntry("felt_boots", 0.06f), new LootEntry("iron_ring", 0.04f), new LootEntry("stamped_tin", 0.05f) },
+                "screaming_eel" => new[] { new LootEntry("eel_organ", 0.2f) },
                 "skeleton" => new[] { new LootEntry("bone", 0.7f, 1, 2), new LootEntry("rusty_bar", 0.05f), new LootEntry("bone_ring", 0.04f),
                     new LootEntry("bone_bracers", 0.04f), new LootEntry("bone_talisman", 0.03f), new LootEntry("bone_bow", 0.05f), new LootEntry("iron_knife", 0.03f),
                     new LootEntry("rusty_sword", 0.04f, 1, 1, 4) },

@@ -8,127 +8,186 @@ using WaterRoad.World;
 namespace WaterRoad.EditorTools
 {
     /// <summary>
-    /// The Reborn town on the south bank, a short walk past the Ford: a walled rectangle of seamless iron
-    /// under the southern mountains. One great gate faces the road from the Ford, a small back gate opens
-    /// east toward the Moss Lantern Glade. Inside: houses with ember slit windows, the longhall, two watch
-    /// towers, cages, the architect mast (they built round it), the Quiet Stone in an iron-plated square,
-    /// and at the back, where the ground rises into a hill, plain stone stairs going down to a shut door:
-    /// the first dungeon, for later. Reborn walk the whole bank, some with a bound skeleton at heel, and
-    /// skeletons wander on their own. Levels 3 (outside) to 5 (the Stair Keeper; Bruce 12-14).
+    /// The Reborn estate on the south bank, a short walk along the river from the Ford (Bruce 12-23, in place of
+    /// the iron town): a fence of seamless iron with one great gate toward the river, a hedge maze to solve, and
+    /// behind it the yard: huts and the Quiet Stone, a black pond, a graveyard, a glasshouse, a dead orchard, and
+    /// the house itself, old stone with the Reborn's iron growing through it. Its broken clock tower is tall
+    /// enough to show from the Waking Stone across the river. The house's front door goes down to the dungeon.
     ///
-    /// Art: Art/Blender/reborn.py -> Art/Reborn.fbx. Every piece falls back to blocks if the FBX is missing.
-    /// Server side: GameServer.Reborn.cs; enemies and loot: ContentTables.Reborn.cs.
+    /// Measurements: World/EstateLayout.cs, written from Art/Blender/estate_data.py. Art: Art/Blender/estate.py ->
+    /// Art/Estate.fbx, and Art/Blender/reborn.py -> Art/Reborn.fbx (gate, huts, cages, braziers).
+    /// Server side: GameServer.Reborn.cs and GameServer.Estate.cs; enemies and loot: ContentTables.Reborn.cs.
     /// </summary>
     public static partial class WorldBuilder
     {
         public const string RebornFbx = "Assets/WaterRoad/Art/Reborn.fbx";
+        public const string EstateFbx = "Assets/WaterRoad/Art/Estate.fbx";
+        const float HedgeHeight = 3.7f, GateHalf = 6.4f;
 
-        // The town's walled rectangle (world x/z). North (+z) faces the river.
-        const float RbX0 = 706f, RbX1 = 834f, RbZ0 = 160f, RbZ1 = 266f;
-        static Vector2 RbCentre => new Vector2((RbX0 + RbX1) / 2f, (RbZ0 + RbZ1) / 2f);
-        public static readonly Vector2 QuietStone = new Vector2(770f, 224f);
-        const float GateX = 770f, GateHalf = 6.4f;              // the great gate in the north wall
-        const float BackGateZ = 196f, BackGateHalf = 4.4f;      // the back gate in the east wall
-        // The hill at the back and the stairs into it (the stairs run down to the south).
-        public static readonly Vector2 RbHill = new Vector2(793f, 165f);
-        const float RbHillR = 24f, RbHillH = 10f;
-        public static readonly Vector2 StairTop = new Vector2(793f, 192f);
-        const int StairSteps = 14; const float StairRise = 0.28f, StairRun = 0.55f, StairHalf = 2.4f;
-        static float StairLength => StairSteps * StairRun + 1.8f;   // steps and the landing
-
-        /// <summary>The ground the town stands on (before the hill): the raw ground at its middle.</summary>
-        static float RebornBase => Mathf.Max(WorldLayout.WaterLevel + 1.5f, RawGround(RbCentre.x, RbCentre.y));
-
-        static float RebornRectDistance(float x, float z)
-        {
-            float dx = Mathf.Max(RbX0 - x, 0f, x - RbX1), dz = Mathf.Max(RbZ0 - z, 0f, z - RbZ1);
-            return Mathf.Sqrt(dx * dx + dz * dz);
-        }
-
-        static void RebornExclusions()
-        {
-            // Keep trees and scatter out of the walls (and a margin round them), and off the road to the gate.
-            for (float x = RbX0 + 8f; x <= RbX1 - 8f; x += 18f)
-                for (float z = RbZ0 + 8f; z <= RbZ1 - 4f; z += 18f)
-                    exclusions.Add((new Vector2(x, z), 17f));
-            for (float z = RbZ1; z < RbZ1 + 36f; z += 8f) exclusions.Add((new Vector2(GateX, z), 9f));
-            exclusions.Add((new Vector2(RbX1 + 8f, BackGateZ), 9f));
-        }
+        /// <summary>The level ground the estate stands on.</summary>
+        static float RebornBase => Mathf.Max(WorldLayout.WaterLevel + 2.4f, RawGround(775f, 300f));
 
         static void RebornFlatten(ref float h, float x, float z)
         {
-            float d = RebornRectDistance(x, z);
-            if (d < 26f)
+            float d = EstateLayout.Distance(x, z);
+            // Tight on the west, where the Drowned Hollow lies close by; and never out into the river.
+            float outer = x < 690f && z < 300f ? 9f : 24f;
+            if (d < outer)
             {
-                float w = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(4f, 26f, d));
+                float w = 1f - SS(outer < 10f ? 1f : 4f, outer, d);
+                w *= SS(15f, 26f, WorldLayout.ShoreDistance(x, z));
                 h = Mathf.Lerp(h, RebornBase, w);
             }
-            // The hill at the back.
-            float hd = Vector2.Distance(new Vector2(x, z), RbHill);
-            if (hd < RbHillR)
-            {
-                float k = 1f - (hd / RbHillR) * (hd / RbHillR);
-                h += RbHillH * k * k;
-            }
-            // The stair cut: under the stairs and their stone banks the ground goes down with the steps.
-            float along = StairTop.y - z;
-            if (Mathf.Abs(x - StairTop.x) < StairHalf && along > -1f && along < StairLength + 0.6f)
-            {
-                float steps = Mathf.Clamp(along / StairRun, 0f, StairSteps);
-                h = Mathf.Min(h, RebornBase - steps * StairRise - 0.7f);
-            }
+            float pd = EstateLayout.PondDistance(x, z), r = EstateLayout.PondRadius;
+            if (pd < r + 2f) h = Mathf.Lerp(h, WorldLayout.WaterLevel - 1.9f, 1f - SS(r - 5f, r + 2f, pd));
         }
 
-        /// <summary>Bare trodden ground inside the walls and on the road to the gate (the ground paint uses it like a path).</summary>
+        // The gravel walks (map metres), each a line of points and its half width.
+        static readonly (float half, Vector2[] pts)[] EstateWalks =
+        {
+            (4f, new[] { new Vector2(170f, 204f), new Vector2(170f, 166f) }),
+            (2.6f, new[] { new Vector2(170f, 181f), new Vector2(121f, 181f) }),
+            (3f, new[] { new Vector2(132f, 164f), new Vector2(132f, 122f) }),
+            (2.6f, new[] { new Vector2(170f, 176f), new Vector2(150f, 166f), new Vector2(132f, 164f) }),
+            (2.4f, new[] { new Vector2(31f, 132f), new Vector2(33f, 118f), new Vector2(52f, 108f), new Vector2(88f, 106f), new Vector2(120f, 104f), new Vector2(132f, 92f), new Vector2(132f, 54f) }),
+            (2f, new[] { new Vector2(132f, 122f), new Vector2(132f, 92f) }),
+            (1.6f, new[] { new Vector2(33f, 118f), new Vector2(22f, 104f), new Vector2(22f, 46f), new Vector2(48f, 34f) }),
+            (1.6f, new[] { new Vector2(22f, 52f), new Vector2(44f, 50f), new Vector2(65f, 57f) }),
+            (1.6f, new[] { new Vector2(82f, 24f), new Vector2(96f, 14f), new Vector2(110f, 12f) }),
+            (1.6f, new[] { new Vector2(134f, 12f), new Vector2(156f, 16f), new Vector2(172f, 30f), new Vector2(172f, 84f), new Vector2(170f, 112f), new Vector2(150f, 112f), new Vector2(132f, 104f) }),
+            (1.6f, new[] { new Vector2(170f, 112f), new Vector2(166f, 126f), new Vector2(166f, 134f) }),
+        };
+
+        /// <summary>Bare ground on the estate: the maze's floor, the court and the gravel walks.</summary>
         static float RebornPath(float x, float z)
         {
-            float d = RebornRectDistance(x, z);
-            float inside = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 3f, d));
-            // Not quite all of it: ash and dust with a few tired patches between the houses.
-            float patch = Mathf.PerlinNoise(x * 0.07f + 41f, z * 0.07f + 13f);
-            inside *= Mathf.Lerp(0.75f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.62f, 0.4f, patch)));
-            float road = 0f;
-            if (z > RbZ1 - 2f && z < RbZ1 + 40f)
-                road = (1f - Mathf.InverseLerp(2f, 4f, Mathf.Abs(x - GateX - Mathf.Sin(z * 0.08f) * 1.5f))) * (1f - Mathf.InverseLerp(RbZ1 + 25f, RbZ1 + 40f, z));
-            return Mathf.Max(inside, road * 0.9f);
+            if (EstateLayout.Distance(x, z) > 8f) return 0f;
+            Vector2 m = EstateLayout.Map(x, z);
+            float patch = Mathf.PerlinNoise(x * 0.13f + 41f, z * 0.13f + 13f), best = 0f;
+            if (EstateLayout.InMaze(x, z, 0.5f)) best = Mathf.Lerp(0.55f, 0.95f, patch);
+            // The court between the wings, and round the Quiet Stone and the huts.
+            best = Mathf.Max(best, 0.8f * (1f - SS(14f, 19f, Vector2.Distance(m, new Vector2(132f, 66f)))));
+            best = Mathf.Max(best, 0.85f * (1f - SS(5f, 9f, Vector2.Distance(m, EstateLayout.QuietStone))));
+            foreach (var (half, pts) in EstateWalks)
+                for (int i = 0; i + 1 < pts.Length; i++)
+                {
+                    SegT(pts[i], pts[i + 1], m, out float d);
+                    if (d < half + 1f) best = Mathf.Max(best, (0.75f + 0.25f * patch) * (1f - SS(half - 0.5f, half + 0.8f, d + (patch - 0.5f) * 0.8f)));
+                }
+            return best;
         }
 
         // ---------------------------------------------------------------- Build
 
+        static void EstateMaterials()
+        {
+            // The FBX's own materials are made with the palette; these are the ones that are more than a colour.
+            void Pattern(string name, int kind, float size, float smooth = -1f)
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>($"{Root}/Materials/{name}.mat");
+                if (m == null || !m.HasProperty("_Pattern")) return;
+                m.SetFloat("_Pattern", kind); m.SetFloat("_PatternSize", size);
+                if (smooth >= 0f) m.SetFloat("_Smoothness", smooth);
+                EditorUtility.SetDirty(m);
+            }
+            Pattern("Estate Stone", 1, 0.62f); Pattern("Estate Trim", 1, 0.9f); Pattern("Estate Roof", 2, 0.42f);
+            Pattern("Estate Hedge", 3, 1f, 0f); Pattern("Estate Yew", 3, 0.8f, 0f); Pattern("Estate Wood", 4, 0.22f);
+            void Glow(string name, Color c)
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>($"{Root}/Materials/{name}.mat");
+                if (m == null) return;
+                m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", c); EditorUtility.SetDirty(m);
+            }
+            Glow("Estate Window", new Color(1f, 0.34f, 0.10f) * 1.5f);
+            Glow("Estate Clock", new Color(1f, 0.42f, 0.14f) * 2.6f);
+            Glow("Estate Flower", new Color(0.32f, 0.06f, 0.5f) * 0.6f);
+        }
+
+        /// <summary>Thin greenish glass you see the flowers through.</summary>
+        static Material PaneGlass()
+        {
+            var m = Asset($"{Dir}/EstateGlass.mat", () => new Material(Shader.Find("Universal Render Pipeline/Lit")));   // not under Materials: the palette pass would make it opaque
+            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f); m.SetFloat("_ZWrite", 0f); m.SetFloat("_Cull", 0f);
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One); m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.SetOverrideTag("RenderType", "Transparent"); m.renderQueue = 3000;
+            m.SetColor("_BaseColor", new Color(0.55f, 0.72f, 0.66f, 0.22f)); m.SetFloat("_Smoothness", 0.85f);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
         static void BuildRebornTown(Terrain terrain)
         {
-            var root = new GameObject("Reborn Town").transform;
+            EstateMaterials();
+            var root = new GameObject("Reborn Estate").transform;
             var spawners = GameObject.Find("Spawners")?.transform ?? root;
             Material iron = Mat("Reborn Iron", Hex(0x3E3B40), 0.45f);
             // The palette's ember (EnsureArtPalette sets its deep red glow); Emissive() would reset it.
             Material ember = AssetDatabase.LoadAssetAtPath<Material>($"{Root}/Materials/Reborn Ember.mat") ?? Emissive("Reborn Ember", Hex(0xE0402A), 3f);
-            Material purple = Mat("Reborn Purple", Hex(0x4A2A5C), 0.05f), stone = Mat("Stone", StoneGrey, 0.15f);
+            float ground = RebornBase;
+            Vector3 origin = new Vector3(EstateLayout.OriginX, ground, EstateLayout.OriginZ);
+            // The estate's pieces are modelled in place. If the importer ever faces them the other way, turn them all.
+            Mesh probe = ArtMesh(EstateFbx, "Estate_Maze_00");
+            float turn = probe != null && probe.bounds.center.x > 0f ? 180f : 0f;
+            if (probe == null) Debug.LogWarning("[WaterRoad] no " + EstateFbx + ": run Art/Blender/estate.py");
+            else if (turn > 0f) Debug.LogWarning("[WaterRoad] the estate's art came in turned round: turning it back");
 
-            GameObject Piece(string mesh, Transform parent, Vector3 pos, float yaw, bool meshCollider, Vector3 blockSize)
+            Vector3 At(Vector2 map) { Vector2 w = EstateLayout.World(map); return new Vector3(w.x, terrain.SampleHeight(new Vector3(w.x, 0, w.y)), w.y); }
+            Vector3 M(float mx, float my) => At(new Vector2(mx, my));
+            Vector3 Flat(float mx, float my, float up = 0f) { Vector2 w = EstateLayout.World(mx, my); return new Vector3(w.x, ground + up, w.y); }
+            Transform Group(string name) { var t = new GameObject(name).transform; t.SetParent(root); return t; }
+
+            GameObject Art(string mesh, Transform parent, Vector3 pos, float yaw = 0f)
+            {
+                var go = ArtPiece(EstateFbx, "Estate_" + mesh, parent);
+                if (go == null) { go = new GameObject("Estate_" + mesh + " (missing)"); go.transform.SetParent(parent); }
+                go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw + turn, 0));
+                go.isStatic = true;
+                // The stylized shader reads each object's own origin for its base shading; batching would bake it away.
+                GameObjectUtility.SetStaticEditorFlags(go, GameObjectUtility.GetStaticEditorFlags(go) & ~StaticEditorFlags.BatchingStatic);
+                return go;
+            }
+            GameObject InPlace(string mesh, Transform parent, bool solid)
+            {
+                var go = Art(mesh, parent, origin);
+                if (solid && go.GetComponent<MeshFilter>() != null) go.AddComponent<MeshCollider>().sharedMesh = go.GetComponent<MeshFilter>().sharedMesh;
+                return go;
+            }
+            GameObject Solid(GameObject go)
+            {
+                var mf = go.GetComponent<MeshFilter>();
+                if (mf != null) go.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+                return go;
+            }
+            // A box you cannot walk through along a line on the plan.
+            void Run(Transform parent, Vector4 r, float thick, float high, string name)
+            {
+                Vector2 a = new Vector2(r.x, r.y), b = new Vector2(r.z, r.w), d = b - a, mid = (a + b) / 2f;
+                var go = new GameObject(name);
+                go.transform.SetParent(parent);
+                go.transform.SetPositionAndRotation(Flat(mid.x, mid.y), Quaternion.LookRotation(new Vector3(-d.x, 0f, d.y)));
+                var bc = go.AddComponent<BoxCollider>();
+                bc.size = new Vector3(thick, high + 1f, d.magnitude + thick);
+                bc.center = new Vector3(0f, (high - 1f) / 2f, 0f);
+                go.isStatic = true;
+            }
+            GameObject Town(string mesh, Transform parent, Vector3 pos, float yaw, bool meshCollider)
             {
                 var go = ArtPiece(RebornFbx, mesh, parent);
-                if (go == null)
-                {
-                    go = Part(parent, PrimitiveType.Cube, Vector3.zero, blockSize, iron);
-                    go.transform.localPosition = Vector3.zero;
-                    go.name = mesh + " (block)";
-                    pos += Vector3.up * blockSize.y / 2f;
-                    meshCollider = false;
-                }
+                if (go == null) { go = Part(parent, PrimitiveType.Cube, Vector3.zero, Vector3.one * 3f, iron); meshCollider = false; go.name = mesh + " (block)"; }
                 go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
                 var mf = go.GetComponent<MeshFilter>();
-                if (meshCollider && mf != null) go.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
-                else if (mf != null)
-                {
-                    var bc = go.AddComponent<BoxCollider>();
-                    bc.center = mf.sharedMesh.bounds.center; bc.size = mf.sharedMesh.bounds.size;
-                }
+                if (meshCollider) go.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+                else { var bc = go.AddComponent<BoxCollider>(); bc.center = mf.sharedMesh.bounds.center; bc.size = mf.sharedMesh.bounds.size; }
                 go.isStatic = true;
                 return go;
             }
-            Vector3 At(float x, float z) => Ground(terrain, new Vector2(x, z));
-            float Face(Vector2 from, Vector2 to) { Vector2 d = to - from; return Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg; }
-            // A marker on its own child: putting it on the group and moving it would carry every piece with it.
+            void Pillar(GameObject go, float radius, float height)
+            {
+                var c = go.AddComponent<CapsuleCollider>();
+                c.radius = radius; c.height = height; c.center = new Vector3(0, height / 2f, 0);
+            }
+            // A marker on its own child: putting it on a group and moving it would carry every piece with it.
             void Marker(Transform parent, string id, string name, float radius, Vector3 at)
             {
                 var m = new GameObject("Marker " + id);
@@ -136,151 +195,249 @@ namespace WaterRoad.EditorTools
                 m.transform.position = at;
                 AddWorldMarker(m, id, name, radius);
             }
-
-            // ---- The fence: plates and posts round the rectangle, open at the two gates and where the hill rises ----
-            var fence = new GameObject("Reborn Fence").transform; fence.SetParent(root);
-            void Side(Vector2 a, Vector2 b, System.Func<Vector2, bool> open)
+            void Lamp(Transform parent, Vector3 at, Color c, float range, float intensity)
             {
-                Vector2 dir = (b - a).normalized;
-                float len = Vector2.Distance(a, b);
-                int n = Mathf.Max(1, Mathf.RoundToInt(len / 6f));
-                float seg = len / n;
-                Quaternion rot = Quaternion.LookRotation(new Vector3(dir.x, 0, dir.y)) * Quaternion.Euler(0, -90f, 0);
-                for (int i = 0; i < n; i++)
-                {
-                    Vector2 m = a + dir * (seg * (i + 0.5f));
-                    Vector2 joint = a + dir * (seg * i);
-                    if (!open(joint) && terrain.SampleHeight(new Vector3(joint.x, 0, joint.y)) < RebornBase + 1.0f)
-                        Piece("Reborn_Post", fence, At(joint.x, joint.y), 0f, false, new Vector3(1.1f, 5.6f, 1.1f));
-                    if (open(m) || terrain.SampleHeight(new Vector3(m.x, 0, m.y)) > RebornBase + 1.0f) continue;   // the gates; the hill closes the back
-                    var p = Piece("Reborn_Wall", fence, At(m.x, m.y), 0f, false, new Vector3(seg, 4.6f, 0.4f));
-                    p.transform.rotation = rot;
-                    p.transform.localScale = new Vector3(seg / 6f, 1f, 1f);
-                }
+                var l = new GameObject("Light").AddComponent<Light>();
+                l.transform.SetParent(parent, false);
+                l.transform.position = at;
+                l.type = LightType.Point; l.color = c; l.range = range; l.intensity = intensity; l.shadows = LightShadows.None;
             }
-            Vector2 sw = new Vector2(RbX0, RbZ0), se = new Vector2(RbX1, RbZ0), ne = new Vector2(RbX1, RbZ1), nw = new Vector2(RbX0, RbZ1);
-            Side(nw, new Vector2(GateX - GateHalf, RbZ1), q => false);           // the north wall, either side of the great gate
-            Side(new Vector2(GateX + GateHalf, RbZ1), ne, q => false);
-            Side(se, new Vector2(RbX1, BackGateZ - BackGateHalf), q => false);   // the east wall, either side of the back gate
-            Side(new Vector2(RbX1, BackGateZ + BackGateHalf), ne, q => false);
-            Side(sw, se, q => false);
-            Side(sw, nw, q => false);
 
-            // ---- The great gate (north) and the back gate (east) ----
-            var gate = new GameObject("Reborn Gate").transform; gate.SetParent(root);
-            Vector3 gp = At(GateX, RbZ1);
-            Piece("Reborn_GateFrame", gate, gp, 0f, true, new Vector3(12.8f, 9f, 2.8f));
-            Leaves(gate, gp, 0f, 4f, "Reborn_GateLeaf", 72f, 14f, new Vector3(4f, 7f, 0.35f));
-            Marker(gate, "curio_reborn_gate", "the Reborn gate", 9f, gp + Vector3.forward * 4f);
-            var back = new GameObject("Reborn Back Gate").transform; back.SetParent(root);
-            Vector3 bp = At(RbX1, BackGateZ);
-            Piece("Reborn_BackGate", back, bp, 90f, true, new Vector3(8.8f, 6.5f, 2.8f));
-            Leaves(back, bp, 90f, 2f, "Reborn_BackLeaf", 40f, 0f, new Vector3(2f, 4.8f, 0.35f));
-
-            void Leaves(Transform parent, Vector3 at, float yaw, float half, string mesh, float openLeft, float openRight, Vector3 block)
+            // ---- The fence and the great gate ----
+            var fence = Group("Estate Fence");
+            for (int i = 0; ArtMesh(EstateFbx, "Estate_Fence_" + i) != null; i++) InPlace("Fence_" + i, fence, false);
+            InPlace("Fence_Inner", fence, false);
+            foreach (Vector4 f in EstateLayout.Fences) Run(fence, f, 0.5f, 3.6f, "Fence line");
+            var gate = Group("Reborn Gate");
+            Vector3 gp = At(EstateLayout.Gate);
+            Town("Reborn_GateFrame", gate, gp, 0f, true);
             {
-                // Each leaf hangs on the inside face of a pylon and swings inward (to the town's side).
-                Mesh lm = ArtMesh(RebornFbx, mesh);
+                // Each leaf hangs on the inside face of a pylon and swings inward; one stands wide, one a body's width.
+                Mesh lm = ArtMesh(RebornFbx, "Reborn_GateLeaf");
                 float sgn = lm != null && lm.bounds.center.x < 0f ? -1f : 1f;   // which way the leaf runs from its hinge after import
-                Quaternion f = Quaternion.Euler(0, yaw, 0);
                 for (int s = -1; s <= 1; s += 2)
-                {
-                    Vector3 hinge = at + f * new Vector3(s * half, 0, 0);
-                    float open = s < 0 ? openLeft : openRight;
-                    // Closed, the left leaf runs +x from its hinge and the right one -x; opening turns each toward -z (inside).
-                    float baseYaw = yaw + (s < 0 ? (sgn > 0 ? 0f : 180f) : (sgn > 0 ? 180f : 0f));
-                    float swing = s < 0 ? open : -open;
-                    var leaf = Piece(mesh, parent, hinge, baseYaw + swing, false, block);
-                    leaf.name = mesh + (s < 0 ? " L" : " R");
-                }
+                    Town("Reborn_GateLeaf", gate, gp + new Vector3(s * 4f, 0, 0), (s < 0 ? (sgn > 0 ? 0f : 180f) + 72f : (sgn > 0 ? 180f : 0f) - 14f), false).name = "Reborn_GateLeaf" + (s < 0 ? " L" : " R");
+            }
+            foreach (float s in new[] { -8.6f, 8.6f }) { Town("Reborn_Banner", gate, gp + new Vector3(s, 0, 1f), 0f, false); Brazier(gate, At(EstateLayout.Gate + new Vector2(s * 0.8f, 3f))); }
+            Marker(gate, "curio_reborn_gate", "the Reborn gate", 9f, gp + Vector3.forward * 4f);
+            Marker(gate, "curio_reborn_iron", "the Reborn fence", 5f, M(150f, 198f));
+
+            // ---- The forecourt: a dry fountain ----
+            var front = Group("Estate Forecourt");
+            Solid(Art("Fountain", front, M(154f, 188f), 0f));
+
+            // ---- The maze ----
+            var maze = Group("Estate Maze");
+            for (int i = 0; i < 3; i++) for (int j = 0; j < 2; j++) InPlace($"Maze_{i}{j}", maze, false);
+            foreach (Vector4 h in EstateLayout.Hedges) Run(maze, h, 1.2f, HedgeHeight + 0.5f, "Hedge");
+            InPlace("Sundial", maze, true);
+            Marker(maze, "curio_estate_maze", "the hedge maze", 7f, At(EstateLayout.Sundial));
+
+            // ---- The yew walk: the short way, barred until you have been through the maze ----
+            var walk = Group("Estate Yew Walk");
+            int n = 0;
+            foreach (Vector2 y in EstateLayout.Yews)
+            {
+                var yew = Art("Yew", walk, At(y) - Vector3.up * 0.1f, 47f * n++);
+                yew.transform.localScale = new Vector3(1f, 0.92f + 0.05f * (n % 4), 1f);
+                Pillar(yew, 1.0f, 6f);
+            }
+            foreach (var (id, at) in new[] { ("front", EstateLayout.WalkFront), ("yard", EstateLayout.WalkYard) })
+            {
+                var g = new GameObject("Yew Walk Gate " + id);
+                g.transform.SetParent(walk);
+                g.transform.position = Flat(at.x, at.y);
+                foreach (float s in new[] { -4f, 4f }) Pillar(Art("Walk_Post", walk, g.transform.position + new Vector3(s, 0, 0)), 0.5f, 5f);
+                var leaf = Art("Walk_Gate", g.transform, g.transform.position);
+                leaf.isStatic = false;   // it sinks away (EstateGate)
+                var bc = leaf.AddComponent<BoxCollider>();
+                bc.size = new Vector3(8f, 4.4f, 0.5f); bc.center = new Vector3(0, 1.8f, 0);
+                var eg = g.AddComponent<EstateGate>();
+                eg.id = id; eg.leaf = leaf.transform;
             }
 
-            // ---- Inside: the square and the Quiet Stone ----
-            var town = new GameObject("Reborn Buildings").transform; town.SetParent(root);
-            for (int i = -2; i <= 2; i++)
-                for (int j = -2; j <= 2; j++)
-                {
-                    if (i == 0 && j == 0) continue;
-                    var plate = Piece("Reborn_Plate", town, At(QuietStone.x + i * 3.2f, QuietStone.y + j * 3.2f) - Vector3.up * 0.04f, 0f, false, new Vector3(3.2f, 0.16f, 3.2f));
-                    Object.DestroyImmediate(plate.GetComponent<Collider>());
-                }
+            // ---- The house ----
+            var house = Group("Reborn House");
+            foreach (string p in new[] { "House_West", "House_East", "House_Back", "House_Tower", "House_Iron" }) InPlace(p, house, true);
+            foreach (string p in new[] { "House_Crown", "House_Roots" }) InPlace(p, house, false);
+            InPlace("Court", house, false);
+            Pillar(Holder(house, "Court tree trunk", At(EstateLayout.CourtTree)), 0.6f, 5f);
+            Pillar(Holder(house, "Well rim", At(EstateLayout.Well)), 1.9f, 4f);
+            var door = new GameObject("Reborn House Door");
+            door.transform.SetParent(house, false);
+            door.transform.position = Flat(EstateLayout.Door.x, EstateLayout.Door.y + 0.4f, 0.24f);
+            Lamp(house, Flat(EstateLayout.Door.x, EstateLayout.Door.y + 3f, 4.6f), Hex(0xE8693A), 12f, 2.2f);
+            Vector2 tw = EstateLayout.TowerAt;
+            Lamp(house, new Vector3(tw.x, ground + 41f, tw.y), Hex(0xE0502A), 22f, 5f);
+            Lamp(house, Flat(EstateLayout.Well.x, EstateLayout.Well.y + 5f, 3f), Hex(0xE0502A), 16f, 1.1f);
+            Brazier(house, M(126f, 60f)); Brazier(house, M(138f, 60f));
+            Marker(house, "curio_reborn_stair", "the Reborn house", 9f, M(132f, 61f));
+
+            // ---- The yard: the huts and the Quiet Stone ----
+            var yard = Group("Estate Yard");
+            float Face(Vector2 from, Vector2 to) { Vector2 d = EstateLayout.World(to) - EstateLayout.World(from); return Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg; }
+            foreach (var (at, mesh) in EstateLayout.Huts) Town(mesh, yard, At(at) - Vector3.up * 0.1f, Face(at, new Vector2(22f, at.y)), true);
+            for (int i = -1; i <= 1; i++)
+                for (int j = -1; j <= 1; j++)
+                    if (i != 0 || j != 0) Object.DestroyImmediate(Town("Reborn_Plate", yard, At(EstateLayout.QuietStone + new Vector2(i * 3.2f, j * 3.2f)) - Vector3.up * 0.04f, 0f, false).GetComponent<Collider>());
             BuildQuietStone(terrain, root, ember);
-            foreach (var c in new[] { new Vector2(-8.5f, -8.5f), new Vector2(8.5f, -8.5f), new Vector2(-8.5f, 8.5f), new Vector2(8.5f, 8.5f) })
-                Brazier(town, At(QuietStone.x + c.x, QuietStone.y + c.y));
+            Brazier(yard, M(24f, 106f)); Brazier(yard, M(38f, 121f)); Brazier(yard, M(20f, 60f));
 
-            // ---- Houses round the square, doors to the stone; the hall at the back; the towers ----
-            (string mesh, float x, float z)[] houses =
+            // ---- The black pond and its jetty ----
+            var jetty = Art("Jetty", yard, new Vector3(EstateLayout.World(EstateLayout.Pond).x, ground - 0.1f, EstateLayout.OriginZ + 57.5f));
             {
-                ("Reborn_House_A", 720f, 252f), ("Reborn_House_B", 719f, 233f), ("Reborn_House_C", 722f, 214f),
-                ("Reborn_House_C", 739f, 247f), ("Reborn_House_A", 740f, 228f), ("Reborn_House_B", 735f, 175f),
-                ("Reborn_House_B", 821f, 252f), ("Reborn_House_A", 822f, 232f), ("Reborn_House_C", 804f, 247f),
-                ("Reborn_House_A", 806f, 226f), ("Reborn_House_C", 820f, 212f), ("Reborn_House_A", 718f, 192f),
-            };
-            foreach (var hs in houses)
-            {
-                Vector2 hp = new Vector2(hs.x, hs.z);
-                Piece(hs.mesh, town, At(hs.x, hs.z) - Vector3.up * 0.1f, Face(hp, QuietStone), true, new Vector3(5f, 3.5f, 4f));
-                exclusions.Add((hp, 4f));
+                var bc = jetty.AddComponent<BoxCollider>();
+                bc.size = new Vector3(2.4f, 0.3f, 12.4f); bc.center = new Vector3(0, -0.05f, (turn > 0f ? -1f : 1f) * 6.2f);
             }
-            Vector2 hall = new Vector2(752f, 196f);
-            Piece("Reborn_Hall", town, At(hall.x, hall.y) - Vector3.up * 0.1f, 0f, true, new Vector3(12f, 6f, 7f));
-            Piece("Reborn_Tower", town, At(757f, 257f), 0f, true, new Vector3(3.4f, 10f, 3.4f));
-            Piece("Reborn_Tower", town, At(826f, 168f), 220f, true, new Vector3(3.4f, 10f, 3.4f));
-            foreach (var bn in new[] { new Vector2(763f, 261f), new Vector2(777f, 261f), new Vector2(744f, 202f), new Vector2(760f, 202f) })
-                Piece("Reborn_Banner", town, At(bn.x, bn.y), 0f, false, new Vector3(0.2f, 5.5f, 0.2f));
+            Marker(yard, "curio_estate_pond", "the black pond", EstateLayout.PondRadius + 3f, new Vector3(EstateLayout.World(EstateLayout.Pond).x, ground, EstateLayout.World(EstateLayout.Pond).y));
 
-            // ---- Behind the hall: the cages ----
-            var cages = new GameObject("Reborn Cages").transform; cages.SetParent(root);
-            Vector2[] cagesAt = { new Vector2(744f, 182f), new Vector2(750f, 178f), new Vector2(757f, 181f) };
-            for (int i = 0; i < cagesAt.Length; i++)
-                Piece("Reborn_Cage", cages, At(cagesAt[i].x, cagesAt[i].y), 30f + i * 65f, false, new Vector3(0.3f, 4.2f, 0.3f));
+            // ---- The graveyard, the undertaker, the stone with the static on it, and a grave with your name ----
+            BuildGraveyard();
+
+            // ---- The glasshouse ----
+            Vector4 gl = EstateLayout.Glass;
+            Vector2 gc = new Vector2((gl.x + gl.z) / 2f, (gl.y + gl.w) / 2f);
+            float gx = (gl.z - gl.x) / 2f, gy = (gl.w - gl.y) / 2f;
+            Vector3 gpos = At(gc);
+            var glass = Group("Estate Glasshouse");
+            Art("Glasshouse", glass, gpos);
+            var panes = Art("Glasshouse_Panes", glass, gpos).GetComponent<MeshRenderer>();
+            if (panes != null) { panes.sharedMaterial = PaneGlass(); panes.shadowCastingMode = ShadowCastingMode.Off; }
+            Art("Glasshouse_Beds", glass, gpos);
+            foreach (int s in new[] { -1, 1 })
+            {
+                Run(glass, new Vector4(gc.x - gx, gc.y + s * gy, gc.x + gx, gc.y + s * gy), 0.5f, 3.4f, "Glass side");
+                Run(glass, new Vector4(gc.x + s * gx, gc.y - gy, gc.x + s * gx, gc.y - 1.8f), 0.4f, 3.4f, "Glass end");
+                Run(glass, new Vector4(gc.x + s * gx, gc.y + 1.8f, gc.x + s * gx, gc.y + gy), 0.4f, 3.4f, "Glass end");
+                Run(glass, new Vector4(gc.x - gx + 2.4f, gc.y + s * 3.1f, gc.x + gx - 2.4f, gc.y + s * 3.1f), 2f, 0.6f, "Bed");
+            }
+            var flowers = new GameObject("Watchful Flowers").transform;
+            flowers.SetParent(glass); flowers.position = gpos;
+            flowers.gameObject.AddComponent<WatchfulFlowers>();
+            for (int i = 0; i < 18; i++)
+                foreach (int s in new[] { -1, 1 })
+                {
+                    float jx = Mathf.PerlinNoise(i * 1.7f, s * 3.1f) - 0.5f, jy = Mathf.PerlinNoise(i * 2.3f + 9f, s * 1.9f) - 0.5f;
+                    var f = Art("Flower", flowers, gpos + new Vector3(-gx + 2.6f + i * (2f * gx - 5.2f) / 17f + jx, 0.6f, s * 3.1f + jy * 1.6f), 0f);
+                    f.isStatic = false;
+                    f.transform.localScale = Vector3.one * (0.9f + 0.5f * jx);
+                }
+            Lamp(glass, gpos + Vector3.up * 2.8f, Hex(0x9A4AD0), 13f, 1.3f);
+            Marker(glass, "curio_estate_glass", "the glasshouse", 12f, gpos);
+
+            // ---- The orchard: one tree, over and over, and one good apple ----
+            var orchard = Group("Estate Orchard");
+            Vector4 or = EstateLayout.Orchard;
+            for (int i = 0; i < 6; i++)
+                for (int j = 0; j < 4; j++)
+                {
+                    Vector3 p = M(or.x + 5.5f + i * 7.4f, or.y + 4.5f + j * 7f);
+                    Pillar(Art("Orchard_Tree", orchard, p), 0.35f, 4f);
+                    if (i == 3 && j == 2) { Art("Apple", orchard, p + new Vector3(0.5f, 2.15f, 0.7f)).transform.localScale = Vector3.one * 1.5f; Marker(orchard, "curio_estate_orchard", "the orchard", 9f, p); }
+                }
+
+            // ---- The carriage house and the cages ----
+            Vector4 cr = EstateLayout.Carriage;
+            Solid(Art("Carriage_House", yard, M((cr.x + cr.z) / 2f, (cr.y + cr.w) / 2f)));
+            var cages = Group("Reborn Cages");
+            Vector2[] cagesAt = EstateLayout.Cages;
+            for (int i = 0; i < cagesAt.Length; i++) Town("Reborn_Cage", cages, At(cagesAt[i]), 30f + i * 65f, false);
             Material boneMat = Mat("Bone", Hex(0xDDD6C4), 0.1f);
             for (int k = 0; k < 7; k++)   // the sorted heap in the nearest cage
-                Part(cages, PrimitiveType.Capsule, At(cagesAt[0].x, cagesAt[0].y) + Quaternion.Euler(0, 30f, 0) * new Vector3(1.45f, 1.48f + k * 0.03f, 0) + new Vector3(Mathf.Sin(k) * 0.2f, 0, Mathf.Cos(k * 1.7f) * 0.2f),
+                Part(cages, PrimitiveType.Capsule, At(cagesAt[0]) + Quaternion.Euler(0, 30f, 0) * new Vector3(1.45f, 1.48f + k * 0.03f, 0) + new Vector3(Mathf.Sin(k) * 0.2f, 0, Mathf.Cos(k * 1.7f) * 0.2f),
                     new Vector3(0.06f, 0.18f - k * 0.015f, 0.06f), boneMat).transform.rotation = Quaternion.Euler(90f, k * 37f, 0);
-            Marker(cages, "curio_reborn_cages", "the cages", 7f, At(cagesAt[1].x, cagesAt[1].y));
+            Marker(cages, "curio_reborn_cages", "the cages", 7f, At(cagesAt[1]));
 
-            // A stretch of fence anyone can put a hand on: seamless iron.
-            AddWorldMarker(new GameObject("Marker Reborn iron"), "curio_reborn_iron", "the Reborn fence", 5f).transform.position = At(RbX0 + 1.5f, 236f);
-
-            // ---- The stairs into the hill ----
-            var stair = new GameObject("Reborn Stairs").transform; stair.SetParent(root);
-            Vector3 top = new Vector3(StairTop.x, RebornBase, StairTop.y);
-            // The stairs run down along the mesh's length; turn them so they go south into the hill whichever way the import faced them.
-            Mesh sm = ArtMesh(RebornFbx, "Reborn_Stairs");
-            Piece("Reborn_Stairs", stair, top, sm != null && sm.bounds.center.z > 0f ? 180f : 0f, true, new Vector3(2.6f, 0.4f, 9f));
-            var door = new GameObject("Reborn Stair Door");
-            door.transform.SetParent(stair, false);
-            door.transform.position = top + new Vector3(0, -StairSteps * StairRise, -(StairLength + 0.6f));
-            // Bruce 12-16: followers stuck on stairs. A NavMesh link from the top to the landing by the door,
-            // in case the baked steps don't join up.
-            StairLink(stair, "Reborn Stairs Link", top + new Vector3(0, 0, 1.5f), door.transform.position + new Vector3(0, 0, 1.4f), 2.4f);
-            var dl = new GameObject("Stair Glow").AddComponent<Light>();
-            dl.transform.SetParent(door.transform, false);
-            dl.transform.localPosition = new Vector3(0, 1.6f, 1.2f);
-            dl.type = LightType.Point; dl.color = Hex(0xE0402A); dl.range = 6f; dl.intensity = 1.2f; dl.shadows = LightShadows.None;
-            Marker(stair, "curio_reborn_stair", "the stairs in the hill", 7f, top + new Vector3(0, 0, -3f));
-            Brazier(stair, At(StairTop.x - 5.6f, StairTop.y + 1.5f));
-            Brazier(stair, At(StairTop.x + 5.6f, StairTop.y + 1.5f));
-            Piece("Reborn_Banner", stair, At(StairTop.x - 5.4f, StairTop.y - 2f), 90f, false, new Vector3(0.2f, 5.5f, 0.2f));
-            Piece("Reborn_Banner", stair, At(StairTop.x + 5.4f, StairTop.y - 2f), -90f, false, new Vector3(0.2f, 5.5f, 0.2f));
-            exclusions.Add((StairTop + new Vector2(0, -4f), 8f));
-
-            // ---- The mood: darker, colder, a little red, inside the walls and a margin round them ----
+            // ---- The mood: darker, colder, a little red, inside the fence and a margin round it ----
             {
                 var vgo = new GameObject("Reborn Mood");
                 vgo.transform.SetParent(root);
-                vgo.transform.position = new Vector3(RbCentre.x, RebornBase + 20f, RbCentre.y);
+                vgo.transform.position = Flat(95f, 100f, 20f);
                 var box = vgo.AddComponent<BoxCollider>();
-                box.isTrigger = true; box.size = new Vector3(RbX1 - RbX0 + 10f, 60f, RbZ1 - RbZ0 + 10f);
+                box.isTrigger = true; box.size = new Vector3(190f, 60f, 200f);
                 vgo.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
                 var vol = vgo.AddComponent<Volume>();
-                vol.isGlobal = false; vol.blendDistance = 30f; vol.priority = 13; vol.weight = 1f;
-                vol.sharedProfile = MoodProfile("Reborn", -0.4f, new Color(1f, 0.86f, 0.86f), 0.4f, -30f);
+                vol.isGlobal = false; vol.blendDistance = 24f; vol.priority = 13; vol.weight = 1f;
+                vol.sharedProfile = MoodProfile("Reborn", -0.25f, new Color(1f, 0.88f, 0.88f), 0.36f, -28f);
             }
 
             RebornSpawners(spawners, terrain);
-            Debug.Log($"[WaterRoad] reborn town: {houses.Length} houses, the hall, two towers, the Quiet Stone, the stairs (base {RebornBase:0.0} m)");
+            Debug.Log($"[WaterRoad] reborn estate: {EstateLayout.Hedges.Length} hedges, the house, the Quiet Stone (base {ground:0.0} m); tower at {tw.x:0}, {tw.y:0}, {Vector2.Distance(tw, new Vector2(150f, 484f)):0} m from the Waking Stone");
+
+            void BuildGraveyard()
+            {
+                var graves = Group("Estate Graveyard");
+                Vector4 g = EstateLayout.Graves;
+                string[] kinds = { "Grave_A", "Grave_B", "Grave_C", "Grave_Cross" };
+                var rng = new System.Random(Seed + 1223);
+                float J(float k) => ((float)rng.NextDouble() - 0.5f) * 2f * k;
+                Vector2 open = new Vector2(76f, 36f), big = new Vector2(79f, 21.5f), cyan = new Vector2(52f, 24f);
+                for (int i = 0; i < 6; i++)
+                    for (int j = 0; j < 4; j++)
+                    {
+                        Vector2 at = new Vector2(g.x + 4f + i * 5.8f + J(0.7f), g.y + 3f + j * 5.4f + J(0.6f));
+                        if ((at - open).magnitude < 4.5f || (at - big).magnitude < 5f || (at - cyan).magnitude < 3f || rng.NextDouble() < 0.12) continue;
+                        var st = Art(kinds[rng.Next(4)], graves, At(at) - Vector3.up * 0.06f, J(9f));
+                        st.transform.rotation *= Quaternion.Euler(J(5f), 0f, J(6f));
+                        Box(st);
+                    }
+                Box(Art("Grave_Big", graves, At(big), 0f));
+
+                // The open grave, and the name on it.
+                Art("Open_Grave", graves, At(open));
+                var own = Box(Art("Grave_C", graves, At(open + new Vector2(0f, -1.9f))));
+                var tgo = new GameObject("Name", typeof(TextMesh));
+                tgo.transform.SetParent(own.transform.parent);
+                tgo.transform.SetPositionAndRotation(own.transform.position + new Vector3(0f, 0.82f, 0.115f), Quaternion.Euler(0f, 180f, 0f));
+                var tm = tgo.GetComponent<TextMesh>();
+                tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center; tm.fontSize = 44; tm.characterSize = 0.05f;
+                tm.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                tm.color = new Color32(0x2A, 0x27, 0x25, 255);
+                tgo.GetComponent<MeshRenderer>().sharedMaterial = tm.font.material;
+                tgo.AddComponent<NamedStone>().text = tm;
+                Marker(graves, "curio_estate_grave", "the open grave", 4.5f, At(open));
+
+                // The stone with the cyan static.
+                var sgo = new GameObject("Static Stone");
+                sgo.transform.SetParent(graves);
+                sgo.transform.position = At(cyan);
+                var stone = Box(Art("Grave_Cross", sgo.transform, At(cyan), 0f));
+                stone.isStatic = false;
+                sgo.AddComponent<StaticStone>();
+
+                // The undertaker, by the big stone he leaves behind.
+                Vector2 stand = new Vector2(73.5f, 26f);
+                var u = new GameObject("The Undertaker");
+                u.transform.SetParent(graves);
+                Vector3 up = At(stand);
+                u.transform.SetPositionAndRotation(up, Quaternion.Euler(0f, 20f, 0f));
+                var standIn = Part(u.transform, PrimitiveType.Capsule, new Vector3(0f, 0.95f, 0f), new Vector3(0.55f, 0.95f, 0.45f), Mat("Undertaker", Hex(0x0C0B0E), 0f));
+                standIn.name = "Stand In";
+                var cap = u.AddComponent<CapsuleCollider>();
+                cap.radius = 0.35f; cap.height = 1.9f; cap.center = new Vector3(0f, 0.95f, 0f);
+                u.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+                var talk = u.AddComponent<Talker>();
+                talk.id = "undertaker"; talk.displayName = "The Undertaker"; talk.role = "";
+                var sc = Art("Scythe", u.transform, up);
+                sc.isStatic = false;
+                sc.transform.localPosition = new Vector3(0.44f, 0f, 0.22f); sc.transform.localRotation = Quaternion.Euler(0f, 200f, 0f);
+                var ut = u.AddComponent<Undertaker>();
+                ut.scythe = sc; ut.leaveTo = At(big + new Vector2(0.2f, -1.3f));
+                Marker(graves, "curio_estate_graves", "the graveyard", 14f, M((g.x + g.z) / 2f, (g.y + g.w) / 2f));
+            }
+
+            GameObject Box(GameObject go)
+            {
+                var mf = go.GetComponent<MeshFilter>();
+                if (mf != null) { var bc = go.AddComponent<BoxCollider>(); bc.center = mf.sharedMesh.bounds.center; bc.size = mf.sharedMesh.bounds.size; }
+                return go;
+            }
+            GameObject Holder(Transform parent, string name, Vector3 at)
+            {
+                var go = new GameObject(name);
+                go.transform.SetParent(parent); go.transform.position = at; go.isStatic = true;
+                return go;
+            }
         }
 
         static void Brazier(Transform parent, Vector3 at)
@@ -299,7 +456,7 @@ namespace WaterRoad.EditorTools
         /// <summary>The Quiet Stone: a monolith like the others, held by the Reborn, its glyphs burning red.</summary>
         static void BuildQuietStone(Terrain terrain, Transform root, Material ember)
         {
-            Vector3 p = Ground(terrain, QuietStone);
+            Vector3 p = Ground(terrain, EstateLayout.World(EstateLayout.QuietStone));
             var go = new GameObject("Monolith 7 (Quiet)");
             go.transform.SetParent(root);
             go.transform.SetPositionAndRotation(p, Quaternion.Euler(0, 180f, 0));
@@ -343,57 +500,91 @@ namespace WaterRoad.EditorTools
                 if (pets > 0f) { s.petEnemyId = "bound_skeleton"; s.petChance = pets; s.petMinLevel = 4; }
                 return s;
             }
+            // The same, at a spot on the estate's plan.
+            NpcSpawner E(string name, string enemy, float mx, float my, int minL, int maxL, int count, float radius,
+                string camp = null, float pets = 0f, string nameOverride = null, float respawn = 120f)
+            {
+                Vector2 w = EstateLayout.World(mx, my);
+                return R(name, enemy, w.x, w.y, minL, maxL, count, radius, camp, pets, nameOverride, respawn);
+            }
 
             // Spread out (Bruce 12-14, the dungeon rule): with no crowd control yet, never more than about two
             // on a player at once. So every spot holds one Reborn (or a linked pair), spots stand 16 m or more
             // apart, and they mostly stand their ground (small radius) instead of drifting into each other.
-            // Outside the walls (levels 3 and 4): the road from the Ford, the gate, the woods round the town.
             // The Ford Bridge's south end (Bruce 12-20): two guards, levels 3 and 4, one each side of the road just
             // off the ramp, standing their post. Linked, so pulling one brings the other.
             float bz = WorldLayout.RiverZ(Wilds.FordX) - 28f;
             R("Reborn Bridge Guard", "reborn_acolyte", Wilds.FordX - 5f, bz, 3, 3, 1, 0.8f, "reborn_bridge").wander = 0f;
             R("Reborn Bridge Guard 2", "reborn_acolyte", Wilds.FordX + 5f, bz, 4, 4, 1, 0.8f, "reborn_bridge").wander = 0f;
+            // Outside the fence (3 and 4): the river road, the woods round the estate.
             R("Reborn Ford Watch", "reborn_acolyte", 596f, 342f, 3, 3, 1, 2f);
-            R("Reborn Ford Watch 2", "reborn_acolyte", 614f, 352f, 3, 3, 1, 2f);
-            R("Reborn Road", "reborn_acolyte", 690f, 306f, 3, 4, 1, 3f, null, 0.35f);
-            R("Reborn Road 2", "reborn_acolyte", 712f, 294f, 3, 4, 1, 3f);
-            R("Reborn Gate Guard", "reborn_acolyte", GateX - 8f, RbZ1 + 8f, 4, 4, 1, 1.5f, "reborn_gate");
-            R("Reborn Gate Warden", "reborn_warden", GateX + 8f, RbZ1 + 8f, 5, 5, 1, 1.5f, "reborn_gate");
-            R("Reborn West Adepts", "reborn_adept", 686f, 228f, 4, 5, 1, 3f);
-            R("Reborn West Adepts 2", "reborn_adept", 690f, 200f, 4, 5, 1, 3f);
-            R("Reborn East Woods", "reborn_acolyte", 852f, 308f, 4, 4, 1, 3f, null, 0.4f);
-            R("Reborn East Woods 2", "reborn_acolyte", 872f, 290f, 4, 4, 1, 3f);
-            R("Reborn Back Gate", "reborn_acolyte", RbX1 + 9f, BackGateZ + 2f, 4, 5, 1, 1.5f, null, 0.5f);
+            R("Reborn Ford Watch 2", "reborn_acolyte", 616f, 356f, 3, 3, 1, 2f);
+            R("Reborn Road", "reborn_acolyte", 634f, 414f, 3, 4, 1, 2f, null, 0.35f);
+            R("Reborn Road 2", "reborn_acolyte", 666f, 410f, 3, 4, 1, 2f);
+            R("Reborn West Adepts", "reborn_adept", 662f, 346f, 4, 4, 1, 3f);
+            R("Reborn East Woods", "reborn_acolyte", 888f, 336f, 4, 4, 1, 3f, null, 0.4f);
+            R("Reborn East Woods 2", "reborn_acolyte", 890f, 302f, 4, 4, 1, 3f);
+            R("Reborn Back Woods", "reborn_acolyte", 802f, 186f, 4, 5, 1, 2f, null, 0.5f);
+            // The great gate: an acolyte and a warden, linked.
+            E("Reborn Gate Guard", "reborn_acolyte", 177f, 205f, 4, 4, 1, 0.8f, "reborn_gate").wander = 0f;
+            E("Reborn Gate Warden", "reborn_warden", 163f, 205f, 5, 5, 1, 0.8f, "reborn_gate").wander = 0f;
+            E("Reborn Forecourt", "reborn_acolyte", 150f, 172f, 4, 4, 1, 1.5f, null, 0.4f);
 
-            // Inside (levels 4 and 5): the square, the houses, the hall. Bruce 12-14: the whole town is 3 to 5,
-            // so the dungeon under it (6 to 9) is the next step up.
-            R("Reborn Square", "reborn_warden", QuietStone.x - 8f, QuietStone.y - 8f, 5, 5, 1, 1.5f, null, 0.3f);
-            R("Reborn Square Adepts", "reborn_adept", QuietStone.x + 8f, QuietStone.y + 8f, 5, 5, 1, 1.5f);
-            R("Reborn West Houses", "reborn_acolyte", 728f, 250f, 4, 5, 1, 2f, null, 0.5f);
-            R("Reborn West Houses 2", "reborn_acolyte", 730f, 222f, 4, 5, 1, 2f);
-            R("Reborn East Houses", "reborn_acolyte", 812f, 252f, 4, 5, 1, 2f, null, 0.5f);
-            R("Reborn East Adept", "reborn_adept", 812f, 214f, 4, 5, 1, 2f);
-            R("Reborn Hall", "reborn_warden", 744f, 187f, 5, 5, 1, 1.5f, "reborn_hall", 0.3f);
-            R("Reborn Hall 2", "reborn_warden", 760f, 187f, 5, 5, 1, 1.5f, "reborn_hall");
+            // The maze (4 and 5): one at a time, round a corner. Bones in some of the dead ends, one of them at the
+            // sundial, and one Reborn who walks a stretch of the way through and back.
+            var dead = EstateLayout.DeadEnds;
+            int[] bones = { 0, 2, 3, 5, 7, 12 };
+            for (int i = 0; i < bones.Length; i++)
+                E("Maze Bones " + (i + 1), "skeleton", dead[bones[i]].x, dead[bones[i]].y, 4, 5, 1, 0.5f).wander = 0f;
+            E("Maze Sundial", "reborn_adept", EstateLayout.Sundial.x + 4f, EstateLayout.Sundial.y, 5, 5, 1, 1f).wander = 0f;
+            {
+                var way = EstateLayout.Way;
+                var walker = E("Maze Walker", "reborn_acolyte", way[4].x, way[4].y, 4, 5, 1, 0.5f);
+                var beat = new System.Collections.Generic.List<Vector3>();
+                for (int i = 4; i <= 16; i++) { Vector2 w = EstateLayout.World(way[i]); beat.Add(Ground(terrain, w)); }
+                for (int i = 15; i >= 5; i--) { Vector2 w = EstateLayout.World(way[i]); beat.Add(Ground(terrain, w)); }
+                walker.patrol = beat.ToArray();
+            }
 
-            // The stairs (level 5): the Keeper never leaves the top step; one warden with him.
-            R("Stair Keeper", "reborn_keeper", StairTop.x, StairTop.y + 3f, 5, 5, 1, 1f, "reborn_stair", 0f, WaterRoad.Server.GameServer.StairKeeper, 600f);
-            R("Stair Wardens", "reborn_warden", StairTop.x, StairTop.y + 7f, 5, 5, 1, 1.5f, "reborn_stair");
+            // The yard (4 and 5): the huts, the Quiet Stone, the glasshouse, the orchard, the cages.
+            E("Reborn Huts", "reborn_acolyte", 22f, 52f, 4, 5, 1, 1.5f, null, 0.4f);
+            E("Reborn Huts 2", "reborn_acolyte", 23f, 74f, 4, 5, 1, 1.5f);
+            E("Reborn Huts 3", "reborn_adept", 24f, 94f, 5, 5, 1, 1.5f);
+            E("Reborn Quiet Stone", "reborn_warden", 41f, 109f, 5, 5, 1, 1.5f, null, 0.3f);
+            E("Reborn Botanist", "reborn_botanist", 114.5f, 12f, 4, 5, 1, 0.8f).wander = 1.5f;
+            E("Reborn Botanist 2", "reborn_botanist", 130.5f, 12f, 5, 5, 1, 0.8f).wander = 1.5f;
+            E("Reborn Botanist 3", "reborn_botanist", 100f, 25f, 4, 5, 1, 1.5f);
+            E("Reborn Orchard", "reborn_acolyte", 156f, 145f, 4, 5, 1, 2f);
+            E("Reborn Cages", "reborn_warden", 174f, 118f, 5, 5, 1, 1.5f);
+            E("Reborn Carriage House", "reborn_acolyte", 164f, 97f, 4, 5, 1, 1.5f, null, 0.5f);
+            E("Reborn East Lawn", "reborn_adept", 176f, 54f, 5, 5, 1, 2f);
 
-            // Near the hill, now and then, one of them is bound in rope (Bruce 12-23): about one in the town at a time.
-            foreach (string post in new[] { "Reborn Back Gate", "Reborn West Houses 2", "Reborn East Houses", "Reborn East Adept", "Reborn West Adepts 2" })
+            // The door of the house (5): the Keeper never leaves the porch; one warden with him.
+            E("Stair Keeper", "reborn_keeper", 132f, 58.5f, 5, 5, 1, 0.8f, "reborn_stair", 0f, WaterRoad.Server.GameServer.StairKeeper, 600f).wander = 0f;
+            E("Stair Wardens", "reborn_warden", 135f, 63f, 5, 5, 1, 1f, "reborn_stair");
+
+            // Now and then one of them is bound in rope (Bruce 12-23): about one on the estate at a time.
+            foreach (string post in new[] { "Reborn Back Woods", "Reborn Huts 2", "Reborn Orchard", "Reborn Carriage House", "Reborn East Lawn" })
                 Rare(root, post, 0.2f);
 
-            // Skeletons wandering the bank on their own (levels 3 to 5), thicker toward the town.
-            R("Skeletons Ford", "skeleton", 622f, 382f, 3, 3, 2, 18f);
-            R("Skeletons Hollow", "skeleton", 668f, 318f, 3, 4, 2, 16f);
-            R("Skeletons Bank", "skeleton", 760f, 392f, 3, 4, 2, 22f);
-            R("Skeletons Road", "skeleton", 735f, 290f, 4, 4, 2, 14f);
-            R("Skeletons East", "skeleton", 860f, 360f, 4, 5, 2, 20f);
-            R("Skeletons Mountain West", "skeleton", 680f, 160f, 4, 5, 2, 14f);
-            R("Skeletons Mountain East", "skeleton", 856f, 160f, 5, 5, 2, 10f);
-            R("Skeletons Inside", "skeleton", 733f, 168f, 5, 5, 1, 4f);
-            R("Skeletons Inside 2", "skeleton", 820f, 178f, 5, 5, 1, 4f);
+            // The black pond's Screaming Eels (Bruce 12-23): two packs that die in a hit or two and bite fast.
+            E("Screaming Eels", "screaming_eel", 58f, 73f, 4, 4, 3, 3f, "eels_west", 0f, null, 60f);
+            E("Screaming Eels 2", "screaming_eel", 72f, 82f, 4, 5, 5, 3f, "eels_east", 0f, null, 60f);
+
+            // Skeletons wandering the bank on their own (levels 3 to 5), thicker toward the estate.
+            R("Skeletons Ford", "skeleton", 622f, 384f, 3, 3, 2, 12f);
+            R("Skeletons Hollow", "skeleton", 660f, 312f, 3, 4, 2, 9f);
+            R("Skeletons Bank", "skeleton", 760f, 421f, 3, 4, 2, 9f);
+            R("Skeletons East", "skeleton", 892f, 368f, 4, 5, 2, 10f);
+            R("Skeletons Mountain West", "skeleton", 690f, 155f, 4, 5, 2, 12f);
+            R("Skeletons Mountain East", "skeleton", 862f, 158f, 5, 5, 2, 10f);
+            // And on the lawns and among the graves.
+            E("Skeletons Graves", "skeleton", 58f, 33f, 4, 5, 2, 6f);
+            E("Skeletons Lawn", "skeleton", 78f, 114f, 4, 5, 1, 5f);
+            E("Skeletons Yew Walk", "skeleton", 132f, 143f, 4, 5, 1, 2f);
+            E("Skeletons Back Lawn", "skeleton", 166f, 28f, 4, 5, 1, 5f);
+            E("Skeletons Orchard", "skeleton", 180f, 147f, 4, 5, 1, 3f);
+            E("Skeletons Court", "skeleton", 118f, 76f, 5, 5, 1, 1.5f);
 
             // Say so if two Reborn spots ended up close enough to pull together.
             var spots = root.GetComponentsInChildren<NpcSpawner>().Where(sp => sp.enemyId.StartsWith("reborn_")).ToList();

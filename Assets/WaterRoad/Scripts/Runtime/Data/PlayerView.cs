@@ -44,7 +44,7 @@ namespace WaterRoad.Data
         public string leashText = "";
         /// <summary>Bump when the server and the client must come from the same build (the world layout,
         /// the gather flow...). A client that hears another number from its server says so on screen.</summary>
-        public const int Build = 6;
+        public const int Build = 7;
         public int build;
         public List<string> party = new List<string>();   // the other members of this player's group
         /// <summary>Followers met so far (the sheet's Followers tab, Bruce 12-16).</summary>
@@ -62,6 +62,7 @@ namespace WaterRoad.Data
         public long coin;                      // the purse, in silver (Money: 100 to the gold)
         public string trader = "";             // the trader you asked to sell to (a Talker id), "" if none
         public bool autoAttackHit, autoAttackSkill;   // Options > Combat (GameServer.Money.cs keeps them in flags)
+        public List<string> estate = new List<string>();   // what this character has done on the Reborn estate (EstateState)
         public float receivedAt;               // client time it arrived (for the timers above)
 
         public static PlayerView Current { get; private set; } = new PlayerView();

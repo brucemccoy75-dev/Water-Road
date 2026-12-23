@@ -767,7 +767,7 @@ namespace WaterRoad.Server
             {
                 RollRare(members, EzraRares, Random.Range(2, 4));
                 if (Random.value < EzraUltraChance) RollRare(members, EzraUltras, 1);
-                foreach (Session o in Playing) Tell(o, $"Somewhere under the hill behind the Reborn town, {owner.Name}'s group has caught something the Reborn would rather nobody caught.", ChatKind.Story);
+                foreach (Session o in Playing) Tell(o, $"Somewhere under the Reborn house, {owner.Name}'s group has caught something the Reborn would rather nobody caught.", ChatKind.Story);
             }
         }
 
@@ -793,8 +793,8 @@ namespace WaterRoad.Server
         static readonly (string id, string title, string first, string log)[] DungeonCurios =
         {
             ("curio_dungeon_cellars", "The Cellars",
-             "The stairs go down further than the hill is tall. At the bottom the air is cold and wet, and the walls sweat. Somewhere a pipe knocks, twice, and stops.",
-             "Under the Reborn town: long damp halls of cut stone, iron grates and pipes that go nowhere. The Reborn sleep down here in rows, and the dead walk the halls. Nobody upstairs admits to digging it."),
+             "The stairs go down further than the house is tall. At the bottom the air is cold and wet, and the walls sweat. Somewhere a pipe knocks, twice, and stops.",
+             "Under the Reborn house: long damp halls of cut stone, iron grates and pipes that go nowhere. The Reborn sleep down here in rows, and the dead walk the halls. Nobody upstairs admits to digging it."),
             ("curio_dungeon_stacks", "The Stacks",
              "Shelves, floor to ceiling and further than your light reaches, and every one of them full. The books are swollen with damp. Someone has been dusting them anyway.",
              "A library under a town of people who say they can't read the old tongues. The Librarian keeps it, and he does not like visitors. Past the stacks, an iron door with no handle."),

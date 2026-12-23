@@ -67,7 +67,7 @@ namespace WaterRoad.World
             new Glade("glade_perfect", "the Too-Perfect Glade", 700f, 590f, 42f),
             new Glade("glade_charcoal", "the Charcoal Clearing", 985f, 555f, 38f),
             new Glade("glade_hollow", "the Drowned Hollow", 640f, 250f, 46f),
-            new Glade("glade_moss", "the Moss Lantern Glade", 885f, 235f, 34f),
+            new Glade("glade_moss", "the Moss Lantern Glade", 912f, 235f, 34f),
         };
 
         public static Glade FindGlade(string id)
@@ -128,11 +128,14 @@ namespace WaterRoad.World
                 Make("trail_c", "the Charcoal loop", false,
                     V(928f, 478f), V(934f, 508f), V(985f, 555f), V(1050f, 600f), V(1090f, 560f), V(1110f, 500f), B(1120f)),
                 Make("trail_d", "the South Woods", false,
-                    // Past the Drowned Hollow, the trail runs up to the Reborn town's great gate (x 770, z 266) and on
-                    // round the outside of their fence to the Moss Lantern Glade.
-                    B(FordX), South(FordX, 0f), South(FordX, 26f), V(578f, 350f), V(560f, 292f), V(640f, 250f), V(700f, 290f),
-                    V(770f, 300f), V(842f, 288f), V(885f, 235f), V(950f, 285f), South(BridgeX, 30f), South(BridgeX, 0f), B(BridgeX)),
+                    // Past the Drowned Hollow the trail keeps to the woods behind the Reborn's estate, by the mast, and
+                    // comes out at the Moss Lantern Glade. The way to their gate is trail_e.
+                    B(FordX), South(FordX, 0f), South(FordX, 26f), V(578f, 350f), V(560f, 292f), V(632f, 238f), V(690f, 182f),
+                    V(775f, 181f), V(850f, 178f), V(912f, 235f), V(950f, 285f), South(BridgeX, 30f), South(BridgeX, 0f), B(BridgeX)),
                 HillTrail(),
+                Make("trail_e", "the River Road", false,
+                    // From the Ford bridge along the bank to the estate's great gate.
+                    South(FordX, 26f), V(618f, 424f), V(660f, 420f), V(688f, 416f), V(700f, 404f)),
             };
             trails = list.ToArray();
         }
@@ -459,7 +462,8 @@ namespace WaterRoad.World
             return false;
         }
 
-        /// <summary>Is this point in the Drowned Hollow's pond (for the eels that live there)?</summary>
-        public static bool InPond(Vector3 p, float margin) => Vector2.Distance(new Vector2(p.x, p.z), HollowPond) < HollowPondRadius - 3f + margin;
+        /// <summary>Is this point in the Drowned Hollow's pond or the estate's (for the eels that live there)?</summary>
+        public static bool InPond(Vector3 p, float margin) => Vector2.Distance(new Vector2(p.x, p.z), HollowPond) < HollowPondRadius - 3f + margin
+            || EstateLayout.PondDistance(p.x, p.z) < EstateLayout.PondRadius - 3f + margin;
     }
 }

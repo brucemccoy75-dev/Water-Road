@@ -117,7 +117,7 @@ namespace WaterRoad.EditorTools
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
-            // After the town (BuildSetPieces/Wilds) so the hill door can find "Reborn Stair Door".
+            // After the town (BuildSetPieces/Wilds) so the front door can find "Reborn House Door".
             BuildDungeon(terrain);
 
             BakeNavMesh();
@@ -894,7 +894,7 @@ namespace WaterRoad.EditorTools
         {
             foreach (var (c, r) in exclusions)
                 if ((new Vector2(x, z) - c).sqrMagnitude < r * r) return true;
-            return false;
+            return EstateLayout.InTowerView(x, z) || EstateLayout.Distance(x, z) < 4f;
         }
 
         /// <summary>Save a mesh and a prefab for scatter. trunk &gt; 0 adds a capsule collider of that radius; -1 a mesh collider.</summary>

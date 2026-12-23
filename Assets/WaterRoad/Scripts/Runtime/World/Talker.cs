@@ -46,7 +46,9 @@ namespace WaterRoad.World
         public float Range => TalkRange;
         /// <summary>The strangers waking on the bank (role "Waking") run about and can't be talked to: at
         /// the start, Ruth is the only one to talk to (Bruce 12-20).</summary>
-        public bool Available => role != "Waking";
+        public bool Available => role != "Waking" && !gone;
+        /// <summary>Client: this one has walked off for good, for this character (the undertaker).</summary>
+        [System.NonSerialized] public bool gone;
         public bool IsWaker => role == "Waking";
 
         private void OnEnable() => Interactables.Add(this);
@@ -124,6 +126,8 @@ namespace WaterRoad.World
         private void LateUpdate()
         {
             if (plate == null || Camera.main == null) return;
+            if (gone && plate.gameObject.activeSelf) plate.gameObject.SetActive(false);
+            else if (!gone && !plate.gameObject.activeSelf) plate.gameObject.SetActive(true);
             plate.transform.rotation = Quaternion.LookRotation(plate.transform.position - Camera.main.transform.position);
         }
     }

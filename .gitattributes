@@ -25,3 +25,6 @@
 # Embedded FishNet (patched, 12-20): keep its few editor images out of LFS
 Packages/com.firstgeargames.fishnet/**/*.png -filter binary
 *.bytes binary
+
+# The estate's art is small and made by Art/Blender/estate.py: kept out of LFS
+Assets/WaterRoad/Art/Estate.fbx -filter -diff -merge -text

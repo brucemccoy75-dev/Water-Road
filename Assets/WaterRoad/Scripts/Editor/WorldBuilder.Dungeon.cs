@@ -747,7 +747,7 @@ namespace WaterRoad.EditorTools
             }
             // The basement's way back up to the hill.
             var exit = BlockOf(f, 'E');
-            if (exit.minX >= 0) StairsUp(f, exit, props, fr, "out", DungeonLayout.HillLanding, "Climb the long stairs back up to the hill", out _);
+            if (exit.minX >= 0) StairsUp(f, exit, props, fr, "out", DungeonLayout.HillLanding, "Climb the long stairs back up to the house", out _);
             // And down.
             var down = BlockOf(f, 'D');
             if (down.minX >= 0) StairsDown(f, down, props, lights, fr);
@@ -977,27 +977,27 @@ namespace WaterRoad.EditorTools
             }
         }
 
-        /// <summary>The town's sealed stair door in the hill: unsealed, it goes down.</summary>
+        /// <summary>The front door of the Reborn house: behind it, a stair down.</summary>
         static void HillDoor(Terrain terrain, Transform root)
         {
-            GameObject door = GameObject.Find("Reborn Stair Door");
+            GameObject door = GameObject.Find("Reborn House Door");
             Vector3 at, fwd;
             if (door != null) { at = door.transform.position; fwd = door.transform.forward; }
             else
             {
                 // No town yet: a stand-in door on the hill behind where the town will be.
-                at = new Vector3(793f, 0f, 183f);
+                at = new Vector3(738f, 0f, 250f);
                 at.y = terrain != null ? terrain.SampleHeight(at) : WorldLayout.GroundBase;
                 fwd = Vector3.forward;
-                Debug.LogWarning("[WaterRoad] no 'Reborn Stair Door' in the scene: the dungeon's hill door is a stand-in");
+                Debug.LogWarning("[WaterRoad] no 'Reborn House Door' in the scene: the dungeon's front door is a stand-in");
             }
             fwd.y = 0; if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward; fwd.Normalize();
             var go = new GameObject("Hill Stairs Down");
             go.transform.SetParent(root, false);
             go.transform.position = at;
             var st = go.AddComponent<DungeonStairs>();
-            st.id = "hill"; st.to = DungeonLayout.Landing(0); st.prompt = "Go down into the dark"; st.range = 3.5f;
-            Marker(root, DungeonLayout.HillLanding, "the stairs in the hill", at + fwd * 1.8f + Vector3.up * 0.2f, Quaternion.LookRotation(fwd).eulerAngles.y, 3f);
+            st.id = "hill"; st.to = DungeonLayout.Landing(0); st.prompt = "Open the door"; st.range = 3.5f;
+            Marker(root, DungeonLayout.HillLanding, "the door of the Reborn house", at + fwd * 3f + Vector3.up * 0.2f, Quaternion.LookRotation(fwd).eulerAngles.y, 3f);
         }
 
         /// <summary>The Cellar Stone (Bruce 12-14): a rebirth stone in the Cellars' empty landing room, so a

@@ -678,7 +678,7 @@ namespace WaterRoad.Server
 
         public void TalkTo(Session s, Talker t)
         {
-            if (DungeonTalk(s, t)) return;
+            if (DungeonTalk(s, t) || EstateTalk(s, t)) return;
             if (t.id == RuthId && RuthWelcomeTalk(s, t)) return;
             var text = new StringBuilder(Greeting(s, t));
             var options = new List<(string, string)>();
@@ -723,7 +723,7 @@ namespace WaterRoad.Server
             Talker t = Talker.Find(talker);
             if (t == null || !NearTalker(s, t)) return;
             if (option == "bye") return;
-            if (DungeonChoice(s, t, option)) return;
+            if (DungeonChoice(s, t, option) || EstateChoice(s, t, option)) return;
             if (option.StartsWith("ask:")) { Say(s, t, Answer(t, option.Substring(4))); return; }
             if (WorkChoice(s, t, option)) return;
             if (TalkChoiceMore(s, t, option)) return;

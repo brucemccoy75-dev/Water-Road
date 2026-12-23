@@ -25,7 +25,7 @@ namespace WaterRoad.EditorTools
             int land = Water.LandMask;
 
             Vector2 village = new Vector2(WorldLayout.VillageX, WorldLayout.RiverZ(WorldLayout.VillageX) + 62f);
-            Vector2 gate = new Vector2(770f, 292f);   // just outside the great gate (the reborn test stands here)
+            Vector2 gate = new Vector2(700f, 408f);   // just outside the estate's great gate
             Vector2 causeA = new Vector2(Wilds.BridgeX, WorldLayout.RiverZ(Wilds.BridgeX) - 30f), causeB = Front(1075f, 200f, -90f, 53f);   // the temples face west since 12-17
 
             // Coverage along lines (horizontal search 1.2 m, any height).
@@ -45,7 +45,10 @@ namespace WaterRoad.EditorTools
 
             // Paths on land (water area excluded).
             Path("village -> Reborn gate (outside)", village, gate, land);
-            Path("Reborn gate -> town square", gate, new Vector2(770f, 240f), land);
+            Path("Reborn gate -> through the maze -> the house door", gate, EstateLayout.World(EstateLayout.Door) + new Vector2(0f, 9f), land);
+            Path("Reborn gate -> the sundial", gate, EstateLayout.World(EstateLayout.Sundial) + new Vector2(4f, 0f), land);
+            Path("maze way out -> the glasshouse", EstateLayout.World(EstateLayout.MazeOut) - new Vector2(0f, 6f), EstateLayout.World(122f, 12f), land);
+            Path("maze way out -> the graveyard", EstateLayout.World(EstateLayout.MazeOut) - new Vector2(0f, 6f), EstateLayout.World(78f, 24f), land);
             Vector2 fordS = new Vector2(Wilds.FordX, WorldLayout.RiverZ(Wilds.FordX) - 34f);
             Path("ford bridge south end -> Reborn gate", fordS, gate, land);
             Path("log bridge south end -> Reborn gate", causeA, gate, land);

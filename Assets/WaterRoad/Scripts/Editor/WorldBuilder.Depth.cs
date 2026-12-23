@@ -40,9 +40,8 @@ namespace WaterRoad.EditorTools
             k = Mathf.Min(k, SS(foot + 5f, foot + 30f, dh.magnitude));
             k = Mathf.Min(k, SS(80f, 115f, Vector2.Distance(q, Wilds.Rock)));
             k = Mathf.Min(k, SS(30f, 60f, Vector2.Distance(q, Wilds.BridgeHill)));
-            // The Reborn town and its hill.
-            k = Mathf.Min(k, SS(30f, 60f, RebornRectDistance(x, z)));
-            k = Mathf.Min(k, SS(40f, 70f, Vector2.Distance(q, RbHill)));
+            // The Reborn estate.
+            k = Mathf.Min(k, SS(20f, 50f, EstateLayout.Distance(x, z)));
             // The bench trail up Watch Hill and the waystation.
             k = Mathf.Min(k, SS(20f, 45f, Vector2.Distance(q, Wilds.Waystation)));
             return k;

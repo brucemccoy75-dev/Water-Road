@@ -23,7 +23,6 @@ namespace WaterRoad.EditorTools
             exclusions.Add((new Vector2(BrokenSite.x, BrokenSite.z), 34f));
             SettlementExclusions();
             ArtExclusions();
-            RebornExclusions();
             BanditExclusions();
         }
 

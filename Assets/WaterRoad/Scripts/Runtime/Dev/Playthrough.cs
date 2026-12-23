@@ -213,7 +213,7 @@ namespace WaterRoad
             if (!TimeUp) yield return Ford();
             if (!TimeUp) yield return HuntToLevel("hunt_ford", "Hunting round the Ford, to level 4", 4, 1500f, 500f);
             if (!TimeUp) yield return Trek("bridge", "Over the Ford Bridge", Grounded(new Vector3(Wilds.FordX, 0f, WorldLayout.RiverZ(Wilds.FordX) - 45f)), 6f);
-            if (!TimeUp) yield return Trek("town", "Through the Reborn town to the hill stairs", StairsPosition("hill"), 3f);
+            if (!TimeUp) yield return Trek("town", "Through the maze to the door of the Reborn house", StairsPosition("hill"), 3f);
             if (!TimeUp) yield return Cellars();
             if (!TimeUp) yield return Stacks();
             if (!TimeUp) yield return Basement();
@@ -550,7 +550,7 @@ namespace WaterRoad
         // ---- The dungeon ----
 
         static DungeonStairs Stairs(string to) => Interactables.All.OfType<DungeonStairs>().FirstOrDefault(s => s.to == to);
-        static Vector3 StairsPosition(string id) => Interactables.Find("stairs:" + id) is DungeonStairs s ? s.transform.position : new Vector3(793f, 0f, 183f);
+        static Vector3 StairsPosition(string id) => Interactables.Find("stairs:" + id) is DungeonStairs s ? s.transform.position : new Vector3(738f, 0f, 250f);
         int FloorNow => DungeonLayout.FloorAt(Here)?.index ?? -1;
 
         /// <summary>Walks to a stairway and takes it; notes it if the other side isn't the floor it should be.</summary>

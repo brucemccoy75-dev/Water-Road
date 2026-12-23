@@ -23,6 +23,8 @@ Shader "WaterRoad/Stylized"
         _DyeMid ("Dye: the texture's mean luminance", Float) = 0.2
         _Mute ("Mute toward the earthy world palette", Range(0, 1)) = 0
         _Grime ("Fabric grain and dirt (texture-space noise)", Range(0, 1)) = 0
+        [Enum(None, 0, Blocks, 1, Shingles, 2, Leaves, 3, Boards, 4)] _Pattern ("Drawn-on pattern (world space)", Float) = 0
+        _PatternSize ("Pattern: a course's height (m)", Float) = 0.6
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull (Off for leaf cards)", Float) = 2
         [HideInInspector] _DitherFade ("Whole-object see-through (own body, a canopy at the lens)", Range(0, 1)) = 0
         [HideInInspector] _SeeCircle ("Camera see-through circle round the player (set per object by CameraFade)", Range(0, 1)) = 0
@@ -38,6 +40,7 @@ Shader "WaterRoad/Stylized"
     half _Mute, _Grime;
     half _Smoothness, _Cutoff, _GradeHeight, _GradeDark, _RimStrength, _RimPower, _Sway, _SwaySpeed;
     half _DitherFade, _SeeCircle;
+    half _Pattern, _PatternSize;
     CBUFFER_END
 
     TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
@@ -115,6 +118,45 @@ Shader "WaterRoad/Stylized"
             c = lerp(c, lum * half3(1.1, 1.0, 0.8), _Mute);
         }
         return c;
+    }
+
+    // Courses of stone, shingles, clipped leaves or boards for big plain walls (the Reborn estate, 12-23), drawn
+    // in world space so the models need no texture coordinates. It fades out before it can shimmer in the distance.
+    half3 WRPattern(half3 c, float3 w, float3 n)
+    {
+        if (_Pattern < 0.5) return c;
+        float3 a = abs(n);
+        float along = a.x > a.z ? w.z : w.x;
+        float s = max(_PatternSize, 0.05);
+        if (_Pattern > 2.5 && _Pattern < 3.5)
+        {
+            float2 p = a.y > max(a.x, a.z) ? w.xz : float2(along, w.y);
+            float px = max(fwidth(p.x), fwidth(p.y));
+            float big = WRNoise(p * 2.1 / s), mid = WRNoise(p * 7.0 / s + 17), fine = WRNoise(p * 21.0 / s + 5);
+            mid = lerp(mid, 0.5, saturate(px * 7 / s - 0.4)); fine = lerp(fine, 0.5, saturate(px * 21 / s - 0.4));
+            float k = big * 0.35 + mid * 0.35 + fine * 0.5;
+            return c * lerp(0.5, 1.5, k) * lerp(half3(1, 1, 1), half3(1.12, 1.04, 0.8), big);
+        }
+        float2 p = _Pattern > 3.5 ? float2(w.y, along) : float2(along, w.y);
+        float wide = _Pattern > 3.5 ? 14.0 : _Pattern > 1.5 ? 1.1 : 2.1;
+        float row = floor(p.y / s);
+        float u = p.x / (s * wide) + WRHash(float2(row, 3.7)) * 7;
+        float2 cell = float2(floor(u), row);
+        float2 f = float2(frac(u) * s * wide, frac(p.y / s) * s);
+        float tone = WRHash(cell + 0.37);
+        float px = max(fwidth(p.x), fwidth(p.y));
+        float gap = _Pattern < 1.5 ? 0.028 : 0.014;
+        float2 e = min(f, float2(s * wide, s) - f);
+        if (_Pattern > 1.5 && _Pattern < 2.5) e.y = f.y;                       // a shingle's lower edge only
+        float joint = 1 - smoothstep(gap, gap + 0.02 + px, min(e.x, e.y));
+        float shade = lerp(0.84, 1.14, tone);
+        if (_Pattern > 1.5 && _Pattern < 2.5) shade *= lerp(1.12, 0.86, f.y / s);
+        shade = lerp(shade, 0.6, joint * 0.75);
+        shade *= 0.94 + 0.12 * WRNoise(p * 5);
+        float far = saturate(px / s * 3 - 0.5);
+        shade = lerp(shade, 0.97, far);
+        shade *= 0.88 + 0.24 * WRNoise(float2(along, w.y) * 0.23);             // slow stains, near and far
+        return c * shade;
     }
 
     // Wind: a slow lean plus a quicker flutter, phase from where the object stands.
@@ -198,6 +240,7 @@ Shader "WaterRoad/Stylized"
                 half lum = dot(tex.rgb, half3(0.2126, 0.7152, 0.0722));
                 albedo.rgb = lerp(albedo.rgb, saturate(min(lum / max(_DyeMid, 0.005), 2.2) * _Dye.rgb), _Dye.a);
                 clip(albedo.a - _Cutoff);
+                albedo.rgb = WRPattern(albedo.rgb, v.world, v.normal);
                 albedo.rgb = BlendIn(albedo.rgb, v.uv);
                 albedo.rgb *= lerp(1 - _GradeDark, 1, v.grade);
 

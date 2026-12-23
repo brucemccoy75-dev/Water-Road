@@ -58,6 +58,22 @@ namespace WaterRoad.EditorTools
             Need("Weapon Wood", Hex(0x6E4E33), 0.1f);
             Need("Weapon Ash", Hex(0x8C7457), 0.1f);
             Need("Staff Stone", Hex(0x7FD6CF), 0.5f, 0.9f);
+            // The Reborn estate (Art/Blender/estate.py, Bruce 12-23); patterns and glows: WorldBuilder.Reborn.cs EstateMaterials.
+            Need("Estate Stone", Hex(0x6E6468), 0.12f);
+            Need("Estate Trim", Hex(0x554C50), 0.15f);
+            Need("Estate Roof", Hex(0x3A343C), 0.2f);
+            Need("Estate Window", Hex(0xFF8A4A), 0.5f, 1.6f);
+            Need("Estate Dark", Hex(0x0C0B10), 0.6f);
+            Need("Estate Wood", Hex(0x4A3A30), 0.1f);
+            Need("Estate Hedge", Hex(0x39482C), 0f);
+            Need("Estate Yew", Hex(0x27331F), 0f);
+            Need("Estate Grave", Hex(0x8D8A84), 0.1f);
+            Need("Estate Pane", Hex(0x9FB8AE), 0.6f);
+            Need("Estate Soil", Hex(0x3B2F28), 0f);
+            Need("Estate Flower", Hex(0x8A3FB5), 0.3f, 0.35f);
+            Need("Estate Stem", Hex(0x3C5A33), 0.05f);
+            Need("Estate Apple", Hex(0xB3201C), 0.6f);
+            Need("Estate Clock", Hex(0xFFB070), 0.5f, 1.8f);
             // The temple ruins and the hoodoos (Art/Blender/ruins.py, Bruce 12-17).
             Need("Ruin Stone", Hex(0x8C8574), 0.12f);
             Need("Ruin Stone Dark", Hex(0x6B665B), 0.1f);

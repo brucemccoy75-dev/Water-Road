@@ -83,12 +83,12 @@ namespace WaterRoad.Server
             }
             else if (below > 0)
             {
-                sb.Append("Voices far below, and the scrape of boots on wet stone: others are already down there.\n\nA crawl can only begin when nobody is under the hill.");
+                sb.Append("Behind the door there is no hall, only a stair going down. Voices far below, and the scrape of boots on wet stone: others are already down there.\n\nA crawl can only begin when nobody is under the hill.");
                 options.Add(("crawl:normal", "Go down."));
             }
             else
             {
-                sb.Append("The stairs go down into the dark. Nobody is below.\n\n");
+                sb.Append("Behind the door there is no hall, only a stone stair going down into the dark, a long way further than the house is tall. Nobody is below.\n\n");
                 sb.Append("<b>Normal</b>: the dungeon as it is. What you kill comes back in time.\n\n");
                 sb.Append("<b>Crawl</b>: the whole dungeon wakes fresh, and you try to clear it.\n");
                 sb.Append(CrawlRules());
@@ -99,7 +99,7 @@ namespace WaterRoad.Server
             }
             options.Add(("bye", "Not now."));
             AppendOptions(s, CrawlDialog, sb, options);
-            s.Actions.TargetDialog(s.Conn, $"{CrawlDialog}|the stairs in the hill", sb.ToString());
+            s.Actions.TargetDialog(s.Conn, $"{CrawlDialog}|the Reborn house", sb.ToString());
             return true;
         }
 

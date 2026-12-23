@@ -625,7 +625,7 @@ namespace WaterRoad
             for (int i = used; i < pips.Count; i++) pips[i].style.display = DisplayStyle.None;
 
             DungeonLayout.Floor floor = DungeonLayout.FloorAt(p);
-            string zone = floor != null ? floor.name : WorldLayout.BiomeName(WorldLayout.BiomeAt(p));
+            string zone = floor != null ? floor.name : EstateLayout.InMaze(p) ? "the Hedge Maze" : EstateLayout.Inside(p) ? "the Reborn Estate" : WorldLayout.BiomeName(WorldLayout.BiomeAt(p));
             Monolith near = floor != null ? null : Monolith.Nearest(p, Monolith.SafeRadius);
             zoneLabel.text = near != null ? Cap(near.displayName) : floor != null ? Cap(zone) : zone;
             coordLabel.text = floor != null ? $"under the hill, floor {floor.index + 1}" : PlayerView.Current.nextDawn > 0 ? $"{WaterRoad.World.DayNight.HourText}  ·  dawn in {Mathf.CeilToInt(Mathf.Max(0, PlayerView.Current.nextDawn - (Time.time - PlayerView.Current.receivedAt)) / 60f)} min" : "";
