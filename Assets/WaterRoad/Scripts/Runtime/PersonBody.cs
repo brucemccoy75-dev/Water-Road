@@ -415,6 +415,19 @@ namespace WaterRoad
             Place(true);
         }
 
+        /// <summary>Hang what is put away further out, in metres: hips to the side, back behind. For a body in thick
+        /// clothes, called as it is made (it still stands in the rig's rest pose).</summary>
+        public void Clear(float side, float behind)
+        {
+            if (Human == null || hip == null || back == null) return;
+            Quaternion frame = BodyFrame(Human);
+            float s = transform.lossyScale.x;
+            hip.position += frame * new Vector3(-side, 0f, 0.03f) * s;
+            if (hipR != null) hipR.position += frame * new Vector3(side, 0f, 0.03f) * s;
+            foreach (Transform t in new[] { back, bowBack, poleBack })
+                if (t != null) t.position += frame * new Vector3(0f, 0f, -behind) * s;
+        }
+
         bool InFight =>
             (combatant != null && combatant.Attacking.Value) || Time.time - lastFight < SheatheAfter;
 

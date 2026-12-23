@@ -32,7 +32,7 @@ namespace WaterRoad
             float s = body.localScale.y;
             if (npc.Def != null && npc.Def.behaviour == Tactic.Ranged && !floats)
             {
-                ember = Part(PrimitiveType.Sphere, Vector3.zero, Vector3.one * 0.075f, EyeRed, default, RedGlow()).transform;
+                ember = Part(PrimitiveType.Sphere, Vector3.zero, Vector3.one * 0.075f, EyeRed, default, RebornWear.Eye()).transform;
                 flicker = new[] { ember.GetComponent<Renderer>() };
             }
             if (floats)
