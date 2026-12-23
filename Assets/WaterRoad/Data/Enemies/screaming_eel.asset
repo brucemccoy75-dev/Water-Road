@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: screaming eel
   group: screamers
   shape: 2
-  color: {r: 0.101960786, g: 0.078431375, b: 0.1254902, a: 1}
-  size: 0.75
+  color: {r: 0.5411765, g: 0.47843137, b: 0.627451, a: 1}
+  size: 0.95
   healthScale: 0.22
   damageMin: 1
   damageMax: 2
