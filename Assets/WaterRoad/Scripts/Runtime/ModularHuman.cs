@@ -12,8 +12,9 @@ namespace WaterRoad
     [ExecuteAlways]
     public sealed class ModularHuman : MonoBehaviour
     {
-        /// <summary>Where a piece goes. One piece per slot; Equip replaces what was there.</summary>
-        public enum Slot { Head, Eyes, Brows, Hair, Beard, Hood, Torso, Belt, Arms, Bracers, Shoulders, Legs, Kneepads, Feet, Hands }
+        /// <summary>Where a piece goes. One piece per slot; Equip replaces what was there.
+        /// Wear is a whole suit over the rest (RebornWear).</summary>
+        public enum Slot { Head, Eyes, Brows, Hair, Beard, Hood, Torso, Belt, Arms, Bracers, Shoulders, Legs, Kneepads, Feet, Hands, Wear }
 
         /// <summary>A slot's colour multiplier and its dye (Stylized _Dye: colour, alpha = amount; clear = none).</summary>
         [System.Serializable] public struct SlotTint { public Slot slot; public Color colour; public Color dye; }

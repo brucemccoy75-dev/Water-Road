@@ -35,6 +35,10 @@ namespace WaterRoad
         [Range(0, 1)] public float petChance;
         public int petMinLevel = 4;      // ... from the level the Reborn learn Summon Corpse
 
+        [Header("Now and then somebody else")]
+        public string rareEnemyId;       // stands here instead (the Reborn penitent, Bruce 12-23) ...
+        [Range(0, 1)] public float rareChance;
+
         public static readonly System.Collections.Generic.List<NpcSpawner> All = new System.Collections.Generic.List<NpcSpawner>();
         /// <summary>Testing (/despawn): spawns nothing until /respawn.</summary>
         public bool Paused;
@@ -91,7 +95,8 @@ namespace WaterRoad
                 if (stone != null && (stone.transform.position - at).sqrMagnitude > 40f * 40f
                     && NavMesh.SamplePosition(stone.RespawnPoint(), out NavMeshHit sh, 6f, NavMesh.AllAreas) && WalkableBetween(sh.position, at)) at = sh.position;
                 else stone = null;
-                Npc npc = gs.SpawnNpc(def, level, at, this, linkedCamp ? (string.IsNullOrEmpty(campId) ? name : campId) : null, nameOverride);
+                EnemyDef rare = !string.IsNullOrEmpty(rareEnemyId) && Random.value < rareChance ? GameData.Get().Enemy(rareEnemyId) : null;
+                Npc npc = gs.SpawnNpc(rare != null ? rare : def, level, at, this, linkedCamp ? (string.IsNullOrEmpty(campId) ? name : campId) : null, nameOverride);
                 if (stone != null)
                 {
                     npc.WalkHome(hit.position);

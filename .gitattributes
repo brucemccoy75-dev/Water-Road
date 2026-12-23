@@ -24,3 +24,4 @@
 
 # Embedded FishNet (patched, 12-20): keep its few editor images out of LFS
 Packages/com.firstgeargames.fishnet/**/*.png -filter binary
+*.bytes binary

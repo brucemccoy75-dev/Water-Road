@@ -63,7 +63,7 @@ namespace WaterRoad.EditorTools
             rat.considerText = "Fat and bold, and not afraid of the dark or of you. They eat well down here. Better not to think about what.";
 
             var surgeon = E(dir, "reborn_surgeon", "Reborn surgeon", "reborn", EnemyShape.Robed, 0x4A2E5C, 1f);
-            surgeon.model = null; surgeon.talkForms = null; surgeon.risesFromFloor = false;
+            surgeon.model = "suit_robe"; surgeon.talkForms = null; surgeon.risesFromFloor = false;
             surgeon.healthScale = 1.1f; surgeon.damageMin = 3; surgeon.damageMax = 7; surgeon.attackDelay = 2.6f; surgeon.armour = 14;
             surgeon.walkSpeed = 2.0f; surgeon.runSpeed = 5.2f; surgeon.behaviour = Tactic.Melee; surgeon.disposition = Disposition.Hostile;
             surgeon.aggression = 4; surgeon.courage = 7; surgeon.social = 3; surgeon.cunning = 6; surgeon.canParry = true;
@@ -71,7 +71,7 @@ namespace WaterRoad.EditorTools
 
             // The Librarian: a man, Reborn, who keeps the stacks (GameServer.Dungeon.cs). Level 9, a small group.
             var lib = E(dir, "librarian", "the Librarian", "reborn", EnemyShape.Robed, 0x5A4A6A, 1.1f);
-            lib.model = null; lib.talkForms = null; lib.risesFromFloor = false;
+            lib.model = "suit_robe"; lib.talkForms = null; lib.risesFromFloor = false;
             lib.healthScale = 6f; lib.damageMin = 3; lib.damageMax = 7; lib.attackDelay = 2.8f; lib.armour = 22; lib.xpScale = 4f;
             lib.walkSpeed = 1.6f; lib.runSpeed = 3.8f; lib.behaviour = Tactic.Melee; lib.disposition = Disposition.Hostile;
             lib.aggression = 3; lib.courage = 10; lib.social = 0; lib.cunning = 6; lib.canParry = true;

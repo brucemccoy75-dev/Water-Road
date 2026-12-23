@@ -53,6 +53,12 @@ namespace WaterRoad
         Vitals vitals;
         /// <summary>A follower's body hangs under its NPC and has no Vitals of its own: NpcVisual says when it is sitting.</summary>
         public bool Sitting;
+        /// <summary>It does not walk: it goes over the ground upright (Ezra on her feet).</summary>
+        public bool Glides;
+
+        /// <summary>A body hung under an NPC that lives and dies as that NPC does: it flinches, falls, and draws its
+        /// weapon by these (a companion's doesn't, and is laid down by NpcVisual).</summary>
+        public void LiveAs(Vitals v, Combatant c) { vitals = v; combatant = c; }
         Vector3 lastPos;
         float speed, airTime, lastHit, vy;
         int lastHealth = -1;
@@ -307,7 +313,7 @@ namespace WaterRoad
             Anim.SetFloat("VSpeed", vy);
             bool dead = vitals != null && vitals.Dead.Value;
 
-            Anim.SetFloat("Speed", Mathf.Min(speed, 6f));
+            Anim.SetFloat("Speed", Glides ? 0f : Mathf.Min(speed, 6f));
             Anim.SetFloat("MoveRate", speed > 6f ? speed / 6f : 1f);
             Anim.SetBool("Grounded", airTime < 0.18f || PlayerMotor.DevFly && owner == (PlayerCharacter.Local != null ? PlayerCharacter.Local.transform : null));
             Anim.SetBool("Sit", (Sitting || vitals != null && vitals.Sitting.Value) && !dead);
@@ -407,6 +413,19 @@ namespace WaterRoad
             }
             // A body that has never fought starts with its weapon put away.
             Place(true);
+        }
+
+        /// <summary>Hang what is put away further out, in metres: hips to the side, back behind. For a body in thick
+        /// clothes, called as it is made (it still stands in the rig's rest pose).</summary>
+        public void Clear(float side, float behind)
+        {
+            if (Human == null || hip == null || back == null) return;
+            Quaternion frame = BodyFrame(Human);
+            float s = transform.lossyScale.x;
+            hip.position += frame * new Vector3(-side, 0f, 0.03f) * s;
+            if (hipR != null) hipR.position += frame * new Vector3(side, 0f, 0.03f) * s;
+            foreach (Transform t in new[] { back, bowBack, poleBack })
+                if (t != null) t.position += frame * new Vector3(0f, 0f, -behind) * s;
         }
 
         bool InFight =>

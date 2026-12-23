@@ -124,6 +124,9 @@ namespace WaterRoad
         void Make()
         {
             person = null;
+            suited = false;
+            ember = null;
+            zap = null;
             EnemyDef d = npc.Def;
             body = new GameObject("Body").transform;
             body.SetParent(transform, false);
@@ -307,6 +310,7 @@ namespace WaterRoad
             Vitals v = npc.Vitals;
             bool dead = v != null && v.Dead.Value;
             if (person != null) person.Sitting = v != null && v.Sitting.Value;
+            if (suited) { Suited(dead); return; }
             float speed = (transform.position - lastPos).magnitude / Mathf.Max(Time.deltaTime, 0.001f);
             lastPos = transform.position;
             if (anim != null) { Animate(dead, speed); return; }
@@ -431,6 +435,7 @@ namespace WaterRoad
                     return true;
                 }
                 case "robe":
+                    if (Suit("risen", RobePurple)) return true;
                     Robe(RobePurple);
                     plateHeight = 2.75f;
                     return true;
@@ -516,6 +521,7 @@ namespace WaterRoad
         /// blocked-out dungeon things ("shade", "rat", "reborn_robe").</summary>
         bool MakeModel(string model, Color c, Color dark)
         {
+            if (model.StartsWith(RebornWear.Prefix)) return Suit(model.Substring(RebornWear.Prefix.Length), c);
             switch (model)
             {
                 case "shade":
@@ -627,6 +633,13 @@ namespace WaterRoad
 
         public void Act(string what)
         {
+            if (suited)
+            {
+                bool casts = what == "shoot" && (npc.CarriedWeapon == null || !npc.CarriedWeapon.ranged);
+                person.Act(casts ? "cast" : what == "shoot" ? "shoot" : npc.CarriedWeapon != null ? "swing" : "punch");
+                if (zap != null) zap.Swung();
+                return;
+            }
             if (person != null) { person.Act(what == "shoot" ? "shoot" : "swing"); return; }
             if (ActBeast(what)) return;
             if (anim == null) return;

@@ -22,6 +22,8 @@ namespace WaterRoad.EditorTools
             acolyte.aggression = 4; acolyte.courage = 7; acolyte.social = 3; acolyte.cunning = 6;
             acolyte.considerText = "A purple robe, a hood, and under it a face like anyone's, except for the eyes. They glow a dull red, and they do not blink as often as they should.";
 
+            acolyte.model = "suit_robe";   // what they wear: RebornWear (Bruce 12-23)
+
             var adept = E(dir, "reborn_adept", "Reborn adept", "reborn", EnemyShape.Robed, 0x5C3082, 1f);
             adept.healthScale = 0.85f; adept.damageMin = 3; adept.damageMax = 6; adept.attackDelay = 2.8f; adept.armour = 6;
             adept.walkSpeed = 2.0f; adept.runSpeed = 5.2f; adept.behaviour = Tactic.Ranged; adept.rangedRange = 16f;
@@ -29,11 +31,15 @@ namespace WaterRoad.EditorTools
             adept.aggression = 4; adept.courage = 6; adept.social = 3; adept.cunning = 8;
             adept.considerText = "Holds one hand out a little from the body, palm down, as if over a stove. The air above the palm wavers.";
 
+            adept.model = "suit_robe";
+
             var warden = E(dir, "reborn_warden", "Reborn warden", "reborn", EnemyShape.Robed, 0x7E4A98, 1.08f);
             warden.healthScale = 1.1f; warden.damageMin = 3; warden.damageMax = 7; warden.attackDelay = 2.6f; warden.armour = 16;
             warden.walkSpeed = 2.1f; warden.runSpeed = 5.5f; warden.behaviour = Tactic.Melee; warden.disposition = Disposition.Hostile;
             warden.aggression = 5; warden.courage = 8; warden.social = 3; warden.cunning = 6; warden.canParry = true;
             warden.considerText = "Iron plates under the robe, and a heavy cleaver it holds like a tool it uses every day. It has died before. It did not mind.";
+
+            warden.model = "suit_iron";
 
             // The named one at the stairs: a warden who never leaves the top step. A hard fight for one level 5.
             var keeper = E(dir, "reborn_keeper", "Reborn keeper", "reborn", EnemyShape.Robed, 0x47265E, 1.2f);
@@ -42,6 +48,17 @@ namespace WaterRoad.EditorTools
             keeper.aggression = 6; keeper.courage = 10; keeper.social = 9; keeper.cunning = 7; keeper.canParry = true; keeper.xpScale = 2.5f;
             keeper.immuneStun = true;
             keeper.considerText = "It stands at the head of the stairs and has not moved since you arrived. The red in its eyes is brighter than the others', and steadier.";
+
+            keeper.model = "suit_iron";
+
+            // The rare one (Bruce 12-23): now and then it stands where another of them should (NpcSpawner.rareEnemyId).
+            // Bare hands, no armour, quicker than the rest, and worth a little more.
+            var penitent = E(dir, "reborn_penitent", "Reborn penitent", "reborn", EnemyShape.Robed, 0x6B3594, 1.04f);
+            penitent.healthScale = 1.15f; penitent.damageMin = 3; penitent.damageMax = 7; penitent.attackDelay = 2.2f; penitent.armour = 0;
+            penitent.walkSpeed = 1.6f; penitent.runSpeed = 5.7f; penitent.behaviour = Tactic.Melee; penitent.disposition = Disposition.Hostile;
+            penitent.aggression = 6; penitent.courage = 10; penitent.social = 2; penitent.cunning = 3; penitent.xpScale = 1.3f;
+            penitent.model = "suit_bound";
+            penitent.considerText = "No robe on this one. Purple rope is wound round its arms and chest and throat, and over its eyes, and some of the strands are lit from inside. The eyes burn through all the same. You cannot see where the rope ends, or who tied it.";
 
             // Skeletons: the dead of this bank, walking. No blood to spill and no breath to stop; fire takes them.
             var skeleton = E(dir, "skeleton", "skeleton", "skeletons", EnemyShape.Skeleton, 0xDDD6C4, 1f);
@@ -60,7 +77,7 @@ namespace WaterRoad.EditorTools
             bound.model = "Skeleton_Bound";
             bound.considerText = "It walks a step behind one of the Reborn, the way a dog does. When its master looks at you, so does it.";
 
-            return new[] { acolyte, adept, warden, keeper, skeleton, bound };
+            return new[] { acolyte, adept, warden, keeper, penitent, skeleton, bound };
         }
 
         static partial void ItemsReborn()
@@ -130,6 +147,8 @@ namespace WaterRoad.EditorTools
                     new LootEntry("ember_eye", 0.01f, 1, 1, 5), new LootEntry("weldless_plate", 0.01f, 1, 1, 5), new LootEntry("stamped_tin", 0.05f) },
                 "reborn_keeper" => new[] { new LootEntry("iron_bracers", 0.5f), new LootEntry("purple_robe", 0.4f), new LootEntry("iron_cleaver", 0.3f),
                     new LootEntry("keepers_key", 0.15f), new LootEntry("sealed_box", 0.25f), new LootEntry("dark_iron", 0.6f, 1, 3) },
+                "reborn_penitent" => new[] { new LootEntry("purple_cloth", 0.5f, 1, 2), new LootEntry("dark_iron", 0.3f), new LootEntry("purple_sash", 0.12f), new LootEntry("iron_bracers", 0.08f),
+                    new LootEntry("iron_ring", 0.08f), new LootEntry("bitter_tea", 0.1f), new LootEntry("stamped_tin", 0.12f), new LootEntry("ember_eye", 0.02f, 1, 1, 5) },
                 "skeleton" => new[] { new LootEntry("bone", 0.7f, 1, 2), new LootEntry("rusty_bar", 0.05f), new LootEntry("bone_ring", 0.04f),
                     new LootEntry("bone_bracers", 0.04f), new LootEntry("bone_talisman", 0.03f), new LootEntry("bone_bow", 0.05f), new LootEntry("iron_knife", 0.03f),
                     new LootEntry("rusty_sword", 0.04f, 1, 1, 4) },

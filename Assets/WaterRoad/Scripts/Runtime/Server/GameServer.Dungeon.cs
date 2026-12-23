@@ -351,7 +351,7 @@ namespace WaterRoad.Server
             e.NameOverride.Value = "Ezra";
             float t = Time.time;
             b.nextRaise = t + 12f; b.nextSlam = b.nextBolt = b.nextUnmaking = 0f;
-            DungeonSay(e.transform.position, "The cat looks at you a moment too long. Then it stands up, and keeps on standing up, and the grey of it runs like water into a long robe with nobody inside. Two red eyes open in the hood. A woman's voice, bored: \"You came all this way to pet the cat?\"", 80f);
+            DungeonSay(e.transform.position, "The cat looks at you a moment too long. Then it stands up, and keeps on standing up, and the grey of it runs like water into a long torn gown that does not reach the floor, because she does not either. Two red eyes open, and a ring of iron hangs behind her head with nothing holding it. A woman's voice, bored: \"You came all this way to pet the cat?\"", 80f);
             foreach (Session o in OnFloor(2)) e.AddHate(CombatantOf(o), o == who ? 5f : 1f, false);
             Log($"{who?.Name} wakes ezra");
         }
@@ -545,7 +545,7 @@ namespace WaterRoad.Server
             {
                 basement.unmaking = false;
                 target.Fx.Remove(EffectIds.WindupBeam);
-                DungeonSay(target.transform.position, $"{s.Name}'s {d.displayName} catches Ezra mid-word. The air stops humming. The eyes in the hood narrow.", 60f);
+                DungeonSay(target.transform.position, $"{s.Name}'s {d.displayName} catches Ezra mid-word. The air stops humming. The red eyes narrow.", 60f);
                 Log($"{s.Name} interrupts the unmaking");
                 return true;
             }
