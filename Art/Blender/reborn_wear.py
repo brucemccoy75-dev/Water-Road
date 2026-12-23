@@ -590,9 +590,9 @@ def bound():
     keep(arms, trunk[7:])
     for k, side in ((-1, 'l'), (1, 'r')):
         a, e, q = j['upperarm_' + side], j['lowerarm_' + side], j['hand_' + side]
-        s.add(tube('forearm', [wind([arms], e.lerp(q, .14), e.lerp(q, .94), 8, .006, .4)], .0105, 4, step=.04), 'cord', skin)
-        s.add(tube('forearm2', [wind([arms], e.lerp(q, .88), e.lerp(q, .12), 3, .021, 2)], .009, 4), 'hot', skin)
-        s.add(tube('upper', [wind([arms], a.lerp(e, .44), a.lerp(e, .80), 4, .007, 1)], .0105, 4), 'cord', skin)
+        s.add(tube('forearm', [wind([arms], e.lerp(q, .14), e.lerp(q, .94), 8, .010, .4)], .0105, 4, step=.04), 'cord', skin)
+        s.add(tube('forearm2', [wind([arms], e.lerp(q, .88), e.lerp(q, .12), 3, .025, 2)], .009, 4), 'hot', skin)
+        s.add(tube('upper', [wind([arms], a.lerp(e, .44), a.lerp(e, .80), 4, .010, 1)], .0105, 4), 'cord', skin)
         tail = [q + Vector((.012 * math.sin(i * .6), -.045 - .005 * i, -.03 * i)) for i in range(10)]
         s.add(tube('tail', [soften(tail)], .009), 'cord', 'lowerarm_' + side)
         tassel(s, tail[-1], 'lowerarm_' + side, .07, .013)
@@ -772,7 +772,7 @@ def risen():
     limbs.data = body.data.copy()
     link(limbs)
     parts = [a + b for a in ('upperarm_', 'lowerarm_', 'hand_', 'thigh_', 'calf_', 'foot_', 'ball_') for b in SIDES]
-    keep(limbs, parts, lambda p: p.z > .9 or p.z < h.joint['calf_l'].z + .05)      # the gown hides the thighs
+    keep(limbs, parts, lambda p: p.z > .9)      # nothing below the gown: she isn't standing on anything
     limbs.modifiers.new('D', 'DECIMATE').ratio = min(1, 2200 / sum(len(p.vertices) - 2 for p in limbs.data.polygons))
     s.add(limbs, 'skin', keepuv=True)
     low = body.copy()

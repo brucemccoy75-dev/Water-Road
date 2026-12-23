@@ -164,8 +164,17 @@ namespace WaterRoad
         static Material Seam() => Cached("seam", () =>
         {
             Material m = World.Look.Make(Ember, 0.3f, World.Look.Kind.Person);
-            m.EnableKeyword("_EMISSION");
-            m.SetColor("_EmissionColor", Ember * 2.6f);
+            m.SetColor("_EmissionColor", new Color(1.5f, 0.09f, 0.03f));
+            return m;
+        });
+
+        /// <summary>Their eyes, and an adept's coal. Nearly pure red: the old ember orange at this strength
+        /// tonemaps to white on a lit almond this size (12-23).</summary>
+        internal static Material Eye() => Cached("eye", () =>
+        {
+            Material m = World.Look.Make(new Color(0.5f, 0.03f, 0.02f), 0.3f, World.Look.Kind.Person);
+            m.SetFloat("_RimStrength", 0f);
+            m.SetColor("_EmissionColor", new Color(2.6f, 0.06f, 0.02f));
             return m;
         });
 
@@ -216,6 +225,9 @@ namespace WaterRoad
             ModularHuman mh = person != null ? person.Human : null;
             if (mh == null) { if (person != null) Object.Destroy(person.gameObject); return null; }
 
+            // Room for the cloth: what it puts away hangs outside the skirt and the mantle.
+            if (suit != "bound") person.Clear(0.08f, 0.09f);
+
             // What shows of the ordinary clothes under it.
             var under = new Dictionary<Slot, HumanBodies.Piece>();
             Color mantle = Lilac, main = Purple;
@@ -254,7 +266,7 @@ namespace WaterRoad
             Material face = dead ? hand : Skin(cat, look.Female, null, 0.36f * tone, 0.035f);
             Put(mh, Slot.Head, cat.Find(sex + "/Head"), face);
             if (suit != "iron") Put(mh, Slot.Hands, cat.Find(sex + "/Hands"), hand);
-            Put(mh, Slot.Eyes, cat.Find(sex + "/Eyes"), NpcVisual.RedGlow());
+            Put(mh, Slot.Eyes, cat.Find(sex + "/Eyes"), Eye());
             if (suit == "bound") mh.Unequip(Slot.Brows);
             if (suit == "risen")
             {
@@ -275,7 +287,7 @@ namespace WaterRoad
                     "iron" => Stuff("iron", Iron),
                     "skin" => hand,
                     "seam" => Seam(),
-                    _ => NpcVisual.RedGlow(),   // "eye"
+                    _ => Eye(),   // "eye"
                 };
             mh.EquipLevels(Slot.Wear, shape.levels, shape.bones, stuffs);
             return person;
