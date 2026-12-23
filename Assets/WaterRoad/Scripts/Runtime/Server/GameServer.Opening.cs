@@ -43,7 +43,7 @@ namespace WaterRoad.Server
         public const string RuthWayOn =
             "\"When you've got your feet under you, go and put your hand on the stone. The first time, it asks you something first. Not in words. You'll see two shapes, a fighter's and a tinkerer's, and one of them will feel like yours. Take whichever you like; it doesn't argue. Then it gives you a welcome kit. Everyone gets one.\" She counts on her fingers. \"A compass, of sorts: it shows you where you are and points you where people are. A book for discovery and research, for what you find. Usually it's in a language you'd understand. Plain clothes. Something to hit things with.\" " +
             "\"And a note. Everyone gets a note, and it's personal. It's meant to guide you on here. Whatever yours says is your business, as mine was mine.\"\n\n" +
-            "\"Put the things from your kit on and get a feel for your body. There are pigs and the like in the woods past my hut. Kill a few, and keep the hides; they're worth something at the village. Once you've a feel for it, follow your compass down to the village. That's where most folks are.\"";
+            "\"Put the things from your kit on and get a feel for your body. There are pigs and the like in the meadow past my hut. Kill a few, and keep the hides; they're worth something at the village. Once you've a feel for it, follow your compass down to the village. That's where most folks are.\"";
 
         /// <summary>Ruth's own greeting at her fire (her welcome first, then the words every greeter says).</summary>
         string RuthGreeting(Session s)
@@ -83,7 +83,7 @@ namespace WaterRoad.Server
             if (topic == "now")
             {
                 Say(s, t, Flag(s, "kit") == null ? RuthWayOn
-                    : "\"Kill a few pigs in the woods past the hut, keep the hides. Then follow your compass to the village. And read your note, if you haven't. Then do what it says, or don't.\"");
+                    : "\"Kill a few pigs in the meadow past the hut, keep the hides. Then follow your compass to the village. And read your note, if you haven't. Then do what it says, or don't.\"");
                 return true;
             }
             foreach (var (id, _, _, says) in RuthTopics)

@@ -152,6 +152,10 @@ namespace WaterRoad.EditorTools
             if (tex != null) m.SetTexture("_BaseMap", tex);
             m.SetFloat("_Smoothness", 0.08f);
             WaterRoad.World.Look.Apply(m, WaterRoad.World.Look.Kind.Person);
+            // Cut-out parts (the butterfly's wings are painted cards): without this they flew as solid squares.
+            bool cut = src != null && src.IsKeywordEnabled("_ALPHATEST_ON");
+            m.SetFloat("_Cutoff", cut ? 0.42f : 0f);
+            m.SetFloat("_Cull", cut ? 0f : 2f);
             EditorUtility.SetDirty(m);
             return m;
         }

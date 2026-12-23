@@ -190,6 +190,42 @@ $tests = @{
     ,@('wren', 'wren:river1220', 'Wren:modern:building',
       "waitintro; wait 2; cam 160 3.5 12; wait 10; shot $logs\critters-10s.png; wait 8; shot $logs\critters-18s.png; wait 7; shot $logs\critters-25s.png; cam 20 3.5 12; wait 1; shot $logs\critters-25s-b.png; wait 6; shot $logs\critters-32s.png; walk 150 500; shot $logs\critters-walked.png; cam off; quit")
   )
+  # The Waking Meadow (12-22): looks over it from the stone, the river, the middle, the north wall and the tree line with
+  # the frame rate at each. 'meadowlife': a level 1 newcomer stands in front of the wolves, three times: they must leave it be
+  # and hunt the herds (server lines "hunt:"); then it fights a boar in the welcome kit, and hits a wolf.
+  'meadow' = @(
+    ,@('fern', 'fern:river1222', 'Fern:modern:building',
+      ("waitintro; hud off; say /time 11 quiet; wait 2; " +
+       "say /tp 150 474; wait 4; face 30; cam 0 4 8; wait 2; fps 3; shot $logs\meadow-1-stone.png; " +
+       "say /tp 215 476; wait 4; face 0; cam 0 4 8; wait 2; fps 3; shot $logs\meadow-2-river-north.png; " +
+       "say /tp 190 575; wait 4; face 90; cam 0 4 6; wait 2; fps 3; shot $logs\meadow-3-mid-east.png; face 270; wait 2; fps 3; shot $logs\meadow-4-mid-west.png; " +
+       "say /tp 200 655; wait 4; face 170; cam 0 5 10; wait 2; fps 3; shot $logs\meadow-5-north-wall.png; " +
+       "say /tp 262 540; wait 4; face 90; cam 0 4 6; wait 2; fps 3; shot $logs\meadow-6-treeline.png; " +
+       "say /tp 330 520; wait 4; face 270; cam 0 4 6; wait 2; fps 3; shot $logs\meadow-7-from-woods.png; " +
+       "say /tp 200 560; wait 3; face 60; cam 0 60 45; wait 2; fps 3; shot $logs\meadow-8-above.png; cam off; quit"))
+  )
+  'meadowlife' = @(
+    ,@('sorrel', 'sorrel:river1222', 'Sorrel:modern:building',
+      ("waitintro; say /time 11 quiet; say /tp 200 560; wait 3; " +
+       "say /tpnpc grey_wolf 14; wait 2; say /near 3 grey_wolf; shot $logs\meadow-9-wolves.png; wait 5; say /near 3 grey_wolf; wait 5; say /near 3 grey_wolf; say /status; " +
+       "say /tpnpc grey_wolf 5; say /near watch 8; wait 9; say /near 3 grey_wolf; shot $logs\meadow-10-wolves2.png; wait 25; say /near 3 grey_wolf; say /status; " +
+       "say /tpnpc grey_wolf 5; say /near watch 8; wait 9; say /near 3 grey_wolf; say /status; chat 6; " +
+       "say /give cloth_shirt; say /give cloth_pants; say /give cloth_wraps; say /give sharpened_stick; wait 1; equip cloth_shirt; equip cloth_pants; equip cloth_wraps; equip sharpened_stick; " +
+       "say /tp 200 512; wait 1; say /near 3 feral_boar; wait 2; say /near 3 feral_boar; fight feral_boar 60; say /near 3 feral_boar; say /status; wait 6; say /near 3 feral_boar; say /heal; say /tp 200 560; wait 2; " +
+       "say /god; say /tpnpc grey_wolf 3; say /near watch 30; say /near 3 grey_wolf; fight grey_wolf 4; say /near 3 grey_wolf; fight grey_wolf 22; say /near 3 grey_wolf; wait 6; say /near 3 grey_wolf; say /status; " +
+       "say /tpnpc grey_wolf 3; say /near watch 30; say /near 3 grey_wolf; fight grey_wolf 4; say /near 3 grey_wolf; fight grey_wolf 22; say /near 3 grey_wolf; wait 6; say /near 3 grey_wolf; say /status; quit"))
+  )
+  # The meadow's herds (12-22): a level 1 newcomer stands within 5 m of a boar for over 20 s and must not be attacked
+  # ("fighting Birch: 0", full health); then it hits a boar, which must fight back ("Engaged with Birch", health lost).
+  'meadowboar' = @(
+    ,@('birch', 'birch:river1222', 'Birch:modern:building',
+      ("waitintro; say /time 11 quiet; say /tp 200 512; wait 3; say /status; say /near watch 26; " +
+       "say /tpnpc feral_boar 2; wait 2; say /near 2 feral_boar; wait 2; say /near 2 feral_boar; wait 2; say /near 2 feral_boar; " +
+       "say /tpnpc feral_boar 2; wait 2; say /near 2 feral_boar; wait 2; say /near 2 feral_boar; wait 2; say /near 2 feral_boar; " +
+       "say /tpnpc feral_boar 2; wait 2; say /near 2 feral_boar; wait 2; say /near 2 feral_boar; wait 2; say /near 2 feral_boar; " +
+       "say /tpnpc feral_boar 2; wait 2; say /near 2 feral_boar; wait 2; say /near 2 feral_boar; wait 2; say /near 2 feral_boar; wait 4; say /status; " +
+       "say /give sharpened_stick; wait 1; equip sharpened_stick; say /tpnpc feral_boar 2; say /near watch 12; fight feral_boar 6; say /near 2 feral_boar; say /status; fight feral_boar 40; wait 2; say /status; quit"))
+  )
   'opening' = @(
     ,@('rue', 'rue:river131', 'Rue:modern:building',
       "waitintro; wait 2; shot $logs\opening-wake.png; cam 0 9 18; wait 1; shot $logs\opening-camp.png; cam off; log; talk greeter_1; wait 2; shot $logs\opening-ruth.png; choose ruth:who; wait 1; choose back; choose ruth:where; wait 1; choose back; choose ruth:cross; wait 1; shot $logs\opening-cult.png; choose back; choose ruth:new; wait 1; choose back; choose ruth:death; wait 1; choose back; choose q:where; wait 2; shot $logs\opening-wayon.png; choose bye; log; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; say /bag; log; note read; wait 1; log; window log; wait 1; shot $logs\opening-note.png; note destroy; equip cloth_shirt; equip cloth_pants; equip cloth_wraps; equip sharpened_stick; say /gear; say /tp 322 486; wait 3; fight feral_boar 70; say /give boar_hide 3; wait 2; log; shot $logs\opening-compass.png; say /tp 486 484; wait 4; log; quit")

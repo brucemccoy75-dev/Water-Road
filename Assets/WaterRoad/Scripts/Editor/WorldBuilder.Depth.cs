@@ -95,6 +95,8 @@ namespace WaterRoad.EditorTools
                 if (sw < 0f) sw *= 0.55f;   // dells shallower than the rises: no ponds in the woods
                 add += sw * (1f - p) * SS(30f, 110f, shore) * (1f - 0.7f * RuinZone(x, z));
             }
+            float meadow = Wilds.Meadow(x, z);
+            if (meadow > 0f) add += Relief.MeadowRoll(x, z) * meadow * SS(20f, 60f, shore) * OffRaidView(x, z);   // the rolling meadow (12-22)
             if (p > 0f) add += Relief.Badlands(x, z) * SS(24f, 60f, shore);
             return add * k;
         }

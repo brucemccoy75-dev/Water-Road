@@ -84,13 +84,10 @@ namespace WaterRoad.EditorTools
         static void BuildSetPieces(Terrain terrain)
         {
             var root = new GameObject("Spawners").transform;
-            // Feral boars along both banks, harder the further from the village. The first three sit
-            // just past the first monolith's safe zone, so there is something to fight from the start.
-            // Between the Waking Stone and the Ford they are calm: each fights alone and none runs off,
-            // a gentle first fight (Bruce 12-13).
-            Spawner(root, terrain, "Boars Near A", "feral_boar", 192, 48, 1, 1, 3, 10).calm = true;
-            Spawner(root, terrain, "Boars Near B", "feral_boar", 175, 110, 1, 1, 3, 10).calm = true;
-            Spawner(root, terrain, "Boars Near C", "feral_boar", 282, 55, 1, 2, 3, 12).calm = true;
+            // The meadow round the Waking Stone first (WorldBuilder.Meadow.cs), then feral boars along both banks,
+            // harder the further from the village. Up to the Ford they are calm: each fights alone and none runs
+            // off, a gentle first fight (Bruce 12-13).
+            MeadowSpawners(root, terrain);
             Spawner(root, terrain, "Boars A", "feral_boar", 330, 45, 1, 2, 3, 12).calm = true;
             Spawner(root, terrain, "Boars B", "feral_boar", 345, 150, 1, 2, 3, 12).calm = true;
             Spawner(root, terrain, "Boars C", "feral_boar", 420, 95, 2, 2, 3, 14).calm = true;
@@ -100,9 +97,6 @@ namespace WaterRoad.EditorTools
             Spawner(root, terrain, "Boars G", "feral_boar", 1012, 95, 3, 3, 2, 14);   // clear of the Edge
             // The boars share their fields (Bruce 12-13): rabbits 1-2 and deer 2-4 graze in among them.
             // Up to the Ford they are calm like the boars, and wolves leave calm ground alone.
-            Spawner(root, terrain, "Rabbits Near A", "rabbit", 198, 40, 1, 2, 2, 12).calm = true;
-            Spawner(root, terrain, "Rabbits Near B", "rabbit", 168, 118, 1, 2, 2, 12).calm = true;
-            Spawner(root, terrain, "Rabbits Near C", "rabbit", 290, 62, 1, 2, 2, 12).calm = true;
             Spawner(root, terrain, "Deer A", "deer", 338, 52, 2, 2, 2, 12).calm = true;
             Spawner(root, terrain, "Rabbits A", "rabbit", 322, 38, 1, 2, 2, 12).calm = true;
             Spawner(root, terrain, "Deer B", "deer", 352, 158, 2, 2, 2, 12).calm = true;

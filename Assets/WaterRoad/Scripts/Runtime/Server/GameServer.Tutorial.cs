@@ -340,33 +340,9 @@ namespace WaterRoad.Server
 
         // ---- Every second ----
 
-        bool starterDeer;
-
-        /// <summary>Bruce 12-20: more deer near the start for Ruth's hunt. Calm level 1 herds in the woods past her
-        /// hut (the world's own deer are 200 m and more downriver); made at runtime, so no world rebuild.</summary>
-        void SpawnStarterDeer()
-        {
-            starterDeer = true;
-            (float x, float bank)[] spots = { (176f, 70f), (212f, 62f), (238f, 92f), (196f, 112f) };
-            foreach (var (x, bank) in spots)
-            {
-                Vector3 p = WorldLayout.OnBank(x, bank);
-                float g = Water.GroundY(p);
-                if (float.IsNegativeInfinity(g)) continue;
-                p.y = g;
-                if (!UnityEngine.AI.NavMesh.SamplePosition(p, out UnityEngine.AI.NavMeshHit hit, 12f, UnityEngine.AI.NavMesh.AllAreas)) continue;
-                var go = new GameObject($"Deer Starter {x:0}");
-                go.transform.position = hit.position;
-                var sp = go.AddComponent<NpcSpawner>();
-                sp.enemyId = "deer"; sp.minLevel = 1; sp.maxLevel = 1; sp.count = 2; sp.radius = 10f; sp.respawnSeconds = 60f; sp.calm = true;
-                Log($"starter deer herd at {hit.position}");
-            }
-        }
-
         void TutorialTick()
         {
             if (Combatant.Adjust == null) Combatant.Adjust = TutorialDamage;
-            if (!starterDeer) SpawnStarterDeer();
             foreach (Session s in Playing.ToList())
             {
                 if (s.Character == null) continue;

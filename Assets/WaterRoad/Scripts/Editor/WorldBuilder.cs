@@ -87,6 +87,7 @@ namespace WaterRoad.EditorTools
             BuildGregsTemple(terrain, kit);   // after Greg's town (BuildSetPieces) and the woods' kit
             Scatter(terrain);
             ScatterWoods(terrain, kit);
+            DressMeadow(terrain, kit);
             OpenRaidView(terrain, kit);
             BuildGround(terrain, sun);
             Transform[] spawns = BuildSpawns(terrain);
@@ -148,14 +149,30 @@ namespace WaterRoad.EditorTools
             GameObject bush = kit.bush?.Find(b => b.name == "Nature_Bush");
             var brush = new GameObject("Raid Brush").transform;
             if (bush != null)
-                foreach (var (dx, dy, k) in new[] { (-2.5f, 2.6f, .95f), (-1.9f, -1.9f, .8f), (.6f, 3.2f, 1.3f), (2.5f, 2.6f, 1.25f), (-.6f, -3.6f, .9f), (-1.2f, 3.9f, 1.2f) })
+                foreach (var (dx, dy, k) in new[] { (-2.5f, 2.6f, .95f), (-1.9f, -1.9f, .8f), (.6f, 3.2f, 1.3f), (2.5f, 2.6f, 1.25f), (-.6f, -3.6f, .9f), (-1.2f, 3.9f, 1.2f),
+                    // more of it since the wood round it became the meadow (12-22): a copse to be hidden in, not a lawn
+                    (-4.4f, 3.9f, 1.05f), (-6.6f, 5f, 1.2f), (-9f, 6.2f, 1f), (-3.7f, -3.5f, .75f), (-6.2f, -4.4f, .7f), (1.9f, -3.4f, .95f), (4.4f, 3.6f, 1.3f), (6.4f, 1.9f, 1.1f), (3f, 5.6f, 1.2f), (-3.4f, 6.4f, 1.15f) })
                 {
                     Vector2 q = stone + Cutscenes.RaidScene.Hide + new Vector2(dx, dy);
                     var at = new Vector3(q.x, 0f, q.y);
                     at.y = terrain.SampleHeight(at) - 0.08f;
                     Place(bush, brush, at, dx * 90f + dy * 50f, k);
                 }
-            Debug.Log($"[WaterRoad] raid view: {gone} trees and plants cleared between the brush and the Waking Stone");
+            // Its trees: north and east of the spot, so the wood stands behind and beside you and the view west stays open.
+            int trees = 0;
+            foreach (var (dx, dy, pine, k) in new[]
+                { (-3.2f, 8.6f, false, 1f), (2.2f, 9.4f, true, .95f), (7.6f, 6.6f, false, 1.05f), (-8.8f, 11.4f, true, .9f), (-3.4f, 14f, false, 1.1f), (4.6f, 14.2f, true, 1.05f), (12.6f, 3.4f, true, .9f), (11.4f, 10.4f, false, 1f) })
+            {
+                List<GameObject> kind = pine ? kit.conifer : kit.broad;
+                Vector2 p = Cutscenes.RaidScene.Hide + new Vector2(dx, dy), q = stone + p;
+                if (Wilds.TrailDistance(q.x, q.y) < 3f) continue;
+                var at = new Vector3(q.x, 0f, q.y);
+                at.y = terrain.SampleHeight(at) - 0.15f;
+                GameObject tree = Place(kind[(trees * 2 + 1) % kind.Count], brush, at, dx * 70f + dy * 30f, k);
+                Leafy(tree);
+                trees++;
+            }
+            Debug.Log($"[WaterRoad] raid view: {gone} trees and plants cleared between the brush and the Waking Stone, {trees} trees round the brush");
         }
 
         // ---- Lighting ----
@@ -343,6 +360,19 @@ namespace WaterRoad.EditorTools
                     float sagePatch = Mathf.PerlinNoise(x * 0.06f + 90f, z * 0.06f + 12f);
                     w[2] = t * (0.6f + patch * 0.4f);
                     w[5] = t * (1f - patch) * 0.55f + band * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.5f, 0.7f, sagePatch)) * 0.9f;
+                    // The Waking Meadow: green grass over sage and a little dry, no needle litter.
+                    float meadow = Wilds.Meadow(x, z);
+                    if (meadow > 0f)
+                    {
+                        w[0] = Mathf.Lerp(w[0], 0.78f - 0.3f * patch, meadow);
+                        w[1] *= 1f - meadow;
+                        w[2] = Mathf.Lerp(w[2], 0.18f * patch, meadow);
+                        w[5] = Mathf.Lerp(w[5], 0.15f + 0.45f * sagePatch, meadow);
+                        // By the river and the stone the tall grass is thin, and there the height blend let single pale
+                        // clumps through the moss: they read as big yellow leaves. Moss alone near the water.
+                        float inland = Mathf.Lerp(1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(50f, 85f, d + (blot - 0.5f) * 20f)), meadow);
+                        w[2] *= inland; w[5] *= inland;
+                    }
                     float bare = band * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.62f, 0.78f, Mathf.PerlinNoise(x * 0.08f + 7f, z * 0.08f + 33f)));
                     bare = Mathf.Max(bare, foot * 0.35f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 0.7f, patch)));
                     float bankMud = (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(12.5f, 16.5f, d))) * (h < WorldLayout.WaterLevel + 2.2f ? 1f : 0.3f);
@@ -355,9 +385,13 @@ namespace WaterRoad.EditorTools
                     // Plains openings: greener ground (sage) under the short turf.
                     float opening = PlainsOpening(x, z);
                     w[5] += w[2] * opening * 1.3f; w[0] += w[2] * opening * 0.35f; w[2] *= 1f - opening * 0.85f;
-                    float rock = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(26f, 38f, slope));
-                    if (WorldLayout.EdgeDistance(x, z) < WorldLayout.MountainBand * 0.55f) rock = Mathf.Max(rock, 0.85f);
-                    w[4] = rock * 6f;
+                    float rock = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(26f + 10f * meadow, 38f + 10f * meadow, slope));   // the meadow's knolls stay grass
+                    // Bare rock past the walls. Behind the open meadow you see where it starts, so there it comes in
+                    // gradually and raggedly instead of along a ruled line.
+                    float edgeM = WorldLayout.EdgeDistance(x, z);
+                    if (meadow > 0.01f) rock = Mathf.Max(rock, 0.85f * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(45f, 92f, edgeM + (blot - 0.5f) * 40f))));
+                    else if (edgeM < WorldLayout.MountainBand * 0.55f) rock = Mathf.Max(rock, 0.85f);
+                    w[4] = rock * 6f * Mathf.Lerp(1f, rock, meadow);   // times 6, a trace of rock already wins; the meadow's comes in slower
                     // Greg's lagoon: bare ochre ground under the water and on the shelves.
                     float lagoon = Wilds.LagoonWeight(x, z);
                     if (lagoon > 0f) w[3] = Mathf.Max(w[3], lagoon * 8f);
@@ -846,8 +880,10 @@ namespace WaterRoad.EditorTools
                         details++;
                         continue;
                     }
+                    float yaw = R() * 360f;
+                    if (Wilds.Meadow(px, pz) > 0.4f) continue;   // the meadow has its own few (DressMeadow); drawn first, so the woods stay as they were
                     var go = (GameObject)PrefabUtility.InstantiatePrefab(proto, root);
-                    go.transform.SetPositionAndRotation(p - Vector3.up * 0.15f, Quaternion.Euler(0, R() * 360f, 0));
+                    go.transform.SetPositionAndRotation(p - Vector3.up * 0.15f, Quaternion.Euler(0, yaw, 0));
                     go.transform.localScale = Vector3.one * scale;
                     if (proto.name.StartsWith("Rock")) stones++; else if (proto.name.StartsWith("Shrub")) bushes++; else trees++;
                 }

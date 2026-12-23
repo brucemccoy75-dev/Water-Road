@@ -89,7 +89,7 @@ namespace WaterRoad.Cutscenes
         public void Hold()
         {
             Vector3 waist = Top(0, 0, .98f);
-            Set(hem, new Vector3(0, .02f - .05f, .1f * kneel), waist);   // the hem a little into the ground, for slopes
+            Set(hem, new Vector3(0, .02f - .16f, .1f * kneel), waist);   // the hem well into the ground, for slopes (it hung clear of the bank against open sky)
             lap.gameObject.SetActive(kneel > 0.3f);
             Set(lap, new Vector3(0, .02f, .28f * kneel), new Vector3(0, .42f, .05f));
             Set(belt, Top(0, 0, .94f), Top(0, 0, 1.02f));

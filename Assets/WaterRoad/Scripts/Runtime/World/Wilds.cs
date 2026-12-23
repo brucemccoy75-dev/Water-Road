@@ -87,6 +87,28 @@ namespace WaterRoad.World
             (4, Mast), (5, Mast), (5, BoneTree), (3, HillTop),
         };
 
+        // ---- The Waking Meadow (Bruce 12-22) ----
+
+        /// <summary>Where the meadow gives way to the woods (its other sides are the great wall in the west, the
+        /// north wall and the river).</summary>
+        public const float MeadowEnd = 288f;
+        /// <summary>Nothing past here is meadow, however far the tree line wanders.</summary>
+        public const float MeadowMaxX = 345f;
+
+        /// <summary>1 in the rolling meadow round the Waking Stone, 0 in the woods. A plain rectangle with one soft
+        /// side: the tree line wanders and blends over about 40 m, and bows out round the Stone Ring so the
+        /// ring keeps its trees.</summary>
+        public static float Meadow(float x, float z)
+        {
+            if (x > MeadowMaxX || z < WorldLayout.RiverZ(x)) return 0f;
+            float wander = (Mathf.PerlinNoise(z * 0.022f + 12.7f, x * 0.012f + 4.4f) - 0.5f) * 26f
+                         + (Mathf.PerlinNoise(x * 0.06f + 31.2f, z * 0.06f + 8.9f) - 0.5f) * 16f;
+            float m = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-20f, 20f, x - MeadowEnd - wander));
+            if (m <= 0f) return 0f;
+            Glade ring = Glades[0];
+            return m * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(ring.r + 4f, ring.r + 24f, Vector2.Distance(new Vector2(x, z), ring.c)));
+        }
+
         // ---- Trails ----
 
         static Trail[] trails;
@@ -419,7 +441,7 @@ namespace WaterRoad.World
             // it lifts a little at the mountain foot too.
             float edge = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.8f, open));
             edge *= 1f - 0.45f * MountainFoot(x, z);
-            return Mathf.Clamp01(c * edge);
+            return Mathf.Clamp01(c * edge * (1f - Meadow(x, z)));   // open sky over the meadow
         }
 
         /// <summary>Inside a kept view toward a landmark, just past a clearing's edge.</summary>
