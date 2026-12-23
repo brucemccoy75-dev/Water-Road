@@ -21,7 +21,7 @@ MonoBehaviour:
     m_Value: {x: 0.5, y: 0.5}
   intensity:
     m_OverrideState: 1
-    m_Value: 0.36
+    m_Value: 0.3
   smoothness:
     m_OverrideState: 1
     m_Value: 0.5
@@ -58,13 +58,13 @@ MonoBehaviour:
   active: 1
   postExposure:
     m_OverrideState: 1
-    m_Value: -0.25
+    m_Value: 0.05
   contrast:
     m_OverrideState: 1
     m_Value: 0
   colorFilter:
     m_OverrideState: 1
-    m_Value: {r: 1, g: 0.88, b: 0.88, a: 1}
+    m_Value: {r: 1, g: 0.9, b: 0.9, a: 1}
   hueShift:
     m_OverrideState: 1
     m_Value: 0
