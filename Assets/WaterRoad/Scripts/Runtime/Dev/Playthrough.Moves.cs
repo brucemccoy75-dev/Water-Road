@@ -155,7 +155,8 @@ namespace WaterRoad
 
         bool FindWay(Vector3 to, NavMeshPath path)
         {
-            if (!NavMesh.SamplePosition(Here, out NavMeshHit a, 4f, Water.LandMask) || !NavMesh.SamplePosition(to, out NavMeshHit b, 6f, Water.LandMask)) return false;
+            // From what is underfoot if it can be walked: the nearest ground within 4 m can be a bridge deck overhead.
+            if (!(NavMesh.SamplePosition(Here, out NavMeshHit a, 0.6f, Water.LandMask) || NavMesh.SamplePosition(Here, out a, 4f, Water.LandMask)) || !NavMesh.SamplePosition(to, out NavMeshHit b, 6f, Water.LandMask)) return false;
             return NavMesh.CalculatePath(a.position, b.position, Water.LandMask, path) && path.corners.Length > 0;
         }
 
@@ -220,7 +221,9 @@ namespace WaterRoad
                         continue;
                     }
                 }
-                Vector3 aim = NextCorner(corners, to);
+                // The dungeon's stairs down aren't on the NavMesh, only a link past them: from their top step the way found
+                // leads back to the link's start, and the bot dithered on the lip. In front of them (north), just walk down.
+                Vector3 aim = Here.y - to.y > 2f && DungeonLayout.Inside(Here) && Mathf.Abs(Here.x - to.x) < 3f && Here.z > to.z && Here.z - to.z < 7.5f ? to : NextCorner(corners, to);
                 Motor.BotWalk = false;
                 Motor.BotGoal = aim;
                 if (Time.time - headway > SnagSeconds)
