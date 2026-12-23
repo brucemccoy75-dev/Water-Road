@@ -104,6 +104,20 @@ $tests = @{
     @('sib', 'sib:river313', 'Sib:modern:building',
       "waitintro; say /level 10; say /god; say /dng 3; wait 5; face 0; cam 0 2.6 3.2; wait 1; shot $logs\house-wine.png; say /dng room work 0.1 0.5; wait 3; face 270; wait 1; shot $logs\house-work.png 2; stats 2; say /npcs; say /dng words; say /dng room work 0.9 0.3; wait 2; walk 1002.1 -89.5 10; interact talk:lab_door; wait 1; shot $logs\house-worddoor.png; choose dng:openup; wait 3; say /where; say /dng room water 0.05 0.5; wait 3; face 270; cam 0 1.4 2.5; wait 1; shot $logs\house-water.png 2; stats 2; say /status; walk 975 -85 6; wait 3; say /status; chat 3; say /where; shot $logs\house-water-in.png; say /dng room water 0.05 0.5; wait 2; walk 983.45 -88 8; walk 983.45 -79.95 12; walk 975.85 -79.95 12; walk 975.85 -81.85 8; walk 970.15 -81.85 12; walk 970.15 -76 12; say /where; shot $logs\house-longstep.png; walk 969.5 -57 25; say /where; wait 2; shot $logs\house-deep.png 2; stats 2; say /dng room shaft 0.5 0.3; wait 2; shot $logs\house-shaft.png; interact stairs:well; wait 1; chat 2; say /where; quit")
   )
+  # The tombstone's cutscene (Cutscene/EstateScene.cs): Eda's screenshots through it and a second touch after; Ivo is hurt
+  # in it (nothing may land) and presses Esc; Ode can't be shown it (no scene in the script) and is told it in words.
+  'estatescene' = @(
+    @('eda', 'eda:river313', 'Eda:modern:building',
+      "waitintro; say /level 7; say /god; say /estate forget; say /estate 52 27; wait 8; close Log; face 180; interact estate:static; wait 2.2; shot $logs\estatescene-d1.png; wait 0.9; shot $logs\estatescene-d2.png; wait 1.1; shot $logs\estatescene-d2b.png; wait 2.0; shot $logs\estatescene-d3.png; wait 2.6; shot $logs\estatescene-d4.png; wait 1.6; shot $logs\estatescene-d4b.png; wait 2.3; shot $logs\estatescene-d5.png; wait 1.9; shot $logs\estatescene-d5b.png; wait 2.4; shot $logs\estatescene-d6.png; wait 2.2; shot $logs\estatescene-d7.png; wait 1.8; shot $logs\estatescene-d7b.png; wait 1.8; shot $logs\estatescene-d8.png; waitscene; wait 1; shot $logs\estatescene-after.png; chat 3; interact estate:static; wait 1; chat 2; quit"),
+    @('ivo', 'ivo:river313', 'Ivo:modern:building',
+      "waitintro; say /level 7; say /estate forget; say /estate 52 27; wait 8; interact estate:static; wait 3; say /hurt 40; skipscene; shot $logs\estatescene-skipped.png; say /status; chat 4; quit"),
+    @('ode', 'ode:river313', 'Ode:modern:building',
+      "waitintro; say /level 7; say /god; say /estate forget; say /estate 52 27; wait 8; interact estate:static; wait 2; chat 4; say /log; quit")
+  )
+  'estatescenevideo' = @(
+    ,@('eda', 'eda:river313', 'Eda:modern:building',
+      "waitintro; say /level 7; say /god; say /estate forget; say /estate 52 27; wait 8; close Log; face 180; interact estate:static; waitscene; quit", '-scenevideo BUILDLOGS\estatevideo')
+  )
   'bridgeguards' = @(
     ,@('pike', 'pike:river717', 'Pike:modern:electronics',
       "waitintro; say /level 4; say /god; say /tp 590 482; wait 5; face 180; cam 0 6 12; wait 1; shot $logs\bridgeguards-north.png; say /npcs; cam off; walk 590 440 25; wait 2; say /npcs; walk 590 431 25; wait 1.5; say /npcs; cam 20 5 10; wait 0.5; shot $logs\bridgeguards-pulled.png; cam off; fight reborn_acolyte 60; fight reborn_acolyte 60; say /npcs; quit")

@@ -39,6 +39,7 @@ namespace WaterRoad.EditorTools
         {
             Directory.CreateDirectory(Dir);
             Make<RaidScene>(RaidScene.Id, RaidMoves);
+            Make<EstateScene>(EstateScene.Id, EstateMoves);
             AssetDatabase.SaveAssets();
         }
 
@@ -60,6 +61,24 @@ namespace WaterRoad.EditorTools
                 case "s7": return new Move { from = V(hx - 2.7f, hy - .2f, 1.3f), to = V(hx - 2.6f, hy - .2f, 1.28f), lookFrom = V(hx, hy - .04f, 1.1f), lookTo = V(hx, hy - .04f, 1.08f), lens = 48, fstop = 2.8f, focus = V(hx, hy - .3f, 1.1f) };
                 case "s8": return new Move { frame = 1, from = V(4.0f, -8.6f, 1.15f), to = V(3.6f, -7.8f, 1.35f), lookFrom = V(2.95f, -5.35f, 1.92f), lookTo = V(2.8f, -5.2f, 2.0f), lens = 38, lensTo = 44, ease = ShotCamera.Ease.Linear, fstop = 2.8f, focus = V(2.6f, -5.2f, 1.95f) };
                 case "s9": return new Move { from = V(hx + 4.8f, hy - .7f, 2.15f), to = V(hx + 5.1f, hy - .7f, 2.2f), lookFrom = V(hx - 6f, hy + .2f, 0f), lookTo = V(hx - 6f, hy + .2f, 0f), lens = 30, returns = true };
+            }
+            throw new ArgumentException("no camera for shot " + shot);
+        }
+
+        /// <summary>The estate's cameras, on its plan turned over (x as on the plan, y the other way): stage.py's numbers.</summary>
+        static Move EstateMoves(string shot)
+        {
+            Vector2 st = EstateScene.Stone, own = EstateScene.Own;
+            switch (shot)
+            {
+                case "d1": return new Move { from = V(st.x - 2.15f, st.y + 1.6f, .8f), to = V(st.x - 1.9f, st.y + 1.35f, .85f), lookFrom = V(st.x + 1.75f, st.y - 1.9f, 1.8f), lookTo = V(st.x + 1.75f, st.y - 1.9f, 1.85f), lens = 20 };
+                case "d2": return new Move { from = V(st.x - 1.9f, st.y + 1.35f, .85f), to = V(st.x - 1.9f, st.y + 1.35f, .85f), lookFrom = V(st.x + 1.75f, st.y - 1.9f, 1.85f), lookTo = V(st.x + 1.75f, st.y - 1.9f, 1.85f), lens = 20 };
+                case "d3": return new Move { from = V(103f, -95f, 7.5f), to = V(102.2f, -100f, 7f), lookFrom = V(92.5f, -165f, 2f), lookTo = V(92.5f, -165f, 2f), lens = 42, ease = ShotCamera.Ease.Linear };
+                case "d4": return new Move { from = V(200f, -258f, 50f), to = V(176f, -266f, 50f), lookFrom = V(88f, -128f, 0f), lookTo = V(80f, -128f, 0f), lens = 30, ease = ShotCamera.Ease.Linear };
+                case "d5": return new Move { from = V(133f, -126f, 1.5f), to = V(133f, -126f, 7f), lookFrom = V(120f, -70f, 7f), lookTo = V(118f, -72f, 24f), lens = 20 };
+                case "d6": return new Move { from = V(133.4f, -90f, 1.7f), to = V(132.6f, -80f, 1.7f), lookFrom = V(130f, -50f, 9f), lookTo = V(131f, -50f, 6.5f), lens = 22 };
+                case "d7": return new Move { from = V(own.x - 1.3f, own.y - 4.3f, 2.4f), to = V(own.x - .8f, own.y - 2.9f, 1.7f), lookFrom = V(own.x + .1f, own.y - .6f, .62f), lookTo = V(own.x, own.y - .2f, .74f), lens = 38, fstop = 4, focus = V(own.x, own.y - .1f, .75f) };
+                case "d8": return new Move { from = V(st.x - 3.9f, st.y + 2.2f, 1.6f), to = V(st.x - 3.9f, st.y + 2.2f, 1.6f), lookFrom = V(st.x + 3f, st.y - 2.6f, 2.7f), lookTo = V(st.x + 3f, st.y - 2.6f, 2.7f), lens = 21, returns = true };
             }
             throw new ArgumentException("no camera for shot " + shot);
         }

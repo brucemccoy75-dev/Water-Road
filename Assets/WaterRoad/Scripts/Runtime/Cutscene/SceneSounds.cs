@@ -224,6 +224,89 @@ namespace WaterRoad.Cutscenes
                     }
                     return Synth.Loop(name, d, 0.2f);
                 }
+                case "buzz":        // static under your hand
+                {
+                    float[] d = Synth.Buf(2f);
+                    for (int i = 0; i < d.Length; i++)
+                    {
+                        float t = (float)i / Rate, ph = Mathf.Repeat(t * 100f, 1f);
+                        d[i] = (ph < 0.12f ? 1f : -0.15f) * (0.5f + 0.5f * Mathf.Abs(Synth.N())) + 0.2f * Synth.N();
+                    }
+                    return Synth.Loop(name, d, 0.1f);
+                }
+                case "wind":
+                {
+                    float[] d = Synth.Buf(6f);
+                    Ring a = new Ring(), b = new Ring();
+                    for (int i = 0; i < d.Length; i++)
+                    {
+                        float t = (float)i / Rate, n = Synth.N(), g = 0.6f + 0.4f * Mathf.Sin(t * 6.2832f / 6f);
+                        d[i] = (a.Next(n, 260f + 90f * g, 160f) + b.Next(n, 620f + 200f * g, 300f) * 0.4f) * g;
+                    }
+                    return Synth.Loop(name, d, 0.5f);
+                }
+                case "download":    // the stone's own sound, as big as a house: a falling-apart arpeggio four octaves down
+                {
+                    float[] d = Synth.Buf(4.6f);
+                    float ph = 0f, lp = 0f;
+                    for (int i = 0; i < d.Length; i++)
+                    {
+                        float t = (float)i / Rate, u = t / 4.6f;
+                        int step = (int)(t * 11f);
+                        float f = 55f * Mathf.Pow(2f, u * 2f) * new[] { 1f, 1.5f, 2f, 3f, 2.5f }[step % 5];
+                        ph = Mathf.Repeat(ph + f / Rate, 1f);
+                        lp += (Synth.N() - lp) * 0.2f;
+                        d[i] = ((ph < 0.5f ? 0.5f : -0.5f) * (1f - 0.6f * Mathf.Repeat(t * 11f, 1f)) + Mathf.Sin(t * 41f * 6.2832f) * 0.6f + lp * 0.8f) * Bump(t, 0f, 4.6f, 0.35f);
+                    }
+                    return Synth.Make(name, Far(d, 0.35f, 0.8f));
+                }
+                case "stonefall":   // one course of stone landing on another
+                {
+                    float[] d = Synth.Buf(0.8f);
+                    Ring a = new Ring();
+                    float lp = 0f;
+                    for (int i = 0; i < d.Length; i++)
+                    {
+                        float t = (float)i / Rate, n = Synth.N();
+                        lp += (n - lp) * 0.12f;
+                        d[i] = Mathf.Sin(t * Mathf.Lerp(70f, 34f, t / 0.4f) * 6.2832f) * Mathf.Exp(-t * 9f) + lp * 2f * Mathf.Exp(-t * 18f) + a.Next(n, 1900f, 700f) * 0.5f * Mathf.Exp(-t * 40f);
+                    }
+                    return Synth.Make(name, d);
+                }
+                case "tick":
+                {
+                    float[] d = Synth.Buf(0.25f);
+                    Ring a = new Ring(), b = new Ring();
+                    for (int i = 0; i < d.Length; i++)
+                    {
+                        float t = (float)i / Rate, x = t < 0.002f ? 1f : 0f;
+                        d[i] = a.Next(x, 1450f, 40f) + b.Next(x, 520f, 30f) * 0.8f;
+                    }
+                    return Synth.Make(name, Far(d, 0.6f, 0.4f));
+                }
+                case "piano":       // three notes, from somewhere upstairs
+                {
+                    float[] d = Synth.Buf(3.2f);
+                    foreach (var (at, f) in new[] { (0f, 329.63f), (0.62f, 311.13f), (1.24f, 246.94f) })
+                        for (int i = (int)(at * Rate); i < d.Length; i++)
+                        {
+                            float t = (float)i / Rate - at, s = 0f;
+                            for (int k = 1; k <= 6; k++) s += Mathf.Sin(t * f * k * (1f + 0.0004f * k * k) * 6.2832f) * Mathf.Exp(-t * (1.3f + k * 0.9f)) / (k * k * 0.6f + 0.4f);
+                            d[i] += s * Mathf.Clamp01(t / 0.004f);
+                        }
+                    return Synth.Make(name, Far(d, 0.3f, 0.6f));
+                }
+                case "chisel":
+                {
+                    float[] d = Synth.Buf(0.35f);
+                    Ring a = new Ring(), b = new Ring();
+                    for (int i = 0; i < d.Length; i++)
+                    {
+                        float t = (float)i / Rate, n = Synth.N() * Mathf.Exp(-t * 90f);
+                        d[i] = a.Next(n, 3300f, 60f) + b.Next(n, 5100f, 90f) * 0.6f + n * 0.3f;
+                    }
+                    return Synth.Make(name, d);
+                }
                 case "beat": return Synth.Beat();
                 case "gasp": return Synth.Gasp();
             }

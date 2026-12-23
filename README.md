@@ -237,6 +237,9 @@ The south side of the river past the Ford (levels 3 to 5) belongs to the Reborn.
 - **The maze** is 20 by 11 cells of 6 m with 4.8 m between hedges. It is blank on the map, the camera stays within 5 m in it, and Wendz follows instead of leading. From the yard a character can lift the bar on the **yew walk** once; both its gates are then open for that character only.
 - **The yard:** huts and the Quiet Stone, a black pond (**screaming eels**, packs of 3 to 5: very little health, a bite a second), a graveyard, a glasshouse (**botanists**; the flowers turn to you), an orchard of one tree repeated, a carriage house, cages. The front door is in the court between the wings and leads down to the dungeon.
 - **The undertaker** answers one question and is gone for that character. **One tombstone** has cyan static on it.
+- **The tombstone's cutscene** (`Runtime/Cutscene/EstateScene.cs`, 30 s, once per character) takes the real estate off and
+  downloads it again, on that client only: the Stylized shader leaves out everything past a moving plane (`_WRArrive`) on
+  materials marked `_Arrive`, with a cyan lattice just ahead of it. Tests: `estatescene`, `estatescenevideo`.
 - Dev: `/estate gate|maze|sundial|out|yard|court|graves|glass|pond|orchard|walk|front|huts`, `/estate <x> <y>` on the plan, `/estate forget`.
 - `Shaders/Stylized.shader` `_Pattern` draws stone courses, shingles, clipped leaves or boards in world space, so big plain models need no textures.
 - **The Quiet Stone** (`Monolith` id `quiet`, held by the Reborn) stands in the yard. Its glyphs are red. You can bind there, and you wake among them. Reborn who die wake there and walk home, the same rule as Greg's Chosen (`NpcSpawner` uses `GameServer.HeldStoneOf(group)`). `ChosenStone` is now found by id `broken`, and `/tpm n` counts only the free stones (`/tpm quiet` goes to a held one).

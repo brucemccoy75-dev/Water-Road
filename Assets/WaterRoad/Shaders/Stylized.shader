@@ -26,6 +26,7 @@ Shader "WaterRoad/Stylized"
         [Enum(None, 0, Blocks, 1, Shingles, 2, Leaves, 3, Boards, 4)] _Pattern ("Drawn-on pattern (world space)", Float) = 0
         _PatternSize ("Pattern: a course's height (m)", Float) = 0.6
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull (Off for leaf cards)", Float) = 2
+        [HideInInspector] _Arrive ("Being downloaded into place (EstateScene sets it on the estate's materials)", Range(0, 1)) = 0
         [HideInInspector] _DitherFade ("Whole-object see-through (own body, a canopy at the lens)", Range(0, 1)) = 0
         [HideInInspector] _SeeCircle ("Camera see-through circle round the player (set per object by CameraFade)", Range(0, 1)) = 0
     }
@@ -41,6 +42,7 @@ Shader "WaterRoad/Stylized"
     half _Smoothness, _Cutoff, _GradeHeight, _GradeDark, _RimStrength, _RimPower, _Sway, _SwaySpeed;
     half _DitherFade, _SeeCircle;
     half _Pattern, _PatternSize;
+    half _Arrive;
     CBUFFER_END
 
     TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
@@ -159,6 +161,33 @@ Shader "WaterRoad/Stylized"
         return c * shade;
     }
 
+    // The estate downloaded into place (Cutscene/EstateScene.cs). Everything past a plane (_WRArrive: its direction and
+    // how far along) isn't there yet: a little beyond it only a cyan lattice stands, further on nothing. The edge comes
+    // in blocks and glows for a moment. Only materials marked _Arrive, inside a box, while the scene has it switched on.
+    float4 _WRArrive;
+    float4 _WRArriveParm;   // on, how far the lattice runs ahead (m), a block's size (m), a tick that makes it flicker
+    float4 _WRArriveBox;    // x and z from, x and z to
+    half WRArrive(float3 w)
+    {
+        if (_Arrive < 0.5 || _WRArriveParm.x < 0.5) return 0;
+        float3 dx = ddx(w), dy = ddy(w);
+        float3 n = abs(normalize(cross(dx, dy) + 1e-9));
+        float px = max(length(dx), length(dy));
+        if (any(w.xz < _WRArriveBox.xy) || any(w.xz > _WRArriveBox.zw)) return 0;
+        float s = _WRArriveParm.z;
+        float3 cell = floor(w / s);
+        float d = dot(w, _WRArrive.xyz) - _WRArrive.w + (WRHash(cell.xz + cell.y * 17.31) - 0.5) * s * 3;
+        if (d <= 0) return saturate(1 + d / (s * 2)) * 0.85;
+        float pitch = s * 3;
+        float3 f = frac(w / pitch);
+        float3 l = min(f, 1 - f) * pitch;                                  // metres to the nearest line across each axis
+        float wide = max(s * 0.07, px * 0.7);
+        bool lit = (l.x < wide && n.x < 0.7) || (l.y < wide && n.y < 0.7) || (l.z < wide && n.z < 0.7);
+        float there = 1 - d / max(_WRArriveParm.y, 0.01);
+        clip(lit && WRHash(floor(w.xz / pitch) + floor(w.y / pitch) * 7.7 + _WRArriveParm.w) < there * 1.4 ? 1 : -1);
+        return 1;
+    }
+
     // Wind: a slow lean plus a quicker flutter, phase from where the object stands.
     float3 Sway(float3 posOS, float3 posWS)
     {
@@ -233,6 +262,7 @@ Shader "WaterRoad/Stylized"
             {
                 UNITY_SETUP_INSTANCE_ID(v);
                 DitherClip(v.pos, v.world);
+                half arriving = WRArrive(v.world);
                 half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, v.uv);
                 half4 albedo = tex * _BaseColor;
                 // Dye (worn gear on the modular people): the texture's light and shade, recoloured. The mean
@@ -290,6 +320,7 @@ Shader "WaterRoad/Stylized"
                 color += _RimColor.rgb * rim * (0.35 + 0.65 * ndl * sun.shadowAttenuation) * (0.5 + 0.5 * Luminance(sun.color));
 
                 color += _EmissionColor.rgb;
+                color = lerp(color, half3(0.5, 2.6, 3.1), arriving);
                 color = WR_ApplyFog(color, v.world);
                 return half4(color, 1);
             }
@@ -310,7 +341,7 @@ Shader "WaterRoad/Stylized"
             float3 _LightDirection;
             float3 _LightPosition;
             struct A { float4 pos : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct V { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
+            struct V { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float3 world : TEXCOORD1; };
             V vert(A a)
             {
                 V v;
@@ -329,11 +360,13 @@ Shader "WaterRoad/Stylized"
                     cs.z = max(cs.z, UNITY_NEAR_CLIP_VALUE);
                 #endif
                 v.pos = cs;
+                v.world = w;
                 v.uv = TRANSFORM_TEX(a.uv, _BaseMap);
                 return v;
             }
             half4 frag(V v) : SV_Target
             {
+                WRArrive(v.world);
                 clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, v.uv).a * _BaseColor.a - _Cutoff);
                 return 0;
             }
@@ -363,6 +396,7 @@ Shader "WaterRoad/Stylized"
             half frag(V v) : SV_Target
             {
                 DitherClip(v.pos, v.world);
+                WRArrive(v.world);
                 clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, v.uv).a * _BaseColor.a - _Cutoff);
                 return v.pos.z;
             }
@@ -393,6 +427,7 @@ Shader "WaterRoad/Stylized"
             half4 frag(V v) : SV_Target
             {
                 DitherClip(v.pos, v.world);
+                WRArrive(v.world);
                 clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, v.uv).a * _BaseColor.a - _Cutoff);
                 return half4(NormalizeNormalPerPixel(v.normal), 0);
             }
