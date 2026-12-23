@@ -575,7 +575,8 @@ namespace WaterRoad
             if (st == null) { Note("softlock", "No stairs lead to " + to); }
             else
             {
-                yield return Reach(st.transform.position, 2.5f, 900f);
+                // The front door stands 3 m behind where the walkable ground ends: E reaches it from there.
+                yield return Reach(st.transform.position, st.id == "hill" ? 3.3f : 2.5f, 900f);
                 for (int i = 0; i < 3 && FloorNow != floor && !Dead; i++)
                 {
                     PlayerActions.Local.CmdInteract(st.InteractId);
@@ -595,6 +596,7 @@ namespace WaterRoad
         {
             yield return QuickLevel(5);
             Begin("house", "The house, ground floor: the hall and the cloakroom");
+            yield return Look(DungeonLayout.HillLanding);   // the porch: the story only moves on for someone who stands there a second
             yield return TakeStairs(DungeonLayout.Landing(DungeonLayout.Ground), DungeonLayout.Ground);
             yield return Reach(DungeonLayout.CellarStone, 4f, 120f);
             yield return Bind(DungeonLayout.CellarStoneId);
@@ -656,7 +658,7 @@ namespace WaterRoad
             yield return QuickLevel(6);
             Begin("under", "Under the house: the workroom, the iron door and the still water");
             Vector3 inside = DungeonLayout.Spot("word_in");
-            yield return Look("curio_dungeon_lab");
+            yield return Look(DungeonLayout.Landing(DungeonLayout.Under), "curio_dungeon_lab");
             if (Talker.Find(DungeonLayout.LabDoor) is Talker door)
             {
                 yield return Reach(DungeonLayout.Spot("word_out"), 1.5f, 900f);

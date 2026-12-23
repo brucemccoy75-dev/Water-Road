@@ -36,7 +36,8 @@ namespace WaterRoad
         int picture;
         float nextIntroPicture, begun;
         string zone, shot, line, compass;
-        bool introOn, sceneOn, late;
+        bool introOn, sceneOn, late, toldOfDeath;
+        readonly List<ChatMessage> unseen = new List<ChatMessage>();   // chat that came while a film hid it: read afterwards
         int level;
 
         public static StoryRecord Begin(GameObject on, string folder)
@@ -113,8 +114,15 @@ namespace WaterRoad
         {
             string text = Plain(m.Text);
             if (text == "" || text.StartsWith("/")) return;
+            if (Hud.IntroPlaying || Cutscenes.Cutscene.Current != null) { unseen.Add(m); return; }
             // The bot's own dream is brought on by a test command: a player only sees that they died.
-            if (text.StartsWith("You were killed by ")) { Write(text.Contains("test command") ? "You die." : text); return; }
+            if (text.StartsWith("You were killed by "))
+            {
+                bool test = text.Contains("test command");
+                if (!test || !toldOfDeath) Write(test ? "You die." : text);
+                toldOfDeath = false;
+                return;
+            }
             if (m.Kind == ChatKind.System || m.Kind == ChatKind.Combat) return;
             if (m.Kind == ChatKind.Xp && text.Contains(" experience")) return;
             // Bag keeping, one line for every pelt: not story.
@@ -130,13 +138,15 @@ namespace WaterRoad
         void OnDied(string title, string text)
         {
             if (string.IsNullOrEmpty(text)) return;
+            Write("You die.");   // the chat's own line about it comes after the dream
+            toldOfDeath = true;
             OnDream(title, text);
         }
 
         void OnDream(string title, string text)
         {
             if (string.IsNullOrEmpty(text)) return;
-            Write($"The screen goes white. **{Plain(title)}**\n\n{Plain(text)}");
+            Write($"The screen goes dark. **{Plain(title)}**\n\n{Plain(text)}");
             Picture(1.5f);
         }
 
@@ -213,7 +223,14 @@ namespace WaterRoad
                 }
                 return;
             }
-            if (intro || PlayerCharacter.Local == null) return;
+            if (intro) return;
+            if (unseen.Count > 0)
+            {
+                ChatMessage[] waiting = unseen.ToArray();
+                unseen.Clear();
+                foreach (ChatMessage m in waiting) OnChat(m);
+            }
+            if (PlayerCharacter.Local == null) return;
 
             int l = PlayerCharacter.Local.Level.Value;
             if (l != level) { if (level > 0 && l > level) Write($"(You are level {l} now.)"); level = l; }

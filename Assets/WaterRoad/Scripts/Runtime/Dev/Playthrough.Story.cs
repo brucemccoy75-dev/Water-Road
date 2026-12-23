@@ -260,6 +260,8 @@ namespace WaterRoad
             foreach (string r in new[] { "ezra:ask:life", "ezra:take:life" })
                 if (Hud.OpenDialogOptions().Contains(r)) { yield return new WaitForSeconds(2f); Hud.PickReply(r); yield return new WaitForSeconds(2f); }
             yield return CloseDialogs();
+            var q = Quest("stop_ezra");
+            if (!q.done) Note("softlock", "Ezra answered and \"Stop Ezra\" did not finish", $"It is still at \"{q.step}\".", true);
             askedOf.Remove("npc:companion_w");
             yield return AskAll("npc:companion_w");
             yield return Touch("stairs:well");
