@@ -833,4 +833,7 @@ Waking Stone for the raid's cutscene, which it sits through, checking that contr
 
 - `-Quick` cuts the hunting short; `-Class warrior` or `-Class both`; `-Builds Test` plays the test builds.
 - Reports are kept in `Builds\Playthroughs\<time>-<class>\report.html`, with both logs and screenshots.
-- The bot is `Scripts/Runtime/Dev/Playthrough*.cs`, started by the client flag `-playthrough full|quick -report DIR`.
+- The bot is `Scripts/Runtime/Dev/Playthrough*.cs`, started by the client flag `-playthrough full|quick|story -report DIR`.
+- `-Story` goes where the story leads and talks to everyone (`Playthrough.Story.cs`). Every run writes `story.md`, all the
+  player was told in order, with pictures (`StoryRecord.cs`). `Tools/story-reader.md` says how to have somebody who
+  knows nothing about the game read it and say what they think is going on.

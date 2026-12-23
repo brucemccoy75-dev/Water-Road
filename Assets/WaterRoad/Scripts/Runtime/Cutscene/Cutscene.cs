@@ -57,6 +57,10 @@ namespace WaterRoad.Cutscenes
 
         public float Seconds => clock;
         public string ShotId { get; private set; } = "";
+        /// <summary>For the story record (Dev/StoryRecord.cs): how long this shot lasts, and the line on the picture now (null: none).</summary>
+        public float ShotLength { get; private set; }
+        public string SpokenBy => who;
+        public string Spoken => line;
 
         /// <summary>Play Resources/Cutscenes/&lt;id&gt;. done(skipped) is called when the player has control again.
         /// False: it can't be played here and nothing has changed.</summary>
@@ -186,7 +190,7 @@ namespace WaterRoad.Cutscenes
             director.Evaluate();
             Shot s = shots[0];
             foreach (Shot x in shots) if (clock >= x.from) s = x;
-            if (s.id != ShotId) { ShotId = s.id; Debug.Log($"[WaterRoad] cutscene {id} shot {s.id} at {clock:F2}"); }
+            if (s.id != ShotId) { ShotId = s.id; ShotLength = s.length; Debug.Log($"[WaterRoad] cutscene {id} shot {s.id} at {clock:F2}"); }
             float at = clock - s.from;
             stage.Tick(s.id, at, s.length, dt);
             float sharp = s.cam.Apply(stage, at / s.length, play, playFov, cam.aspect, playClip);

@@ -72,6 +72,7 @@ namespace WaterRoad
         Font font;
         sealed class Line { public float t; public string text; public Func<float, string> live; public Color c; }
         readonly List<Line> lines = new List<Line>();
+        int told;
         static readonly Color Cyan = new Color(0.37f, 0.95f, 1f);
 
         // ---- sound ----
@@ -360,6 +361,8 @@ namespace WaterRoad
                 Voxels(t);
                 Grade(t);
                 Sounds(t);
+                // Each routing line, whole, once it has had time to type in, for the story record (Dev/StoryRecord.cs).
+                while (told < lines.Count && t >= lines[told].t + 0.9f) { Line l = lines[told++]; StoryFeed.Say(l.live != null ? l.live(t) : l.text); }
                 if (t >= GlideTo) Finish();
             }
             else if (t > End + 0.8f || skipped)

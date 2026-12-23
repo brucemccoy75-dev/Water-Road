@@ -21,9 +21,11 @@ namespace WaterRoad
     /// never completes, a spot it can't leave, the same stretch killing it three times) does it use a test
     /// command to get past, and it writes down why. Those notes are the report (PlaythroughReport).
     ///
-    ///   -playthrough full|quick -report FOLDER [-class inventor|warrior] [-minutes 75]
+    ///   -playthrough full|quick|story -report FOLDER [-class inventor|warrior] [-minutes 75]
     ///
     /// quick shortens the hunting and sets the level each part expects, to walk the whole route sooner.
+    /// story goes where the story leads and asks everyone everything (Playthrough.Story.cs). Every run keeps a record of
+    /// what the game told the player, story.md (StoryRecord.cs).
     /// This file is the route; how it moves and fights is in Playthrough.Moves.cs.
     /// </summary>
     public sealed partial class Playthrough : MonoBehaviour
@@ -45,12 +47,13 @@ namespace WaterRoad
         private void Awake()
         {
             string[] a = Environment.GetCommandLineArgs();
-            quick = Arg(a, "-playthrough") == "quick";
+            story = Arg(a, "-playthrough") == "story";
+            quick = story || Arg(a, "-playthrough") == "quick";
             folder = Arg(a, "-report") ?? Path.Combine(Application.persistentDataPath, "playthrough");
             Directory.CreateDirectory(folder);
             if (float.TryParse(Arg(a, "-minutes"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float m)) minutes = m;
             if (Arg(a, "-class") == "warrior") classId = Classes.Warrior;
-            rep.mode = quick ? "quick" : "full";
+            rep.mode = story ? "story" : quick ? "quick" : "full";
             rep.cls = classId == Classes.Warrior ? "warrior" : "inventor";
             rep.build = PlayerView.Build.ToString();
             rep.started = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
@@ -60,6 +63,7 @@ namespace WaterRoad
             PlayerActions.Readying += OnReadying;
             Hud.ChatArrived += OnChat;
             rep.Save(ReportFile);
+            StoryRecord.Begin(gameObject, folder);
             StartCoroutine(Guard(Run()));
         }
 
@@ -190,7 +194,7 @@ namespace WaterRoad
 
         IEnumerator God(bool on)
         {
-            if (god == on) yield break;
+            if (god == on || (!on && stayGod)) yield break;
             god = on;
             if (on) yield return Assist("/god");
             else { PlayerActions.Local.CmdChat("/god"); yield return new WaitForSeconds(0.5f); }
@@ -209,6 +213,14 @@ namespace WaterRoad
             PlayerMotor.BotTires = true;   // running costs stamina, as it does for a player
 
             yield return Intro();
+            if (story)
+            {
+                yield return StoryRoute();
+                rep.finished = !TimeUp;
+                rep.timeUp = TimeUp;
+                Finish();
+                yield break;
+            }
             yield return FirstQuest();
             if (!TimeUp) yield return Ford();
             if (!TimeUp) yield return HuntToLevel("hunt_ford", "Hunting round the Ford, to level 4", 4, 1500f, 500f);
@@ -340,6 +352,7 @@ namespace WaterRoad
                     continue;
                 }
                 tries++;
+                if (story && step == "hunt" && !kitSeen) { yield return AfterKit(); since = Time.time; }
                 yield return DoStep(step, budget - (Time.time - since));
                 if (Dead) yield return ComeBack();
                 yield return new WaitForSeconds(0.5f);
@@ -586,6 +599,9 @@ namespace WaterRoad
             yield return Reach(DungeonLayout.CellarStone, 4f, 120f);
             yield return Bind(DungeonLayout.CellarStoneId);
             if (Me.BoundMonolith.Value != DungeonLayout.CellarStoneId) Note("softlock", "Could not bind to the Cloakroom Stone", "", true);
+            yield return Look("curio_house_hall", "curio_house_dining");
+            yield return Touch("house:card");
+            yield return Look("curio_house_servants", "curio_house_music", "curio_house_hunt");
             yield return TakeStairs(DungeonLayout.Landing(DungeonLayout.Upper), DungeonLayout.Upper);
             EndLeg();
         }
@@ -594,6 +610,10 @@ namespace WaterRoad
         {
             yield return QuickLevel(5);
             Begin("gallery", "The house, upstairs: the portrait gallery to the back stair");
+            yield return Look("curio_house_gallery", "curio_house_nursery");
+            yield return Touch("house:toy_ball");
+            yield return Touch("house:closet", 4);
+            yield return Look("curio_house_sick");
             yield return TakeStairs(DungeonLayout.Landing(DungeonLayout.Top), DungeonLayout.Top);
             EndLeg();
         }
@@ -603,6 +623,7 @@ namespace WaterRoad
         {
             yield return QuickLevel(5);
             Begin("top", "The house, top floor: the Librarian, the clock and the hatch");
+            yield return Look("curio_house_nursery2", "curio_dungeon_stacks");
             beaten = null;
             Vector3 desk = DungeonLayout.Spot("librarian");
             yield return Reach(desk, 8f, 900f);
@@ -614,6 +635,7 @@ namespace WaterRoad
                 Note("softlock", "The Librarian's list of phrases never came", "Without it the iron door stays shut and the way down is closed.", true);
                 yield return Assist("/dng words");
             }
+            yield return Look("curio_house_map", "curio_house_still");
             Vector3 clock = DungeonLayout.Spot("clock");
             yield return Reach(clock, 8f, 900f);
             yield return Boss("reborn_warden", DungeonLayout.Top, clock, () => EstateState.Has(EstateState.Key));
@@ -623,6 +645,7 @@ namespace WaterRoad
                 yield return Assist("/dng key");
             }
             yield return TakeStairs(DungeonLayout.FromHatch, DungeonLayout.Ground);
+            yield return Look("curio_house_chapel");
             yield return TakeStairs(DungeonLayout.Landing(DungeonLayout.Under), DungeonLayout.Under);
             EndLeg();
         }
@@ -633,6 +656,7 @@ namespace WaterRoad
             yield return QuickLevel(6);
             Begin("under", "Under the house: the workroom, the iron door and the still water");
             Vector3 inside = DungeonLayout.Spot("word_in");
+            yield return Look("curio_dungeon_lab");
             if (Talker.Find(DungeonLayout.LabDoor) is Talker door)
             {
                 yield return Reach(DungeonLayout.Spot("word_out"), 1.5f, 900f);

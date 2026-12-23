@@ -201,6 +201,7 @@ namespace WaterRoad
                 if (bot && shotDir == null && !recording && t > 1f) skip = true;
                 if (recording) skip = false;
                 if (skip) { skipped = true; Debug.Log("[WaterRoad] terminal intro skipped at " + t.ToString("0.0") + " s"); start = Time.unscaledTime - CutWhite; t = CutWhite; StopAll(); }
+                if (!skipped) Tell(t);
                 Sounds(t);
                 UpdateStage(t);
                 if (t >= CutWhite) HandOver();
@@ -215,9 +216,24 @@ namespace WaterRoad
                 ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(shotDir, $"intro-{shotIndex++:00}-{t:00.0}s.png"));
         }
 
+        int told;
+        string telling;
+
+        /// <summary>The terminal's lines, whole, as each one ends, for the story record (Dev/StoryRecord.cs).</summary>
+        void Tell(float t)
+        {
+            while (told < lines.Count && t >= (told + 1 < lines.Count ? lines[told + 1].t : lines[told].t + 0.5f))
+            {
+                Line l = lines[told++];
+                if (!l.append) { StoryFeed.Say(telling); telling = ""; }
+                telling += l.live != null ? l.live(t) : l.text;
+            }
+        }
+
         void HandOver()
         {
             handedOver = true;
+            if (!skipped) { Tell(CutWhite + 1f); StoryFeed.Say(telling); }
             StopAll();
             // The way in: no white, straight into the cord and the flight to the stone (ArrivalFlight), which
             // hands over control when the body has downloaded. A skip jumps the flight too.

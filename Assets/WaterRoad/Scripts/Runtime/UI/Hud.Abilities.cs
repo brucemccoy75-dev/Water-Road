@@ -76,12 +76,14 @@ namespace WaterRoad
             dialogOpenedAt = PlayerCharacter.Local != null ? PlayerCharacter.Local.transform.position : Vector3.zero;
             Show(Window.Dialog);
             Debug.Log($"[WaterRoad] dialog {dialogSpeaker}: {dialogText.Replace('\n', ' ')} | options: {string.Join(", ", dialogOptions.Select(o => o.id))}");
+            DialogOpened?.Invoke();
         }
 
         public void ChooseDialog(string option)
         {
             if (dialogTalker == null) return;
             Close(Window.Dialog);
+            ReplyPicked?.Invoke(option, dialogOptions.FirstOrDefault(o => o.id == option).label);
             PlayerActions.Local?.CmdDialog(dialogTalker, option);
         }
 

@@ -1,15 +1,18 @@
 # A bot plays the first hour and reports what is wrong with it. Only when you run it, never by itself.
 #   powershell -ExecutionPolicy Bypass -File Tools\playthrough.ps1                 (or double-click Tools\playthrough.bat)
 #   ... -Quick              the same route with the hunting cut short (about 25 minutes instead of over an hour)
+#   ... -Story              goes where the story leads and asks everyone everything (about 90 minutes)
 #   ... -Class warrior      inventor (default), warrior, or both (one after the other)
 #   ... -Builds Test        play Builds\ServerTest and Builds\ClientTest instead of the launcher's builds
 # A real client makes a new character on its own test server (port 7881, or the next free one up to 7889;
 # a throwaway save; your own save and server are left alone) and plays: Ruth and her tutorial, the Ford, hunting to level 4, the bridge, the Reborn
 # town, and the dungeon down to Ezra (Assets/WaterRoad/Scripts/Runtime/Dev/Playthrough.cs).
+# Every run also writes story.md: all the player was told, in order, with pictures. Does the story come across? Give
+# that folder to someone who knows nothing about the game, with Tools\story-reader.md.
 # The report opens at the end: Builds\Playthroughs\<time>-<class>\report.html, with run.json, both logs and
 # screenshots beside it. Balance is measured against the design targets and against the last run of the same kind.
 # -FromRun FOLDER writes the report again from a run already made.
-param([ValidateSet('inventor', 'warrior', 'both')][string]$Class = 'inventor', [switch]$Quick, [int]$Minutes = 0, [int]$Port = 7881,
+param([ValidateSet('inventor', 'warrior', 'both')][string]$Class = 'inventor', [switch]$Quick, [switch]$Story, [int]$Minutes = 0, [int]$Port = 7881,
   [string]$Builds = '', [string]$ServerDir = '', [string]$ClientDir = '', [string]$Out = '', [string]$FromRun = '',
   [int]$Width = 960, [int]$Height = 540, [switch]$NoOpen)
 $ErrorActionPreference = 'Stop'
@@ -17,8 +20,8 @@ $root = Split-Path $PSScriptRoot -Parent
 if (-not $Out) { $Out = Join-Path (Join-Path $root 'Builds') 'Playthroughs' }
 if (-not $ServerDir) { $ServerDir = Join-Path $root "Builds\Server$Builds" }
 if (-not $ClientDir) { $ClientDir = Join-Path $root "Builds\Client$Builds" }
-$mode = 'full'; if ($Quick) { $mode = 'quick' }
-if ($Minutes -le 0) { $Minutes = 100; if ($Quick) { $Minutes = 45 } }
+$mode = 'full'; if ($Quick) { $mode = 'quick' }; if ($Story) { $mode = 'story' }
+if ($Minutes -le 0) { $Minutes = 100; if ($mode -eq 'quick') { $Minutes = 45 } }
 
 # Design targets (docs/BALANCE.md): an even solo fight lasts 15 to 21 s.
 $FightMin = 15; $FightMax = 21
@@ -210,6 +213,7 @@ h1{font-size:28px;margin:0}h2{font-size:21px;margin:36px 0 10px;border-bottom:1p
   foreach ($x in @($run.issues | Where-Object { $_.kind -ne 'snag' })) { Write-Host "  $($x.kind.ToUpper()) x$($x.count) $($x.title) at ($([math]::Round($x.x)), $([math]::Round($x.z)))" }
   foreach ($x in $drift) { Write-Host "  BALANCE $x" }
   Write-Host "Report: $file"
+  if (Test-Path (Join-Path $dir 'story.md')) { Write-Host "What the player was told: $(Join-Path $dir 'story.md')" }
   $file
 }
 
@@ -229,7 +233,7 @@ function Read-Run([string]$path) {
 
 function Invoke-Run([string]$cls) {
   foreach ($p in @((Join-Path $ServerDir 'WaterRoadServer.exe'), (Join-Path $ClientDir 'WaterRoad.exe'))) { if (-not (Test-Path $p)) { throw "No build at $p" } }
-  $name = (Get-Date -Format 'yyyy-MM-dd_HHmm') + "-$cls"; if ($Quick) { $name += '-quick' }
+  $name = (Get-Date -Format 'yyyy-MM-dd_HHmm') + "-$cls"; if ($mode -ne 'full') { $name += "-$mode" }
   $dir = Join-Path $Out $name
   New-Item -ItemType Directory -Force $dir | Out-Null
   $json = Join-Path $dir 'run.json'
