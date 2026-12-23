@@ -53,7 +53,7 @@ namespace WaterRoad.EditorTools
             Path("ford bridge south end -> Reborn gate", fordS, gate, land);
             Path("log bridge south end -> Reborn gate", causeA, gate, land);
             for (float x = 980f; x >= 800f; x -= 30f)
-                if (!EstateLayout.Inside(x, WorldLayout.RiverZ(x) - 40f))
+                if (EstateLayout.Distance(x, WorldLayout.RiverZ(x) - 40f) > 0f)
                     Path($"log bridge south end -> south bank ({x:0},{WorldLayout.RiverZ(x) - 40f:0})", causeA, new Vector2(x, WorldLayout.RiverZ(x) - 40f), land);
             Path("village -> Watch Hill trailhead", village, Wilds.HillTrailhead, land);
             Path("village -> Plains (1300,450)", village, new Vector2(1300f, 450f), land);
