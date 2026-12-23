@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using UnityEngine;
+using WaterRoad.Data;
 using WaterRoad.Net;
 
 namespace WaterRoad.Server
@@ -22,6 +23,7 @@ namespace WaterRoad.Server
             "/comeback [m|all] - the dead within m (all) come back now instead of after their timers (a faction's people at their stone)",
             "/summon - pull your group to you;  /healgroup - heal your group",
             "/spawn enemy [level];  /npcs;  /level n;  /xp n;  /give item [n]",
+            "/arm item - your target carries this weapon or shield",
             "/sweeps x - share of dead enemies taken by the cyan corpse sweeps (0.1; 1 = all)",
             "/tp x z;  /tpto name;  /tpm n;  /heal;  /hurt n;  /die;  /dawn;  /time hh[:mm]",
             "/spawnhidden enemy [level] - spawn one out of your sight behind a wall, rooted 40 s;  /sees - line of sight to your target",
@@ -105,6 +107,17 @@ namespace WaterRoad.Server
                     Npc.CorpseSweepChance = c;
                     Tell(s, $"Corpse sweeps on {c:P0} of dead enemies.");
                     Log($"{s.Name} sweeps {c:P0}");
+                    return true;
+                }
+                case "arm":
+                {
+                    // "/arm iron_cleaver": your target carries it from now on (its look; its blows stay as they were rolled)
+                    Combat.Combatant t = CombatantOf(s) != null ? CombatantOf(s).TargetCombatant : null;
+                    ItemDef it = p.Length > 1 ? data.Item(p[1]) : null;
+                    if (t == null || t.Npc == null || it == null) { Tell(s, "Target an enemy, then /arm item."); return true; }
+                    string had = t.Npc.Carried.Value;
+                    t.Npc.Carried.Value = string.IsNullOrEmpty(had) ? it.id : had + "|" + it.id;
+                    Log($"{s.Name} armed {t.DisplayName} with {it.id}");
                     return true;
                 }
                 case "god":

@@ -923,6 +923,7 @@ namespace WaterRoad.EditorTools
                     // as one pair by the door they followed a player into the cellar room next door (4 on you).
                     DSpawnAt(root, f, 10, 12, "Sleeper", "reborn_surgeon", 5, 5, 1, 1f);
                     DSpawnAt(root, f, 16, 12, "Sleeper by the Wall", "reborn_surgeon", 5, 5, 1, 1f);
+                    Rare(root, "Sleeper by the Wall", 0.3f);
                     DSpawnAt(root, f, 22, 11, "Grate Shade", "pale_shade", 5, 5, 1, 1.5f);
                     DSpawnAt(root, f, 28, 10, "East Rat", "cellar_rat", 4, 4, 1, 1.5f);
                     DSpawnAt(root, f, 23, 16, "Stair Guard", "bone_guard", 5, 5, 1, 1.5f, "d0_stair");
@@ -949,6 +950,7 @@ namespace WaterRoad.EditorTools
                     DSpawnAt(root, f, 20, 13, "Hall Guard", "bone_guard", 5, 6, 1, 1.5f);
                     DSpawnAt(root, f, 28, 13, "Hall Rat", "cellar_rat", 5, 5, 1, 1.5f);
                     DSpawner(root, f, '7', "Surgeons", "reborn_surgeon", 6, 6, 2, 2.5f, "d1_lab");
+                    Rare(root, "Surgeons", 0.25f);
                     break;
                 case 2:   // the Basement gate, 6 (was 8)
                     DSpawner(root, f, '1', "Basement Gate", "bone_guard", 6, 6, 1, 1.5f, "d2_gate");

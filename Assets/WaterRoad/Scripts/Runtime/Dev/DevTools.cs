@@ -131,6 +131,14 @@ namespace WaterRoad
                 if (cb == null || cb.Target.Value == null) { Hud.Note("Target something first."); return; }
                 WaterRoad.World.CorpseSweepFx.Play(cb.Target.Value.transform, p.Length > 1 ? (int)DevCommands.Num(p, 1, 1f) : UnityEngine.Random.Range(1, int.MaxValue));
             });
+            DevCommands.Register("zap", "/zap", "The cyan slip, now, in what every Reborn near you holds. No server.", p =>
+            {
+                int n = 0;
+                foreach (var v in UnityEngine.Object.FindObjectsByType<NpcVisual>(FindObjectsSortMode.None))
+                    if (v.Zap != null) { v.Zap.Zap(); n++; }
+                Hud.Note($"{n} armed Reborn, {WaterRoad.World.GearZapFx.Played} zaps so far.");
+                Debug.Log($"[WaterRoad] zap: {n} armed, {WaterRoad.World.GearZapFx.Played} played");
+            });
             DevCommands.Register("fxq", "/fxq low|medium|high", "Effects quality (also Options > Graphics).", p =>
             {
                 string q = p.Length > 1 ? p[1].ToLowerInvariant() : "high";

@@ -45,7 +45,7 @@ namespace WaterRoad
         {
             string kind = KindOf(item);
             GameObject p = Prefab(kind);
-            if (p == null) return null;
+            if (p == null) return RebornWear.Hand(item, holder);   // the Reborn's cleaver and knife, or null
             GameObject go = Object.Instantiate(p, holder, false);
             go.name = IsLong(kind) ? "Model Long" : "Model Short";
             go.transform.localPosition = Vector3.zero;

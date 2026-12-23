@@ -45,6 +45,15 @@ namespace WaterRoad
             gv.OnBody(body, worn.Length > 0 ? worn[0] : null, worn.Length > 1 ? worn[1] : null, null, null);
         }
 
+        /// <summary>Only the weapon and shield, on a body that dresses itself (the Reborn, RebornWear).</summary>
+        public static void Arm(PersonBody body, ItemDef main, ItemDef off)
+        {
+            if (body == null || body.Human == null || main == null && off == null) return;
+            var gv = body.gameObject.AddComponent<GearVisual>();
+            gv.root = body.transform;
+            gv.OnBody(body, main, off, null, null);
+        }
+
         static Material Mat(Color c)
         {
             if (mats.TryGetValue(c, out Material m) && m != null) return m;

@@ -326,6 +326,14 @@ namespace WaterRoad.EditorTools
 
         // ---------------------------------------------------------------- Who walks the bank
 
+        /// <summary>A Reborn penitent stands at this post instead, this often.</summary>
+        static void Rare(Transform root, string post, float chance)
+        {
+            foreach (NpcSpawner s in root.GetComponentsInChildren<NpcSpawner>(true))
+                if (s.name == post) { s.rareEnemyId = "reborn_penitent"; s.rareChance = chance; return; }
+            Debug.LogWarning($"[WaterRoad] no Reborn post '{post}'");
+        }
+
         static void RebornSpawners(Transform root, Terrain terrain)
         {
             NpcSpawner R(string name, string enemy, float x, float z, int minL, int maxL, int count, float radius,
@@ -371,6 +379,10 @@ namespace WaterRoad.EditorTools
             // The stairs (level 5): the Keeper never leaves the top step; one warden with him.
             R("Stair Keeper", "reborn_keeper", StairTop.x, StairTop.y + 3f, 5, 5, 1, 1f, "reborn_stair", 0f, WaterRoad.Server.GameServer.StairKeeper, 600f);
             R("Stair Wardens", "reborn_warden", StairTop.x, StairTop.y + 7f, 5, 5, 1, 1.5f, "reborn_stair");
+
+            // Near the hill, now and then, one of them is bound in rope (Bruce 12-23): about one in the town at a time.
+            foreach (string post in new[] { "Reborn Back Gate", "Reborn West Houses 2", "Reborn East Houses", "Reborn East Adept", "Reborn West Adepts 2" })
+                Rare(root, post, 0.2f);
 
             // Skeletons wandering the bank on their own (levels 3 to 5), thicker toward the town.
             R("Skeletons Ford", "skeleton", 622f, 382f, 3, 3, 2, 18f);
