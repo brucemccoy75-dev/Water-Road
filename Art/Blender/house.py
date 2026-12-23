@@ -264,8 +264,8 @@ def hearth(fr,u,w=1.9,fire=True,deep=.5):
         p=fr(u,.9,1.0); light(p.x,-p.y,p.z,'fire',12,8)
 # ================================================================ the rooms
 # ---- ground floor
-r=fur('hall'); chandelier(r.cx-1.5,r.cy+1.5,r.h,4.6,1.4,10,9); rug(32*S,11.6*S,3.2,9); hx=36.7*S
-flight(34.6*S,38.8*S,11.2*S,3*S,6.4,None); solid(34.5*S,3*S,38.9*S,11.0*S,6.5); place('stair_hall',hx,11.9*S,0); place('foot_hall',hx,12.6*S,180)
+r=fur('hall'); chandelier(r.cx-1.5,r.cy+1.5,r.h,4.6,1.4,10,9); rug(32*S,11.6*S,3.2,9); hx=35.6*S
+flight(33.8*S,37.4*S,11.2*S,3*S,6.4,None); solid(33.7*S,3*S,37.5*S,11.0*S,6.5); place('stair_hall',hx,11.9*S,0); place('foot_hall',hx,12.6*S,180)
 place('front',32*S,15.3*S,180); place('entry',32*S,14.0*S,0)
 for x in(27,): cabinet(at(x*S,2*S+.02),2.4,.5,1); candelabra(at(x*S,2*S+.3,1.06)); 
 fr=r.frame('w'); root(fr,1.2,.3,1.1,4.2,.17,3); root(r.frame('n'),13.5,5.8,-2.6,3.2,.14,5); [chair(at(24*S+.45,y*S,0,90)) for y in(8.2,9.2)]

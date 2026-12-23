@@ -95,7 +95,7 @@ namespace WaterRoad.World
             new Block(0, 38.2f, 19.95f, 41.8f, 20.3f, 0f, 3.1f, false),
             new Block(0, 62.2f, 37.45f, 62.55f, 40.05f, 0f, 3.1f, false),
             new Block(1, 55.15f, 12.45f, 57.35f, 12.8f, 0f, 3.1f, false),
-            new Block(0, 43.12f, 3.75f, 48.62f, 13.75f, 0f, 6.5f, false),
+            new Block(0, 42.12f, 3.75f, 46.88f, 13.75f, 0f, 6.5f, false),
             new Block(0, 32.55f, 2.52f, 34.95f, 3.02f, 0f, 1f, false),
             new Block(0, 0f, 7.38f, 0.75f, 11.38f, 0f, 4f, false),
             new Block(0, 16.95f, 2.15f, 17.45f, 4.35f, 0f, 0.95f, false),
@@ -556,8 +556,8 @@ namespace WaterRoad.World
         /// <summary>Floor, name, x, y, z, facing (degrees on the plan: 0 up the page, 90 right).</summary>
         public static readonly Place[] Places =
         {
-            new Place(0, "stair_hall", 45.88f, 14.88f, 0f, 0f),
-            new Place(0, "foot_hall", 45.88f, 15.75f, 0f, 180f),
+            new Place(0, "stair_hall", 44.5f, 14.88f, 0f, 0f),
+            new Place(0, "foot_hall", 44.5f, 15.75f, 0f, 180f),
             new Place(0, "front", 40f, 19.12f, 0f, 180f),
             new Place(0, "entry", 40f, 17.5f, 0f, 0f),
             new Place(0, "hearth", 0.3f, 9.38f, 0f, 90f),

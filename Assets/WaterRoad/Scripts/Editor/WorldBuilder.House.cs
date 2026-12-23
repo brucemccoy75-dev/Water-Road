@@ -97,7 +97,9 @@ namespace WaterRoad.EditorTools
                     if (r.floor != f.index) continue;
                     GameObject shell = Piece("Room_" + r.id, rooms, f.zero);
                     if (shell != null) shell.AddComponent<MeshCollider>().sharedMesh = shell.GetComponent<MeshFilter>().sharedMesh;
-                    if (ArtMesh(HouseFbx, "House_Things_" + r.id) != null) Piece("Things_" + r.id, rooms, f.zero);
+                    GameObject things = ArtMesh(HouseFbx, "House_Things_" + r.id) != null ? Piece("Things_" + r.id, rooms, f.zero) : null;
+                    // The still water's shores, bed and steps are among its things: they are the only ground it has.
+                    if (things != null && r.id == "water") things.AddComponent<MeshCollider>().sharedMesh = things.GetComponent<MeshFilter>().sharedMesh;
                 }
                 foreach (HouseLayout.Block b in HouseLayout.Blocks)
                 {
