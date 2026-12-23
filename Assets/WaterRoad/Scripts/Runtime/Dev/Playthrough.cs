@@ -93,7 +93,7 @@ namespace WaterRoad
             while (stack.Count > 0)
             {
                 // A cutscene has the screen: whatever the bot was doing waits, as a player would.
-                if (Cutscenes.Cutscene.Playing && !watching) { stack.Push(WatchScene()); continue; }
+                if (Cutscenes.Cutscene.Playing && !watching) { watching = true; stack.Push(WatchScene()); continue; }   // set here: nothing in WatchScene runs before its first step
                 object next = null;
                 bool more;
                 try { more = stack.Peek().MoveNext(); if (more) next = stack.Peek().Current; }
@@ -249,7 +249,6 @@ namespace WaterRoad
         /// camera, and legs that walk.</summary>
         IEnumerator WatchScene()
         {
-            watching = true;
             float t0 = Time.realtimeSinceStartup;
             int finished = Cutscenes.Cutscene.Finished;
             Motor.BotGoal = null;
