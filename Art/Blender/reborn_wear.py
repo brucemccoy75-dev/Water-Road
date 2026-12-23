@@ -542,7 +542,7 @@ def robe(female):
     h.stand()
     w = h.bake(['Body', 'B_Eyes', 'R_Body', 'R_Legs', 'R_Feet_Boots', 'R_Head_Hood', 'R_Arms'])
     s = Suit(h)
-    sk = skirt(s, [w['R_Body'], w['R_Legs'], w['R_Feet_Boots']], 1.08, .03, npl=15, margin=.02, pleat=.09, tatter=.02, n=54, rows=15)
+    sk = skirt(s, [w['R_Body'], w['R_Legs'], w['R_Feet_Boots']], 1.08, -.005, npl=15, margin=.02, pleat=.09, tatter=.015, n=54, rows=15)
     s.add(sk, 'cloth', s.skirt())
     sl = []
     for side in SIDES:

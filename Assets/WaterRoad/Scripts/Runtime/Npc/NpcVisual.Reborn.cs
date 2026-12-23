@@ -39,8 +39,8 @@ namespace WaterRoad
             {
                 var light = new GameObject("Eyes").AddComponent<Light>();
                 light.transform.SetParent(body, false);
-                light.transform.localPosition = new Vector3(0, 1.75f, 0.55f);
-                light.type = LightType.Point; light.range = 4f; light.intensity = 1.2f; light.color = EyeRed;
+                light.transform.localPosition = new Vector3(0, 1.35f, 0.9f);
+                light.type = LightType.Point; light.range = 4f; light.intensity = 0.5f; light.color = EyeRed;
             }
             plateHeight = (floats ? 2.75f : 2.2f) * s;
             return true;

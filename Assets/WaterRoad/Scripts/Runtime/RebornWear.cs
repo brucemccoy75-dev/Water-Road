@@ -22,7 +22,7 @@ namespace WaterRoad
         static readonly Color Purple = new Color32(0x4A, 0x2A, 0x5C, 255), Lilac = new Color32(0x5C, 0x30, 0x82, 255), Deep = new Color32(0x2A, 0x18, 0x34, 255);
         static readonly Color Dim = new Color32(0x2B, 0x26, 0x30, 255), Iron = new Color32(0x5B, 0x54, 0x5F, 255), Cord = new Color32(0x7B, 0x3F, 0xA6, 255);
         static readonly Color HotCord = new Color32(0x9A, 0x2B, 0xFF, 255), Ember = new Color32(0xE0, 0x40, 0x2A, 255);
-        static readonly Color Ashen = new Color32(0xA3, 0x92, 0x9C, 255), Pale = new Color32(0xB8, 0xA4, 0xAD, 255), White = new Color32(0xD9, 0xD2, 0xE4, 255);
+        static readonly Color Ashen = new Color32(0xA3, 0x92, 0x9C, 255), Pale = new Color32(0x8F, 0x7E, 0x8A, 255), White = new Color32(0xD9, 0xD2, 0xE4, 255);
 
         // ------------------------------------------------------------------ the shapes
 
@@ -170,11 +170,11 @@ namespace WaterRoad
 
         /// <summary>Their eyes, and an adept's coal. Nearly pure red: the old ember orange at this strength
         /// tonemaps to white on a lit almond this size (12-23).</summary>
-        internal static Material Eye() => Cached("eye", () =>
+        internal static Material Eye(float bright = 2.6f) => Cached("eye" + bright, () =>
         {
-            Material m = World.Look.Make(new Color(0.5f, 0.03f, 0.02f), 0.3f, World.Look.Kind.Person);
+            Material m = World.Look.Make(new Color(0.12f, 0.005f, 0.004f), 0f, World.Look.Kind.Person);
             m.SetFloat("_RimStrength", 0f);
-            m.SetColor("_EmissionColor", new Color(2.6f, 0.06f, 0.02f));
+            m.SetColor("_EmissionColor", new Color(bright, bright * 0.02f, bright * 0.008f));
             return m;
         });
 
@@ -262,11 +262,14 @@ namespace WaterRoad
             bool dead = suit == "bound" || suit == "risen";
             Color? grey = suit == "bound" ? Ashen : suit == "risen" ? Pale : (Color?)null;
             float tone = 1f - 0.12f * look.Skin;
+            // Under the hill the picture is exposed for the dark and Ezra stands in her own light: her eyes and her
+            // skin both come down, or the one is lost in the other.
+            Material eye = Eye(suit == "risen" ? 1.1f : 2.6f);
             Material hand = Skin(cat, look.Female, grey, dead ? 1f : 0.85f * tone, 0f);
             Material face = dead ? hand : Skin(cat, look.Female, null, 0.36f * tone, 0.035f);
             Put(mh, Slot.Head, cat.Find(sex + "/Head"), face);
             if (suit != "iron") Put(mh, Slot.Hands, cat.Find(sex + "/Hands"), hand);
-            Put(mh, Slot.Eyes, cat.Find(sex + "/Eyes"), Eye());
+            Put(mh, Slot.Eyes, cat.Find(sex + "/Eyes"), eye);
             if (suit == "bound") mh.Unequip(Slot.Brows);
             if (suit == "risen")
             {
@@ -287,7 +290,7 @@ namespace WaterRoad
                     "iron" => Stuff("iron", Iron),
                     "skin" => hand,
                     "seam" => Seam(),
-                    _ => Eye(),   // "eye"
+                    _ => eye,   // "eye"
                 };
             mh.EquipLevels(Slot.Wear, shape.levels, shape.bones, stuffs);
             return person;
