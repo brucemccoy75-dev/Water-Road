@@ -51,7 +51,8 @@ namespace WaterRoad.World
         /// trace among the graves and in the court, none under glass. Something short grows where the long grass doesn't.</summary>
         public static float WildGrass(float x, float z)
         {
-            if (Distance(x, z) > 0f) return 1f;
+            float outside = Distance(x, z);
+            if (outside > 0f) return Mathf.Lerp(0.3f, 1f, Mathf.InverseLerp(6f, 20f, outside));   // trodden along the fence, so the gate shows
             Vector2 m = Map(x, z);
             if (In(Glass, m, 1f)) return 0f;
             if (In(Graves, m, 3f) || In(new Vector4(100f, 34f, 164f, 92f), m, 2f)) return 0.06f;

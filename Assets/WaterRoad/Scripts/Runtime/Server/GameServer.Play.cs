@@ -287,7 +287,7 @@ namespace WaterRoad.Server
                     Tell(s, "Playing: " + string.Join(", ", Playing.Select(x => $"{x.Name} ({x.Pc.Level.Value})")));
                     return;
                 case "where":
-                    Tell(s, $"({pos.x:F0}, {pos.z:F0}) in {WorldLayout.BiomeName(WorldLayout.BiomeAt(pos))}");
+                    Tell(s, $"({pos.x:F0}, {pos.z:F0}) in {DungeonLayout.RoomAt(pos)?.name ?? WorldLayout.BiomeName(WorldLayout.BiomeAt(pos))}");
                     return;
                 case "status":
                     string fx = string.Join(", ", s.Effects.All().Select(e => $"{e.Id} {e.Magnitude:0.##} {s.Effects.Remaining(e):F0}s"));

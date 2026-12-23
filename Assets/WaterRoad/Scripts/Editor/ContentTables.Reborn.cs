@@ -69,7 +69,7 @@ namespace WaterRoad.EditorTools
             botanist.considerText = "Soil under the nails, a hooked knife for cuttings, and a robe stained green to the elbow. It was talking to the flowers. When you came in, they stopped listening to it and looked at you.";
 
             // The black pond's eels (Bruce 12-23): "low hp but bite fast". They come in threes to fives, so each bite is small.
-            var screamer = E(dir, "screaming_eel", "screaming eel", "screamers", EnemyShape.Eel, 0x1A1420, 0.75f);
+            var screamer = E(dir, "screaming_eel", "screaming eel", "screamers", EnemyShape.Eel, 0x8A7AA0, 0.95f);
             screamer.healthScale = 0.22f; screamer.damageMin = 1; screamer.damageMax = 2; screamer.attackDelay = 1.0f; screamer.armour = 0;
             screamer.walkSpeed = 2.0f; screamer.runSpeed = 5.4f; screamer.behaviour = Tactic.Melee; screamer.disposition = Disposition.Hostile;
             screamer.aggression = 6; screamer.courage = 10; screamer.social = 6; screamer.cunning = 2; screamer.waterOnly = true; screamer.resistShock = -20;

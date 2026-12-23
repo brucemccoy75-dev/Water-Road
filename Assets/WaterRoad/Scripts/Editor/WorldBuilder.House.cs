@@ -57,7 +57,7 @@ namespace WaterRoad.EditorTools
 
         static readonly Dictionary<string, Color> LampColours = new Dictionary<string, Color>
         {
-            ["warm"] = new Color(1f, 0.66f, 0.38f), ["fire"] = new Color(1f, 0.48f, 0.2f), ["moon"] = new Color(0.52f, 0.6f, 1f),
+            ["warm"] = new Color(1f, 0.76f, 0.52f), ["fire"] = new Color(1f, 0.48f, 0.2f), ["moon"] = new Color(0.52f, 0.6f, 1f),
             ["red"] = new Color(0.95f, 0.2f, 0.26f), ["cyan"] = new Color(0.4f, 0.92f, 1f),
         };
 

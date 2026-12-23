@@ -264,7 +264,7 @@ namespace WaterRoad.World
             return m;
         }
 
-        static readonly List<ParticleSystemVertexStream> streams = new List<ParticleSystemVertexStream>
+        internal static readonly List<ParticleSystemVertexStream> streams = new List<ParticleSystemVertexStream>
         {
             ParticleSystemVertexStream.Position, ParticleSystemVertexStream.Color, ParticleSystemVertexStream.UV,
             ParticleSystemVertexStream.UV2, ParticleSystemVertexStream.AnimBlend, ParticleSystemVertexStream.AgePercent,

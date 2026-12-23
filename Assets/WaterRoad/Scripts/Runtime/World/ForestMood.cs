@@ -88,7 +88,13 @@ namespace WaterRoad.World
                       new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.3f), new GradientAlphaKey(1f, 0.7f), new GradientAlphaKey(0f, 1f) });
             col.color = g;
             var r = go.GetComponent<ParticleSystemRenderer>();
-            r.sharedMaterial = SoftDot.Material();
+            // Soft where it meets the ground: a plain sprite is cut off there in a hard straight line.
+            var m = SpellFx.Mat("Mist", SoftDot.Texture(), Color.white, 0f);
+            m.SetFloat("_SoftFade", 2.5f);
+            m.SetFloat("_NearFade", 3f);
+            r.sharedMaterial = m;
+            r.SetActiveVertexStreams(SpellFx.streams);
+            r.maxParticleSize = 2f;
             r.shadowCastingMode = ShadowCastingMode.Off;
             ps.Play();
             return ps;

@@ -105,7 +105,7 @@ namespace WaterRoad.World
             de.rateOverTime = PlayerMotor.LocalGrounded && PlayerMotor.LocalSpeed > 5f ? 18f : 0f;
             flies.transform.position = p + Vector3.up * 1.6f;
             var fe = flies.emission;
-            bool forest = p.x < WorldLayout.ForestEnd - 60f && Mathf.Abs(p.z - WorldLayout.RiverZ(p.x)) > 15f;
+            bool forest = !DungeonLayout.Inside(p) && p.x < WorldLayout.ForestEnd - 60f && Mathf.Abs(p.z - WorldLayout.RiverZ(p.x)) > 15f;
             fe.rateOverTime = forest ? 10f : 0f;
         }
     }

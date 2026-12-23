@@ -83,7 +83,7 @@ class Room:
         for f,x,y,o,w,k in DOORS:
             if f!=s.floor: continue
             x,y=x*S,y*S; u=(x-a[0])*t[0]+(y-a[1])*t[1]; off=abs((x-a[0])*n[0]+(y-a[1])*n[1])
-            if off<.55 and -.1<u<L+.1 and abs(t[0] if o=='h' else t[1])>.9: out.append((u-w/2,u+w/2,k))
+            if off<.55 and -.1<u<L+.1 and abs(t[0] if o=='h' else t[1])>.9: out.append((u-w/2,u+w/2,k,off))
         return out
 RM={r[1]:Room(r) for r in ROOMS}
 SOLID,LIGHT,PLACE,PICT=[],[],[],[]
@@ -96,6 +96,8 @@ def place(n,x,y,face=0,z=0): PLACE.append((F,n,x,y,z,face))     # face: degrees 
 # ---------------------------------------------------------------- walls
 T=.25
 def slab(fr,u0,u1,z0,z1,d0,d1,m): solidmesh(m,[fr(u0,z0,d0),fr(u1,z0,d0),fr(u1,z0,d1),fr(u0,z0,d1),fr(u0,z1,d0),fr(u1,z1,d0),fr(u1,z1,d1),fr(u0,z1,d1)])
+def face(fr,a,b,z0,z1,m):  # a wall seen from its own room only: the room behind it has its own, on the same line
+    P=[fr(u,z,.01) for u,z in((a,z0),(b,z0),(b,z1),(a,z1))]; n=(P[1]-P[0]).cross(P[2]-P[0]); mesh(m,P,[(0,1,2,3) if n.dot(X(*fr.n))>0 else (3,2,1,0)])
 STYLE={'paper':(PAPER,1.15,PANEL),'panel':(PANEL,1.15,PANEL),'plaster':(PLASTER,.9,PANEL),'nursery':(NURS,1.0,PAINT),'stone':(STONE,0,STONE)}
 def curtain(fr,u,z,w,h,m=CLOTH):
     for s in(-1,1):
@@ -115,7 +117,7 @@ def pane(fr,u,z,w,h,m=MOON,drape=True):
 def sconce(fr,u,z=2.15,lit=1):
     slab(fr,u-.06,u+.06,z-.25,z+.2,0,.03,GOLD)
     for s in(-1,1): tube([fr(u,z-.1,.03),fr(u+s*.07,z-.16,.13),fr(u+s*.12,z-.02,.18)],.014,GOLD,5); p=fr(u+s*.12,z-.02,.18); candle(Matrix.Translation(p),.16)
-    if lit: p=fr(u,z+.35,.45); light(p.x,-p.y,p.z,'warm',10,4.2)
+    if lit: p=fr(u,z+.35,.95); light(p.x,-p.y,p.z,'warm',11,4.6)     # well off the wall, or it burns a white spot
 def candle(M,h=.2): lathe(M,[(.02,0),(.02,h),(.004,h+.01)],WAX,6); ball((0,0,h+.045),.016,FLAME,(1,1,2.4),6,M)
 def root(fr,u,z,ang,L,w,seed,k=2):     # the Reborn's iron, creeping over a wall
     q=random.Random(seed)
@@ -138,24 +140,25 @@ def shell(r):
     else:
         a,b,c,d=r.x0-T,r.y0-T,r.x1+T,r.y1+T
         if hole:
-            p,q,s,t=[v*S for v in hole]
+            p,q,s,t=[v*S for v in hole]; a,b,c,d=r.x0,r.y0,r.x1,r.y1
             for bx in((a,b,p,d),(s,b,c,d),(p,b,s,q),(p,t,s,d)):
                 if bx[2]-bx[0]>.05 and bx[3]-bx[1]>.05: box(Matrix(),bx[0],-bx[3],-.3,bx[2],-bx[1],0,r.ground)
-        elif r.id!='water': box(Matrix(),a,-d,-.3,c,-b,0,r.ground)
-        box(Matrix(),a,-d,h,c,-b,h+.3,CEIL)
+        elif r.id!='water': box(Matrix(),a+T,-d+T,-.3,c-T,-b-T,0,r.ground); box(Matrix(),a,-d,-.3,c,-b,-.006,r.ground)     # the lower lip fills a doorway between rooms that don't quite touch
+        a,b,c,d=r.x0,r.y0,r.x1,r.y1; box(Matrix(),a,-d,h,c,-b,h+.3,CEIL)
         n=max(1,round((r.d if r.w<r.d else r.w)/3.2))
         for i in range(n):     # joists across the short way
             if r.w<r.d: y=r.y0+r.d*(i+.5)/n; box(Matrix(),a,-y-.14,h-.32,c,-y+.14,h,PANEL if r.wall!='stone' else STONE)
             else: x=r.x0+r.w*(i+.5)/n; box(Matrix(),x-.14,-d,h-.32,x+.14,-b,h,PANEL if r.wall!='stone' else STONE)
     for name,A,B,nn in r.sides():
-        fr=r.frame(name); L=fr.L; O=r.open(name); us=sorted({-T*(not r.round),L+T*(not r.round)}|{u for o in O for u in o[:2]}); base=-1.9 if r.id=='water' else 0
+        fr=r.frame(name); L=fr.L; O=r.open(name); us=sorted({0,L}|{min(max(u,0),L) for o in O for u in o[:2]}); base=-1.9 if r.id=='water' else 0
         for a,b in zip(us,us[1:]):
             if b-a<.02: continue
             o=next((o for o in O if o[0]<=a+.01 and o[1]>=b-.01),None); top=(h-.5 if o[2]=='wide' else DH) if o else base
-            if h-top>.05: slab(fr,a,b,top,h,-T,0,m)
+            if h-top>.05: face(fr,a,b,top,h,m)
             if o:
-                for u,s in((a,1),(b,-1)): slab(fr,u-.12 if s>0 else u-.02,u+.02 if s>0 else u+.12,0,top+.14,-T,.09,tr)
-                slab(fr,a-.12,b+.12,top,top+.2,-T,.11,tr)
+                T0=-T if o[3]>.02 else 0
+                for u,s in((a,1),(b,-1)): slab(fr,u-.12 if s>0 else u-.02,u+.02 if s>0 else u+.12,0,top+.14,T0,.09,tr)
+                slab(fr,a-.12,b+.12,top,top+.2,T0,.11,tr)
             elif wa:
                 slab(fr,a,b,0,wa,0,.03,tr); slab(fr,a,b,0,.2,0,.07,tr); slab(fr,a,b,wa-.07,wa,0,.09,tr)
                 n=max(1,round((b-a)/1.1)); w=(b-a)/n
@@ -166,7 +169,7 @@ def shell(r):
             else: slab(fr,a,b,base,base+.35 if base==0 else .35,0,.08,tr)
         if h: slab(fr,0,L,h-.22,h,0,.12,tr)
         # what is in the doorways that don't simply open
-        for a,b,k in O:
+        for a,b,k,_ in O:
             if k in('front','shut','closet'):
                 for s in((a,(a+b)/2-.01),((a+b)/2+.01,b)) if k=='front' else ((a,b),):
                     slab(fr,s[0],s[1],0,DH,-.18,-.08,WOOD)
