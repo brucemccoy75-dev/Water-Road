@@ -444,7 +444,8 @@ namespace WaterRoad.World
             // it lifts a little at the mountain foot too.
             float edge = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.8f, open));
             edge *= 1f - 0.45f * MountainFoot(x, z);
-            return Mathf.Clamp01(c * edge * (1f - Meadow(x, z)));   // open sky over the meadow
+            // Open sky over the meadow, and over the estate: nothing taller than a hedge grows inside its fence.
+            return Mathf.Clamp01(c * edge * (1f - Meadow(x, z)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-6f, 14f, EstateLayout.Distance(x, z))));
         }
 
         /// <summary>Inside a kept view toward a landmark, just past a clearing's edge.</summary>

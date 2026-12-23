@@ -55,7 +55,7 @@ namespace WaterRoad.World
         // Water Road's own fog (Shaders/WRFog.hlsl, 12-17): aerial perspective, not one flat wall.
         static readonly int FogId = Shader.PropertyToID("_WRFog"), Fog2Id = Shader.PropertyToID("_WRFog2"),
             WarmId = Shader.PropertyToID("_WRFogWarm"), CoolId = Shader.PropertyToID("_WRFogCool"),
-            CloseId = Shader.PropertyToID("_WRFogClose"), FogSunId = Shader.PropertyToID("_WRFogSun"),
+            CloseId = Shader.PropertyToID("_WRFogClose"), LandmarkId = Shader.PropertyToID("_WRLandmark"), FogSunId = Shader.PropertyToID("_WRFogSun"),
             SkyTopId = Shader.PropertyToID("_WRSkyTop"), SkyHorizonId = Shader.PropertyToID("_WRSkyHorizon"), SkyGlowId = Shader.PropertyToID("_WRSkyGlow");
         const float HazeHeight = 220f, ValleyFloor = 10f, ClearDay = 26f, ClearNight = 12f, MostDay = 0.9f, MostNight = 0.96f;
         const float SeaHazeDay = 0.0045f, SeaHazeNight = 0.008f;
@@ -161,6 +161,7 @@ namespace WaterRoad.World
             Vector3 toSun = sun != null ? -sun.transform.forward : Vector3.up;
             Shader.SetGlobalVector(FogId, new Vector4(aerial, HazeHeight, Mathf.Lerp(ClearNight, ClearDay, day), Mathf.Lerp(MostNight, MostDay, day)));
             Shader.SetGlobalVector(Fog2Id, new Vector4(closeDensity, blend, Mathf.Lerp(SeaHazeNight, SeaHazeDay, day), ValleyFloor));
+            Shader.SetGlobalVector(LandmarkId, new Vector4(EstateLayout.TowerAt.x, EstateLayout.TowerAt.y, WorldLayout.WaterLevel + 1.7f, 0.5f));
             Shader.SetGlobalColor(WarmId, warm.linear);
             Shader.SetGlobalColor(CoolId, cool.linear);
             Shader.SetGlobalColor(CloseId, closeCol.linear);

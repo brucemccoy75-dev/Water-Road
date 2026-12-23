@@ -25,7 +25,7 @@ namespace WaterRoad.EditorTools
         const float HedgeHeight = 3.7f, GateHalf = 6.4f;
 
         /// <summary>The level ground the estate stands on.</summary>
-        static float RebornBase => Mathf.Max(WorldLayout.WaterLevel + 2.4f, RawGround(775f, 300f));
+        static float RebornBase => WorldLayout.WaterLevel + 1.7f;   // low, so the pond is brim-full: all the valley's water is one flat surface
 
         static void RebornFlatten(ref float h, float x, float z)
         {
@@ -39,7 +39,7 @@ namespace WaterRoad.EditorTools
                 h = Mathf.Lerp(h, RebornBase, w);
             }
             float pd = EstateLayout.PondDistance(x, z), r = EstateLayout.PondRadius;
-            if (pd < r + 2f) h = Mathf.Lerp(h, WorldLayout.WaterLevel - 1.9f, 1f - SS(r - 5f, r + 2f, pd));
+            if (pd < r + 5f) h = Mathf.Lerp(h, WorldLayout.WaterLevel - 1.9f, 1f - SS(r - 6f, r + 5f, pd));
         }
 
         // The gravel walks (map metres), each a line of points and its half width.
@@ -68,6 +68,8 @@ namespace WaterRoad.EditorTools
             // The court between the wings, and round the Quiet Stone and the huts.
             best = Mathf.Max(best, 0.8f * (1f - SS(14f, 19f, Vector2.Distance(m, new Vector2(132f, 66f)))));
             best = Mathf.Max(best, 0.85f * (1f - SS(5f, 9f, Vector2.Distance(m, EstateLayout.QuietStone))));
+            // Black mud round the pond and under it.
+            best = Mathf.Max(best, 0.9f * (1f - SS(EstateLayout.PondRadius - 1f, EstateLayout.PondRadius + 5f, EstateLayout.PondDistance(x, z))));
             foreach (var (half, pts) in EstateWalks)
                 for (int i = 0; i + 1 < pts.Length; i++)
                 {
@@ -268,7 +270,7 @@ namespace WaterRoad.EditorTools
             door.transform.position = Flat(EstateLayout.Door.x, EstateLayout.Door.y + 0.4f, 0.24f);
             Lamp(house, Flat(EstateLayout.Door.x, EstateLayout.Door.y + 3f, 4.6f), Hex(0xE8693A), 12f, 2.2f);
             Vector2 tw = EstateLayout.TowerAt;
-            Lamp(house, new Vector3(tw.x, ground + 41f, tw.y), Hex(0xE0502A), 22f, 5f);
+            Lamp(house, new Vector3(tw.x, ground + 49f, tw.y), Hex(0xE0502A), 26f, 6f);
             Lamp(house, Flat(EstateLayout.Well.x, EstateLayout.Well.y + 5f, 3f), Hex(0xE0502A), 16f, 1.1f);
             Brazier(house, M(126f, 60f)); Brazier(house, M(138f, 60f));
             Marker(house, "curio_reborn_stair", "the Reborn house", 9f, M(132f, 61f));
@@ -358,7 +360,7 @@ namespace WaterRoad.EditorTools
                 vgo.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
                 var vol = vgo.AddComponent<Volume>();
                 vol.isGlobal = false; vol.blendDistance = 24f; vol.priority = 13; vol.weight = 1f;
-                vol.sharedProfile = MoodProfile("Reborn", -0.25f, new Color(1f, 0.88f, 0.88f), 0.36f, -28f);
+                vol.sharedProfile = MoodProfile("Reborn", 0.05f, new Color(1f, 0.9f, 0.9f), 0.3f, -28f);
             }
 
             RebornSpawners(spawners, terrain);

@@ -116,7 +116,7 @@ fr=oriented(X(cx,ky1+1.32,.24),(0,1)); plate(fr,arch(4.2,5.4),0,.2,TRIM); plate(
 for z in(.7,2.0,3.2): plate(fr,[(-1.62,z),(1.62,z),(1.62,z+.16),(-1.62,z+.16)],.25,.33,IRON)
 for s in(-1,1): plate(fr,[(s*.3-.09,1.5),(s*.3+.09,1.5),(s*.3+.09,1.75),(s*.3-.09,1.75)],.3,.42,EMB)
 # ---------- the broken clock tower, tall enough to show over the woods from the Waking Stone
-r=6.2; tz=36; n=20; piece('House_Tower',True)
+r=6.2; tz=44; n=20; piece('House_Tower',True)
 lathe(tc,[(r+.7,-.6),(r+.6,1.2),(r+.1,1.5)],TRIM,n); lathe(tc,[(r,1.4),(r,tz*.25),(r,tz*.5),(r-.1,tz*.75),(r,tz)],WALL,n)
 for q in(.24,.45,.66,.84): lathe(tc,[(r,tz*q),(r+.3,tz*q+.1),(r+.3,tz*q+.4),(r,tz*q+.5)],TRIM,n)
 ap=r*math.cos(pi/n)
@@ -135,7 +135,7 @@ piece('House_Crown')
 for k in range(9):
     a=k*2*pi/9+.2; P=[]
     for i in range(15): t=i/14; rr=r*(1.16+.5*math.sin(t*2.4))*(1-t**3*.93); P.append(X(tc[0]+rr*math.cos(a+t*.9),tc[1]+rr*math.sin(a+t*.9),tz*.5+(tz*.5+17)*t))
-    tube(P,[.66*(1-i/14)**.6+.06 for i in range(15)],IRON,7); tube([p+(p-X(tc[0],tc[1],p.z)).normalized()*-.45 for p in P[4:12]],.12,EMB,4)
+    tube(P,[.95*(1-i/14)**.6+.08 for i in range(15)],IRON,7); tube([p+(p-X(tc[0],tc[1],p.z)).normalized()*-.72 for p in P[4:12]],.2,EMB,4)
 for a,z,l in((.1,tz*.6,10),(-.75,tz*.62,9),(.95,tz*.55,8)):
     fr=oriented(X(tc[0]+math.sin(a)*(r+1.6),tc[1]+math.cos(a)*(r+1.6),z),(math.sin(a),math.cos(a))); C=[(-1.1,0),(-1.1,-l),(-.5,-l-1.5),(0,-l),(.4,-l-1.2),(1.1,-l),(1.1,0)]; plate(fr,C,0,.07,PUR); plate(fr,[(-1.3,0),(1.3,0),(1.3,.2),(-1.3,.2)],-.1,.2,IRON)
 # ---------- the iron: ribs gripping the wings, roots creeping over the walls

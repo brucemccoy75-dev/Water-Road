@@ -21,7 +21,8 @@ namespace WaterRoad.World
 
         private void Update()
         {
-            if (NetworkBootstrap.IsHeadless || HoloBody.Shader == null) { enabled = !NetworkBootstrap.IsHeadless; return; }
+            // Stays enabled on the server: OnDisable takes it out of Interactables, and then nobody could touch it.
+            if (NetworkBootstrap.IsHeadless || HoloBody.Shader == null) return;
             Camera cam = Camera.main;
             bool near = cam != null && (cam.transform.position - transform.position).sqrMagnitude < 70f * 70f;
             if (glow == null)
