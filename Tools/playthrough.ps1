@@ -22,6 +22,7 @@ if ($Minutes -le 0) { $Minutes = 100; if ($Quick) { $Minutes = 45 } }
 
 # Design targets (docs/BALANCE.md): an even solo fight lasts 15 to 21 s.
 $FightMin = 15; $FightMax = 21
+$MemoryLimitGB = 8      # a client or server whose private memory passes this is stopped: a runaway one takes the whole PC down with it
 $DriftShare = 0.25      # a number this far from the last run's is called drift
 
 function Enc($s) { [System.Net.WebUtility]::HtmlEncode([string]$s) }
@@ -81,7 +82,8 @@ function Get-Summary([string]$dir) {
   $crashes = @()
   if ($end) {
     if ($end.serverDied) { $crashes += "The server crashed or stopped during the run (exit code $($end.serverExit))." }
-    if ($end.froze) { $crashes += "The game stopped answering for two minutes and was closed (last heard from at $(Mmss $run.seconds))." }
+    if ($end.memoryWho) { $crashes += "The $($end.memoryWho) used too much memory and was stopped: $($end.memoryGB) GB (the limit is $($end.memoryLimitGB) GB), at $(Mmss $end.memoryAt), during: $($end.memoryLeg)." }
+    elseif ($end.froze) { $crashes += "The game stopped answering for two minutes and was closed (last heard from at $(Mmss $run.seconds))." }
     elseif (-not $end.clientDone) { $crashes += "The game closed before the bot was done (exit code $($end.clientExit), at $(Mmss $run.seconds))." }
   }
   [pscustomobject]@{ run = $run; numbers = $numbers; evenCount = $even.Count; byEnemy = $byEnemy; crashes = $crashes
@@ -134,7 +136,7 @@ function Write-Report([string]$dir) {
 
   $ending = 'The bot played the whole route.'
   if (-not $run.finished) {
-    $at = ''; if (@($run.legs).Count) { $at = @($run.legs)[-1].title }
+    $at = 'starting up'; if (@($run.legs).Count) { $at = @($run.legs)[-1].title }
     $ending = "The run ended early, during: $at."
     if ($run.timeUp) { $ending = "The run used up its minutes during: $at. Later parts were not played." }
   }
@@ -228,7 +230,7 @@ function Invoke-Run([string]$cls) {
   $lastPort = [math]::Max($Port, 7889)
   while (@(Get-PortOwners $use).Count) { $use++; if ($use -gt $lastPort) { throw "Every port from $Port to $lastPort is taken by another server. Close one, or pass -Port." } }
   if ($use -ne $Port) { Write-Host "Port $Port is taken by another server; using $use." }
-  $done = $false; $froze = $false; $serverDied = $false
+  $done = $false; $froze = $false; $serverDied = $false; $over = $null; $peak = @{ client = 0.0; server = 0.0 }
   try {
     $server = Start-Process (Join-Path $ServerDir 'WaterRoadServer.exe') -PassThru -WindowStyle Hidden `
       -ArgumentList @('-batchmode', '-nographics', '-dev', '-port', "$use", "`"-db=$db`"", '-logFile', "`"$dir\server.log`"")
@@ -249,7 +251,14 @@ function Invoke-Run([string]$cls) {
     Write-Host "A bot is playing the first hour as a new $cls (up to $Minutes minutes). Leave its window open; you can use the PC meanwhile."
     $begun = Get-Date; $said = ''
     while (-not $client.HasExited) {
-      Start-Sleep 3
+      Start-Sleep 2
+      foreach ($p in @(@('client', $client), @('server', $server))) {
+        if ($p[1].HasExited) { continue }
+        $p[1].Refresh(); $gb = [math]::Round($p[1].PrivateMemorySize64 / 1GB, 2)
+        if ($gb -gt $peak[$p[0]]) { $peak[$p[0]] = $gb }
+        if ($gb -gt $MemoryLimitGB -and -not $over) { $over = @{ who = $p[0]; gb = $gb } }
+      }
+      if ($over) { Write-Host "The $($over.who) uses $($over.gb) GB of memory, more than $MemoryLimitGB GB: stopping the run."; break }
       if ($server.HasExited -and -not $serverDied) { $serverDied = $true; Write-Host 'The server has stopped.'; Start-Sleep 10 }
       if (-not (Test-Path $json)) {
         if (((Get-Date) - $begun).TotalSeconds -gt 180) { throw "The game never started the playthrough. This build is probably older than the playthrough tool: rebuild, or pass -Builds Test." }
@@ -261,9 +270,16 @@ function Invoke-Run([string]$cls) {
       try { $r = Get-Content $json -Raw | ConvertFrom-Json } catch { continue }
       if (@($r.legs).Count) { $now = @($r.legs)[-1].title; if ($now -ne $said) { $said = $now; Write-Host ("{0,6}  level {1}  {2}" -f (Mmss $r.seconds), $r.level, $now) } }
     }
+    if ($over) {
+      # Stopped before anything else, reading the run included.
+      foreach ($p in @($client, $server)) { if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; [void]$p.WaitForExit(10000) } }
+      $over.at = [math]::Round(((Get-Date) - $begun).TotalSeconds); $over.leg = 'starting up, before the bot began'
+      if (-not (Test-Path $json)) { [IO.File]::WriteAllText($json, (@{ mode = $mode; cls = $cls; build = ''; started = $begun.ToString('yyyy-MM-dd HH:mm'); finished = $false; timeUp = $false; seconds = 0; level = 1; cheats = 0; walking = 0; fighting = 0; resting = 0; legs = @(); issues = @(); fights = @(); levels = @(); deaths = @() } | ConvertTo-Json)) }
+    }
     $r = Get-Content $json -Raw | ConvertFrom-Json
+    if ($over -and @($r.legs).Count) { $over.at = $r.seconds; $over.leg = @($r.legs)[-1].title }
     $done = $r.finished -or $r.timeUp
-    if ($server.HasExited) { $serverDied = $true }
+    if ($server.HasExited -and -not $over) { $serverDied = $true }
   }
   finally {
     # Only the two programs started above.
@@ -272,7 +288,10 @@ function Invoke-Run([string]$cls) {
   }
   $code = $null; if ($client.HasExited) { $code = $client.ExitCode }
   $scode = $null; if ($serverDied) { $scode = $server.ExitCode }
-  @{ clientDone = [bool]$done; clientExit = $code; froze = [bool]$froze; serverDied = [bool]$serverDied; serverExit = $scode } | ConvertTo-Json | Set-Content (Join-Path $dir 'end.json')
+  @{ clientDone = [bool]$done; clientExit = $code; froze = [bool]$froze; serverDied = [bool]$serverDied; serverExit = $scode
+    clientPeakGB = $peak.client; serverPeakGB = $peak.server; memoryLimitGB = $MemoryLimitGB
+    memoryWho = $over.who; memoryGB = $over.gb; memoryAt = $over.at; memoryLeg = $over.leg } | ConvertTo-Json | Set-Content (Join-Path $dir 'end.json')
+  Write-Host "Most memory used: client $($peak.client) GB, server $($peak.server) GB (stopped above $MemoryLimitGB GB)."
   Write-Report $dir
 }
 
