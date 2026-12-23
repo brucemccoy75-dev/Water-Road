@@ -1,0 +1,33 @@
+{
+  "title": "The estate arrives",
+  "beat": "The static tombstone",
+  "summary": "You touch the tombstone that flickers with cyan static, and for half a minute you see this place before it was here, and then see it put here: fence, maze, house, lamps, and last of all your grave.",
+  "plays": "Once per character, when you touch the tombstone with the static. Touching it again only gives the short written memory.",
+  "light": "Dusk, whatever the clock says. The clock goes back to normal after.",
+  "shots": [
+    {"id": "d1", "move": "in", "title": "The cold stone", "seconds": 3, "camera": "Low behind the tombstone, looking up past it at you and the house",
+     "what": "Your hand meets the stone. The static runs off it and up your arm.",
+     "sound": "A buzz in the stone, climbing.", "source": "game"},
+    {"id": "d2", "move": "still", "title": "It comes undone", "seconds": 3, "camera": "Doesn't move. Everything else does",
+     "what": "Behind you the house comes apart from the top down, into lines, into blocks, into nothing.",
+     "sound": "The buzz stops. So does the wind.", "source": "new"},
+    {"id": "d3", "move": "in", "title": "Before", "seconds": 4.5, "camera": "Wide and still, then the slowest push in",
+     "what": "The same ground with nothing on it: grass, the river, the far bank. One figure in black is already standing there with a scythe, waiting.",
+     "sound": "Only the river.", "source": "new", "note": "This says the undertaker was here before the estate was. It is my idea, so drop it if you want him to be just a man."},
+    {"id": "d4", "move": "left", "title": "The lines", "seconds": 4.5, "camera": "High over the river, drifting along the fence",
+     "what": "Cyan lines draw the whole estate on the grass. The fence stands up along them, then the maze, hedge after hedge, rolling toward the hill.",
+     "sound": "The stone's download sound, far too big.", "source": "new"},
+    {"id": "d5", "move": "up", "title": "The house", "seconds": 5, "camera": "From the lawn, rising with the walls",
+     "what": "The house fills in from the ground up, old and cracked from its first second. The iron closes over the tower last.",
+     "sound": "Stone landing on stone, and one clock starting to tick.", "source": "new"},
+    {"id": "d6", "move": "in", "title": "Lamps for nobody", "seconds": 3.5, "camera": "Level with the front door, creeping closer",
+     "what": "Every window lights at once. The door stands shut. Nobody has ever been inside.",
+     "sound": "A piano, three notes, from somewhere upstairs.", "source": "new"},
+    {"id": "d7", "move": "in", "title": "The last thing", "seconds": 4, "camera": "Down on one headstone, close",
+     "what": "One plot in the graveyard is still open. A stone builds itself at the head of it, and a name cuts itself in, letter by letter. It is yours.",
+     "sound": "A chisel, with nobody holding it.", "source": "new", "note": "It uses your character's own name. The open grave with your name on it is already in the yard."},
+    {"id": "d8", "move": "out", "title": "Only a stone", "seconds": 2.5, "camera": "Glides back into your own camera",
+     "what": "Your hand is on plain cold stone. The static is gone. The house looks as if it has stood there for three hundred years.",
+     "sound": "The wind comes back.", "source": "game"}
+  ]
+}
