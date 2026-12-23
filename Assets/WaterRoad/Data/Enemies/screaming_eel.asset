@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7c948d564b8d2c4ab22b6041ae387dc, type: 3}
+  m_Name: screaming_eel
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EnemyDef
+  id: screaming_eel
+  displayName: screaming eel
+  group: screamers
+  shape: 2
+  color: {r: 0.101960786, g: 0.078431375, b: 0.1254902, a: 1}
+  size: 0.75
+  healthScale: 0.22
+  damageMin: 1
+  damageMax: 2
+  attackDelay: 1
+  damageType: 0
+  armour: 0
+  walkSpeed: 2
+  runSpeed: 5.4
+  canParry: 0
+  backstab: 0
+  xpScale: 0.3
+  behaviour: 0
+  disposition: 0
+  rangedRange: 20
+  aggression: 6
+  courage: 10
+  social: 6
+  cunning: 2
+  immuneStun: 0
+  immuneRoot: 0
+  immuneSlow: 0
+  immunePoison: 0
+  immuneBleed: 0
+  immuneInterrupt: 0
+  waterOnly: 1
+  weakTo: 0
+  resistShock: -20
+  resistFire: 0
+  resistPoison: 0
+  resistNanite: 0
+  animal: 0
+  huntsAnimals: 0
+  howl: 0
+  loot:
+  - itemId: eel_organ
+    chance: 0.2
+    min: 1
+    max: 1
+    minLevel: 0
+  model: 
+  talkForms: 
+  risesFromFloor: 0
+  considerText: Thin as rope and all mouth. It lifts its head out of the black water
+    and screams, high and human, and something answers it from below.
