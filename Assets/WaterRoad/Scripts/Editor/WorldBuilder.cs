@@ -368,6 +368,10 @@ namespace WaterRoad.EditorTools
                         w[1] *= 1f - meadow;
                         w[2] = Mathf.Lerp(w[2], 0.18f * patch, meadow);
                         w[5] = Mathf.Lerp(w[5], 0.15f + 0.45f * sagePatch, meadow);
+                        // By the river and the stone the tall grass is thin, and there the height blend let single pale
+                        // clumps through the moss: they read as big yellow leaves. Moss alone near the water.
+                        float inland = Mathf.Lerp(1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(50f, 85f, d + (blot - 0.5f) * 20f)), meadow);
+                        w[2] *= inland; w[5] *= inland;
                     }
                     float bare = band * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.62f, 0.78f, Mathf.PerlinNoise(x * 0.08f + 7f, z * 0.08f + 33f)));
                     bare = Mathf.Max(bare, foot * 0.35f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 0.7f, patch)));
@@ -387,7 +391,7 @@ namespace WaterRoad.EditorTools
                     float edgeM = WorldLayout.EdgeDistance(x, z);
                     if (meadow > 0.01f) rock = Mathf.Max(rock, 0.85f * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(45f, 92f, edgeM + (blot - 0.5f) * 40f))));
                     else if (edgeM < WorldLayout.MountainBand * 0.55f) rock = Mathf.Max(rock, 0.85f);
-                    w[4] = rock * 6f;
+                    w[4] = rock * 6f * Mathf.Lerp(1f, rock, meadow);   // times 6, a trace of rock already wins; the meadow's comes in slower
                     // Greg's lagoon: bare ochre ground under the water and on the shelves.
                     float lagoon = Wilds.LagoonWeight(x, z);
                     if (lagoon > 0f) w[3] = Mathf.Max(w[3], lagoon * 8f);
