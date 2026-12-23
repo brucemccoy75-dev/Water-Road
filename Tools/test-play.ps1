@@ -88,12 +88,6 @@ $tests = @{
     ,@('vex', 'vex:river313', 'Vex:modern:building',
       "waitintro; say /level 7; say /god; say /tp 770 252; wait 4; face 0; cam 0 9 16; wait 0.5; shot $logs\reborn-gate-in.png; say /tp 770 330; wait 6; say /tp 770 288; wait 3; face 180; cam 0 9 14; wait 1; shot $logs\reborn-gate.png; say /npcs; wait 3; cam 35 5 14; wait 1; shot $logs\reborn-pet.png; say /tp 770 330; wait 8; say /tp 770 240; wait 2; face 180; cam 0 16 32; wait 1; shot $logs\reborn-square.png; say /tp 770 330; wait 8; say /tp 793 207; wait 2; face 180; cam 0 8 22; wait 0.5; shot $logs\reborn-stairs.png; say /tp 793 186; wait 2; say /where; say /tp 770 330; wait 8; say /tp 770 252; wait 2; face 180; cam 0 42 52; wait 0.5; shot $logs\reborn-town.png; cam off; say /tpm quiet; wait 2; interact; wait 2; say /status; say /level 5; say /give iron_cleaver; equip iron_cleaver; fight reborn_acolyte 60; say /bag; say /tp 622 382; wait 3; cam 90 6 10; wait 1; shot $logs\reborn-skeletons.png; fight skeleton 60; say /bag; say /log; quit")
   )
-  # The Reborn's suits (RebornWear) one by one in daylight: standing, from behind, walking in, swinging, the cyan slip
-  # in what they hold (/arm, /zap), and falling. Then the town, and Ezra on her feet under the hill.
-  'rebornlook' = @(
-    ,@('loom', 'loom:river1223', 'Loom:modern:electronics',
-      "waitintro; say /level 10; say /god; say /tp 640 480; wait 5; say /despawn 90; say /time 12; wait 1; face 0; say /spawn reborn_acolyte 5 root 3.2; wait 1.5; target reborn_acolyte; face target; say /arm iron_cleaver; wait 1; cam 25 1.9 3.4; wait 0.5; shot $logs\look-reborn_acolyte-front.png 2; cam 200 1.9 7.5; wait 0.4; shot $logs\look-reborn_acolyte-back.png; cam 25 1.7 3; dev /zap; wait 0.12; shot $logs\look-zap1.png 2; wait 0.12; shot $logs\look-zap2.png 2; wait 0.12; shot $logs\look-zap3.png 2; wait 1; say /kill; wait 1.6; cam 40 2.4 5; wait 0.3; shot $logs\look-reborn_acolyte-fall.png; say /despawn 40; wait 1; face 0; say /spawn reborn_adept 5 root 3.2; wait 1.5; target reborn_adept; face target; say /arm iron_staff; wait 1; cam 25 1.9 3.4; wait 0.5; shot $logs\look-reborn_adept-front.png 2; cam 200 1.9 7.5; wait 0.4; shot $logs\look-reborn_adept-back.png; say /despawn 40; wait 1; face 0; say /spawn reborn_warden 5 root 3.2; wait 1.5; target reborn_warden; face target; say /arm iron_cleaver; wait 1; cam 25 1.9 3.4; wait 0.5; shot $logs\look-reborn_warden-front.png 2; cam 200 1.9 7.5; wait 0.4; shot $logs\look-reborn_warden-back.png; say /arm iron_disc; wait 1; cam 340 1.9 3.4; wait 0.4; dev /zap; wait 0.15; shot $logs\look-reborn_warden-shield.png 2; wait 1; say /despawn 40; wait 1; face 0; say /spawn reborn_keeper 5 root 3.2; wait 1.5; target reborn_keeper; face target; say /arm iron_cleaver; wait 1; cam 25 1.9 3.4; wait 0.5; shot $logs\look-reborn_keeper-front.png 2; cam 200 1.9 7.5; wait 0.4; shot $logs\look-reborn_keeper-back.png; say /despawn 40; wait 1; face 0; say /spawn reborn_penitent 5 root 3.2; wait 1.5; target reborn_penitent; face target; cam 25 1.9 3.4; wait 0.5; shot $logs\look-reborn_penitent-front.png 2; cam 200 1.9 7.5; wait 0.4; shot $logs\look-reborn_penitent-back.png; say /kill; wait 1.6; cam 40 2.4 5; wait 0.3; shot $logs\look-reborn_penitent-fall.png; say /despawn 40; wait 1; face 0; say /spawn reborn_acolyte 5 go 14; say /spawn reborn_warden 5 go 14; say /spawn reborn_penitent 5 go 14; wait 1; cam 60 2 6; wait 0.6; shot $logs\look-run1.png; wait 0.5; shot $logs\look-run2.png; wait 0.7; shot $logs\look-fight1.png; wait 0.7; shot $logs\look-fight2.png; wait 0.7; shot $logs\look-fight3.png; dev /zap; wait 1; holo; say /despawn 60; say /tp 770 240; wait 6; face 180; cam 0 6 16; wait 1; shot $logs\look-square.png; stats 2; say /npcs; say /dng ezra; wait 2; say /dng cat; wait 6; interact; wait 1; choose ezra:pet; wait 3; choose bye; cam 60 3 6; wait 1; shot $logs\look-ezra.png 2; cam 20 2.4 5; wait 1; shot $logs\look-ezra2.png 2; quit")
-  )
   'bridgeguards' = @(
     ,@('pike', 'pike:river717', 'Pike:modern:electronics',
       "waitintro; say /level 4; say /god; say /tp 590 482; wait 5; face 180; cam 0 6 12; wait 1; shot $logs\bridgeguards-north.png; say /npcs; cam off; walk 590 440 25; wait 2; say /npcs; walk 590 431 25; wait 1.5; say /npcs; cam 20 5 10; wait 0.5; shot $logs\bridgeguards-pulled.png; cam off; fight reborn_acolyte 60; fight reborn_acolyte 60; say /npcs; quit")
@@ -544,6 +538,33 @@ $tests['bags'] = @(
 )
 $tests['bags2'] = @(   # after 'bags' with -Keep and its save copied to test-bags2.db: the same things are there
   ,@('peg', 'peg:river1223', 'Peg:modern', "waitintro; say /bag; sheet Gear materials; wait 1; quit")
+)
+
+# The Reborn's suits (RebornWear) one by one in daylight, each rooted, engaged and so facing the player: standing (a, b),
+# the other side (c), and the cyan slip in what it holds (z1..z3; /arm, /zap), the shield last.
+# 'rebornlook2' is the other half, on a port of its own so both can run at once (-Port): three times four of
+# them are killed with their slips running: the holo line before each kill counts the slips under way, the one after must
+# be 0. Then a pack walking in and fighting, the town, and Ezra on her feet under the hill.
+function Reborn([string]$id, [string]$holds, [string]$name) {
+  $zaps = (1..3 | ForEach-Object { "dev /zap; shot $logs\look-$name-z$_.png 2; wait 1" }) -join '; '
+  "face 0; say /spawn $id 5 root 3; wait 1.5; target $id; face target; say /arm $holds; attack; wait 1; attack; wait 0.5; cam 40 2.6 4; wait 0.3; shot $logs\look-$name-a.png 2; wait 0.4; shot $logs\look-$name-b.png 2; " +
+  "cam 320 2.6 4; wait 0.3; shot $logs\look-$name-c.png 2; $zaps; untarget; say /despawn 40; wait 1; "
+}
+$fall = "face 0; say /spawn reborn_acolyte 5 root 4; target reborn_acolyte; say /arm iron_cleaver; untarget; say /spawn reborn_warden 5 root 6; target reborn_warden; say /arm iron_disc; untarget; " +
+  "say /spawn reborn_keeper 5 root 8; target reborn_keeper; say /arm iron_cleaver; untarget; say /spawn reborn_adept 5 root 10; target reborn_adept; say /arm iron_staff; untarget; wait 1; cam 30 5 10; dev /zap; holo; say /killall 14; "
+$tests['rebornlook'] = @(
+  ,@('loom', 'loom:river1223', 'Loom:modern:electronics',
+    ("waitintro; say /level 5; say /god; say /tp 640 480; wait 5; say /despawn 90; say /time 12; wait 1; " +
+     (Reborn 'reborn_acolyte' 'iron_cleaver' 'acolyte') + (Reborn 'reborn_adept' 'iron_staff' 'adept') + (Reborn 'reborn_warden' 'iron_cleaver' 'warden') +
+     (Reborn 'reborn_keeper' 'iron_cleaver' 'keeper') + (Reborn 'reborn_penitent' 'iron_knife' 'penitent') + (Reborn 'reborn_warden' 'iron_disc' 'shield') + "holo; quit"))
+)
+$tests['rebornlook2'] = @(
+  ,@('weft', 'weft:river1223', 'Weft:modern:electronics',
+    ("waitintro; say /level 5; say /god; say /tp 640 480; wait 5; say /despawn 90; say /time 12; wait 1; " +
+     "$($fall)shot $logs\look-fall1.png; wait 2; holo; say /despawn 40; wait 1; $($fall)shot $logs\look-fall2.png; wait 2; holo; say /despawn 40; wait 1; $($fall)wait 2; holo; shot $logs\look-fall3.png; say /despawn 40; wait 1; " +
+     "face 0; say /spawn reborn_acolyte 5 go 12; say /spawn reborn_warden 5 go 14; say /spawn reborn_penitent 5 go 13; say /spawn reborn_adept 5 go 15; cam 25 4 9; shot $logs\look-run1.png 2; shot $logs\look-run2.png 2; wait 1; shot $logs\look-fight1.png 2; cam 330 4 9; shot $logs\look-fight2.png 2; wait 0.5; shot $logs\look-fight3.png 2; " +
+     "say /level 10; say /despawn 60; say /tp 770 240; wait 6; face 180; cam 0 6 16; wait 1; shot $logs\look-square.png 2; stats 2; say /npcs; target reborn_warden; walk target 4; face target; cam 30 3 7; wait 0.5; shot $logs\look-square2.png 2; untarget; say /dng ezra; wait 2; say /dng cat; wait 6; interact; wait 1; choose ezra:pet; wait 3; choose bye; " +
+     "cam 60 3 6; wait 1; shot $logs\look-ezra.png 2; cam 20 2.4 5; wait 1; shot $logs\look-ezra2.png 2; cam 340 2.4 5; wait 1; shot $logs\look-ezra3.png 2; holo; quit"))
 )
 
 $bots = $tests[$Test]
