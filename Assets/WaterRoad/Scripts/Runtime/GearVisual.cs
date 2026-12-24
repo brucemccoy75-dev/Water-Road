@@ -126,6 +126,38 @@ namespace WaterRoad
             lg.AddComponent<WaterRoad.World.CarriedLight>().Set(light.light);
         }
 
+        /// <summary>A long knife: a wrapped grip, a guard, and a thin blade that narrows to its point.</summary>
+        void Knife(Color steel)
+        {
+            Part(PrimitiveType.Cube, Vector3.zero, new Vector3(0.026f, 0.12f, 0.022f), new Color32(0x3E, 0x34, 0x2A, 255));
+            Part(PrimitiveType.Cube, new Vector3(0, 0.068f, 0), new Vector3(0.075f, 0.014f, 0.024f), new Color32(0x4A, 0x4A, 0x50, 255));
+            Color c = Color.Lerp(steel, new Color32(0xB4, 0xB8, 0xBC, 255), 0.5f);
+            Part(PrimitiveType.Cube, new Vector3(0, 0.19f, 0), new Vector3(0.034f, 0.24f, 0.008f), c);
+            Part(PrimitiveType.Cube, new Vector3(0, 0.34f, 0), new Vector3(0.024f, 0.08f, 0.007f), c);
+            Part(PrimitiveType.Cube, new Vector3(0, 0.385f, 0), new Vector3(0.017f, 0.017f, 0.007f), c, new Vector3(0, 0, 45));
+        }
+
+        /// <summary>A bow in the fist, its limbs along the holder's Y and bending back toward the string. away: the way the arrow goes.</summary>
+        void Bow(Vector3 away, Color c)
+        {
+            Vector3 last = Vector3.zero;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                last = Vector3.zero;
+                for (int i = 1; i <= 4; i++)
+                {
+                    float t = i / 4f;
+                    Vector3 p = Vector3.up * (side * 0.58f * t) - away * (0.17f * t * t);
+                    Limb(last, p, Mathf.Lerp(0.036f, 0.018f, t), c);
+                    last = p;
+                }
+            }
+            Limb(new Vector3(0, -0.58f, 0) - away * 0.17f, new Vector3(0, 0.58f, 0) - away * 0.17f, 0.006f, new Color32(0xC9, 0xB4, 0x6A, 255));
+        }
+
+        void Limb(Vector3 a, Vector3 b, float thick, Color c) =>
+            Part(PrimitiveType.Cube, (a + b) * 0.5f, new Vector3(thick, (b - a).magnitude + thick * 0.5f, thick), c, Quaternion.FromToRotation(Vector3.up, b - a).eulerAngles);
+
         /// <summary>A spear or a pole blade: a shaft held at its middle, as the polearm clips hold it, and a head in the
         /// item's colour. Named like the modelled weapons, so PersonBody puts it away across the back.</summary>
         void Pole(Transform hand, ItemDef item)
@@ -163,18 +195,21 @@ namespace WaterRoad
                 gearParts.Add(hand.gameObject);
                 Transform keep = root;
                 root = hand;
-                if (WeaponModels.Attach(off, hand) == null)
+                if (off.id.Contains("knife")) { if (WeaponModels.Attach(off, hand) == null) Knife(off.color); }
+                else if (WeaponModels.Attach(off, hand) == null)
                     Part(PrimitiveType.Cube, new Vector3(0, 0.75f * 0.38f, 0), new Vector3(0.055f, 0.75f, 0.055f), off.color);
                 root = keep;
                 off = null;
             }
             if (main != null)
             {
-                Transform hand = Holder(body.Hand(true), "Gear Main");
+                bool bow = main.ranged && body.Human != null;   // drawn with the right hand, so held in the left
+                Transform hand = Holder(bow ? body.OffWeaponHand : body.Hand(true), "Gear Main");
                 gearParts.Add(hand.gameObject);
                 Transform keep = root;
                 root = hand;
-                if (main.ranged)
+                if (bow) Bow(body.BowAway(), main.color);
+                else if (main.ranged)
                 {
                     // A bow: a stave across the grip, with a string.
                     Part(PrimitiveType.Cube, Vector3.zero, new Vector3(1.15f, 0.045f, 0.06f), main.color, new Vector3(0, 0, 0));
@@ -183,6 +218,7 @@ namespace WaterRoad
                 else if (WeaponModels.Attach(main, hand) == null)
                 {
                     if (main.range > 3f) Pole(hand, main);
+                    else if (main.id.Contains("knife")) Knife(main.color);
                     else Part(PrimitiveType.Cube, new Vector3(0, 0.75f * 0.38f, 0), new Vector3(0.055f, 0.75f, 0.055f), main.color);
                 }
                 root = keep;

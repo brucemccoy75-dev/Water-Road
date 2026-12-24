@@ -132,8 +132,8 @@ namespace WaterRoad
 
         // ------------------------------------------------------------------ giving
 
-        /// <summary>Start a blow; returns the seconds until it lands (or, for a shot, leaves the hand).</summary>
-        public float Strike(BlowKind kind, BlowHand hand)
+        /// <summary>Start a blow; returns the seconds until it lands (or, for a shot, leaves the hand). at: who it is for.</summary>
+        public float Strike(BlowKind kind, BlowHand hand, Transform at = null)
         {
             if (Anim == null || vitals != null && vitals.ShownDead) return 0f;
             Fought(true);
@@ -150,12 +150,80 @@ namespace WaterRoad
             float wait = Mathf.Min(m.lands, LongestWait);
             if (!Play(m.state, 0.08f, m.lands - wait)) return 0f;
             ownLands = Time.time + wait;
+            if (kind != BlowKind.Shot && at != null) StepIn(at, moves == Kicks ? 1.5f : moves == Punches ? 1.3f : moves == Polearm ? 2.2f : moves == TwoHands ? 1.7f : 1.75f, wait);
             if (kind == BlowKind.Weapon)
             {
                 if (!left && bladeR.tip > 0f) (trailR ??= new BladeTrail()).Swing(ownLands - 0.16f, ownLands + 0.1f);
                 if ((left || both) && bladeL.tip > 0f) (trailL ??= new BladeTrail()).Swing(ownLands - 0.16f, ownLands + 0.1f);
             }
             return wait;
+        }
+
+        Vector3 step;
+        float stepFrom = -9f, stepLands;
+
+        /// <summary>The rules let a blow reach further than an arm does: the body goes the last of the way with it, and back.</summary>
+        void StepIn(Transform at, float reach, float wait)
+        {
+            Vector3 to = at.position - owner.position; to.y = 0f;
+            float far = to.magnitude, s = Mathf.Max(0.5f, transform.lossyScale.y);
+            float gap = Mathf.Clamp(far - reach * s, 0f, 1.1f);
+            step = far > 0.1f ? to / far * gap : Vector3.zero;
+            stepFrom = Time.time;
+            stepLands = Mathf.Max(0.1f, wait);
+        }
+
+        // How high the knockdown clip throws the whole body, 30 a second: a leap that reads as flying. Most of it is taken out.
+        static readonly float[] KnockAir = { 0f, .06f, .14f, .26f, .39f, .5f, .62f, .73f, .83f, .92f, .98f, .89f, .77f, .51f, .27f, .1f, .06f, .03f, 0f };
+
+        /// <summary>Where the body stands off its owner this frame, in the world: the step into a blow, the lift of a swimming stroke, and down out of the knockdown's leap.</summary>
+        Vector3 Offset()
+        {
+            Vector3 o = Vector3.up * swimLift;
+            float t = Time.time - stepFrom;
+            if (t < stepLands + 0.55f)
+                o += step * (still * (t < stepLands ? Mathf.SmoothStep(0f, 1f, t / stepLands) : 1f - Mathf.SmoothStep(0f, 1f, (t - stepLands - 0.12f) / 0.43f)));
+            if (Anim.layerCount > 2 && still > 0f)
+            {
+                AnimatorStateInfo now = Anim.GetCurrentAnimatorStateInfo(2);
+                if (Anim.IsInTransition(2)) { AnimatorStateInfo next = Anim.GetNextAnimatorStateInfo(2); if (next.IsName("KnockFall")) now = next; }
+                if (now.IsName("KnockFall"))
+                {
+                    float f = Mathf.Clamp01(now.normalizedTime) * now.length * 30f;
+                    int i = (int)f;
+                    if (i < KnockAir.Length - 1) o += Vector3.down * (0.75f * still * transform.lossyScale.y * Mathf.Lerp(KnockAir[i], KnockAir[i + 1], f - i));
+                }
+            }
+            return o;
+        }
+
+        /// <summary>The middle of the chest, where a blow lands.</summary>
+        public Vector3 Chest => chestBone != null ? chestBone.position : transform.position + Vector3.up * 1.25f;
+
+        /// <summary>The way an arrow leaves the left fist, in the frame of what that fist holds (across its grip).</summary>
+        public Vector3 BowAway()
+        {
+            Transform fist = Human != null ? Human.Bone("hand_l") : null, elbow = Human != null ? Human.Bone("lowerarm_l") : null;
+            if (fist == null || elbow == null || handOffHome == null) return Vector3.right;
+            Vector3 v = Quaternion.Inverse(handOffHome.rotation * handOffRot) * (fist.position - elbow.position);
+            v.y = 0f;
+            return v.sqrMagnitude > 1e-6f ? v.normalized : Vector3.right;
+        }
+
+        float gripped;
+
+        /// <summary>A staff or a spear lies along both fists: turned in the right one to pass through the left, whenever the pose has the left hand near it.</summary>
+        void Grip(float dt, bool dead)
+        {
+            if (Holding != Style.Two && Holding != Style.Pole || handOffHome == null || handRHome == null) return;
+            if (sheathed || handR.parent != handRHome) { gripped = 0f; return; }
+            handR.localRotation = handRRot;
+            Vector3 to = handOffHome.TransformPoint(handOffPos) - handR.position, along = handR.up;
+            float far = to.magnitude;
+            if (Vector3.Dot(to, along) < 0f) to = -to;
+            float want = dead || far < 0.12f || far > 1.1f ? 0f : 1f - Mathf.SmoothStep(0f, 1f, (Vector3.Angle(to, along) - 35f) / 25f);
+            gripped = Mathf.MoveTowards(gripped, want, dt * 8f);
+            if (gripped > 0f) handR.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(along, to), gripped) * handR.rotation;
         }
 
         /// <summary>Someone who fights from a distance with nothing in hand: an adept's coal. Returns when it leaves.</summary>
@@ -278,6 +346,7 @@ namespace WaterRoad
                 if (chestBone != null) Turn(chestBone, right.normalized, Hunch * 0.5f);
                 if (head != null) Turn(head, right.normalized, -Hunch * 0.6f);
             }
+            Grip(Time.deltaTime, fell);
             trailR?.Tick(handR.TransformPoint(0f, bladeR.low, 0f), handR.TransformPoint(0f, bladeR.tip, 0f));
             Transform l = OffWeaponHand;
             trailL?.Tick(l.TransformPoint(0f, bladeL.low, 0f), l.TransformPoint(0f, bladeL.tip, 0f));

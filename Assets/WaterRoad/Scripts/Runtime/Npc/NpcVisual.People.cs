@@ -74,7 +74,7 @@ namespace WaterRoad
         static Dictionary<Slot, HumanBodies.Piece> Rags(Color c)
         {
             Color worn = Color.Lerp(c, new Color32(0x5A, 0x52, 0x48, 255), 0.55f);
-            return new Dictionary<Slot, HumanBodies.Piece> { [Slot.Torso] = Plain(worn, 2), [Slot.Legs] = Plain(Color.Lerp(worn, Soot, 0.4f), 2) };
+            return new Dictionary<Slot, HumanBodies.Piece> { [Slot.Torso] = Plain(worn, 2), [Slot.Arms] = Plain(worn, 2), [Slot.Legs] = Plain(Color.Lerp(worn, Soot, 0.4f), 2), [Slot.Feet] = Plain(Leather, 2) };
         }
 
         /// <summary>A person who woke wrong: skin gone grey, a stoop, and cold eyes.</summary>
@@ -84,8 +84,8 @@ namespace WaterRoad
             HumanCatalog cat = HumanCatalog.Get();
             string sex = look.Female ? "F" : "M";
             Material skin = RebornWear.Skin(cat, look.Female, new Color32(0x98, 0xA0, 0x9C, 255), 0.9f, 0f);
-            foreach (string part in new[] { "Head", "Hands" })
-                RebornWear.Put(mh, part == "Head" ? Slot.Head : Slot.Hands, cat.Find(sex + "/" + part), skin);
+            RebornWear.Put(mh, Slot.Head, cat.Find(sex + "/Head"), skin);
+            if (mh.Worn.ContainsKey(Slot.Hands)) RebornWear.Put(mh, Slot.Hands, cat.Find(sex + "/Hands"), skin);   // (some sleeves bring their own)
             RebornWear.Put(mh, Slot.Eyes, cat.Find(sex + "/Eyes"), RebornWear.Cached("husk eye", () =>
             {
                 Material m = World.Look.Make(new Color(0.01f, 0.06f, 0.06f), 0f, World.Look.Kind.Person);

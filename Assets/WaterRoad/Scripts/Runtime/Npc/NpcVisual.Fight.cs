@@ -19,7 +19,7 @@ namespace WaterRoad
         void Still() { lungeAt = recoilAt = ownLands = -9f; thawAt = -1f; toppled = 0f; aHit = null; }
 
         /// <summary>Start a blow; returns the seconds until it lands, or until what it shoots leaves.</summary>
-        public float Strike(BlowKind kind, BlowHand hand, out Missile missile)
+        public float Strike(BlowKind kind, BlowHand hand, Combatant at, out Missile missile)
         {
             missile = Missile.None;
             if (kind == BlowKind.Shot)
@@ -31,7 +31,7 @@ namespace WaterRoad
             if (person != null)
             {
                 if (kind == BlowKind.Bare && person.Holding != PersonBody.Style.Fists) kind = BlowKind.Weapon;   // (Bare only means it never parries)
-                wait = missile == Missile.Ember ? person.Cast() : person.Strike(kind, hand);
+                wait = missile == Missile.Ember ? person.Cast() : person.Strike(kind, hand, at != null ? at.transform : null);
                 if (zap != null) zap.Swung();
             }
             else if (beast != null)
@@ -120,6 +120,9 @@ namespace WaterRoad
             body.localPosition = at + transform.InverseTransformVector(move);
             body.localRotation = Quaternion.Inverse(transform.rotation) * tip * transform.rotation * turn;
         }
+
+        /// <summary>Where a blow lands on it: chest high for its size.</summary>
+        public Vector3 Chest => person != null ? person.Chest : transform.position + Vector3.up * ((plateHeight > 0f ? plateHeight : 1.8f) * 0.55f);
 
         float Tall => plateHeight > 0f ? plateHeight / 1.8f : 1f;
 

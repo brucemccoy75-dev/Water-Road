@@ -92,7 +92,7 @@ namespace WaterRoad.World
                 if (r == null) { flashing.RemoveAt(i); continue; }
                 r.GetPropertyBlock(block);
                 bool on = Time.time < until;
-                block.SetColor("_EmissionColor", on ? new Color(1.6f, 1.25f, 0.95f) : Color.black);
+                block.SetColor("_EmissionColor", on ? new Color(0.6f, 0.45f, 0.32f) : Color.black);
                 r.SetPropertyBlock(block);
                 if (!on) flashing.RemoveAt(i);
             }

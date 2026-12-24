@@ -75,7 +75,7 @@ namespace WaterRoad.Combat
             Missile missile = Missile.None;
             float wait;
             if (hand == BlowHand.Second && lastLands.TryGetValue(a, out float main) && main > now) wait = main - now + 0.06f;   // the other blade of the same swing
-            else wait = Swing(a, kind, hand, out missile);
+            else wait = Swing(a, d, kind, hand, out missile);
 
             var b = new Blow { a = a, d = d, v = d != null ? d.Vitals : null, by = a.NetworkObject, kind = kind, outcome = outcome, taken = taken, leaves = now + wait };
             if (d != null && missile != Missile.None)
@@ -96,17 +96,17 @@ namespace WaterRoad.Combat
             else Land(b, false);
         }
 
-        static float Swing(Combatant a, BlowKind kind, BlowHand hand, out Missile missile)
+        static float Swing(Combatant a, Combatant d, BlowKind kind, BlowHand hand, out Missile missile)
         {
             missile = Missile.None;
             if (a.Pc != null)
             {
                 if (a.Pc.Person == null) return 0f;
                 if (kind == BlowKind.Shot) missile = Missile.Arrow;
-                return a.Pc.Person.Strike(kind, hand);
+                return a.Pc.Person.Strike(kind, hand, d != null ? d.transform : null);
             }
             NpcVisual nv = a.Npc != null ? a.Npc.GetComponent<NpcVisual>() : null;
-            return nv != null ? nv.Strike(kind, hand, out missile) : 0f;
+            return nv != null ? nv.Strike(kind, hand, d, out missile) : 0f;
         }
 
         void Update()
@@ -168,6 +168,9 @@ namespace WaterRoad.Combat
             else if (b.outcome == BlowOutcome.Block) { Sparks(b, 8, Steel); if (b.kind != BlowKind.Shot) Freeze(b.a, 0.05f); }
         }
 
+        static Vector3 Chest(Combatant c) =>
+            Person(c) is PersonBody p ? p.Chest : Creature(c) is NpcVisual n ? n.Chest : c.transform.position + Vector3.up * 1.2f;
+
         static void Freeze(Combatant c, float seconds)
         {
             if (Person(c) is PersonBody p) p.Freeze(seconds);
@@ -192,11 +195,9 @@ namespace WaterRoad.Combat
         {
             SpellFx fx = SpellFx.Instance;
             if (fx == null) return;
-            Bounds body = SpellFx.BodyBounds(b.d.transform);
             Vector3 to = From(b) - b.d.transform.position; to.y = 0f;
             Vector3 dir = to.sqrMagnitude > 0.01f ? to.normalized : b.d.transform.forward;
-            Vector3 at = new Vector3(b.d.transform.position.x, Mathf.Lerp(body.min.y, body.max.y, 0.68f), b.d.transform.position.z)
-                + dir * Mathf.Clamp(Mathf.Min(body.extents.x, body.extents.z), 0.15f, 0.6f);
+            Vector3 at = Chest(b.d) + dir * Mathf.Clamp(b.d.Radius * 0.7f, 0.2f, 0.6f);
             Vector3 side = Vector3.Cross(Vector3.up, dir);
             for (int i = SpellFx.Count(count); i > 0; i--)
                 SpellFx.Emit(fx.Sparks, at + Random.insideUnitSphere * 0.05f,
@@ -218,7 +219,7 @@ namespace WaterRoad.Combat
                 b.from = hand != null ? hand.position : b.a != null ? b.a.transform.position + Vector3.up * 1.4f : b.d.transform.position + Vector3.up * 1.4f;
             }
             // Ones that miss go past the shoulder.
-            Vector3 to = b.d.transform.position + Vector3.up * 1.1f;
+            Vector3 to = Chest(b.d);
             if (b.outcome == BlowOutcome.Miss || b.outcome == BlowOutcome.Dodge) to += Vector3.Cross(Vector3.up, (to - b.from).normalized) * 0.6f + Vector3.up * 0.2f;
             float k = Mathf.Clamp01((now - b.leaves) / Mathf.Max(0.02f, b.lands - b.leaves));
             float arc = Vector3.Distance(b.from, to) * 0.03f;

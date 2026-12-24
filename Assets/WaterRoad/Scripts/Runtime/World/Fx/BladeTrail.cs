@@ -9,9 +9,9 @@ namespace WaterRoad.World
     /// </summary>
     public sealed class BladeTrail
     {
-        const float Life = 0.13f;       // how long a stretch of it stays
+        const float Life = 0.11f;       // how long a stretch of it stays
         const int Cuts = 4;             // the blade crosses a metre in a frame: curves are drawn between the samples
-        const float Strength = 0.4f;
+        const float Strength = 0.22f;
 
         struct Edge { public Vector3 low, tip; public float at; }
 
@@ -72,8 +72,7 @@ namespace WaterRoad.World
             }
             for (int i = 0; i + 3 < verts.Count; i += 2)
             {
-                tris.Add(i); tris.Add(i + 1); tris.Add(i + 3); tris.Add(i); tris.Add(i + 3); tris.Add(i + 2);
-                tris.Add(i); tris.Add(i + 3); tris.Add(i + 1); tris.Add(i); tris.Add(i + 2); tris.Add(i + 3);   // and its other side
+                tris.Add(i); tris.Add(i + 1); tris.Add(i + 3); tris.Add(i); tris.Add(i + 3); tris.Add(i + 2);   // (the material draws both sides)
             }
             mesh.Clear();
             mesh.SetVertices(verts); mesh.SetUVs(0, uvs); mesh.SetColors(cols); mesh.SetTriangles(tris, 0);

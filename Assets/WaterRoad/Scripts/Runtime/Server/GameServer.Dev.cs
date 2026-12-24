@@ -111,12 +111,13 @@ namespace WaterRoad.Server
                 }
                 case "arm":
                 {
-                    // "/arm iron_cleaver": your target carries it from now on (its look; its blows stay as they were rolled)
+                    // "/arm iron_cleaver": your target carries it from now on (its look, and whether it shoots; its damage stays as it was rolled)
                     Combat.Combatant t = CombatantOf(s) != null ? CombatantOf(s).TargetCombatant : null;
                     ItemDef it = p.Length > 1 ? data.Item(p[1]) : null;
                     if (t == null || t.Npc == null || it == null) { Tell(s, "Target an enemy, then /arm item."); return true; }
                     string had = t.Npc.Carried.Value;
                     t.Npc.Carried.Value = string.IsNullOrEmpty(had) ? it.id : had + "|" + it.id;
+                    if (t.Npc.Shoots) { t.Gear.Ranged = true; t.Gear.Range = t.Npc.Def.rangedRange + 5f; }   // a skirmisher with something to throw keeps its distance
                     Log($"{s.Name} armed {t.DisplayName} with {it.id}");
                     return true;
                 }

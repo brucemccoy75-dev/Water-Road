@@ -63,7 +63,8 @@ namespace WaterRoad
         Vector3 lastPos;
         float speed, airTime, lastHit, vy;
         int lastHealth = -1;
-        float gatherUntil, swimLift, lifted;
+        float gatherUntil, swimLift;
+        Vector3 offset;
         Vector3? gatherFace;
 
         /// <summary>Which way the nearest gathering spot lies, so the body turns to it while gathering.</summary>
@@ -340,9 +341,11 @@ namespace WaterRoad
             }
             // The stroke lies along the clip's own ground: lift it to the surface.
             swimLift = Mathf.MoveTowards(swimLift, swimming && !dead && speed > 0.8f ? 0.28f : 0f, dt * 0.6f);
-            if (swimLift != lifted) { transform.localPosition += Vector3.up * (swimLift - lifted); lifted = swimLift; }
             UpdateSheath(dead);
             Fighting(dt, dead, swimming);
+            Vector3 off = Offset();
+            if (transform.parent != null) off = transform.parent.InverseTransformVector(off);
+            if (off != offset) { transform.localPosition += off - offset; offset = off; }
             RelaxArms(dt, dead);
             Finish();
         }
@@ -467,7 +470,7 @@ namespace WaterRoad
         void Draw(bool draw)
         {
             if (hip == null || back == null) return;
-            bool any = handR.Find("Gear Main") != null || handL.Find("Gear Off") != null;
+            bool any = Holding != Style.Fists || handL.Find("Gear Off") != null;
             if (!any || !isActiveAndEnabled || Busy || looping != null || !Play(draw ? "Unsheathe" : "Sheathe", 0.1f)) { swapAt = -1f; Place(!draw); return; }
             swapTo = !draw;
             // The hand reaches the hip about a third into the draw, and halfway through the put-away.
@@ -489,9 +492,10 @@ namespace WaterRoad
                 handL.localRotation = Quaternion.identity;
                 if (handOff != null && hipR != null)
                 {
-                    handOff.SetParent(hipR, false);
+                    bool bow = Holding == Style.Bow && bowBack != null;   // held in the left hand: across the back, not at the hip
+                    handOff.SetParent(bow ? bowBack : hipR, false);
                     handOff.localPosition = Vector3.zero;
-                    handOff.localRotation = Quaternion.identity;
+                    handOff.localRotation = bow ? Quaternion.Euler(0f, 0f, 90f) : Quaternion.identity;
                 }
             }
             else
