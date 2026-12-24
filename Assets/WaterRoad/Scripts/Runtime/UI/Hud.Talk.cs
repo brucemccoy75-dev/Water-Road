@@ -132,7 +132,7 @@ namespace WaterRoad
             Fill(frame, new Color(1f, 0.82f, 0.48f, 0.85f));
             Rect pic = new Rect(frame.x + 2, frame.y + 2, frame.width - 4, frame.height - 4);
             Fill(pic, new Color(0.16f, 0.13f, 0.11f, 1f));
-            Texture face = Icons.Face(dialogTalker);
+            Texture face = dialogTalker == "note" ? Icons.Item("sealed_note") : Icons.Face(dialogTalker);   // the note has no face of its own
             if (e.type == EventType.Repaint)
             {
                 if (face != null) UI.DrawTexture(pic, face, ScaleMode.ScaleAndCrop, false);

@@ -97,7 +97,7 @@ namespace WaterRoad.Server
             }
             if (p.foe == null)
             {
-                if (me.Vitals.Health.Value < me.Vitals.MaxHealth.Value) me.Vitals.Heal(1);
+                if (me.Vitals.Health.Value < me.Vitals.MaxHealth.Value) me.Vitals.Health.Value++;   // like regeneration: Heal would throw up a +1 every tick
                 Vector3 home = new Vector3(p.at.x, me.transform.position.y, p.at.y);
                 if (t < p.restUntil)
                 {

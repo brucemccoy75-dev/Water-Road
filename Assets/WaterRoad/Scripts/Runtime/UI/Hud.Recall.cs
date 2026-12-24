@@ -21,13 +21,20 @@ namespace WaterRoad
             recallSlot.style.display = DisplayStyle.None;
             var icon = E(recallSlot, "slot-icon");
             Texture2D pic = Icons.Skill("recall");
-            if (pic != null) icon.style.backgroundImage = new StyleBackground(pic);
+            if (pic != null) { icon.style.backgroundImage = new StyleBackground(pic); icon.style.display = DisplayStyle.Flex; }   // slot icons start hidden (Hud.uss)
             else L(recallSlot, "slot-face", "R");
             recallCd = E(recallSlot, "slot-cd");
             recallText = L(recallSlot, "slot-cdtext");
             recallSlot.RegisterCallback<ClickEvent>(_ => PlayerActions.Local?.CmdItem("recall", "", null));
             recallSlot.RegisterCallback<PointerEnterEvent>(_ => recallHover = true);
             recallSlot.RegisterCallback<PointerLeaveEvent>(_ => { recallHover = false; if (hotTip != null && mOver < 0) hotTip.style.display = DisplayStyle.None; });
+        }
+
+        /// <summary>Test bots: what the button shows, then a click on it.</summary>
+        void BotPressRecall()
+        {
+            Debug.Log($"[WaterRoad] bot: recall button {(recallSlot.style.display == DisplayStyle.None ? "hidden" : "shown")}, says '{recallText.text}'");
+            using (var click = ClickEvent.GetPooled()) { click.target = recallSlot; recallSlot.SendEvent(click); }
         }
 
         void UpdateRecall(PlayerCharacter me)

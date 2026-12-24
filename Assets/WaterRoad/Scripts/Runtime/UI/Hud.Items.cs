@@ -108,6 +108,10 @@ namespace WaterRoad
                 case "give":     // give <item>: hand it to the current target
                     e = BotItem(cmd == "give" ? "give" : "use", p.Length > 1 ? p[1] : "?");
                     return;
+                case "recall":   // click the recall stone's button (Hud.Recall.cs)
+                    BotPressRecall();
+                    e = Pause(0.6f);
+                    return;
                 case "craft":
                     if (p.Length > 1) PlayerActions.Local?.CmdCraft(p[1]);
                     e = Pause(0.6f);
