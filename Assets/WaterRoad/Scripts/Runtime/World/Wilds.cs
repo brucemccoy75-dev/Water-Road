@@ -435,6 +435,10 @@ namespace WaterRoad.World
             return d;
         }
 
+        /// <summary>0 inside r of a cleared spot, 1 past far: no roof of leaves there, so no dark.</summary>
+        static float OpenSky(float x, float z, float cx, float cz, float r, float far) =>
+            Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(r, far, Vector2.Distance(new Vector2(x, z), new Vector2(cx, cz))));
+
         /// <summary>How closed-in it feels here, 0 (open sky) to 1 (deepwood): drives the darkness and fog.</summary>
         public static float Canopy(float x, float z)
         {
@@ -443,6 +447,8 @@ namespace WaterRoad.World
             float r = WorldLayout.ShoreDistance(x, z);
             float c = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(22f, 60f, r)) * 0.55f + Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(90f, 190f, r)) * 0.45f;
             c *= 1f - GladeAmount(x, z, out _);
+            c *= OpenSky(x, z, WorldLayout.VillageX, WorldLayout.RiverZ(WorldLayout.VillageX) + 62f, 38f, 62f);   // the Landing's cleared ground
+            c *= OpenSky(x, z, 585f, WorldLayout.RiverZ(585f) + 92f, 9f, 20f);   // the burned clearing
             // The dark lifts across the band as the trees thin, so leaving the woods is stepping into light;
             // it lifts a little at the mountain foot too.
             float edge = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.8f, open));

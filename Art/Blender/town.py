@@ -188,7 +188,7 @@ def round_hut(name, r=3.3):
             p = lambda ang, rad, zz: (rad * math.cos(ang), rad * math.sin(ang), zz)
             mid = (a + b) / 2; m = THAT[R.random() < .4]; q1 = max(r1, .05)
             face(m, [p(a, rr, z + dz), p(b, rr, z + dz), p(b, q1, z + .98), p(a, q1, z + .98)], (math.cos(mid), math.sin(mid), 1)); face(m, [p(a, rr, z + dz), p(b, rr, z + dz), p(b, rr - .25, z + dz - .04), p(a, rr - .25, z + dz - .04)], (0, 0, -1))
-    cone(DARK, 0, 0, 2.05, r + .9, r + .2, .02, n); cone(THAT[1], 0, 0, 6.2, .3, .06, .55, 8)
+    cone(DARK, 0, 0, 2.05, r + .9, r + .2, .02, n); cone(THAT[1], 0, 0, 5.5, .42, .05, .75, 8)
     door(0, -r - .02, (0, -1), 1.15, 2.0); lantern(1.05, -r - .55, 1.75)
     piece(name + '_Col'); cone(DARK, 0, 0, -.3, r + .15, r + .15, 2.4, 12); cone(DARK, 0, 0, 2.1, r + 1, .1, 4.4, 12)
 
@@ -297,13 +297,22 @@ def crates(name, seed):
                 for b in (-1, 1): box(WOODB, a * s - .05, b * s - .05, -.1, a * s + .05, b * s + .05, 2 * s + .03)
     frame(); piece(name + '_Col'); [cone(DARK, x, y, -.1, s, s, 1, 8) for x, y, s in at]
 
+def log(m, end, a, b, r, n=9):
+    """A round log from a to b, its sawn ends another colour."""
+    a, b = V3(a), V3(b); u = (b - a).normalized(); v = u.cross(V3((0, 0, 1))).normalized(); w = u.cross(v)
+    ring = lambda c, q: [c + v * math.cos(2 * pi * i / n) * q + w * math.sin(2 * pi * i / n) * q for i in range(n)]
+    A, B = ring(a, r), ring(b, r * .93)
+    for i in range(n):
+        j = (i + 1) % n; face(m, [A[i], A[j], B[j], B[i]], tuple(A[i] + A[j] - a * 2))
+    face(end, A, tuple(-u)); face(end, B, tuple(u))
+
 def hearth(name, b=1.15):
     """The ring, the logs in it and the seats; the fire itself is the game's."""
     piece(name)
     for i in range(15): a = 2 * pi * i / 15; cone(STONE, 2 * b * math.cos(a), 2 * b * math.sin(a), -.15, .42, .27, .55 + R.uniform(-.06, .08), 6, i)
     cone('Ash', 0, 0, -.1, 1.8 * b, 1.6 * b, .16, 14)
     for i in range(7): a = 2 * pi * i / 7; beam('Charcoal', (1.1 * b * math.cos(a), 1.1 * b * math.sin(a), .05), (.1 * math.cos(a + 2), .1 * math.sin(a + 2), 1.7 * b), .12)
-    for i in range(6): a = 2 * pi * i / 6 + .3; c, s = math.cos(a), math.sin(a); beam([PALE, WOOD][i % 2], (4.6 * c - s, 4.6 * s + c, .24), (4.6 * c + s, 4.6 * s - c, .24), .24, .22)
+    for i in range(6): a = 2 * pi * i / 6 + .3; c, s = math.cos(a), math.sin(a); log([WOODB, WOOD][i % 2], PALE, (4.6 * c - s, 4.6 * s + c, .22), (4.6 * c + s, 4.6 * s - c, .22), .27)
     piece(name + '_Col'); cone(DARK, 0, 0, -.2, 2.6, 2.4, .9, 12)
     for i in range(6): a = 2 * pi * i / 6 + .3; c, s = math.cos(a), math.sin(a); beam(DARK, (4.6 * c - s, 4.6 * s + c, .2), (4.6 * c + s, 4.6 * s - c, .2), .25, .25)
 

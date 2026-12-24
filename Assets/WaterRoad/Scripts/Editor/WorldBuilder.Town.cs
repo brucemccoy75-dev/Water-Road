@@ -108,7 +108,7 @@ namespace WaterRoad.EditorTools
                 return go;
             }
             GameObject Round(string mesh, float deg, float r) { Vector3 p = On(Polar(c, deg, r)); return Piece(mesh, p, Toward(p, c)); }
-            void Lamp(Vector3 at, float range = 9f, float intensity = 1.6f)
+            void Lamp(Vector3 at, float range = 10f, float intensity = 6f)
             {
                 var l = new GameObject("Lamplight").AddComponent<Light>();
                 l.transform.SetParent(root);
@@ -135,24 +135,29 @@ namespace WaterRoad.EditorTools
             hearth.transform.SetParent(root, false);
             hearth.transform.position = c;
             if (Piece("Hearth", c, 0f) == null) Object.DestroyImmediate(Fire(hearth.transform, c, false, "Hearth Ring").GetComponent<Collider>());
-            var flames = new ProcMesh(Seed + 50, 1);
+            var flames = new ProcMesh(Seed + 50, 2);   // low orange tongues round a yellower heart
             for (int k = 0; k < 7; k++)
             {
-                float a = k * Mathf.PI * 2f / 7f + 0.3f, r = 0.2f + 0.35f * (k % 3) / 2f;
-                flames.Frustum(0, new Vector3(Mathf.Cos(a) * r, 0.05f, Mathf.Sin(a) * r), 0.34f, 0f, 1.3f + 0.35f * (k * 3 % 4), 5, 0.1f);
+                float a = k * Mathf.PI * 2f / 7f + 0.3f, r = 0.5f + 0.12f * (k % 2);
+                flames.Frustum(0, new Vector3(Mathf.Cos(a) * r, 0.05f, Mathf.Sin(a) * r), 0.4f, 0f, 0.75f + 0.18f * (k * 3 % 4), 6, 0.16f);
             }
-            MeshObject("Flames", flames, "TownFlames", new[] { Emissive("Fire", SunlitGold, 2.5f) }, hearth.transform).transform.localPosition = Vector3.zero;
+            for (int k = 0; k < 3; k++)
+            {
+                float a = k * Mathf.PI * 2f / 3f;
+                flames.Frustum(1, new Vector3(Mathf.Cos(a) * 0.16f, 0.05f, Mathf.Sin(a) * 0.16f), 0.36f, 0f, 1.35f + 0.2f * k, 6, 0.14f);
+            }
+            MeshObject("Flames", flames, "TownFlames", new[] { Emissive("Town Flame", Hex(0xFF5410), 1.3f), Emissive("Town Flame Heart", Hex(0xFF8A1C), 1.4f) }, hearth.transform).transform.localPosition = Vector3.zero;
             var fire = new GameObject("Firelight").AddComponent<Light>();
             fire.transform.SetParent(hearth.transform, false);
-            fire.transform.localPosition = new Vector3(0, 1.9f, 0);
-            fire.type = LightType.Point; fire.color = SunlitGold; fire.range = 18f; fire.intensity = 2.6f;
+            fire.transform.localPosition = new Vector3(0, 2.7f, 0);
+            fire.type = LightType.Point; fire.color = SunlitGold; fire.range = 30f; fire.intensity = 26f;
             AddWorldMarker(hearth, "village_hearth", "the Landing", 24f);
 
             // ---- The market, and what lies about ----
             Vector3 nkems = On(Polar(c, 68f, 11.5f));
             Round("Stall_1", 68f, 11.5f);
             Round("Stall_0", 230f, 11.7f);
-            Round("Stall_2", 310f, 12.2f);
+            Round("Stall_2", 296f, 12.4f);   // clear of the roundhouse door
             Piece("Crates_0", At(-11f, -5.5f), 20f);
             Piece("Crates_1", At(16.5f, 14.5f), 80f);
             Piece("Crates_2", At(4.2f, -22f), 140f);
@@ -169,8 +174,8 @@ namespace WaterRoad.EditorTools
                 float yaw = Mathf.Atan2(b.x - a.x, b.z - a.z) * Mathf.Rad2Deg;
                 for (int k = 0; k < n; k++)
                 {
-                    Vector3 p = Hang(k), q = Hang(k + 1), mid = (p + q) / 2f;
-                    cord.Box(0, mid, new Vector3(0.03f, Mathf.Abs(q.y - p.y) + 0.03f, (q - p).magnitude), yaw);
+                    Vector3 p = Hang(k), q = Hang(k + 1);
+                    cord.Limb(0, p, q, 0.02f, 0.02f, 4);
                     if (k > 0) cord.Box(1, p + Vector3.down * 0.13f, new Vector3(0.13f, 0.18f, 0.13f), yaw);
                 }
             }
