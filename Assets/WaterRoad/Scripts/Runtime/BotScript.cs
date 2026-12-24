@@ -123,13 +123,13 @@ namespace WaterRoad
                         break;
                     case "blow":   // blow in|out <outcome> [damage] [seconds from now] [kind]: show a blow between you and your target that never happened (looks only)
                     {
-                        var mine = me.GetComponent<Combat.Combatant>();
-                        Combat.Combatant other = mine.TargetCombatant;
+                        var fighter = me.GetComponent<Combat.Combatant>();
+                        Combat.Combatant other = fighter.TargetCombatant;
                         if (other == null) { Log("blow: no target"); break; }
                         bool into = p[1] == "in";
                         Enum.TryParse(p[2], true, out Combat.BlowOutcome how);
                         if (p.Length < 6 || !Enum.TryParse(p[5], true, out Combat.BlowKind with)) with = Combat.BlowKind.Weapon;
-                        StartCoroutine(BlowIn(F(p, 4, 0f), into ? other : mine, into ? mine : other, with, how, (int)F(p, 3, 0f)));
+                        me.StartCoroutine(BlowIn(F(p, 4, 0f), into ? other : fighter, into ? fighter : other, with, how, (int)F(p, 3, 0f)));
                         break;
                     }
                     case "record":   // record <folder> <seconds> [fps]: a PNG per frame on a fixed clock (ffmpeg joins them)
