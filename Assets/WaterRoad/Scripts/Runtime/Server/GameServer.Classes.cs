@@ -57,6 +57,8 @@ namespace WaterRoad.Server
             return true;
         }
 
+        static string An(string name) => ("AEIOU".IndexOf(char.ToUpperInvariant(name[0])) >= 0 ? "an " : "a ") + name;
+
         void ChooseClass(Session s, string id)
         {
             ExpertiseDef c = data.Expertise(id);
@@ -64,8 +66,8 @@ namespace WaterRoad.Server
             s.Pc.Expertise.Value = id;
             db.SetClass(s.Character.Id, id);
             EnsureHotbar(s);
-            Toast(s, $"You are a {c.displayName}.");
-            Tell(s, $"The shape settles into your hands. You are a {c.displayName}. Your {c.energyName} is yours now.", ChatKind.Story);
+            Toast(s, $"You are {An(c.displayName)}.");
+            Tell(s, $"The shape settles into your hands. You are {An(c.displayName)}. Your {c.energyName} is yours now.", ChatKind.Story);
             foreach (AbilityDef d in KnownAbilities(s).Where(d => d.expertise == id))
                 Tell(s, $"You know {d.displayName}: {d.description}", ChatKind.Xp);
             Tell(s, "More skills come to you as you grow. Press K to see what comes when.", ChatKind.Loot);

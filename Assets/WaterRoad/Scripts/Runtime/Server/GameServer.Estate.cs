@@ -48,13 +48,18 @@ namespace WaterRoad.Server
                     return true;
                 }
                 SetFlag(s, "estate:" + EstateState.Static, "1");
-                AddWrong(s, "estate_static", "The stone that isn't finished", "the Reborn graveyard", "You touched a tombstone and saw the bank before the estate was on it. Nobody built that house. It was put there, all at once, by something that draws in cyan light.");
+                const string seen = "You touched a tombstone and saw the bank before the estate was on it. Nobody built that house. It was put there, all at once, by something that draws in cyan light.";
+                AddWrong(s, "estate_static", "The stone that isn't finished", "the Reborn graveyard", seen, quiet: true);   // kept now, told after the scene
                 Log($"{s.Name} touches the static stone");
                 SendState(s); Save(s, "static stone");
                 // The memory in the stone (Cutscene/EstateScene.cs, approved by Bruce 12-23); in words if it can't be shown.
-                PlayScene(s, Cutscenes.EstateScene.Id, 30f, played => Tell(s, played
+                PlayScene(s, Cutscenes.EstateScene.Id, 30f, played =>
+                {
+                    Tell(s, played
                     ? "The stone is only a stone. The house looks as if it has stood there for three hundred years."
-                    : "The stone is not cold. It is not anything. For as long as your hand is on it there is no house, no hedge, no fence: only wet grass and the river, and then lines of cyan light standing up out of the ground, one after another, and the lines fill in. The fence. The maze. The house, from the ground up. Then the stone is a stone, and all of it has always been here.", ChatKind.Story));
+                    : "The stone is not cold. It is not anything. For as long as your hand is on it there is no house, no hedge, no fence: only wet grass and the river, and then lines of cyan light standing up out of the ground, one after another, and the lines fill in. The fence. The maze. The house, from the ground up. Then the stone is a stone, and all of it has always been here.", ChatKind.Story);
+                    Tell(s, "Noted in your Discovery Log: " + seen, ChatKind.Slip);
+                });
                 return true;
             }
             return false;

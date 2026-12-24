@@ -83,7 +83,9 @@ namespace WaterRoad.Server
             if (topic == "now")
             {
                 Say(s, t, Flag(s, "kit") == null ? RuthWayOn
-                    : "\"Kill a few pigs in the meadow past the hut, keep the hides. Then follow your compass to the village. And read your note, if you haven't. Then do what it says, or don't.\"");
+                    : (TutStep(s) == "hunt" ? "\"Three deer and three boar, in the meadow past the hut. Then come back to me. After that, follow your compass to the village. And read your note, if you haven't. Then do what it says, or don't.\""
+                    : LineStep(s)?.item == "boar_hide" ? "\"Kill a few pigs in the meadow past the hut, keep the hides. Then follow your compass to the village. And read your note, if you haven't. Then do what it says, or don't.\""
+                    : "\"Follow your compass to the village. And read your note, if you haven't. Then do what it says, or don't.\""));
                 return true;
             }
             foreach (var (id, _, _, says) in RuthTopics)

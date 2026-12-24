@@ -231,8 +231,7 @@ namespace WaterRoad.Server
             {
                 CastFx(s, d.id, FxPhase.Cancel, null);
                 if (fail.Length > 0) Tell(s, fail, ChatKind.Combat);
-                s.Cooldowns[d.id] = Time.time + 2f;   // a short lockout so a failed ready isn't spammed
-                s.Actions.TargetCooldown(s.Conn, d.id, 2f);
+                // No cooldown for a cast that never went off (Bruce 12-23); the global cooldown still spaces out tries.
                 yield break;
             }
             Fire(s, me, d, target);

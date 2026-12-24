@@ -150,7 +150,7 @@ namespace WaterRoad.EditorTools
                 new Vector2(190, 552), new Vector2(180, 582), new Vector2(186, 612), new Vector2(200, 640), new Vector2(228, 642),
                 new Vector2(236, 614), new Vector2(246, 582), new Vector2(276, 566), new Vector2(306, 560),
             };
-            var wolves = Spawner(root, terrain, "Meadow Wolves", "grey_wolf", beat[0].x, beat[0].y - WorldLayout.RiverZ(beat[0].x), 2, 3, 3, 5, false, null, null, 150f);
+            var wolves = Spawner(root, terrain, "Meadow Wolves", "grey_wolf", beat[0].x, beat[0].y - WorldLayout.RiverZ(beat[0].x), 2, 3, 3, 5, true, null, null, 150f);   // one camp: hit one and you fight them all (Bruce 12-23)
             wolves.pack = true;
             wolves.wildHunters = true;
             wolves.patrol = new Vector3[beat.Length];

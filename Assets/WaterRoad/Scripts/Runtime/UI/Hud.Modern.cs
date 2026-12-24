@@ -265,6 +265,8 @@ namespace WaterRoad
 
             // Tracker
             tracker = E(root, "tracker glass");
+            // Under whatever the map box holds, so its last line never runs into the log's title (Bruce 12-23).
+            mapBox.RegisterCallback<GeometryChangedEvent>(_ => { if (mapBox.layout.height > 100f) tracker.style.top = mapBox.layout.yMax + 8f; });
             L(tracker, "tracker-head", "DISCOVERY LOG");
             trackerList = E(tracker, "");
             suspicionBar = new HBar(tracker, "fill-xp", true, false);
@@ -631,7 +633,7 @@ namespace WaterRoad
             coordLabel.text = floor != null ? $"the Reborn house, {(floor.index == DungeonLayout.Under ? "under it" : "floor " + (floor.index + 1))}" : PlayerView.Current.nextDawn > 0 ? $"{WaterRoad.World.DayNight.HourText}  ·  dawn in {Mathf.CeilToInt(Mathf.Max(0, PlayerView.Current.nextDawn - (Time.time - PlayerView.Current.receivedAt)) / 60f)} min" : "";
             if (zone != lastZone)
             {
-                if (lastZone != null || true) { zoneTitle.text = zone.ToUpperInvariant(); zoneSub.text = floor != null ? (floor.index == DungeonLayout.Ground ? "Nobody has worn the carpet" : floor.index == DungeonLayout.Upper ? "Faces you know" : floor.index == DungeonLayout.Top ? "Under the clock" : "Nothing down here sleeps") : zone == "the Plains" ? "Wide grass, raiders, and the last stones" : "Where everyone wakes"; zoneTitleUntil = Time.unscaledTime + 4.5f; }
+                if (lastZone != null || true) { zoneTitle.text = zone.ToUpperInvariant(); zoneSub.text = floor != null ? (floor.index == DungeonLayout.Ground ? "Nobody has worn the carpet" : floor.index == DungeonLayout.Upper ? "Faces you know" : floor.index == DungeonLayout.Top ? "Under the clock" : "Nothing down here sleeps") : zone == "the Plains" ? "Wide grass, raiders, and the last stones" : zone == "the Hedge Maze" ? "Every hedge the same height" : zone == "the Reborn Estate" ? "Nobody saw it built" : "Where everyone wakes"; zoneTitleUntil = Time.unscaledTime + 4.5f; }
                 lastZone = zone;
             }
             float za = Mathf.Clamp01(zoneTitleUntil - Time.unscaledTime) * Mathf.Clamp01((4.5f - (zoneTitleUntil - Time.unscaledTime)) * 2f);

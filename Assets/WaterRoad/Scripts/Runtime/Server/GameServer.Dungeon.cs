@@ -318,7 +318,7 @@ namespace WaterRoad.Server
             string line = b.wave == 1 ? "The flagstones lift. The first of them climb out, slow, as if they have been asleep a long time."
                 : b.wave == 2 ? "More of them. Some of these were archers once, and their hands remember."
                 : "The whole floor heaves. These ones still wear their armour.";
-            DungeonSay(points[0], $"{line} (Wave {b.wave} of 3.)", 80f);
+            DungeonSay(points[0], $"{line} (Wave {b.wave} of {BasementWaves}.)", 80f);
             Log($"basement wave {b.wave}: {count}");
         }
 
@@ -706,7 +706,7 @@ namespace WaterRoad.Server
             if (option == "ezra:what_are")
             {
                 NpcDialog(s, n, "\"Tired.\" For a moment her face does nothing at all, like a picture between frames, and then she is a woman again, scratching her ankle. \"Next question.\"", ("back", "Back"), ("bye", "Goodbye."));
-                if (Flag(s, "slip:ezra") == null) { SetFlag(s, "slip:ezra", "Ezra|" + PlaceName(s.Player.transform.position)); Tell(s, "Noted in your Discovery Log: Ezra's face stopped, for a moment, like a picture.", ChatKind.Slip); }
+                if (Flag(s, "slip:ezra") == null) AddWrong(s, "ezra_face", "Ezra", PlaceName(s.Player.transform.position), "Ezra's face stopped, for a moment, like a picture.");   // slip:ezra: characters from before 12-23
                 return true;
             }
             if (Flag(s, "ezra_caught") != null && EzraStoryChoice(s, n, option)) return true;

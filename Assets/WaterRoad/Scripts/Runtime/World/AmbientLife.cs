@@ -44,6 +44,8 @@ namespace WaterRoad.World
             var bv = butterflies.velocityOverLifetime;
             bv.enabled = true;
             bv.space = ParticleSystemSimulationSpace.World;
+            // All three as ranges: Unity logs an error every frame when their modes differ.
+            bv.x = bv.z = new ParticleSystem.MinMaxCurve(0f, 0f);
             bv.y = new ParticleSystem.MinMaxCurve(-0.05f, 0.1f);
 
             leaves = Make("Leaves", sprite, 14, 9f, new Vector3(30, 1, 30), 0.1f, 0.15f, 0.04f);

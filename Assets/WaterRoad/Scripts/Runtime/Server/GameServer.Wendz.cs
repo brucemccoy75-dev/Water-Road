@@ -26,7 +26,7 @@ namespace WaterRoad.Server
     /// Greg's tins and coffee are stacked at the Reborn gate, and Ezra knows where Greg's stores come from.
     ///
     /// Flags: q:stop_ezra (the steps), comp:w (Wendz, the companion system), wz:&lt;topic&gt; (asked her), wz:said =
-    /// the last step she remarked on, wz:notes = read the notes in the shallows, ezra:greeted.
+    /// the last step she remarked on, wz:shallows = read the notes in the shallows, ezra:greeted.
     /// </summary>
     public sealed partial class GameServer
     {
@@ -120,8 +120,8 @@ namespace WaterRoad.Server
         static readonly string[] Screams =
         {
             "Screaming again, {0}. Someone is shouting a name, over and over.",
-            "A long scream carries along the river from {0}, and stops short.",
-            "{0}, from the Waking Stone: people screaming, and under it, laughter.",
+            "A long scream carries along the river, {0}, and stops short.",
+            "From the Waking Stone, {0}: people screaming, and under it, laughter.",
             "Another scream, {0}. Then a crash like metal on stone, and a cheer.",
         };
 
@@ -522,9 +522,9 @@ namespace WaterRoad.Server
         /// <summary>After the raid: the notes the tall one dropped in the shallows.</summary>
         void NotesInTheShallows(Session s)
         {
-            if (Flag(s, "wz:notes") != null || StepOf(s, StoryTables.WendzQuest) < 2 && !QuestDone(s, StoryTables.WendzQuest)) return;
+            if (Flag(s, "wz:shallows") != null || StepOf(s, StoryTables.WendzQuest) < 2 && !QuestDone(s, StoryTables.WendzQuest)) return;
             if (raids.ContainsKey(s) || Flat(WakingStone() - s.Player.transform.position) > 20f) return;
-            SetFlag(s, "wz:notes", "1");
+            SetFlag(s, "wz:shallows", "1");   // not wz:notes: that is asking Wendz about them
             Tell(s, "Sodden paper turns in the shallows by the stone: the notes the tall one dropped. Most have run to grey. A few you can still read. \"Stay by the water.\" \"The woman by the fire will help you.\" \"Find the source of the river.\" \"You are different. You are special.\" Every one in a different hand, and none of them is yours.", ChatKind.Story);
             AddWrong(s, "notes", "The notes in the shallows", "the Waking Stone", "Every new arrival's note is different, and the Reborn read them all and threw them away. Whatever they want is one note.");
             SendState(s);
@@ -533,11 +533,12 @@ namespace WaterRoad.Server
         // ---- Things that were wrong (log entries the story adds by name) ----
 
         /// <summary>A "Things that were wrong" entry by name (flag slip:x:&lt;id&gt; = title|where|text). Counts toward suspicion.</summary>
-        void AddWrong(Session s, string id, string title, string where, string text)
+        /// <param name="quiet">Say nothing yet: the caller tells it when its scene is over.</param>
+        void AddWrong(Session s, string id, string title, string where, string text, bool quiet = false)
         {
             if (Flag(s, "slip:x:" + id) != null) return;
             SetFlag(s, "slip:x:" + id, $"{title}|{where}|{text}");
-            Tell(s, $"Noted in your Discovery Log: {text}", ChatKind.Slip);
+            if (!quiet) Tell(s, $"Noted in your Discovery Log: {text}", ChatKind.Slip);
         }
 
         void FillViewWrong(Session s, PlayerView v)

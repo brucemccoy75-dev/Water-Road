@@ -119,7 +119,8 @@ namespace WaterRoad
             if (motor != null && c != null)
             {
                 NetworkObject t = c.Target.Value;
-                motor.FaceTarget = c.Attacking.Value && t != null ? t.transform : null;
+                // Fighting it, or casting at it (Bruce 12-23).
+                motor.FaceTarget = t != null && (c.Attacking.Value || castingAtTarget || Time.time < faceUntil) ? t.transform : null;
             }
         }
 

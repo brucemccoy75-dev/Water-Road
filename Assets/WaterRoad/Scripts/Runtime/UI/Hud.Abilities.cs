@@ -37,10 +37,15 @@ namespace WaterRoad
 
         partial void AwakeItems();
 
+        /// <summary>You turn to your target while you ready something at it, and for a moment after using it.</summary>
+        bool castingAtTarget;
+        float faceUntil;
+
         void OnCooldown(string id, float seconds)
         {
             cooldownEnds[id] = Time.time + seconds;
             cooldownLengths[id] = seconds;
+            if (GameData.Get().Ability(id)?.target == AbilityTarget.Enemy) faceUntil = Time.time + 0.8f;   // just used on the target
         }
 
         void OnReadying(string name, float seconds)
@@ -48,6 +53,7 @@ namespace WaterRoad
             readyName = seconds > 0 ? name : null;
             readyStart = Time.time;
             readyEnd = Time.time + seconds;
+            castingAtTarget = readyName != null && GameData.Get().abilities.Any(d => d.displayName == name && d.target == AbilityTarget.Enemy);
         }
 
         void OnDialog(string speaker, string text)

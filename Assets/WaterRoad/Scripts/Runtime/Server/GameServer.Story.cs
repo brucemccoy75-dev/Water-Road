@@ -378,7 +378,7 @@ namespace WaterRoad.Server
         string TalkGreeting(Session s, Talker t)
         {
             int sus = Suspicion(s);
-            if (t.role == "Waking") return t.displayName + " stares past you. " + WakerLine(t);
+            if (t.role == "Waking") return t.displayName + " stares past you. " + WakerLine(t, t.GetInstanceID() + (int)Time.time / 9);
             string people = PeopleGreeting(s, t);
             if (people != null) return people;
             switch (t.id)
@@ -395,19 +395,29 @@ namespace WaterRoad.Server
             return null;
         }
 
-        static readonly string[] WakerLines =
+        /// <summary>What each stranger says: their own era first, then what anybody might.</summary>
+        static readonly Dictionary<string, string[]> OwnLines = new Dictionary<string, string[]>
         {
-            "\"Where is this? Where's my car? I was in my car.\"",
-            "\"The ice broke. The ice broke and I went under and now it's warm.\"",
-            "\"Has anyone got signal? Anyone? Just one bar.\"",
-            "\"My spear. Where is my spear? Where are my people?\"",
-            "\"I died. I know I died. I watched the monitor go flat.\"",
+            ["waker1"] = new[] { "\"Where is this? Where's my car? I was in my car.\"" },
+            ["waker2"] = new[] { "\"The ice broke. The ice broke and I went under and now it's warm.\"" },
+            ["waker3"] = new[] { "\"Has anyone got signal? Anyone? Just one bar.\"" },
+            ["waker4"] = new[] { "\"My spear. Where is my spear? Where are my people?\"" },
+            ["waker5"] = new[] { "\"I died. I know I died. I watched the monitor go flat.\"" },
+        };
+
+        static readonly string[] AnyLines =
+        {
             "\"Stop touching the stone! Something's wrong with the stone!\"",
             "\"The water's real. I keep checking. It's real.\"",
             "\"Follow the river, she said. To what? Who's at the end of it?\"",
         };
 
-        static string WakerLine(Talker t) => WakerLines[Mathf.Abs(t.GetInstanceID() + (int)Time.time / 9) % WakerLines.Length];
+        static string WakerLine(Talker t, int pick)
+        {
+            string[] own = OwnLines.TryGetValue(t.id, out string[] mine) ? mine : System.Array.Empty<string>();
+            int n = Mathf.Abs(pick) % (own.Length * 2 + AnyLines.Length);   // their own about as often as the rest
+            return n < own.Length * 2 ? own[n / 2] : AnyLines[n - own.Length * 2];
+        }
 
         void TalkOpenMore(Session s, Talker t, StringBuilder text, List<(string, string)> options)
         {
@@ -490,7 +500,7 @@ namespace WaterRoad.Server
             Talker w = wakers[Random.Range(0, wakers.Count)];
             foreach (Session o in Playing)
                 if (Flat(o.Player.transform.position - w.transform.position) < 28f)
-                    Tell(o, $"{w.displayName} shouts: {WakerLines[Random.Range(0, WakerLines.Length)]}", ChatKind.Say);
+                    Tell(o, $"{w.displayName} shouts: {WakerLine(w, Random.Range(0, 1000))}", ChatKind.Say);
         }
 
         // ---- The Discovery Log ----

@@ -453,6 +453,7 @@ namespace WaterRoad
         private void OnGUI()
         {
             if (NetworkBootstrap.IsHeadless) return;
+            GUI.depth = noteOpen ? -950 : 0;   // over any open window (Bruce 12-23): lower is in front, and gets the mouse and keys first
             float z = Mathf.Max(1f, Screen.height / 1080f);
             if (visiting != null && !Hud.Hidden) DrawBanner(z);
             else bannerRect = Rect.zero;
