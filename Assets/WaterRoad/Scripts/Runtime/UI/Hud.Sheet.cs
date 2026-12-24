@@ -196,7 +196,7 @@ namespace WaterRoad
             Vitals vit = me.Vitals;
             if (vit != null)
             {
-                lines.Add(("Health", $"{vit.Health.Value} / {vit.MaxHealth.Value}"));
+                lines.Add(("Health", $"{vit.ShownHealth} / {vit.MaxHealth.Value}"));
                 lines.Add((cls != null ? cls.energyName : "Energy", $"{vit.Energy.Value} / {vit.MaxEnergy.Value}"));
             }
             ItemDef wpn = gd.Item(v.equipped.FirstOrDefault(x => x.slot == "eq:MainHand").item);

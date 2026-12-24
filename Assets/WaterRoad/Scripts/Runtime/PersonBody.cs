@@ -9,13 +9,14 @@ namespace WaterRoad
     /// (HumanBodies: the look picked at character creation, clothes from the worn gear) on the players'
     /// Person.controller; the older Human Mega Animations body with our own mesh (Water Road > Build People)
     /// is the fallback when the modular parts are missing. Reads everything it shows from what is already synced:
-    /// ground speed from the position, sitting and dead from Vitals, a flinch when health drops; swings,
-    /// shots, casts and gathering arrive as Act() from the server's observer calls.
+    /// ground speed from the position, sitting and dead from Vitals, a flinch when health drops; casts and
+    /// gathering arrive as Act() from the server's observer calls, and blows, given and taken, from Combat/Blows
+    /// (PersonBody.Fight.cs).
     ///
     /// The prefabs live under the gitignored Assets/ThirdParty (paid pack), so a clone without them
     /// keeps the capsule: Available is false and Attach returns null.
     /// </summary>
-    public sealed class PersonBody : MonoBehaviour
+    public sealed partial class PersonBody : MonoBehaviour
     {
         static GameObject male, female;
         static bool looked;
@@ -62,8 +63,7 @@ namespace WaterRoad
         Vector3 lastPos;
         float speed, airTime, lastHit, vy;
         int lastHealth = -1;
-        int variant;
-        float gatherUntil;
+        float gatherUntil, swimLift, lifted;
         Vector3? gatherFace;
 
         /// <summary>Which way the nearest gathering spot lies, so the body turns to it while gathering.</summary>
@@ -241,30 +241,31 @@ namespace WaterRoad
             skin.SetPropertyBlock(mpb, 2);
         }
 
-        /// <summary>Play an action: swing, punch, shoot, cast, castall, gather, hit.</summary>
+        /// <summary>Play an action with no blow in it: a swing or a shot at the air, cast, castall, gather, hit.</summary>
         public void Act(string what)
         {
             if (Anim == null || (vitals != null && vitals.Dead.Value && what != "gatherstop")) return;
             switch (what)
             {
-                // A blow drawn straight from the sheath plays its own swing: the weapon is simply in hand.
-                case "swing": case "punch": case "shoot": Fought(true); break;
-                case "cast": case "castall": case "hit": Fought(false); break;
-            }
-            switch (what)
-            {
-                case "swing": Anim.SetInteger("Variant", variant = (variant + 1) % 3); Anim.SetTrigger("Swing"); break;
-                case "punch": Anim.SetInteger("Variant", variant = (variant + 1) % 2); Anim.SetTrigger("Punch"); break;
-                case "shoot": Anim.SetTrigger("Shoot"); break;
-                case "cast": Anim.SetTrigger("Cast"); break;
-                case "castall": Anim.SetTrigger("CastAll"); break;
+                case "swing": Strike(BlowKind.Weapon, BlowHand.Main); break;
+                case "punch": Strike(BlowKind.Bare, BlowHand.Main); break;
+                case "shoot": Strike(BlowKind.Shot, BlowHand.Main); break;
+                case "cast":
+                {
+                    Fought(false);
+                    Move m = Pick(Casts);
+                    lastCast = Time.time;
+                    Play(m.state, 0.1f, m.lands - CastWait);
+                    break;
+                }
+                case "castall": Fought(false); lastCast = Time.time; Play("CastAll", 0.1f); break;
                 case "gather":
                     Anim.SetBool("Gathering", true);
                     gatherUntil = Time.time + 6f;
                     gatherFace = NearestNode();
                     break;
                 case "gatherstop": Anim.SetBool("Gathering", false); break;
-                case "hit": Anim.SetTrigger("Hit"); break;
+                case "hit": Flinch(false); break;
             }
         }
 
@@ -311,7 +312,10 @@ namespace WaterRoad
             // A real jump (rising fast) counts as airborne at once; a bump in the ground has to last.
             airTime = onGround && vy < 2f ? 0f : vy > 3f ? Mathf.Max(airTime + dt, 0.2f) : airTime + dt;
             Anim.SetFloat("VSpeed", vy);
-            bool dead = vitals != null && vitals.Dead.Value;
+            bool dead = vitals != null && vitals.ShownDead;
+            // Coming down hard on standing feet (the landing only shows then).
+            if (airTime > 0f) Anim.SetBool("HardLand", airTime > 0.45f && speed < 1.8f);
+            Anim.SetBool("Swimming", swimming && !dead);
 
             Anim.SetFloat("Speed", Glides ? 0f : Mathf.Min(speed, 6f));
             Anim.SetFloat("MoveRate", speed > 6f ? speed / 6f : 1f);
@@ -321,28 +325,32 @@ namespace WaterRoad
             if (gatherUntil > 0f && Time.time > gatherUntil) { gatherUntil = 0f; Anim.SetBool("Gathering", false); }
             bool gathering = Anim.GetBool("Gathering") && speed < 1f;
             Quaternion want = gathering && gatherFace.HasValue ? Quaternion.LookRotation(gatherFace.Value) : owner.rotation;
-            // A swimmer leans into the stroke.
-            if (swimming && !dead) want *= Quaternion.Euler(Mathf.Clamp(speed * 9f, 0f, 30f), 0f, 0f);
             transform.rotation = Quaternion.Slerp(transform.rotation, want, 1f - Mathf.Exp(-dt * 10f));
 
             if (vitals != null)
             {
-                int hp = vitals.Health.Value;
+                // Hurt by something that was no blow (a spell, a fall, drowning): Blows calls Struck for the rest.
+                int hp = vitals.ShownHealth;
                 if (lastHealth >= 0 && hp < lastHealth && !dead && Time.time - lastHit > 0.7f)
                 {
                     lastHit = Time.time;
-                    Act("hit");
+                    Flinch(lastHealth - hp > vitals.MaxHealth.Value * 0.2f);
                 }
                 lastHealth = hp;
             }
+            // The stroke lies along the clip's own ground: lift it to the surface.
+            swimLift = Mathf.MoveTowards(swimLift, swimming && !dead && speed > 0.8f ? 0.28f : 0f, dt * 0.6f);
+            if (swimLift != lifted) { transform.localPosition += Vector3.up * (swimLift - lifted); lifted = swimLift; }
             UpdateSheath(dead);
+            Fighting(dt, dead, swimming);
             RelaxArms(dt, dead);
+            Finish();
         }
 
         // ------------------------------------------------------------------ sheathing (Bruce 12-14)
         // Out of a fight the blade goes to the left hip and the shield (or a bow) onto the back; a fight
         // (auto-attack on, a swing, a cast, a hit taken) draws them again. The swap happens part-way through
-        // the pack's sheathe / unsheathe clips when the controller has them (Build People), at once otherwise.
+        // the pack's sheathe / unsheathe clips.
 
         /// <summary>Seconds after the last blow, given or taken, before the weapon goes away.</summary>
         public const float SheatheAfter = 7f;
@@ -357,8 +365,6 @@ namespace WaterRoad
         bool sheathed;
         float lastFight = -99f, swapAt = -1f;
         bool swapTo;    // the state the pending swap puts the gear in (true = sheathed)
-        static readonly int SheatheHash = Animator.StringToHash("Sheathe"), UnsheatheHash = Animator.StringToHash("Unsheathe");
-        bool? hasSheatheClips;
 
         void Fought(bool instant)
         {
@@ -461,20 +467,11 @@ namespace WaterRoad
         void Draw(bool draw)
         {
             if (hip == null || back == null) return;
-            bool clips = Anim != null && (hasSheatheClips ??= HasParam(Anim, "Sheathe") && HasParam(Anim, "Unsheathe"));
             bool any = handR.Find("Gear Main") != null || handL.Find("Gear Off") != null;
-            if (!clips || !any || !isActiveAndEnabled) { swapAt = -1f; Place(!draw); return; }
-            Anim.ResetTrigger(draw ? SheatheHash : UnsheatheHash);
-            Anim.SetTrigger(draw ? UnsheatheHash : SheatheHash);
+            if (!any || !isActiveAndEnabled || Busy || looping != null || !Play(draw ? "Unsheathe" : "Sheathe", 0.1f)) { swapAt = -1f; Place(!draw); return; }
             swapTo = !draw;
             // The hand reaches the hip about a third into the draw, and halfway through the put-away.
             swapAt = Time.time + (draw ? 0.28f : 0.55f);
-        }
-
-        static bool HasParam(Animator a, string name)
-        {
-            foreach (AnimatorControllerParameter p in a.parameters) if (p.name == name) return true;
-            return false;
         }
 
         void Place(bool away)
@@ -531,10 +528,11 @@ namespace WaterRoad
             upperL = mh.Bone("upperarm_l"); upperR = mh.Bone("upperarm_r");
             foreL = mh.Bone("lowerarm_l"); foreR = mh.Bone("lowerarm_r");
             chestBone = mh.Bone("spine_03") ?? mh.Bone("pelvis");
+            spineBone = mh.Bone("spine_01");
             if (chestBone != null) fwdInChest = chestBone.InverseTransformDirection(BodyFrame(mh) * Vector3.forward);
         }
 
-        Transform chestBone;
+        Transform chestBone, spineBone;
         Vector3 fwdInChest = Vector3.forward;
 
         /// <summary>Which way the body faces, from its bones: right is from the left shoulder to the right one.</summary>
@@ -553,7 +551,7 @@ namespace WaterRoad
             bool calm = !dead && !Anim.GetBool("Sit") && !Anim.GetBool("Gathering") && Anim.layerCount > 1 &&
                         Anim.GetCurrentAnimatorStateInfo(1).IsName("Empty") && !Anim.IsInTransition(1) &&
                         Anim.GetCurrentAnimatorStateInfo(0).IsName("Move");
-            relax = Mathf.MoveTowards(relax, calm ? 1f : 0f, dt * 4f);
+            relax = Mathf.MoveTowards(relax, calm ? 1f - fight : 0f, dt * 4f);
             if (relax <= 0.001f) return;
             Vector3 fwd = chestBone != null ? chestBone.TransformDirection(fwdInChest) : transform.forward;
             Turn(upperL, fwd, ArmIn * relax);

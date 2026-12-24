@@ -289,6 +289,7 @@ namespace WaterRoad.Server
         {
             bool enemy = d.target == AbilityTarget.Enemy;
             if (d.id == "bait") return null;   // a flick of the wrist, not a blow (and it must not draw the weapon)
+            if (d.id == "kick") return null;             // it is a blow of its own (Fire)
             if (d.id == "recharge") return "castall";   // arms up under the scale (Bruce 12-20 Recharge effect)
             if (d.damageType != DamageType.Physical || d.expertise == "echo") return enemy ? "cast" : "castall";
             if (!enemy) return null;
@@ -357,7 +358,7 @@ namespace WaterRoad.Server
                     break;
                 }
                 case "kick":
-                    SpellDamage(s, me, target, d, "Your kick");
+                    me.Strike(target, BlowKind.Kick, BlowHand.Main, () => SpellDamage(s, me, target, d, "Your kick") > 0 ? "hit" : "miss");
                     if (target.Alive) target.Npc?.AddHate(me, d.hate * level, false);
                     if (!me.Attacking.Value && target.Alive) me.Engage(target);
                     break;

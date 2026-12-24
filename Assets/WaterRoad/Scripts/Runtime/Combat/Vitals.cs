@@ -48,6 +48,43 @@ namespace WaterRoad.Combat
         [ObserversRpc]
         void RpcHealthPop(int change, NetworkObject source) => ClientHealthPop?.Invoke(this, change, source);
 
+        /// <summary>Client: a blow's number, raised when the weapon arrives (Combat/Blows.cs).</summary>
+        internal static void Pop(Vitals v, int change, NetworkObject source) => ClientHealthPop?.Invoke(v, change, source);
+
+        // ---- Client: what has been seen to happen (12-24) ----
+        // The server settles a blow as the swing starts; the weapon arrives a third of a second later. Until it does,
+        // bars, flashes and bodies go by these: the damage of blows still in the air is held back.
+
+        int holds, held, holdCap;
+        public int ShownHealth => holds > 0 ? Mathf.Min(Health.Value + held, holdCap) : Health.Value;
+        public float ShownFraction => MaxHealth.Value > 0 ? (float)ShownHealth / MaxHealth.Value : 0f;
+        /// <summary>Dead, and the blow that did it has landed.</summary>
+        public bool ShownDead => Dead.Value && holds == 0;
+
+        internal void Hold(int damage)
+        {
+            if (holds++ == 0) { held = 0; holdCap = Health.Value; }
+            held += damage;
+        }
+
+        internal void Release(int damage)
+        {
+            if (holds <= 0) return;
+            holds--;
+            held = holds == 0 ? 0 : Mathf.Max(0, held - damage);
+        }
+
+        public override void OnStopClient()
+        {
+            base.OnStopClient();
+            holds = held = 0;   // bodies are pooled
+        }
+
+        /// <summary>Server, while a blow is being settled (Combatant.Strike): what this source does goes into BlowTaken
+        /// and travels with the blow, instead of sending its own number.</summary>
+        [System.NonSerialized] public GameObject BlowFrom;
+        [System.NonSerialized] public int BlowTaken;
+
         /// <summary>Every client: this body just woke at a stone (a player's respawn, a faction's dead coming back):
         /// the arrival flight's download plays on it (World/Fx/StoneWakeFx).</summary>
         [ObserversRpc]
@@ -114,7 +151,8 @@ namespace WaterRoad.Combat
             MarkCombat();
             if (Sitting.Value) Sitting.Value = false;
             OnDamaged?.Invoke(taken, source);
-            if (IsServerInitialized) RpcHealthPop(-taken, source != null ? source.GetComponentInParent<NetworkObject>() : null);
+            if (BlowFrom != null && source == BlowFrom) BlowTaken += taken;
+            else if (IsServerInitialized) RpcHealthPop(-taken, source != null ? source.GetComponentInParent<NetworkObject>() : null);
             if (Health.Value <= 0) Die(source);
             return taken;
         }

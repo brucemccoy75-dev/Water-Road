@@ -1,0 +1,292 @@
+using System.Collections.Generic;
+using UnityEngine;
+using WaterRoad.Combat;
+using WaterRoad.Data;
+using WaterRoad.World;
+
+namespace WaterRoad
+{
+    /// <summary>
+    /// How a person fights (12-24): the stance and swings of what is in their hands, guards, flinches, falls, stuns and
+    /// the blade's trail. The clips are states of Person.controller (Editor/PeopleBuilder.cs, Actions), held twice: on
+    /// "Actions", from the waist up, and on "FullBody", which comes in as the feet stop, so a standing swing has the
+    /// hips and legs in it and a running one does not trip them. Blows (Combat/Blows.cs) says when.
+    /// </summary>
+    public sealed partial class PersonBody
+    {
+        /// <summary>What is in the hands: picks the stance (Person.controller's Stance), the swings and the parry.</summary>
+        public enum Style { Fists, One, Dual, Two, Pole, Bow }
+
+        /// <summary>One way to strike: its state, when the blow lands in the clip (seconds, measured from the fastest
+        /// moment of the weapon's end), and whether the other hand's blade is in it.</summary>
+        readonly struct Move
+        {
+            public readonly string state;
+            public readonly float lands;
+            public Move(string state, float lands) { this.state = state; this.lands = lands; }
+        }
+
+        static readonly Move[]
+            OneHand = { new Move("Swing0", 0.36f), new Move("Swing1", 0.42f), new Move("Swing2", 0.31f), new Move("Swing3", 0.40f), new Move("Swing4", 0.28f) },
+            OffHand = { new Move("Off0", 0.34f), new Move("Off1", 0.24f) },
+            BothHands = { new Move("Dual0", 0.30f), new Move("Dual1", 0.28f) },
+            TwoHands = { new Move("Two0", 0.57f), new Move("Two1", 0.73f), new Move("Two2", 0.48f) },
+            Polearm = { new Move("Pole0", 0.50f), new Move("Pole1", 0.52f) },
+            Punches = { new Move("Punch0", 0.27f), new Move("Punch1", 0.11f), new Move("Punch2", 0.24f) },
+            Kicks = { new Move("Kick", 0.34f) },
+            Shots = { new Move("Shoot", 0.04f) },
+            Throws = { new Move("Throw", 1.0f) },
+            Casts = { new Move("Cast", 0.35f), new Move("Cast1", 0.75f) };
+
+        /// <summary>No blow waits longer than this for its weapon: a clip with a longer wind-up starts part-way in.</summary>
+        const float LongestWait = 0.5f;
+        /// <summary>A spell leaves the hand as the server lets it go, so the hands are nearly there already.</summary>
+        const float CastWait = 0.12f;
+
+        public Style Holding { get; private set; }
+        /// <summary>It throws what it holds (Greg's skirmishers), rather than drawing a bow.</summary>
+        public bool ThrowsIt;
+        /// <summary>Degrees the back is bent (husks).</summary>
+        public float Hunch;
+
+        bool shielded;
+        float fight, still = 1f;             // 0..1: in the stance; the feet are planted
+        float ownLands = -9f, lastKnock = -99f, frozenUntil = -1f, lastCast = -9f;
+        string looping;
+        Move lastMove;
+        BladeTrail trailR, trailL;
+        (float low, float tip) bladeR, bladeL;
+        static readonly int EmptyHash = Animator.StringToHash("Empty");
+        static bool warned;
+
+        /// <summary>GearVisual: what the hands hold now.</summary>
+        public void Armed(ItemDef main, ItemDef off)
+        {
+            bool blade = off != null && off.IsWeapon;
+            shielded = off != null && !blade;
+            Holding = main == null ? blade ? Style.One : Style.Fists
+                : main.ranged ? Style.Bow
+                : WeaponModels.IsLong(WeaponModels.KindOf(main)) ? Style.Two
+                : main.range > 3f ? Style.Pole
+                : blade ? Style.Dual : Style.One;
+            bladeR = Blade(handR, "Gear Main");
+            bladeL = blade ? Blade(OffWeaponHand, "Gear Off Weapon") : default;
+        }
+
+        /// <summary>The stretch of a held weapon that cuts the air, along the holder's +Y from the grip.</summary>
+        static (float, float) Blade(Transform hand, string holder)
+        {
+            // Old gear is only destroyed at the end of the frame: the newest holder is the last.
+            Transform h = null;
+            foreach (Transform t in hand) if (t.name == holder) h = t;
+            if (h == null) return default;
+            float tip = 0f;
+            foreach (MeshFilter f in h.GetComponentsInChildren<MeshFilter>())
+            {
+                if (f.sharedMesh == null) continue;
+                Bounds b = f.sharedMesh.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    Vector3 c = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1));
+                    tip = Mathf.Max(tip, h.InverseTransformPoint(f.transform.TransformPoint(c)).y);
+                }
+            }
+            return tip < 0.2f ? default : (tip > 1.1f ? tip - 0.45f : tip * 0.4f, tip);
+        }
+
+        // ------------------------------------------------------------------ playing
+
+        /// <summary>Play an action on both layers, `into` seconds along. held: it loops until Release.</summary>
+        bool Play(string state, float fade = 0.08f, float into = 0f, bool held = false)
+        {
+            if (Anim == null || !Anim.isActiveAndEnabled) return false;
+            int hash = Animator.StringToHash(state);
+            if (Anim.layerCount < 3 || !Anim.HasState(1, hash))
+            {
+                if (!warned) Debug.LogWarning($"[WaterRoad] the people's animator has no {state}: run Water Road > Build People");
+                warned = true;
+                return false;
+            }
+            Anim.CrossFadeInFixedTime(hash, fade, 1, into);
+            Anim.CrossFadeInFixedTime(hash, fade, 2, into);
+            looping = held ? state : null;
+            return true;
+        }
+
+        void Release(float fade = 0.25f)
+        {
+            looping = null;
+            if (Anim == null || Anim.layerCount < 3) return;
+            Anim.CrossFadeInFixedTime(EmptyHash, fade, 1);
+            Anim.CrossFadeInFixedTime(EmptyHash, fade, 2);
+        }
+
+        bool Playing(string state) => Anim.layerCount > 2 && (Anim.GetCurrentAnimatorStateInfo(2).IsName(state) || Anim.IsInTransition(2) && Anim.GetNextAnimatorStateInfo(2).IsName(state));
+
+        Move Pick(Move[] from)
+        {
+            Move m = from[Random.Range(0, from.Length)];
+            if (from.Length > 1 && m.state == lastMove.state) m = from[(System.Array.IndexOf(from, m) + 1) % from.Length];
+            return lastMove = m;
+        }
+
+        // ------------------------------------------------------------------ giving
+
+        /// <summary>Start a blow; returns the seconds until it lands (or, for a shot, leaves the hand).</summary>
+        public float Strike(BlowKind kind, BlowHand hand)
+        {
+            if (Anim == null || vitals != null && vitals.ShownDead) return 0f;
+            Fought(true);
+            bool left = hand == BlowHand.Off, both = hand == BlowHand.Both || Holding == Style.Dual && combatant != null && !combatant.IsPlayer;
+            Move[] moves =
+                kind == BlowKind.Kick ? Kicks :
+                kind == BlowKind.Shot ? ThrowsIt ? Throws : Shots :
+                kind == BlowKind.Bare || Holding == Style.Fists || Holding == Style.Bow ? Punches :
+                left ? OffHand :
+                Holding == Style.Two ? TwoHands :
+                Holding == Style.Pole ? Polearm :
+                both ? BothHands : OneHand;
+            Move m = Pick(moves);
+            float wait = Mathf.Min(m.lands, LongestWait);
+            if (!Play(m.state, 0.08f, m.lands - wait)) return 0f;
+            ownLands = Time.time + wait;
+            if (kind == BlowKind.Weapon)
+            {
+                if (!left && bladeR.tip > 0f) (trailR ??= new BladeTrail()).Swing(ownLands - 0.16f, ownLands + 0.1f);
+                if ((left || both) && bladeL.tip > 0f) (trailL ??= new BladeTrail()).Swing(ownLands - 0.16f, ownLands + 0.1f);
+            }
+            return wait;
+        }
+
+        /// <summary>Someone who fights from a distance with nothing in hand: an adept's coal. Returns when it leaves.</summary>
+        public float Cast()
+        {
+            if (Anim == null || vitals != null && vitals.ShownDead) return 0f;
+            Fought(false);
+            const float wait = 0.3f;
+            return Play("Cast", 0.1f, Casts[0].lands - wait) ? wait : 0f;
+        }
+
+        // ------------------------------------------------------------------ taking
+
+        /// <summary>A guard goes up, a moment before the blow arrives.</summary>
+        public void Defend(BlowOutcome outcome)
+        {
+            Fought(true);
+            if (Busy) return;
+            if (outcome == BlowOutcome.Dodge) Play("Dodge", 0.08f);
+            else if (outcome == BlowOutcome.Block && shielded) Play("Block", 0.1f);
+            else Play(Holding switch { Style.Dual => "Parry2", Style.Two => "Parry3", Style.Pole => "Parry4", _ => "Parry1" }, 0.1f);
+        }
+
+        /// <summary>Its own blow has not landed yet, or it is on the ground: nothing small may interrupt that.</summary>
+        bool Busy => vitals != null && vitals.ShownDead || Time.time < ownLands + 0.12f || looping == "Stun" || Down;
+
+        bool Down => Playing("KnockFall") || Playing("KnockGround") || Playing("KnockUp");
+
+        /// <summary>A blow landed: share of its full health, from where.</summary>
+        public void Struck(float share, bool crit, Vector3 from, bool killed)
+        {
+            lastHit = Time.time;
+            lastHealth = vitals != null ? vitals.ShownHealth : -1;
+            if (killed) { Fall(from); return; }
+            // The biggest take the feet away, if they were standing still. Only for the look: they still act and are hit as before.
+            if (crit && share > 0.3f && still > 0.9f && Time.time - lastKnock > 12f && looping != "Stun" && !Anim.GetBool("Swimming") && Playing(0, "Move"))
+            {
+                lastKnock = Time.time;
+                Fought(true);
+                Play("KnockFall", 0.06f);
+                return;
+            }
+            Flinch(crit || share > 0.2f);
+        }
+
+        void Flinch(bool big)
+        {
+            Fought(false);
+            if (Busy || !big && Time.time - lastFlinch < 0.9f) return;
+            lastFlinch = Time.time;
+            Play(big ? "HitBig" : Random.value < 0.5f ? "Hit1" : "Hit2", 0.06f);
+        }
+
+        float lastFlinch = -9f;
+
+        bool Playing(int layer, string state) => Anim.GetCurrentAnimatorStateInfo(layer).IsName(state);
+
+        /// <summary>Go down away from the blow: backwards from the front, forwards from behind, now and then to a side.</summary>
+        void Fall(Vector3? from)
+        {
+            int kind;
+            if (from.HasValue && CombatRules.IsBehind(from.Value, owner)) kind = new[] { 0, 4, 5 }[Random.Range(0, 3)];
+            else kind = from.HasValue ? new[] { 1, 2, 3, 6, 7 }[Random.Range(0, 5)] : 0;
+            Anim.SetInteger("DeathKind", kind);
+            fell = true;
+            Release(0.12f);
+        }
+
+        bool fell;
+
+        /// <summary>Hold everything still for a moment (a blow with weight behind it).</summary>
+        public void Freeze(float seconds)
+        {
+            if (Anim == null) return;
+            frozenUntil = Mathf.Max(frozenUntil, Time.time + seconds);
+            Anim.speed = 0f;
+        }
+
+        // ------------------------------------------------------------------ every frame
+
+        void Fighting(float dt, bool dead, bool swimming)
+        {
+            if (frozenUntil > 0f && Time.time >= frozenUntil) { frozenUntil = -1f; Anim.speed = 1f; }
+            if (Anim.layerCount < 3) return;
+
+            if (dead) { if (!fell) Fall(null); }
+            else fell = false;
+
+            // Feet planted: the whole body acts. Moving: from the waist up.
+            bool walking = speed > 0.5f && !Glides || swimming || airTime > 0.18f || Anim.GetBool("Sit");
+            still = Mathf.MoveTowards(still, walking || dead ? 0f : 1f, dt * 7f);
+            Anim.SetLayerWeight(2, still);
+            if (walking && Down) Release(0.2f);
+
+            // The stance: in once the weapon is out, off again as it goes away. Another weapon: down and up again.
+            bool ready = InFight && !dead && (!sheathed || Holding == Style.Fists) && !Anim.GetBool("Sit") && !Anim.GetBool("Gathering");
+            int stance = (int)Holding;
+            bool changing = Mathf.RoundToInt(Anim.GetFloat("Stance")) != stance;
+            fight = Mathf.MoveTowards(fight, ready && !changing ? 1f : 0f, dt * (changing ? 8f : 4f));
+            if (changing && fight <= 0.01f) Anim.SetFloat("Stance", stance);
+            Anim.SetFloat("Fight", Mathf.SmoothStep(0f, 1f, fight));
+
+            StatusEffects fx = combatant != null ? combatant.Fx : null;
+            if (fx != null && !dead)
+            {
+                if (fx.Stunned) { if (looping != "Stun") Play("Stun", 0.15f, 0f, true); }
+                else if (looping == "Stun") Release();
+                else if (fx.Has(EffectIds.Readying)) { if (looping != "CastLoop" && Time.time - lastCast > 0.4f && Time.time > ownLands + 0.3f) Play("CastLoop", 0.2f, 0f, true); }
+                else if (looping == "CastLoop") Release();
+            }
+        }
+
+        /// <summary>After the Animator has posed the body: a bent back, and the trails of its blades.</summary>
+        void Finish()
+        {
+            if (Hunch > 0f && spineBone != null && !fell)
+            {
+                Vector3 right = chestBone != null ? Vector3.Cross(Vector3.up, chestBone.TransformDirection(fwdInChest)) : transform.right;
+                Turn(spineBone, right.normalized, Hunch * 0.5f);
+                if (chestBone != null) Turn(chestBone, right.normalized, Hunch * 0.5f);
+                if (head != null) Turn(head, right.normalized, -Hunch * 0.6f);
+            }
+            trailR?.Tick(handR.TransformPoint(0f, bladeR.low, 0f), handR.TransformPoint(0f, bladeR.tip, 0f));
+            Transform l = OffWeaponHand;
+            trailL?.Tick(l.TransformPoint(0f, bladeL.low, 0f), l.TransformPoint(0f, bladeL.tip, 0f));
+        }
+
+        private void OnDestroy()
+        {
+            trailR?.Destroy();
+            trailL?.Destroy();
+        }
+    }
+}

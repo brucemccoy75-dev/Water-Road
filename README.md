@@ -417,12 +417,35 @@ under a LODGroup (about 3.6-4.7k triangles near, 1.5-2.3k far).
 - **Weapons** hang from mounts on `hand_r` and `lowerarm_l` at offsets measured once on the idle pose and kept as
   constants in `HumanBodies` (the shield's back 8.2 cm out from the forearm bone on the man, 5.7 cm on the woman).
 - **People in the world**: the villagers, traders and greeters (`Talker`) swap their blocked-out shapes for a
-  modular body on the client, in their own shirt and trouser colours, with a fixed look per person. Enemy
-  humans (raiders, Greg's bandits, Husks) keep their blocked-out shapes for now: they need their attacks and
-  movement wired to the animator, and Greg's camp is being reworked separately.
+  modular body on the client, in their own shirt and trouser colours, with a fixed look per person. Greg,
+  his bandits and the husks wear the same bodies (`NpcVisual.People.cs`, 12-24; see "The fighting" below).
 - `Tools/test-play.ps1 -Test bodies`: a man and a woman made with set looks (`-look`), the creation screen shot
   (`-createshot`), gear put on and taken off with every body part checked (`body`, `bodyhas`, `bodylacks`,
   `unequip` bot commands), each checking the other's body, two companions, a fight, and Ruth.
+
+## The fighting: how a blow looks (12-24)
+
+The server settles a swing the moment it starts, as it always did: who, how hard and how often are unchanged. What
+changed is what a client shows. `Combatant.Strike` sends one message per blow (`RpcBlow`: target, weapon, which
+hand, outcome, damage) instead of a swing and a separate number, and `Combat/Blows.cs` plays it out:
+
+- The attacker's body starts the swing and answers when the weapon arrives (`PersonBody.Move`, measured from the
+  clips, 0.1-0.5 s). A longer wind-up starts part-way in, so no blow waits more than half a second.
+- Until then the damage is held back (`Vitals.Hold`): bars, the number, the flash and the death all read
+  `ShownHealth` / `ShownFraction` / `ShownDead`. Read those for anything a player sees; `Health` and `Dead` are the truth.
+- Just before contact a block, parry or dodge goes up. On contact: flinch or fall, sparks, a freeze of 0.07 s (0.13 s
+  for a crit or a kill), and a pale trail behind the blade. A crit for over 30% of someone's health knocks a
+  standing body down (looks only: they fight on, and moving gets them up).
+- Arrows, thrown spears and an adept's coal fly; their damage shows as they arrive.
+
+`Person.controller` (Build People) holds the actions twice: "Actions" from the waist up, and "FullBody", which
+PersonBody fades in as the feet stop. Standing in a fight blends to a stance by what is held (fists, one hand,
+staff, spear, bow). There are eight deaths (away from the blow), a stun, a landing, a swimming stroke, and a pose while a
+spell is readied. Animals and blocked-out shapes have no clip for taking a blow, so they lunge and recoil in code
+(`NpcVisual.Fight.cs`). New clips come from `python Tools/import_store_assets.py people`; run **Build People** after.
+
+`Tools/test-play.ps1 -Test anim` films every weapon and most enemies frame by frame, then each outcome on its own
+(bot command `blow in|out <outcome> [damage] [delay] [kind]`). Bot clients log every blow and when it lands.
 
 ## Playtest round 1 (Bruce's notes)
 

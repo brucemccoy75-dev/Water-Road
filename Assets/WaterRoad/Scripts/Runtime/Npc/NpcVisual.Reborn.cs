@@ -23,10 +23,9 @@ namespace WaterRoad
             Vitals v = npc.Vitals;
             person = RebornWear.Make(body, suit, cloth, npc.DefId.Value == "librarian" ? "the Librarian" : "reborn:" + npc.ObjectId);
             if (person == null) return false;
-            suited = true;
+            Live();
             floats = suit == "risen";
             person.Glides = floats;
-            person.LiveAs(v, npc.GetComponent<Combatant>());
             GearVisual.Arm(person, npc.CarriedWeapon, npc.CarriedShield);
             zap = World.GearZapFx.Watch(person, () => v != null && v.Dead.Value);
             float s = body.localScale.y;
@@ -44,6 +43,14 @@ namespace WaterRoad
             }
             plateHeight = (floats ? 2.75f : 2.2f) * s;
             return true;
+        }
+
+        /// <summary>This one's person body lives, fights and falls by its own numbers (PersonBody does the rest).</summary>
+        void Live()
+        {
+            suited = true;
+            floats = false;
+            person.LiveAs(npc.Vitals, npc.GetComponent<Combatant>());
         }
 
         void Suited(bool dead)

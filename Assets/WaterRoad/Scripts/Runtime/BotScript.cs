@@ -25,6 +25,7 @@ namespace WaterRoad
             string[] args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, "-script");
             if (i >= 0 && i + 1 < args.Length) script = args[i + 1];
+            Combat.Blows.Log = script != null;
         }
 
         private void Update()
@@ -120,6 +121,17 @@ namespace WaterRoad
                         ScreenCapture.CaptureScreenshot(p[1], Mathf.Max(1, (int)F(p, 2, 1f)));
                         yield return new WaitForSeconds(0.5f);
                         break;
+                    case "blow":   // blow in|out <outcome> [damage] [seconds from now] [kind]: show a blow between you and your target that never happened (looks only)
+                    {
+                        var mine = me.GetComponent<Combat.Combatant>();
+                        Combat.Combatant other = mine.TargetCombatant;
+                        if (other == null) { Log("blow: no target"); break; }
+                        bool into = p[1] == "in";
+                        Enum.TryParse(p[2], true, out Combat.BlowOutcome how);
+                        if (p.Length < 6 || !Enum.TryParse(p[5], true, out Combat.BlowKind with)) with = Combat.BlowKind.Weapon;
+                        StartCoroutine(BlowIn(F(p, 4, 0f), into ? other : mine, into ? mine : other, with, how, (int)F(p, 3, 0f)));
+                        break;
+                    }
                     case "record":   // record <folder> <seconds> [fps]: a PNG per frame on a fixed clock (ffmpeg joins them)
                     {
                         string dir = p[1];
@@ -389,6 +401,12 @@ namespace WaterRoad
                         break;
                 }
             }
+        }
+
+        static IEnumerator BlowIn(float seconds, Combat.Combatant a, Combat.Combatant d, Combat.BlowKind kind, Combat.BlowOutcome how, int damage)
+        {
+            yield return new WaitForSeconds(seconds);
+            if (a != null && d != null) Combat.Blows.Show(a, d, kind, Combat.BlowHand.Main, how, damage);
         }
 
         static float F(string[] p, int i, float fallback) =>

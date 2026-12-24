@@ -435,7 +435,7 @@ namespace WaterRoad
             portrait.text = nm.Length > 0 ? nm.Substring(0, 1).ToUpperInvariant() : "?";
             unitName.text = nm;
             unitSub.text = $"LEVEL {me.Level.Value}  ·  {EraName(me.Era.Value)}{(ex != null ? "  ·  " + ex.displayName : "")}";
-            hpBar.Set(v.HealthFraction, $"{v.Health.Value} / {v.MaxHealth.Value}");
+            hpBar.Set(v.ShownFraction, $"{v.ShownHealth} / {v.MaxHealth.Value}");
             float ef = v.MaxEnergy.Value > 0 ? (float)v.Energy.Value / v.MaxEnergy.Value : 0;
             enBar.Set(ef, $"{(ex != null ? ex.energyName : "Energy")}  {v.Energy.Value} / {v.MaxEnergy.Value}");
             // Charge is architect tech, so it glows cyan; Grit keeps the kit's amber.
@@ -485,14 +485,14 @@ namespace WaterRoad
                 if (pc != null && pc.Vitals != null)
                 {
                     row.name.text = $"{party[i]}  <size=14>L{pc.Level.Value}</size>";
-                    row.hp.Set(pc.Vitals.HealthFraction, pc.Vitals.Dead.Value ? "dead" : $"{pc.Vitals.Health.Value} / {pc.Vitals.MaxHealth.Value}");
+                    row.hp.Set(pc.Vitals.ShownFraction, pc.Vitals.ShownDead ? "dead" : $"{pc.Vitals.ShownHealth} / {pc.Vitals.MaxHealth.Value}");
                     row.box.EnableInClassList("far", (pc.transform.position - me.transform.position).sqrMagnitude > 80f * 80f);
                 }
                 else if (partyNpcs.TryGetValue(party[i], out Npc cn) && cn != null && cn.Vitals != null)
                 {
                     // A companion (Juno, Bram): an NPC walking with you.
                     row.name.text = $"{party[i]}  <size=14>L{cn.Level.Value}</size>";
-                    row.hp.Set(cn.Vitals.HealthFraction, cn.Vitals.Dead.Value ? "down" : $"{cn.Vitals.Health.Value} / {cn.Vitals.MaxHealth.Value}");
+                    row.hp.Set(cn.Vitals.ShownFraction, cn.Vitals.ShownDead ? "down" : $"{cn.Vitals.ShownHealth} / {cn.Vitals.MaxHealth.Value}");
                     row.box.EnableInClassList("far", Near(cn, me) > 80f);
                 }
                 else
@@ -504,10 +504,15 @@ namespace WaterRoad
             }
         }
 
+        Combatant lastTarget;
+
         void UpdateTarget(PlayerCharacter me)
         {
             NetworkObject t = TargetObject;
             Combatant c = t != null ? t.GetComponent<Combatant>() : null;
+            // The server drops a dying target as the last swing starts: its frame stays until that swing lands.
+            if (c == null && lastTarget != null && lastTarget.isActiveAndEnabled && lastTarget.Vitals.Dead.Value && !lastTarget.Vitals.ShownDead) { c = lastTarget; t = c.NetworkObject; }
+            lastTarget = c;
             if (c == null || c.Vitals == null) { targetFrame.style.display = DisplayStyle.None; return; }
             targetFrame.style.display = DisplayStyle.Flex;
             int lvl = c.Npc != null ? c.Npc.Level.Value : c.Pc != null ? c.Pc.Level.Value : 1;
@@ -515,7 +520,7 @@ namespace WaterRoad
             string name = c.Npc != null ? c.Npc.DisplayName : c.Pc != null ? c.Pc.CharacterName.Value : t.name;
             targetName.text = $"{name}  <size=14>LEVEL {lvl}</size>";
             targetName.style.color = c.Npc != null ? CombatRules.ConColor(con) : Sand;
-            targetHp.Set(c.Vitals.HealthFraction, c.Vitals.Dead.Value ? "dead" : $"{Mathf.CeilToInt(c.Vitals.HealthFraction * 100)}%");
+            targetHp.Set(c.Vitals.ShownFraction, c.Vitals.ShownDead ? "dead" : $"{Mathf.CeilToInt(c.Vitals.ShownFraction * 100)}%");
             string fx = c.Fx != null ? string.Join(", ", c.Fx.All().Where(e => e.Id != EffectIds.Readying).Select(e => EffectIds.Name(e.Id))) : "";
             string sub = c.Npc != null ? CombatRules.ConText(con) : "";
             Combatant mine = LocalCombatant;
@@ -852,14 +857,14 @@ namespace WaterRoad
                     bool tgt = pl.net != null && Hud.TargetObject == pl.net;
                     pl.name.style.color = tgt ? KitGold : c;
                     pl.box.style.opacity = Mathf.Clamp01((42f - dist) / 12f) * pl.fade;
-                    bool hurt = pl.vitals != null && pl.vitals.HealthFraction < 0.999f;
-                    pl.bar.el.style.display = pl.vitals != null && !pl.vitals.Dead.Value && (hurt || tgt) ? DisplayStyle.Flex : DisplayStyle.None;
-                    if (pl.vitals != null) pl.bar.Set(pl.vitals.HealthFraction);
+                    bool hurt = pl.vitals != null && pl.vitals.ShownFraction < 0.999f;
+                    pl.bar.el.style.display = pl.vitals != null && !pl.vitals.ShownDead && (hurt || tgt) ? DisplayStyle.Flex : DisplayStyle.None;
+                    if (pl.vitals != null) pl.bar.Set(pl.vitals.ShownFraction);
                 }
                 // Hit feel from health changes (the numbers come from the server's hit messages: Hud.Floats).
                 if (pl.vitals != null)
                 {
-                    int hp = pl.vitals.Health.Value;
+                    int hp = pl.vitals.ShownHealth;
                     if (pl.lastHealth >= 0 && hp < pl.lastHealth && dist < 45f && alive && pl.seen)
                         Feel.Hit(pl.vitals.gameObject, (pl.lastHealth - hp) / (float)Mathf.Max(1, pl.vitals.MaxHealth.Value), false);
                     pl.lastHealth = hp;
@@ -868,7 +873,7 @@ namespace WaterRoad
             // The local player's own hits taken.
             if (me.Vitals != null)
             {
-                int hp = me.Vitals.Health.Value;
+                int hp = me.Vitals.ShownHealth;
                 if (myLastHealth >= 0 && hp < myLastHealth)
                     Feel.Hit(me.gameObject, (myLastHealth - hp) / (float)Mathf.Max(1, me.Vitals.MaxHealth.Value), true);
                 myLastHealth = hp;

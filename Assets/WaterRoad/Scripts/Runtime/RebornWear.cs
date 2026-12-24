@@ -141,7 +141,7 @@ namespace WaterRoad
             return twist;
         }
 
-        static Material Cached(string key, System.Func<Material> make)
+        internal static Material Cached(string key, System.Func<Material> make)
         {
             if (mats.TryGetValue(key, out Material m) && m != null) return m;
             m = make();
@@ -179,7 +179,7 @@ namespace WaterRoad
         });
 
         /// <summary>Skin: in the shadow of a hood, with a little of the eyes' red on it, or the colour of the dead.</summary>
-        static Material Skin(HumanCatalog cat, bool female, Color? dye, float shadow, float glow)
+        internal static Material Skin(HumanCatalog cat, bool female, Color? dye, float shadow, float glow)
         {
             Material own = female ? cat.skinFemale : cat.skinMale;
             string key = $"skin {(female ? "f" : "m")} {(dye.HasValue ? ColorUtility.ToHtmlStringRGB(dye.Value) : "")} {shadow} {glow}";
@@ -299,7 +299,7 @@ namespace WaterRoad
             return person;
         }
 
-        static void Put(ModularHuman mh, Slot slot, HumanCatalog.Part part, Material mat)
+        internal static void Put(ModularHuman mh, Slot slot, HumanCatalog.Part part, Material mat)
         {
             if (part == null) return;
             mh.EquipLevels(slot, part.levels, part.bones, new[] { mat });

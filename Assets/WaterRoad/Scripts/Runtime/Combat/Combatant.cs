@@ -187,15 +187,29 @@ namespace WaterRoad.Combat
             if (mainDue)
             {
                 nextSwing = Time.time + SwingDelay();
-                CombatRules.Swing(this, t);
-                RpcSwung(Gear.Ranged ? 2 : Gear.Parry ? 1 : 0);
+                Strike(t, Gear.Ranged ? BlowKind.Shot : Gear.Parry ? BlowKind.Weapon : BlowKind.Bare, offDue ? BlowHand.Both : BlowHand.Main, () => CombatRules.Swing(this, t));
             }
             if (offDue && t.Alive)
             {
                 nextOffSwing = Time.time + OffSwingDelay();
-                CombatRules.Swing(this, t, true);
-                if (!mainDue) RpcSwung(1);
+                Strike(t, BlowKind.Weapon, mainDue ? BlowHand.Second : BlowHand.Off, () => CombatRules.Swing(this, t, true));
             }
+        }
+
+        /// <summary>Server: settle one blow at a target now, and tell every client what it was, so that they can play the
+        /// swing and show the damage when the weapon arrives (Combat/Blows.cs). settle deals it and returns the outcome.</summary>
+        [Server]
+        public void Strike(Combatant t, BlowKind kind, BlowHand hand, Func<string> settle)
+        {
+            Vitals v = t.Vitals;
+            NetworkObject who = t.NetworkObject;
+            v.BlowFrom = gameObject;
+            v.BlowTaken = 0;
+            string outcome;
+            int taken;
+            try { outcome = settle(); }
+            finally { taken = v.BlowTaken; v.BlowFrom = null; }
+            RpcBlow(who, (byte)kind, (byte)hand, (byte)Blows.Outcome(outcome), taken);
         }
 
         /// <summary>Server: the off-hand weapon's delay with haste/slow effects.</summary>
@@ -205,18 +219,12 @@ namespace WaterRoad.Combat
             return Mathf.Max(0.6f, Gear.OffDelay / (1f + haste));
         }
 
-        /// <summary>Every client: a player swung (0 bare hands, 1 a weapon, 2 a bow), for the body to show it.</summary>
+        /// <summary>Every client: a blow and how it came out. The body shows the swing now and its end when it lands.</summary>
         [ObserversRpc]
-        void RpcSwung(int kind)
+        void RpcBlow(NetworkObject target, byte kind, byte hand, byte outcome, int taken)
         {
-            if (Npc != null)
-            {
-                NpcVisual nv = Npc.GetComponent<NpcVisual>();
-                if (nv != null) nv.Act(kind == 2 ? "shoot" : "swing");
-                return;
-            }
-            PersonBody pb = Pc != null ? Pc.Person : null;
-            if (pb != null) pb.Act(kind == 2 ? "shoot" : kind == 1 ? "swing" : "punch");
+            if (NetworkBootstrap.IsHeadless) return;
+            Blows.Show(this, target != null ? target.GetComponent<Combatant>() : null, (BlowKind)kind, (BlowHand)hand, (BlowOutcome)outcome, taken);
         }
 
         /// <summary>Server: start the swing clock fresh (so the first swing after engaging is not instant spam).</summary>

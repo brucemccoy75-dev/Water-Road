@@ -136,7 +136,7 @@ namespace WaterRoad
                 return;
             }
             if (wasDead) { wasDead = false; beastLoop = null; }
-            if (Time.time >= actUntil)
+            if (thawAt < 0f && Time.time >= actUntil)
             {
                 string loop = speed > (beastWalk + beastRun) * 0.5f ? "Run" : speed > 0.3f ? "Walk" : "Idle";
                 if (loop != beastLoop) { Cross(loop, 0.2f); beastLoop = loop; }
@@ -163,7 +163,7 @@ namespace WaterRoad
             if (!beast.HasState(0, Animator.StringToHash(state))) return true;
             Cross(state, 0.08f);
             beastLoop = null;
-            actUntil = Time.time + (state == "Howl" ? 2.2f : 0.9f);
+            actUntil = Time.time + (state == "Howl" ? 2.2f : 1.1f);
             return true;
         }
     }

@@ -30,8 +30,8 @@ namespace WaterRoad
         string builtForm, builtCarried;
         float plateHeight = -1f;
         Animation anim;
-        AnimationState aIdle, aWalk, aRun, aSwing, aSwing2, aShoot, aDie, aWake;
-        float actUntil;
+        AnimationState aIdle, aWalk, aRun, aSwing, aSwing2, aShoot, aDie, aWake, aHit;
+        float actUntil, toppled;
         bool wasDead;
 
         public static void Build(Npc npc)
@@ -125,6 +125,8 @@ namespace WaterRoad
         {
             person = null;
             suited = false;
+            floats = false;
+            Still();
             ember = null;
             zap = null;
             EnemyDef d = npc.Def;
@@ -144,6 +146,7 @@ namespace WaterRoad
             if (builtForm.Length > 0 && MakeForm(builtForm, c, dark)) { }
             else if (d != null && !string.IsNullOrEmpty(d.model) && MakeModel(d.model, c, dark)) { }
             else if (d != null && d.animal && MakeAnimal(d, c, dark)) { }
+            else if (d != null && MakePerson(d, c)) { }
             else switch (d != null ? d.shape : EnemyShape.Humanoid)
             {
                 case EnemyShape.Boar:
@@ -308,18 +311,18 @@ namespace WaterRoad
             if ((npc.Form.Value ?? "") != builtForm || (npc.Carried.Value ?? "") != builtCarried) { Reshape(); farShown = true; nextFarCheck = 0f; }
             if (Far()) { lastPos = transform.position; return; }
             Vitals v = npc.Vitals;
-            bool dead = v != null && v.Dead.Value;
+            bool dead = v != null && v.ShownDead;   // once the blow that did it has landed
+            Thaw();
             if (person != null) person.Sitting = v != null && v.Sitting.Value;
             if (suited) { Suited(dead); return; }
             float speed = (transform.position - lastPos).magnitude / Mathf.Max(Time.deltaTime, 0.001f);
             lastPos = transform.position;
-            if (anim != null) { Animate(dead, speed); return; }
-            if (beast != null) { AnimateBeast(dead, speed); return; }
+            if (anim != null) { Animate(dead, speed); Lean(dead, Vector3.zero, Quaternion.identity); return; }
+            if (beast != null) { AnimateBeast(dead, speed); Lean(dead, Vector3.zero, Quaternion.identity); return; }
             if (!dead && speed > 0.3f) bob += Time.deltaTime * Mathf.Clamp(speed * 2.2f, 4f, 16f);
             float y = dead ? 0f : Mathf.Abs(Mathf.Sin(bob)) * 0.06f;
-            body.localPosition = new Vector3(0, y, 0);
-            Quaternion want = dead ? Quaternion.Euler(0, 0, 90) : Quaternion.identity;
-            body.localRotation = Quaternion.Slerp(body.localRotation, want, Time.deltaTime * 6f);
+            toppled = Mathf.MoveTowards(toppled, dead ? 1f : 0f, Time.deltaTime * (dead ? 2.2f : 4f));
+            Lean(dead, new Vector3(0, y, 0), Quaternion.Euler(0, 0, 90f * toppled * toppled));
 
             if (flicker != null)
                 foreach (Renderer r in flicker) r.enabled = Random.value > 0.06f;
@@ -477,7 +480,8 @@ namespace WaterRoad
                         }
                         person.Dress(person.Look, worn);
                     }
-                    if (person == null) Humanoid(new Color32(0x6E, 0x8F, 0xA0, 255), new Color32(0x3A, 0x3A, 0x3A, 255), 0f);
+                    if (person != null) Live();
+                    else Humanoid(new Color32(0x6E, 0x8F, 0xA0, 255), new Color32(0x3A, 0x3A, 0x3A, 255), 0f);
                     plateHeight = 2.15f;
                     return true;
                 }
@@ -580,6 +584,7 @@ namespace WaterRoad
                         case "attack_swipe": aSwing2 = st; continue;
                         case "attack_overhead": aShoot = st; continue;
                         case "death": aDie = st; continue;
+                        case "hit": aHit = st; continue;
                         case "getup_back": aWake = st; continue;
                     }
                     if (n.EndsWith("Idle_Combat") || (aIdle == null && n.EndsWith("Idle"))) aIdle = st;
@@ -592,7 +597,7 @@ namespace WaterRoad
                 }
                 foreach (AnimationState st in new[] { aIdle, aWalk, aRun })
                     if (st != null) st.wrapMode = WrapMode.Loop;
-                foreach (AnimationState st in new[] { aSwing, aSwing2, aShoot, aWake })
+                foreach (AnimationState st in new[] { aSwing, aSwing2, aShoot, aWake, aHit })
                     if (st != null) { st.wrapMode = WrapMode.Once; st.layer = 1; }
                 if (aDie != null) { aDie.wrapMode = WrapMode.ClampForever; aDie.layer = 2; }
                 if (aShoot == null) aShoot = aSwing;
@@ -628,26 +633,13 @@ namespace WaterRoad
             Plate(false);
         }
 
-        /// <summary>A swing or a shot from the server (every client): play it once over the walk.</summary>
-        PersonBody person;   // a person body (a companion), which plays its own swing
+        PersonBody person;   // a person body (a companion, a bandit, the Reborn), which plays its own fight
+        public PersonBody Person => person;
 
+        /// <summary>A one-off from the server with no blow in it (the wolves' howl).</summary>
         public void Act(string what)
         {
-            if (suited)
-            {
-                bool casts = what == "shoot" && (npc.CarriedWeapon == null || !npc.CarriedWeapon.ranged);
-                person.Act(casts ? "cast" : what == "shoot" ? "shoot" : npc.CarriedWeapon != null ? "swing" : "punch");
-                if (zap != null) zap.Swung();
-                return;
-            }
-            if (person != null) { person.Act(what == "shoot" ? "shoot" : "swing"); return; }
-            if (ActBeast(what)) return;
-            if (anim == null) return;
-            AnimationState st = what == "shoot" ? aShoot : aSwing2 != null && Random.value < 0.4f ? aSwing2 : aSwing;
-            if (st == null) return;
-            anim.Stop(st.name);
-            anim.CrossFade(st.name, 0.08f);
-            actUntil = Time.time + st.length * 0.8f;
+            if (person == null) ActBeast(what);
         }
     }
 }

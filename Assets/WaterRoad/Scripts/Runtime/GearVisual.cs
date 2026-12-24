@@ -126,6 +126,24 @@ namespace WaterRoad
             lg.AddComponent<WaterRoad.World.CarriedLight>().Set(light.light);
         }
 
+        /// <summary>A spear or a pole blade: a shaft held at its middle, as the polearm clips hold it, and a head in the
+        /// item's colour. Named like the modelled weapons, so PersonBody puts it away across the back.</summary>
+        void Pole(Transform hand, ItemDef item)
+        {
+            root = new GameObject("Model Long").transform;
+            root.SetParent(hand, false);
+            bool gregs = item.id == "g_spear";
+            Color shaft = gregs ? new Color32(0x5B, 0x5A, 0x60, 255) : new Color32(0x6B, 0x4A, 0x32, 255), wound = gregs ? new Color32(0xB8, 0x6E, 0x3C, 255) : new Color32(0x3E, 0x34, 0x2A, 255);
+            float w = item.id.Contains("glaive") || item.id.Contains("hook") ? 0.1f : 0.055f;
+            Part(PrimitiveType.Cylinder, new Vector3(0, 0.3f, 0), new Vector3(0.036f, 0.95f, 0.036f), shaft);
+            Part(PrimitiveType.Cylinder, new Vector3(0, 1.2f, 0), new Vector3(0.05f, 0.05f, 0.05f), wound);
+            if (gregs) for (int i = 0; i < 4; i++) Part(PrimitiveType.Cylinder, new Vector3(0, 0.55f + i * 0.15f, 0), new Vector3(0.044f, 0.022f, 0.044f), wound);
+            // The head: a socket, a leaf blade widest near its foot, and the point (a turned cube).
+            Part(PrimitiveType.Cube, new Vector3(0, 1.34f, 0), new Vector3(w, 0.2f, 0.014f), item.color);
+            Part(PrimitiveType.Cube, new Vector3(0, 1.44f, 0), new Vector3(w * 0.707f, w * 0.707f, 0.014f), item.color, new Vector3(0, 0, 45));
+            Part(PrimitiveType.Cube, new Vector3(0, 1.36f, 0), new Vector3(0.012f, 0.26f, 0.026f), item.color);
+        }
+
         /// <summary>Gear on the animated body: weapons in the hands (the rig's hand-prop bones hold a
         /// weapon along their +Y, the way the pack's own props sit), the hat on the head bone, and worn
         /// chest gear as the colour of the wrap.</summary>
@@ -137,6 +155,7 @@ namespace WaterRoad
                 h.SetParent(bone, false);
                 return h;
             }
+            ItemDef other = off;
             if (off != null && off.IsWeapon)
             {
                 // Dual Wield: a second blade in the left fist, built like the main one.
@@ -163,9 +182,8 @@ namespace WaterRoad
                 }
                 else if (WeaponModels.Attach(main, hand) == null)
                 {
-                    float len = main.range > 3f ? 1.7f : 0.75f;
-                    Part(PrimitiveType.Cube, new Vector3(0, len * 0.38f, 0), new Vector3(0.055f, len, 0.055f), main.color);
-                    if (len > 1f) Part(PrimitiveType.Cube, new Vector3(0, len * 0.88f, 0), new Vector3(0.07f, 0.18f, 0.03f), new Color32(0x8C, 0x8A, 0x82, 255));
+                    if (main.range > 3f) Pole(hand, main);
+                    else Part(PrimitiveType.Cube, new Vector3(0, 0.75f * 0.38f, 0), new Vector3(0.055f, 0.75f, 0.055f), main.color);
                 }
                 root = keep;
             }
@@ -191,6 +209,7 @@ namespace WaterRoad
                 Part(PrimitiveType.Sphere, Vector3.zero, new Vector3(0.3f, 0.16f, 0.3f), head.color);
                 root = keep;
             }
+            body.Armed(main, other);
             if (body.Human == null) body.ChestColour(chest != null ? chest.color : (Color?)null);
         }
     }

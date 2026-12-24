@@ -265,7 +265,7 @@ namespace WaterRoad
             Covers(box);
             GUI.Box(box, GUIContent.none);
             GUI.Label(new Rect(20, 16, 280, 20), $"<b>{me.CharacterName.Value}</b>   level {me.Level.Value}  {EraName(me.Era.Value)} {(ex != null ? ex.displayName : "")}");
-            Bar(new Rect(20, 38, 274, 18), v.HealthFraction, DangerRed, $"Health {v.Health.Value} / {v.MaxHealth.Value}");
+            Bar(new Rect(20, 38, 274, 18), v.ShownFraction, DangerRed, $"Health {v.ShownHealth} / {v.MaxHealth.Value}");
             float ef = v.MaxEnergy.Value > 0 ? (float)v.Energy.Value / v.MaxEnergy.Value : 0;
             Bar(new Rect(20, 58, 274, 18), ef, ex != null ? ex.energyColor : Gold, $"{(ex != null ? ex.energyName : "Energy")} {v.Energy.Value} / {v.MaxEnergy.Value}");
             int need = Rules.XpToNext(me.Level.Value);

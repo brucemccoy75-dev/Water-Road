@@ -95,15 +95,16 @@ namespace WaterRoad.Combat
             return Mathf.Max(BehindBonus, Backstab(a, d));
         }
 
-        /// <summary>One auto-attack swing, resolved and applied. offhand: the Dual Wield off-hand weapon.</summary>
-        public static void Swing(Combatant a, Combatant d, bool offhand = false)
+        /// <summary>One auto-attack swing, resolved and applied; returns its outcome (miss, dodge, parry, block, hit, crit).
+        /// offhand: the Dual Wield off-hand weapon.</summary>
+        public static string Swing(Combatant a, Combatant d, bool offhand = false)
         {
             LastFromBehind = false;
             float hitChance = HitChance(a, d) - (offhand ? OffhandHitPenalty : 0f);
-            if (Random.value > hitChance) { Report(a, d, "miss", 0); return; }
-            if (Random.value < DodgeChance(d)) { Report(a, d, "dodge", 0); return; }
-            if (!a.Gear.Ranged && d.Gear.Parry && Random.value < 0.04f + 0.002f * Eff(d, d.Stats.DEX)) { Report(a, d, "parry", 0); return; }
-            if (Random.value < BlockChance(d)) { Report(a, d, "block", 0); return; }
+            if (Random.value > hitChance) return Report(a, d, "miss", 0);
+            if (Random.value < DodgeChance(d)) return Report(a, d, "dodge", 0);
+            if (!a.Gear.Ranged && d.Gear.Parry && Random.value < 0.04f + 0.002f * Eff(d, d.Stats.DEX)) return Report(a, d, "parry", 0);
+            if (Random.value < BlockChance(d)) return Report(a, d, "block", 0);
 
             DamageType type = offhand ? a.Gear.OffType : a.Gear.Type;
             float roll = offhand ? Random.Range(a.Gear.OffMin, a.Gear.OffMax + 1) : Random.Range(a.Gear.Min, a.Gear.Max + 1);
@@ -126,7 +127,7 @@ namespace WaterRoad.Combat
             if (backstab && taken > 0 && d.IsPlayer) CombatEvents.Tell?.Invoke(d, $"{a.Npc.TheName} gets behind you and stabs you in the back!");
             if (LogHits && taken > 0 && d.IsPlayer && a.Npc != null)   // for the play tests (dev servers only): who hurt whom, and how hard
                 Debug.Log($"[WaterRoad] hit {a.DisplayName} -> {d.DisplayName} {taken}{(crit ? " crit" : "")}{(backstab ? " BACKSTAB" : "")}, {d.Vitals.Health.Value}/{d.Vitals.MaxHealth.Value} left");
-            Report(a, d, crit ? "crit" : "hit", taken);
+            return Report(a, d, crit ? "crit" : "hit", taken);
         }
 
         /// <summary>Dev servers log every NPC hit on a player (the play tests read them). Set by GameServer.</summary>
@@ -149,7 +150,7 @@ namespace WaterRoad.Combat
             return Vector3.Dot(to.normalized, fwd.normalized) < -0.5f;
         }
 
-        static void Report(Combatant a, Combatant d, string outcome, int dmg)
+        static string Report(Combatant a, Combatant d, string outcome, int dmg)
         {
             if (outcome != "hit" && outcome != "crit")
             {
@@ -158,6 +159,7 @@ namespace WaterRoad.Combat
                 if (d.Npc != null) d.Npc.AddHate(a, 0.5f);   // a miss still tells it who is attacking
             }
             CombatEvents.Swung?.Invoke(a, d, outcome, dmg);
+            return outcome;
         }
 
         // ---- Resists (abilities, Echoes, typed weapons) ----

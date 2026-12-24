@@ -54,6 +54,7 @@ namespace WaterRoad.EditorTools
             AssetDatabase.DeleteAsset(fpath);
             AssetDatabase.CreateAsset(femaleCtrl, fpath);
 
+            foreach (var (name, fbx) in Actions) if (Clip(Male + fbx + ".fbx") == null) Debug.LogWarning($"[WaterRoad] people: no clip for {name} ({fbx}); run Tools/import_store_assets.py people");
             string log = BuildBody("M", mats, ctrl) + "\n" + BuildBody("F", mats, femaleCtrl);
             AssetDatabase.SaveAssets();
             Debug.Log("[WaterRoad] people built\n" + log);
@@ -83,9 +84,10 @@ namespace WaterRoad.EditorTools
             string path = Res + "/Person.controller";
             AssetDatabase.DeleteAsset(path);
             var ctrl = AnimatorController.CreateAnimatorControllerAtPath(path);
-            foreach (string f in new[] { "Speed", "MoveRate", "VSpeed" }) ctrl.AddParameter(f, AnimatorControllerParameterType.Float);
-            foreach (string b in new[] { "Grounded", "Sit", "Dead", "Gathering" }) ctrl.AddParameter(b, AnimatorControllerParameterType.Bool);
+            foreach (string f in new[] { "Speed", "MoveRate", "VSpeed", "Fight", "Stance" }) ctrl.AddParameter(f, AnimatorControllerParameterType.Float);
+            foreach (string b in new[] { "Grounded", "Sit", "Dead", "Gathering", "Swimming", "HardLand" }) ctrl.AddParameter(b, AnimatorControllerParameterType.Bool);
             ctrl.AddParameter("Variant", AnimatorControllerParameterType.Int);
+            ctrl.AddParameter("DeathKind", AnimatorControllerParameterType.Int);
             foreach (string t in new[] { "Swing", "Punch", "Shoot", "Cast", "CastAll", "Hit", "Sheathe", "Unsheathe" }) ctrl.AddParameter(t, AnimatorControllerParameterType.Trigger);
             var ps = ctrl.parameters;
             foreach (var p in ps) if (p.name == "Grounded") p.defaultBool = true;
@@ -99,9 +101,16 @@ namespace WaterRoad.EditorTools
 
             // Base layer: locomotion blended on real ground speed (PersonBody feeds it in m/s).
             AnimatorStateMachine sm = ctrl.layers[0].stateMachine;
-            var tree = new BlendTree { name = "Move", blendParameter = "Speed", useAutomaticThresholds = false, hideFlags = HideFlags.HideInHierarchy };
-            AssetDatabase.AddObjectToAsset(tree, ctrl);
-            tree.AddChild(idle, 0f);
+            var tree = Tree(ctrl, "Move", "Speed");
+            // Standing: the plain idle, or (Fight 1) the stance for what is in the hands (Stance = PersonBody.Style).
+            var stance = Tree(ctrl, "Stances", "Stance");
+            string[] stances = { "Combat/HumanM@CombatIdle01", "Combat/1H/HumanM@CombatIdle1H01", "Combat/1H/HumanM@CombatIdle1H01",
+                "Combat/2H/HumanM@CombatIdle2H01", "Combat/Polearm/HumanM@CombatIdlePolearm01", "Combat/Bow/HumanM@BowIdle01" };
+            for (int i = 0; i < stances.Length; i++) stance.AddChild(Clip(Male + stances[i] + ".fbx"), i);
+            var stand = Tree(ctrl, "Stand", "Fight");
+            stand.AddChild(idle, 0f);
+            stand.AddChild(stance, 1f);
+            tree.AddChild(stand, 0f);
             tree.AddChild(walk, Speed(walk, 1.4f));
             tree.AddChild(run, Speed(run, 3.6f));
             tree.AddChild(sprint, Speed(sprint, 6f));
@@ -125,7 +134,23 @@ namespace WaterRoad.EditorTools
             off.AddCondition(AnimatorConditionMode.Less, 1.01f, "VSpeed");
             To(jump, fall, 0.25f).AddCondition(AnimatorConditionMode.Less, 0.5f, "VSpeed");
             To(jump, move, 0.12f).AddCondition(AnimatorConditionMode.If, 0, "Grounded");
+            // A real drop onto standing feet bends the knees; landing at a run carries straight on.
+            AnimatorState land = State(sm, "Land", Male + "Movement/Jump/HumanM@Jump01 - Land.fbx", 800, 120);
+            var knees = To(fall, land, 0.06f);
+            knees.AddCondition(AnimatorConditionMode.If, 0, "Grounded");
+            knees.AddCondition(AnimatorConditionMode.If, 0, "HardLand");
             To(fall, move, 0.12f).AddCondition(AnimatorConditionMode.If, 0, "Grounded");
+            To(land, move, 0.2f).AddCondition(AnimatorConditionMode.Greater, 1f, "Speed");
+            To(land, move, 0.2f, 0.7f);
+
+            // Swimming: treading water, or the stroke, by speed.
+            var strokes = Tree(ctrl, "Strokes", "Speed");
+            strokes.AddChild(Clip(Male + "Movement/Swim/HumanM@SwimIdle01.fbx"), 0.2f);
+            strokes.AddChild(Clip(Male + "Movement/Swim/SwimMovement/HumanM@Swim01_Forward.fbx"), 1.2f);
+            AnimatorState swim = sm.AddState("Swim", new Vector3(800, 0));
+            swim.motion = strokes;
+            foreach (AnimatorState from in new[] { move, jump, fall, land }) To(from, swim, 0.3f).AddCondition(AnimatorConditionMode.If, 0, "Swimming");
+            To(swim, move, 0.3f).AddCondition(AnimatorConditionMode.IfNot, 0, "Swimming");
 
             AnimatorState sitDown = State(sm, "SitDown", Male + "Misc/Sit/HumanM@SitGround01 - Begin.fbx", 50, 200);
             AnimatorState sit = State(sm, "Sitting", Male + "Misc/Sit/HumanM@SitGround01 - Loop.fbx", 50, 300);
@@ -140,32 +165,46 @@ namespace WaterRoad.EditorTools
             To(gather, move, 0.2f).AddCondition(AnimatorConditionMode.IfNot, 0, "Gathering");
             To(gather, move, 0.15f).AddCondition(AnimatorConditionMode.Greater, 1f, "Speed");
 
-            AnimatorState death = State(sm, "Death", Male + "Combat/HumanM@Death01.fbx", 550, 250);
-            AnimatorStateTransition die = AnyTo(sm, death, 0.15f);
-            die.AddCondition(AnimatorConditionMode.If, 0, "Dead");
-            To(death, move, 0.3f).AddCondition(AnimatorConditionMode.IfNot, 0, "Dead");
+            // Ways to die, picked by DeathKind (PersonBody.Fall): 0, 4, 5 go down forwards, 1-3 backwards, 6 and 7 to a side.
+            string[] deaths = { "Death01", "CombatDeath02", "CombatDeath03", "Death02", "CombatDeath04", "Death03", "CombatDeath01", "CombatDeath06" };
+            for (int i = 0; i < deaths.Length; i++)
+            {
+                AnimatorState death = State(sm, i == 0 ? "Death" : "Death" + i, Male + "Combat/HumanM@" + deaths[i] + ".fbx", 550 + 200 * (i % 4), 250 + 60 * (i / 4));
+                AnimatorStateTransition die = AnyTo(sm, death, 0.15f);
+                die.AddCondition(AnimatorConditionMode.If, 0, "Dead");
+                die.AddCondition(AnimatorConditionMode.Equals, i, "DeathKind");
+                To(death, move, 0.3f).AddCondition(AnimatorConditionMode.IfNot, 0, "Dead");
+            }
 
-            // Actions layer: arms and head only, so a swing or a cast plays while the legs keep walking.
+            // Two layers hold the same actions: "Actions" from the waist up, so a swing or a cast plays while the legs
+            // keep walking, and "FullBody" over it, which PersonBody brings in when the feet are still (12-24: hips
+            // and feet go into the blow). PersonBody plays the states by name on both; the triggers on the first
+            // are for the editor's pictures and the terminal's mannequin.
             ctrl.AddLayer("Actions");
+            ctrl.AddLayer("FullBody");
             var layers = ctrl.layers;
             layers[1].defaultWeight = 1f;
             layers[1].avatarMask = UpperBody();
+            layers[2].defaultWeight = 0f;
             ctrl.layers = layers;
-            AnimatorStateMachine am = ctrl.layers[1].stateMachine;
-            AnimatorState empty = am.AddState("Empty", new Vector3(300, 0));
-            am.defaultState = empty;
-            Action(am, empty, "Swing", 0, Male + "Combat/1H/HumanM@Attack1H01_R.fbx");
-            Action(am, empty, "Swing", 1, Male + "Combat/1H/HumanM@Attack1H02_R.fbx");
-            Action(am, empty, "Swing", 2, Male + "Combat/1H/HumanM@Attack1H03_R.fbx");
-            Action(am, empty, "Punch", 0, Male + "Combat/Unarmed/HumanM@AttackPunch01_R.fbx");
-            Action(am, empty, "Punch", 1, Male + "Combat/Unarmed/HumanM@AttackPunch02_L.fbx");
-            Action(am, empty, "Shoot", -1, Male + "Combat/Bow/HumanM@BowShot01 - Release.fbx");
-            Action(am, empty, "Cast", -1, Male + "Combat/Spellcasting/MagicAttacks/Directional/HumanM@MagicAttackDirect1H01_R.fbx");
-            Action(am, empty, "CastAll", -1, Male + "Combat/Spellcasting/MagicAttacks/Omnidirectional/HumanM@MagicAttackOmni01.fbx");
-            Action(am, empty, "Hit", -1, Male + "Combat/HumanM@Damage01.fbx");
-            // Putting the weapon away at the hip and drawing it (PersonBody moves the weapon part-way through).
-            Action(am, empty, "Sheathe", -1, Male + "Misc/Unsheathe/HumanM@SheatheHips01_R.fbx");
-            Action(am, empty, "Unsheathe", -1, Male + "Misc/Unsheathe/HumanM@UnsheatheHips01_R.fbx");
+            for (int l = 1; l <= 2; l++)
+            {
+                AnimatorStateMachine am = ctrl.layers[l].stateMachine;
+                AnimatorState empty = am.AddState("Empty", new Vector3(300, 0));
+                am.defaultState = empty;
+                bool triggers = l == 1;
+                foreach (var (name, fbx) in Actions)
+                {
+                    AnimatorState st = State(am, name, Male + fbx + ".fbx", 600 + 220 * (am.states.Length / 12), 60 * (am.states.Length % 12));
+                    if (name == "Stun" || name == "CastLoop") continue;   // held until PersonBody lets go
+                    if (name == "KnockFall" || name == "KnockGround") continue;   // each goes on to the next, below
+                    To(st, empty, 0.25f, 0.82f);
+                    if (triggers) Trigger(am, st, name);
+                }
+                AnimatorState S(string n) => am.states.First(x => x.state.name == n).state;
+                To(S("KnockFall"), S("KnockGround"), 0.05f, 0.97f);
+                To(S("KnockGround"), S("KnockUp"), 0.1f, 0.25f);
+            }
             EditorUtility.SetDirty(ctrl);
             return ctrl;
         }
@@ -202,16 +241,50 @@ namespace WaterRoad.EditorTools
             return t;
         }
 
-        static void Action(AnimatorStateMachine am, AnimatorState empty, string trigger, int variant, string fbx)
+        static BlendTree Tree(AnimatorController ctrl, string name, string by)
         {
-            AnimatorState s = State(am, trigger + (variant >= 0 ? variant.ToString() : ""), fbx, 600, 60 * am.states.Length);
+            var t = new BlendTree { name = name, blendParameter = by, useAutomaticThresholds = false, hideFlags = HideFlags.HideInHierarchy };
+            AssetDatabase.AddObjectToAsset(t, ctrl);
+            return t;
+        }
+
+        /// <summary>The action states and their clips. PersonBody.Moves has when each blow lands.</summary>
+        static readonly (string name, string fbx)[] Actions =
+        {
+            ("Swing0", "Combat/1H/HumanM@Attack1H01_R"), ("Swing1", "Combat/1H/HumanM@Attack1H02_R"), ("Swing2", "Combat/1H/HumanM@Attack1H03_R"),
+            ("Swing3", "Combat/1H/HumanM@Attack1H04_R"), ("Swing4", "Combat/1H/HumanM@Attack1H05_R"),
+            ("Off0", "Combat/1H/HumanM@Attack1H01_L"), ("Off1", "Combat/1H/HumanM@Attack1H03_L"),
+            ("Dual0", "Combat/1H/HumanM@AttackDW01"), ("Dual1", "Combat/1H/HumanM@AttackDW02"),
+            ("Two0", "Combat/2H/HumanM@Attack2H01"), ("Two1", "Combat/2H/HumanM@Attack2H02"), ("Two2", "Combat/2H/HumanM@Attack2H04"),
+            ("Pole0", "Combat/Polearm/HumanM@AttackPolearm01"), ("Pole1", "Combat/Polearm/HumanM@AttackPolearm03"),
+            ("Punch0", "Combat/Unarmed/HumanM@AttackPunch01_R"), ("Punch1", "Combat/Unarmed/HumanM@AttackPunch02_L"), ("Punch2", "Combat/Unarmed/HumanM@AttackPunch03_R"),
+            ("Kick", "Combat/Unarmed/HumanM@AttackKick01_R"),
+            ("Shoot", "Combat/Bow/HumanM@BowShot01 - Release"), ("Throw", "Combat/Thrown/Weapon/Spear/HumanM@ThrowSpear01_R"),
+            ("Cast", "Combat/Spellcasting/MagicAttacks/Directional/HumanM@MagicAttackDirect1H01_R"),
+            ("Cast1", "Combat/Spellcasting/MagicAttacks/Directional/HumanM@MagicAttackDirect2H01"),
+            ("CastAll", "Combat/Spellcasting/MagicAttacks/Omnidirectional/HumanM@MagicAttackOmni01"),
+            ("CastLoop", "Combat/Spellcasting/HumanM@CastingIdle01"),
+            ("Hit", "Combat/HumanM@Damage01"), ("Hit1", "Combat/HumanM@CombatDamage01"), ("Hit2", "Combat/HumanM@Damage03"), ("HitBig", "Combat/HumanM@CombatDamage02"),
+            ("Block", "Combat/Shield/HumanM@BlockShield01 - Hit"), ("Parry1", "Combat/1H/HumanM@Parry1H01_R - Hit"), ("Parry2", "Combat/1H/HumanM@ParryDW01 - Hit"),
+            ("Parry3", "Combat/2H/HumanM@Parry2H01 - Hit"), ("Parry4", "Combat/Polearm/HumanM@ParryPolearm01 - Hit"), ("Dodge", "Combat/HumanM@Dodge01"),
+            ("Stun", "Combat/HumanM@Stun01"),
+            ("KnockFall", "Combat/HumanM@Knockdown01 - Fall"), ("KnockGround", "Combat/HumanM@Knockdown01 - Ground"), ("KnockUp", "Combat/HumanM@Knockdown01 - StandUp"),
+            // Putting the weapon away at the hip and drawing it (PersonBody moves the weapon part-way through).
+            ("Sheathe", "Misc/Unsheathe/HumanM@SheatheHips01_R"), ("Unsheathe", "Misc/Unsheathe/HumanM@UnsheatheHips01_R"),
+        };
+
+        /// <summary>The old triggers: Swing and Punch take a Variant, the rest have one state each.</summary>
+        static void Trigger(AnimatorStateMachine am, AnimatorState s, string name)
+        {
+            string trigger = name.TrimEnd('0', '1', '2');
+            bool counted = (trigger == "Swing" || trigger == "Punch") && trigger != name;
+            if (!counted && !new[] { "Shoot", "Cast", "CastAll", "Hit", "Sheathe", "Unsheathe" }.Contains(name)) return;
             AnimatorStateTransition t = am.AddAnyStateTransition(s);
             t.duration = 0.08f;
             t.hasExitTime = false;
             t.canTransitionToSelf = true;
             t.AddCondition(AnimatorConditionMode.If, 0, trigger);
-            if (variant >= 0) t.AddCondition(AnimatorConditionMode.Equals, variant, "Variant");
-            To(s, empty, 0.2f, 0.85f);
+            if (counted) t.AddCondition(AnimatorConditionMode.Equals, name[name.Length - 1] - '0', "Variant");
         }
 
         static AvatarMask UpperBody()
@@ -222,7 +295,7 @@ namespace WaterRoad.EditorTools
             for (int i = 0; i < (int)AvatarMaskBodyPart.LastBodyPart; i++)
             {
                 var p = (AvatarMaskBodyPart)i;
-                m.SetHumanoidBodyPartActive(p, p == AvatarMaskBodyPart.Head || p == AvatarMaskBodyPart.LeftArm || p == AvatarMaskBodyPart.RightArm
+                m.SetHumanoidBodyPartActive(p, p == AvatarMaskBodyPart.Body || p == AvatarMaskBodyPart.Head || p == AvatarMaskBodyPart.LeftArm || p == AvatarMaskBodyPart.RightArm
                     || p == AvatarMaskBodyPart.LeftFingers || p == AvatarMaskBodyPart.RightFingers);
             }
             AssetDatabase.CreateAsset(m, path);
