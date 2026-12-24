@@ -76,12 +76,12 @@ namespace WaterRoad.Server
             SendState(s);
         }
 
-        // ---- Odd jobs at the Ford and the Edge (they used to be trainers) ----
+        // ---- Odd jobs in the town (they used to be trainers) ----
 
         static readonly Dictionary<string, (string quest, string ask, string offer)> Jobs = new Dictionary<string, (string, string, string)>
         {
             ["builder"] = ("maud_hides", "Need a hand with anything?",
-                "\"Always. Bring down four of those boars on the bank, and bring me four wood and two stone while you're about it. Hide for lashings, sinew for binding. Nothing stands up here without them.\""),
+                "\"Always. Bring down four of those boars out in the meadow, and bring me four wood and two stone while you're about it. Hide for lashings, sinew for binding. Nothing stands up here without them.\""),
             ["tinkerer"] = ("tomas_eels", "Anything I can do for you?",
                 "\"Kill three river eels, keep two of their organs, and find me two copper ore. Their bellies hold a charge. Don't ask me how I know.\""),
         };

@@ -15,7 +15,7 @@ namespace WaterRoad
     /// place on the way and sees it to the end with Ezra, while StoryRecord writes down what it is told. Hunting is
     /// cut short and after the tutorial nothing can hurt it: this run is about the words, not the fights.
     ///
-    ///   Ruth and her tutorial, the Ford, the Edge and Oru's hum, a dream, the raid, Wendz, the estate, the house, Ezra.
+    ///   Ruth and her tutorial, the town and Oru's hum, a dream, the raid, Wendz, the estate, the house, Ezra.
     /// </summary>
     public sealed partial class Playthrough
     {
@@ -29,14 +29,9 @@ namespace WaterRoad
             yield return God(true);
             stayGod = true;
 
-            Begin("story_ford", "Story: the people at the Ford");
+            Begin("story_town", "Story: the people of the town");
+            foreach (string who in new[] { "builder", "elder", "dana", "tinkerer", "trader", "watch", "fisher" }) yield return AskAll(who);
             yield return Bind("forest_2");
-            foreach (string who in new[] { "greeter_2", "builder", "preacher", "fisher" }) yield return AskAll(who);
-            EndLeg();
-
-            Begin("story_edge", "Story: the Edge");
-            yield return Bind("forest_3");
-            foreach (string who in new[] { "greeter_3", "elder", "dana", "tinkerer", "trader", "watch" }) yield return AskAll(who);
             yield return Follow("hum");
             EndLeg();
 

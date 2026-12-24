@@ -20,7 +20,7 @@ namespace WaterRoad.Server
         {
             ("curio_reborn_gate", "The Reborn gate",
              "Two leaves of black iron, each taller than three men, hung on pylons with no hinge you can find. One stands open a body's width. Above the gap an eye picked out in ember light watches the road from the Ford.",
-             "Nobody at the Ford has seen the Reborn haul ore, light a forge, or carry a single plate across the river. The gate was simply there one morning, they say, finished."),
+             "Nobody on the north bank has seen the Reborn haul ore, light a forge, or carry a single plate across the river. The gate was simply there one morning, they say, finished."),
             ("curio_reborn_iron", "Seamless iron",
              "You run your hand along the fence. No joint, no rivet, no hammer mark. The weld beads are bright and perfect and they do not join anything: the plate is one piece on both sides of them. It is warm, like something asleep.",
              "Settlers say the Reborn found a mine and a smith's secret. A mine leaves spoil and a smith leaves slag. There is neither anywhere on this bank."),
@@ -29,7 +29,7 @@ namespace WaterRoad.Server
              "The Reborn wake here when they die, like anyone does at any stone. They come back with their eyes already lit. You can bind to it. They will be standing round you when you wake."),
             ("curio_reborn_stair", "The Reborn house",
              "Old stone, three storeys of it, and dark iron coming up out of the ground and closing over the walls like a hand. It has grown into the stone. The windows that are lit are lit red. High on the broken tower a clock says a quarter to something, and it said so when you first saw it from across the river.",
-             "Robed workers go in by the front door and come out hours later with nothing in their hands. Nobody at the Ford remembers the house being built, and nobody remembers the bank without it."),
+             "Robed workers go in by the front door and come out hours later with nothing in their hands. Nobody at the Landing remembers the house being built, and nobody remembers the bank without it."),
             ("curio_estate_maze", "The sundial",
              "A round of short grass in the middle of the hedges, and a sundial. You walk round it once. Your shadow moves. The dial's does not.",
              "The shadow is painted on. Whoever set it there wanted a sundial and had never watched one."),

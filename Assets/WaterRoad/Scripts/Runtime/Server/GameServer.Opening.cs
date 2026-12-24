@@ -16,8 +16,7 @@ namespace WaterRoad.Server
     ///
     /// Flags: ruth:&lt;topic&gt; = asked; kit = the welcome kit was given; compass = the HUD map and
     /// compass are on; note:held = was given the note (a bag item again since 12-24); note:read = its seal is broken (log entry, and
-    /// the goal it sets: StoryTables.Captain); note:gone = destroyed;
-    /// compass:edge = reached the Edge (the compass stops pointing anywhere).
+    /// the goal it sets: StoryTables.Captain); note:gone = destroyed.
     /// </summary>
     public sealed partial class GameServer
     {
@@ -35,7 +34,7 @@ namespace WaterRoad.Server
             ("new", "New arrivals?", null,
                 "\"You. Them.\" She nods at the people stumbling about on the bank. \"A few every day, more some days. They come up out of the water right here, by this stone, and nowhere else. Nobody wakes anywhere else first; not that I've ever heard. That's how I know you're new. Everyone who isn't has been here before.\""),
             ("cross", "Can we get across the river?", "where",
-                "\"Not by swimming. The current's too strong; it throws you back at your own bank and wears you out till you go under. There's a bridge at the Ford, east of here.\" She looks at you hard. \"But don't. The other side's been taken over by the R-Cult. The Reborn, they call themselves. Mostly modern-era folk, your phones-and-cars lot, who banded together early on and found out they could do things nobody should be able to do. They think they're blessed. Some of them think they're gods.\" She pokes the fire. \"Purple robes, and eyes that shine red in the dark. They build in metal, whole houses in one piece like they grew that way; folk say they found mines over there. Skeletons walk on that bank. And some say they can raise the dead in the time between dying and waking at the stone.\" She shrugs. \"I don't know what's true. Their leader's a woman called Ezra, one of the very first to arrive, they say. I know people who went over and came back quiet.\""),
+                "\"Not by swimming. The current's too strong; it throws you back at your own bank and wears you out till you go under. There's a bridge at the Ford, east of here, past the village.\" She looks at you hard. \"But don't. The other side's been taken over by the R-Cult. The Reborn, they call themselves. Mostly modern-era folk, your phones-and-cars lot, who banded together early on and found out they could do things nobody should be able to do. They think they're blessed. Some of them think they're gods.\" She pokes the fire. \"Purple robes, and eyes that shine red in the dark. They build in metal, whole houses in one piece like they grew that way; folk say they found mines over there. Skeletons walk on that bank. And some say they can raise the dead in the time between dying and waking at the stone.\" She shrugs. \"I don't know what's true. Their leader's a woman called Ezra, one of the very first to arrive, they say. I know people who went over and came back quiet.\""),
             ("death", "What happens if I die?", null,
                 "\"You come back. Here, or at whichever stone you last put your hand on. It isn't always painless, and you come back weak for a while, but as far as anyone can tell it's never permanent.\" A pause. \"That's the good news. The bad news is the land's full of dangers and mysteries, and some of them will test that for you.\""),
         };
@@ -44,7 +43,7 @@ namespace WaterRoad.Server
         public const string RuthWayOn =
             "\"When you've got your feet under you, go and put your hand on the stone. The first time, it asks you something first. Not in words. You'll see two shapes, a fighter's and a tinkerer's, and one of them will feel like yours. Take whichever you like; it doesn't argue. Then it gives you a welcome kit. Everyone gets one.\" She counts on her fingers. \"A compass, of sorts: it shows you where you are and points you where people are. A book for discovery and research, for what you find. Usually it's in a language you'd understand. Plain clothes. Something to hit things with.\" " +
             "\"And a note. Everyone gets a note, and it's personal. It's meant to guide you on here. Whatever yours says is your business, as mine was mine.\"\n\n" +
-            "\"Put the things from your kit on and get a feel for your body. There are pigs and the like in the meadow past my hut. Kill a few, and keep the hides; they're worth something at the village. Once you've a feel for it, follow your compass down to the village. That's where most folks are.\"";
+            "\"Put the things from your kit on and get a feel for your body. There are pigs and the like in the meadow past my hut. Kill a few, and keep the hides; they're worth something at the village. Once you've a feel for it, follow your compass down to the village. The Landing, they call it. That's where most folks are.\"";
 
         /// <summary>Ruth's own greeting at her fire (her welcome first, then the words every greeter says).</summary>
         string RuthGreeting(Session s)
@@ -256,8 +255,8 @@ namespace WaterRoad.Server
 
         // ---- The compass ----
 
-        /// <summary>The map and compass are on, and where the needle points: the village (the Ford) until
-        /// you have got there, then the Edge until you have seen it, then nowhere.</summary>
+        /// <summary>The map and compass are on, and where the needle points: the village until you have got
+        /// there, then nowhere.</summary>
         void FillViewOpening(Session s, PlayerView v)
         {
             v.compass = Flag(s, "compass") != null;
@@ -270,29 +269,11 @@ namespace WaterRoad.Server
             FillViewBridges(s, v);
             v.compassLabel = "";
             if (!v.compass) return;
-            string target = null;
-            if (!QuestDone(s, StoryTables.Line)) { target = "ford_hamlet"; v.compassLabel = "Village"; }
-            else if (Flag(s, "compass:edge") == null) { target = "village_hearth"; v.compassLabel = "The Edge"; }
-            WorldMarker mk = target != null ? WorldMarker.Find(target) : null;
+            WorldMarker mk = QuestDone(s, StoryTables.Line) ? null : WorldMarker.Find("village_hearth");
+            if (mk != null) v.compassLabel = "Village";
             v.hasCompassTarget = mk != null;
             if (mk != null) v.compassTarget = mk.transform.position;
         }
 
-        float nextCompassTick;
-
-        void CompassTick()
-        {
-            if (Time.time < nextCompassTick) return;
-            nextCompassTick = Time.time + 2f;
-            WorldMarker edge = WorldMarker.Find("village_hearth");
-            if (edge == null) return;
-            foreach (Session s in Playing)
-            {
-                if (s.Character == null || Flag(s, "compass:edge") != null || !QuestDone(s, StoryTables.Line)) continue;
-                if (Flat(edge.transform.position - s.Player.transform.position) > 40f) continue;
-                SetFlag(s, "compass:edge", "1");
-                SendState(s);
-            }
-        }
     }
 }

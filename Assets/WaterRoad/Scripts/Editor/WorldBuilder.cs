@@ -63,7 +63,7 @@ namespace WaterRoad.EditorTools
             Light sun = Lighting();
 
             // Set pieces first: they claim their ground before the scatter runs.
-            exclusions.Add((new Vector2(VillageCenter.x, VillageCenter.z), 46f));
+            TownExclusions();
             exclusions.Add((new Vector2(StartSpot.x, StartSpot.z), 22f));
             for (int i = 0; i < WorldLayout.MonolithX.Length; i++)
                 exclusions.Add((new Vector2(MonolithSpot(i).x, MonolithSpot(i).z), 14f));
@@ -237,7 +237,7 @@ namespace WaterRoad.EditorTools
             h = WildsHeight(h, x, z);   // Watch Hill, the pools, the ford, the trails
 
             // Flat ground for the set pieces.
-            h = Flatten(h, x, z, VillageCenter, 40f, 58f, 13.2f);
+            h = Flatten(h, x, z, VillageCenter, TownFlat, TownEdge, 13.2f);
             h = Flatten(h, x, z, StartSpot, 10f, 22f, -1f);
             for (int i = 0; i < WorldLayout.MonolithX.Length; i++) h = Flatten(h, x, z, MonolithSpot(i), 7f, 16f, -1f);
             h = FlattenSetPieces(h, x, z);
@@ -432,14 +432,7 @@ namespace WaterRoad.EditorTools
             float d = Mathf.Abs(z - pz);
             float along = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.6f, 3.2f, d));
             if (x < 104f || x > WorldLayout.SizeX - 120f) along = 0f;
-            // The village square
-            float vd = Vector2.Distance(new Vector2(x, z), new Vector2(VillageCenter.x, VillageCenter.z));
-            float sq = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(10f, 14f, vd));
-            // The lane from the bank path up to the village
-            float lane = 0f;
-            if (Mathf.Abs(x - VillageCenter.x) < 3.5f && z > WorldLayout.RiverZ(x) + 22f && z < VillageCenter.z)
-                lane = 1f - Mathf.InverseLerp(1.5f, 3.5f, Mathf.Abs(x - VillageCenter.x));
-            return Mathf.Max(Mathf.Max(Mathf.Max(Mathf.Max(along * 0.8f, Mathf.Max(sq, lane)), WildsPath(x, z)), SettlementPath(x, z)), RebornPath(x, z));
+            return Mathf.Max(Mathf.Max(Mathf.Max(Mathf.Max(along * 0.8f, TownPath(x, z)), WildsPath(x, z)), SettlementPath(x, z)), RebornPath(x, z));
         }
 
         /// <summary>Tileable value noise: the lattice wraps every <paramref name="period"/> cells.</summary>
@@ -699,70 +692,6 @@ namespace WaterRoad.EditorTools
                     bar.transform.localScale = new Vector3(0.5f - k * 0.04f, 0.06f, 0.02f);
                     bar.GetComponent<Renderer>().sharedMaterial = glyph;
                 }
-        }
-
-        // ---- The forest village ----
-
-        static void BuildVillage(Terrain terrain)
-        {
-            var root = new GameObject("Village").transform;
-            Vector3 c = VillageCenter;
-            c.y = terrain.SampleHeight(c);
-            root.position = c;
-            Material wood = Mat("Bark", Bark, 0.1f);
-            Material thatch = Mat("Thatch", Color.Lerp(DryGrass, Ochre, 0.35f), 0.05f);
-            Material stone = Mat("Stone", StoneGrey, 0.15f);
-
-            for (int i = 0; i < 7; i++)
-            {
-                float a = (i / 7f) * Mathf.PI * 2f + 0.35f;
-                if (Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, 270f)) < 25f) continue; // leave the lane to the river open
-                Vector3 p = c + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 24f;
-                p.y = terrain.SampleHeight(p);
-                float yaw = -a * Mathf.Rad2Deg - 90f;
-                // The Blender huts (Art/Blender/village.py): a roundhouse, a log longhouse, an open workshop,
-                // each with its door on local +Z, which the yaw above turns toward the hearth.
-                var art = ArtPiece(HutsFbx, HutArt[i % 3], root, $"Hut {i + 1}");
-                if (art != null)
-                {
-                    art.transform.SetPositionAndRotation(p - Vector3.up * 0.05f, Quaternion.Euler(0, yaw, 0));
-                    art.AddComponent<MeshCollider>().sharedMesh = art.GetComponent<MeshFilter>().sharedMesh;
-                    art.isStatic = true;
-                    continue;
-                }
-                var pm = new ProcMesh(Seed + i, 2);
-                float w = 5.5f + (i % 3), d = 4.5f + (i % 2);
-                pm.Box(0, new Vector3(0, 1.3f, 0), new Vector3(w, 2.8f, d));
-                pm.Pyramid(1, new Vector3(0, 2.7f, 0), w + 1.2f, d + 1.2f, 2.4f);
-                var hut = MeshObject($"Hut {i + 1}", pm, $"Hut{i}", new[] { wood, thatch }, root);
-                hut.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0));
-                var box = hut.AddComponent<BoxCollider>();
-                box.center = new Vector3(0, 1.6f, 0);
-                box.size = new Vector3(w, 3.2f, d);
-            }
-
-            // The hearth: a stone ring and a fire that never quite flickers right.
-            var hearth = new GameObject("Hearth");
-            hearth.transform.SetParent(root, false);
-            hearth.transform.position = c;
-            var hpm = new ProcMesh(Seed + 50, 2);
-            for (int k = 0; k < 9; k++)
-            {
-                float a = k * Mathf.PI * 2f / 9f;
-                hpm.Blob(0, new Vector3(Mathf.Cos(a) * 1.3f, 0.2f, Mathf.Sin(a) * 1.3f), new Vector3(0.6f, 0.45f, 0.6f), 0.25f);
-            }
-            hpm.Frustum(1, new Vector3(0, 0, 0), 0.6f, 0f, 1.3f, 5, 0.15f);
-            var hm = MeshObject("Hearth Mesh", hpm, "Hearth", new[] { stone, Emissive("Fire", SunlitGold, 2.5f) }, hearth.transform);
-            hm.transform.localPosition = Vector3.zero;
-            hearth.AddComponent<CapsuleCollider>().radius = 1.6f;
-            var fire = new GameObject("Firelight").AddComponent<Light>();
-            fire.transform.SetParent(hearth.transform, false);
-            fire.transform.localPosition = new Vector3(0, 1.5f, 0);
-            fire.type = LightType.Point;
-            fire.color = SunlitGold;
-            fire.range = 14f;
-            fire.intensity = 2.2f;
-            AddWorldMarker(hearth, "village_hearth", "the village hearth", 6f);
         }
 
         // ---- Scatter: trees, shrubs, rocks ----

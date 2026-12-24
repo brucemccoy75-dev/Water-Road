@@ -43,9 +43,9 @@ namespace WaterRoad.World
 
         public enum Zone { River, Edge, Wood, Deep, Glade, Plains, Hill }
 
-        // The loops are anchored on where people live: the Halo Walk ends and the Bone Tree loop begins
-        // at the Ford (x 500); the Charcoal loop leaves from the back of the Edge, between two huts;
-        // the South Woods trail comes back over the bridge just east of it.
+        // The loops start and end on the bank path: the Halo Walk ends and the Bone Tree loop begins at the Ford
+        // (x 500); the Charcoal loop leaves it past the Pine Stone, where the old settlers lived until 12-24;
+        // the South Woods trail comes back over the bridge just east of there.
         /// <summary>The bank path's centreline at x.</summary>
         public static Vector2 B(float x) => new Vector2(x, WorldLayout.RiverZ(x) + 24f);
         static Vector2 South(float x, float off) => new Vector2(x, WorldLayout.RiverZ(x) - off);
@@ -129,7 +129,7 @@ namespace WaterRoad.World
                     B(520f), V(590f, 530f), V(655f, 575f), V(700f, 590f), V(750f, 586f), V(800f, 604f), V(835f, 611f),
                     V(860f, 580f), V(850f, 520f), B(860f)),
                 Make("trail_c", "the Charcoal loop", false,
-                    V(928f, 478f), V(934f, 508f), V(985f, 555f), V(1050f, 600f), V(1090f, 560f), V(1110f, 500f), B(1120f)),
+                    B(912f), V(924f, 468f), V(934f, 508f), V(985f, 555f), V(1050f, 600f), V(1090f, 560f), V(1110f, 500f), B(1120f)),
                 Make("trail_d", "the South Woods", false,
                     // Past the Drowned Hollow the trail keeps to the woods behind the Reborn's estate, by the mast, and
                     // comes out at the Moss Lantern Glade. The way to their gate is trail_e.

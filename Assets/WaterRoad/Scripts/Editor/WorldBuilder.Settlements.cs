@@ -8,17 +8,15 @@ namespace WaterRoad.EditorTools
     /// Where people live, and what each place believes (Docs: "how the new world explains itself").
     ///   The Waking Camp, right beside the Waking Stone where new arrivals wake: Ruth's small hut and
     ///     firepit, and a pile of plain cloth. Nobody stays long. No shops, no trainers.
-    ///   The Ford, at the Ford Stone: a hamlet behind a half-built wall. "We were given another go."
+    ///   The Landing, a short walk east (WorldBuilder.Town.cs): the one town, since 12-24.
     ///   The Empty Camp, in the deep wood inside the Bone Tree loop: fallen shelters, open graves.
-    ///   The Edge, where the trees stop (WorldBuilder.BuildVillage): the oldest arrivals, and a watch
-    ///     post facing the grass.
     ///   Greg's stone: the broken sixth stone under the north mountains, walled in by his bandits (who wake there).
-    /// Greeters keep the three forest stones. The two Plains stones have a cold fire and a note.
+    /// Ruth is the only greeter. Nobody keeps the other stones: the Ford's stands by its bridge, and the two Plains
+    /// stones have a cold fire and a note.
     /// </summary>
     public static partial class WorldBuilder
     {
         public static Vector3 CampFire => WorldLayout.OnBank(WorldLayout.CampX, 30f);
-        public static Vector3 FordCenter => WorldLayout.OnBank(WorldLayout.FordHamletX, 50f);
         public static Vector3 EmptyCamp => new Vector3(800f, 0, 555f);   // clear of the wolf den (760, 639)
         /// <summary>The broken stone stands at the back of the broken site, toward the mountains.</summary>
         public static Vector3 BrokenStone => BrokenSite + new Vector3(0, 0, 14f);
@@ -27,25 +25,22 @@ namespace WaterRoad.EditorTools
         static void SettlementExclusions()
         {
             exclusions.Add((new Vector2(CampFire.x - 3f, CampFire.z + 3f), 14f));
-            exclusions.Add((new Vector2(FordCenter.x, FordCenter.z), 26f));
             exclusions.Add((new Vector2(EmptyCamp.x, EmptyCamp.z), 15f));
             exclusions.Add((new Vector2(BrokenSite.x, BrokenSite.z), ChosenWall + 5f));
         }
 
         static void SettlementFlatten(ref float h, float x, float z)
         {
-            h = Flatten(h, x, z, FordCenter, 20f, 34f, -1f);
             h = Flatten(h, x, z, EmptyCamp, 10f, 20f, -1f);
             h = Flatten(h, x, z, CampFire + new Vector3(-3f, 0, 3f), 9f, 17f, -1f);
         }
 
-        /// <summary>Worn ground: the Ford's yard, and the foot of the Waking Camp's fire.</summary>
+        /// <summary>Worn ground: the foot of the Waking Camp's fire.</summary>
         static float SettlementPath(float x, float z)
         {
             var q = new Vector2(x, z);
-            float ford = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(8f, 12f, Vector2.Distance(q, new Vector2(FordCenter.x, FordCenter.z))));
             float camp = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(3f, 6f, Vector2.Distance(q, new Vector2(CampFire.x, CampFire.z))));
-            return Mathf.Max(ford, camp * 0.8f);
+            return camp * 0.8f;
         }
 
         static Vector3 Polar(Vector3 c, float deg, float r) => c + new Vector3(Mathf.Cos(deg * Mathf.Deg2Rad), 0, Mathf.Sin(deg * Mathf.Deg2Rad)) * r;
@@ -70,7 +65,7 @@ namespace WaterRoad.EditorTools
             var hut = ArtPiece(HutsFbx, HutArt[0], camp, "Ruth's Hut");
             if (hut != null)
             {
-                // The Ford's huts face their centre with yaw = -(angle from centre) - 90; same here, from the fire.
+                // A hut on a ring faces its middle with yaw = -(angle from the middle) - 90.
                 hut.transform.SetPositionAndRotation(hutAt - Vector3.up * 0.05f, Quaternion.Euler(0, -(toFire + 180f) - 90f, 0));
                 hut.AddComponent<MeshCollider>().sharedMesh = hut.GetComponent<MeshFilter>().sharedMesh;
                 hut.isStatic = true;
@@ -89,62 +84,6 @@ namespace WaterRoad.EditorTools
             float faceWake = Mathf.Atan2(StartSpot.x - ruth.x, StartSpot.z - ruth.z) * Mathf.Rad2Deg;
             Person(terrain, root, "greeter_1", "Ruth", "Greeter", null, ruth, faceWake, Hex(0xC9BFA8), Hex(0xB5AA92));
             DawnPile(terrain, camp, hutAt + new Vector3(4.2f, 0, -2.6f), cloth, 7);
-
-            // ================= The Ford =================
-            var ford = new GameObject("The Ford").transform;
-            ford.SetParent(root);
-            Vector3 fc = FordCenter; fc.y = terrain.SampleHeight(fc);
-            ford.position = fc;
-            var hearth = Fire(ford, fc, true, "Ford Hearth");
-            AddWorldMarker(hearth, "ford_hamlet", "the Ford", 24f);
-            float[] fordHuts = { 105f, 165f, 225f };
-            for (int i = 0; i < fordHuts.Length; i++)
-            {
-                Vector3 p = Polar(fc, fordHuts[i], 12.5f);
-                p.y = terrain.SampleHeight(p);
-                var art = ArtPiece(HutsFbx, HutArt[(i + 1) % 3], ford, $"Ford Hut {i + 1}");
-                if (art != null)
-                {
-                    art.transform.SetPositionAndRotation(p - Vector3.up * 0.05f, Quaternion.Euler(0, -fordHuts[i] - 90f, 0));
-                    art.AddComponent<MeshCollider>().sharedMesh = art.GetComponent<MeshFilter>().sharedMesh;
-                    art.isStatic = true;
-                }
-                else LeanToProp(terrain, ford, p, -fordHuts[i] - 90f, wood, thatch, false);
-            }
-            // The wall: finished to the west, half height to the north, and after that only posts.
-            Palisade(terrain, ford, fc, 20f, 135f, 265f, 2.6f, wood);
-            Palisade(terrain, ford, fc, 20f, 105f, 135f, 1.3f, wood);
-            for (int k = 0; k < 5; k++)
-            {
-                Vector3 p = Polar(fc, 78f + k * 6f, 20f); p.y = terrain.SampleHeight(p);
-                var post = Part(ford, PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.16f, 0.7f, 0.16f), wood);
-                post.transform.position = p + Vector3.up * 0.7f;
-            }
-            Vector3 maud = Polar(fc, 98f, 17.5f);
-            Person(terrain, root, "builder", "Maud Ashby", "Builder", null, maud, 200f, Hex(0x8A5A3A), Hex(0x4A3A2A));
-            // Her timber, stacked.
-            for (int k = 0; k < 6; k++)
-            {
-                var log = Part(ford, PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.22f, 1.5f, 0.22f), wood);
-                Vector3 lp = maud + new Vector3(2.2f + (k % 3) * 0.26f - (k / 3) * 0.13f, 0, 1.2f); lp.y = terrain.SampleHeight(lp) + 0.12f + (k / 3) * 0.22f;
-                log.transform.SetPositionAndRotation(lp, Quaternion.Euler(90f, 12f, 0));
-            }
-            Person(terrain, root, "preacher", "Brother Amos", "Lay preacher", null, fc + new Vector3(3.2f, 0, 2.4f), 230f, Hex(0x4A4A52), Hex(0x2B2D33));
-            Person(terrain, root, "fisher", "Sela", "Fisher", null, WorldLayout.OnBank(WorldLayout.FordHamletX - 4f, 19f), 170f, Hex(0x6E8FA0), Hex(0x5A4030));
-            // A drying rack of fish beside her.
-            Vector3 rack = WorldLayout.OnBank(WorldLayout.FordHamletX - 6.5f, 20f); rack.y = terrain.SampleHeight(rack);
-            var rk = new GameObject("Drying Rack").transform; rk.SetParent(ford); rk.position = rack;
-            foreach (float x in new[] { -1f, 1f }) Part(rk, PrimitiveType.Cylinder, new Vector3(x, 0.8f, 0), new Vector3(0.07f, 0.8f, 0.07f), wood);
-            Part(rk, PrimitiveType.Cylinder, new Vector3(0, 1.55f, 0), new Vector3(0.05f, 1.05f, 0.05f), wood).transform.localRotation = Quaternion.Euler(0, 0, 90f);
-            for (int k = 0; k < 5; k++) Part(rk, PrimitiveType.Cube, new Vector3(-0.8f + k * 0.4f, 1.3f, 0), new Vector3(0.08f, 0.4f, 0.16f), Mat("Fish", Hex(0x8FA3A8), 0.5f));
-            Vector3 stone2 = MonolithSpot(1);
-            Person(terrain, root, "greeter_2", "Tak", "Greeter", null, stone2 + new Vector3(-4.5f, 0, 3.2f), 120f, Hex(0x7A5A3A), Hex(0x5A4030));
-            DawnPile(terrain, ford, stone2 + new Vector3(-6f, 0, 4.4f), cloth, 4);
-
-            // ================= The Pine Stone =================
-            Vector3 stone3 = MonolithSpot(2);
-            Person(terrain, root, "greeter_3", "Halloran", "Greeter", null, stone3 + new Vector3(3.6f, 0, 3.4f), 215f, Hex(0x5D6673), Hex(0x3A3A3A));
-            DawnPile(terrain, root, stone3 + new Vector3(5.2f, 0, 4.2f), cloth, 3);
 
             // ================= The Empty Camp =================
             var empty = new GameObject("Empty Camp").transform;
@@ -167,30 +106,6 @@ namespace WaterRoad.EditorTools
                 Part(grave, PrimitiveType.Cylinder, new Vector3(0, 0.45f, 1.25f), new Vector3(0.09f, 0.45f, 0.09f), wood).transform.localRotation = Quaternion.Euler(0, 0, 8f * (k % 2 == 0 ? 1 : -1));
             }
             AddWorldMarker(empty.gameObject, "curio_empty_camp", "the Empty Camp", 13f);
-
-            // ================= The Edge: who lives there, and the watch post =================
-            Vector3 c = VillageCenter;
-            Person(terrain, root, "tinkerer", "Tomas Reyes", "Tinkerer", null, c + new Vector3(9f, 0, 5f), 240f, Hex(0x3A5A7A), Hex(0x2B2D33));
-            Person(terrain, root, "trader", "Nkem", "Trader", null, c + new Vector3(-8.5f, 0, -6.5f), 50f, Hex(0xB8623A), Hex(0x3A3A3A));
-            Vector3 bl = c + new Vector3(-7.2f, 0, -5.2f); bl.y = terrain.SampleHeight(bl);
-            var blanket = new GameObject("Trader's Blanket").transform; blanket.SetParent(root); blanket.position = bl;
-            Part(blanket, PrimitiveType.Cube, new Vector3(0, 0.03f, 0), new Vector3(2.2f, 0.04f, 1.5f), Mat("Blanket", Hex(0x7A2E2E), 0.05f));
-            Part(blanket, PrimitiveType.Cube, new Vector3(-0.6f, 0.12f, 0.2f), new Vector3(0.5f, 0.14f, 0.4f), Mat("Pelt", Hex(0x6E655A), 0.05f));
-            Part(blanket, PrimitiveType.Cylinder, new Vector3(0.3f, 0.1f, -0.2f), new Vector3(0.3f, 0.05f, 0.3f), Mat("Copper", Hex(0xB87333), 0.6f));
-            Part(blanket, PrimitiveType.Cube, new Vector3(0.75f, 0.12f, 0.3f), new Vector3(0.22f, 0.16f, 0.3f), Mat("Battery", Hex(0x3A3F46), 0.4f));
-            // The watch post on the east side: a platform on four legs, looking out over the grass.
-            Vector3 wp = c + new Vector3(35f, 0, -3f); wp.y = terrain.SampleHeight(wp);
-            var tower = new GameObject("Watch Post").transform; tower.SetParent(root); tower.position = wp;
-            foreach (var (x, z) in new[] { (-1.3f, -1.3f), (1.3f, -1.3f), (-1.3f, 1.3f), (1.3f, 1.3f) })
-                Part(tower, PrimitiveType.Cylinder, new Vector3(x, 2.4f, z), new Vector3(0.2f, 2.4f, 0.2f), wood);
-            Part(tower, PrimitiveType.Cube, new Vector3(0, 4.4f, 0), new Vector3(3.4f, 0.15f, 3.4f), wood);
-            foreach (float x in new[] { -1.6f, 1.6f }) Part(tower, PrimitiveType.Cube, new Vector3(x, 5f, 0), new Vector3(0.08f, 1f, 3.4f), wood);
-            Part(tower, PrimitiveType.Cube, new Vector3(0, 5f, -1.6f), new Vector3(3.4f, 1f, 0.08f), wood);
-            Part(tower, PrimitiveType.Cube, new Vector3(0, 6.6f, 0), new Vector3(4.2f, 0.12f, 4.2f), thatch).transform.localRotation = Quaternion.Euler(0, 0, 9f);
-            Part(tower, PrimitiveType.Cube, new Vector3(-0.9f, 2.2f, 1.9f), new Vector3(0.7f, 4.6f, 0.08f), wood).transform.localRotation = Quaternion.Euler(-14f, 0, 0);
-            var pc = tower.gameObject.AddComponent<BoxCollider>(); pc.center = new Vector3(0, 2.4f, 0); pc.size = new Vector3(3f, 4.8f, 3f);
-            var po = tower.gameObject.AddComponent<NavMeshObstacle>(); po.carving = true; po.shape = NavMeshObstacleShape.Box; po.center = pc.center; po.size = pc.size;
-            Person(terrain, root, "watch", "Ilse", "Watch", null, wp + new Vector3(3.2f, 0, 1.5f), 90f, Hex(0x4F6B3A), Hex(0x4A3A2A));
 
             // ================= The Plains stones: nobody, a cold fire, and the same note =================
             string[] noteIds = { "curio_note_grass", "curio_note_far" };

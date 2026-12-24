@@ -4,20 +4,13 @@ using WaterRoad.World;
 namespace WaterRoad.EditorTools
 {
     /// <summary>
-    /// Milestone 7: the people of "Where Are We?" (Elder Oru, Dana Whitfield, the panicking strangers
-    /// on the bank), the burned tree, and the architects' hidden markings (Glyphs).
+    /// Milestone 7: the panicking strangers on the bank, the burned tree, and the architects' hidden markings (Glyphs).
     /// </summary>
     public static partial class WorldBuilder
     {
         static partial void SetPiecesStory(Terrain terrain)
         {
             var root = new GameObject("Story").transform;
-            Vector3 c = VillageCenter;
-
-            // The nudgers, at the Edge: a Stone Age elder at the hearth, a Modern engineer by the watch post.
-            Person(terrain, root, "elder", "Oru", "Elder", null, c + new Vector3(-2.5f, 0, -3.2f), 30f, Hex(0x7A5A3A), Hex(0x5A4030));
-            Person(terrain, root, "dana", "Dana Whitfield", "", null, c + new Vector3(30f, 0, 3f), 250f, Hex(0x5D6673), Hex(0x2B2D33));
-
             // Strangers from both Eras, waking on the bank around the start: on the water side of it,
             // clear of the Waking Stone (north-east) and Ruth's fire (north-west).
             string[] names = { "a man in a business suit", "a woman in furs", "a soaked boy", "a hunter with no spear", "a nurse in scrubs" };

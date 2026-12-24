@@ -126,7 +126,7 @@ Test: `Tools\test-play.ps1 -Test m6` - a Builder gathers wood, reeds and flint, 
 
 ## Milestone 7: the story layer
 
-> Parts of this were changed by the story build and the opening below: the village became three settlements,
+> Parts of this were changed by the story build and the opening below: the village became three settlements (one town again since 12-24),
 > Maud and Tomas no longer train, and "Where Are We?" now starts with Ruth.
 
 - **The Earth-death intro**: a new character sees how they died, by Era (a phone glance on the highway home; the ice on the big river), then white, then the hum, then wakes on the riverbank among panicking strangers from both Eras who shout at anyone near. Space skips it.
@@ -147,9 +147,9 @@ Test: `Tools\test-play.ps1 -Test m7` - a Modern Builder watches the intro, walks
 
 This replaces parts of Milestones 5, 7 and 8 below (the village trainers, "follow the crowd", the raiders and the Warden). The design is in the doc "Water Road: how the new world explains itself".
 
-- **Three settlements instead of one village.** The **Waking Camp** on the shore by the Waking Stone (lean-tos, one fire, no shops, no trainers); the **Ford** at the Ford Stone (Maud Ashby teaches all of Building and rank 1 of Electronics, Brother Amos preaches "we were given another go", Sela the fisher barters, the wall is half built); the **Edge** at x 930, where the trees stop (Oru, Dana, Tomas Reyes for the rest of Electronics, Nkem the trader, Ilse on the watch post facing the grass). The **Empty Camp** in the deep wood inside the Bone Tree loop (800, 555) has open graves and nobody; the carved bone goes there now. Built in `Editor/WorldBuilder.Settlements.cs`; the people's lines and the barter table are in `Server/GameServer.People.cs`.
-- **Greeters** keep the three forest stones (Ruth, Tak, Halloran; `Talker.role == "Greeter"`). Ruth at the Waking Stone runs the opening (next section); Tak and Halloran hand a new character the dawn pile once (cloth shirt, pants, wraps, a ration), give one rule each visit, and meet you when you die at their stone ("Back already? It gets easier. It shouldn't, but it does."). Their welcome is the same words at every stone; hearing it from a second greeter logs a slip (Suspicion). Asked how long they have been there, each says "Since the stone." The Plains stones have no greeter: a cold fire and the same note at both.
-- **The first fifteen minutes**: find water, talk to Ruth, touch the stone, follow the river to the Ford. "Three Threads" then points east to the Edge, the Pine Stone and the wolf den.
+- **One town, the Landing** (Bruce 12-24; three settlements until then). Ruth keeps the **Waking Camp** by the Waking Stone; everyone else lives in the **Landing**, 200 m east of it at x 330, where the meadow meets the woods (`WorldLayout.VillageX`). Every era builds its own house round one hearth: a timbered house, a Roman villa, a brick house, a cottage, a lean-to of doors, tin and tarpaulin, hide tents and a thatched roundhouse, with a gate toward Ruth, a watch tower toward the woods, market stalls, strung lamps, and the dock at the end of the lane. Maud, Tomas, Nkem, Oru, Dana, Ilse and Sela live there; Tak, Halloran and Amos are gone. The Ford has its bridge and its stone, and nobody lives there. Built in `Editor/WorldBuilder.Town.cs` from `Art/Blender/town.py`; lines and barter are in `Server/GameServer.People.cs`. The **Empty Camp** in the deep wood inside the Bone Tree loop (800, 555) has open graves and nobody; the carved bone goes there.
+- **Ruth** is the only greeter (`Talker.role == "Greeter"`); she meets you when you die at her stone ("Back already? It gets easier. It shouldn't, but it does."). Maud says Ruth's welcome to a newcomer word for word; hearing it from both logs a slip (Suspicion). The Plains stones have a cold fire and the same note at both.
+- **The first fifteen minutes**: find water, talk to Ruth, touch the stone, follow the river to the Landing. Oru's hum then sends you on to the Ford Stone.
 - **Greg's Chosen** are the old raiders, renamed (since 12-14 they are **Bandits**: see "Greg's Bandits" below). They are people. They say one creed when they fight, word for word. A Chosen that dies comes back at the **Broken Stone** (a sixth monolith under the north mountains, id `broken`, `held` by them) and walks home to its camp (`NpcSpawner`, `Npc.WalkHome`). A held stone has no safe ring; anyone can still bind there and will wake inside the Chosen's wall.
 - **Greg** (level 12, a group; `Server/GameServer.Greg.cs`) replaced the Warden at the broken site, now walled in. (12-14: he fights in his tent in the bandit town instead, with his two Commanders, and the stone phases are gone; see "Greg's Bandits" below. What follows is the old fight.) Phase 1: every 20 s he Readies the Creed for 4 s; an Electronics snare or stun breaks it, otherwise he and every Chosen near him hit faster and harder for 15 s. Phase 2 (under 60%): every 35 s a Chosen and a Husk wake at the stone and run in, unless a player is standing in the stone's ring (6 m). Phase 3: Greg cannot die while the stone is his (`Vitals.Floor`). At 1 health he falls for 10 s; press E on the Broken Stone three times while he is down to break his hold (strikes carry over between falls), or he wakes at the stone with 40% health back. With the hold broken he gets up once more and can be finished. Then put your hand on the stone for the last flash. He is back in 30 minutes.
 - Dev commands for tests: `/fell` (take Greg down; `/strike` is gone with the stone phases). Tests: `-Test story` (a tour of every new place with screenshots), `-Test greg` (one bot: fall, three strikes, kill, the ending, bind at the Broken Stone and wake there), `-Test m8` (three bots fight him).
@@ -223,8 +223,8 @@ This replaces the start of "Where Are We?" and the Waking Camp's layout. Code: `
 
 - **You wake right by the Waking Stone** (spawns at x 146), with the panicking strangers around you. Beside the stone: Ruth's small hut and firepit (`WorldBuilder.Settlements.cs`).
 - **Ruth** greets you ("Welcome. I know you're new. This stone is only ever used for new arrivals.") and answers what she knows: who she is, where we are (people from every age started arriving a few years ago; settlements, research and exploring since; the river becomes impassable further on, so everyone is stuck in the same loop), new arrivals, crossing the river (the far side belongs to the **R-Cult**, who call themselves the Reborn: mostly modern-era people in purple robes with red-glowing eyes, metal buildings, skeletons on their bank, led by Ezra; some say they raise the dead between death and the stone), and death. "What do I do now?" sends you to the stone.
-- **The welcome kit**, on your first touch of any stone (characters made before this get it at their next touch): a compass (turns on the minimap and the compass strip at the top of the screen, whose gold marker points to the village, then the Edge), a discovery book, a sealed note addressed to your character, cloth shirt, pants and wraps, and a sharpened stick. Using the note reads it; using it again destroys it.
-- **"Where Are We?"** now runs: talk to Ruth, touch the stone, collect 3 boar hides, follow the compass to the Ford.
+- **The welcome kit**, on your first touch of any stone (characters made before this get it at their next touch): a compass (turns on the minimap and the compass strip at the top of the screen, whose gold marker points to the village until you have been there), a discovery book, a sealed note addressed to your character, cloth shirt, pants and wraps, and a sharpened stick. Using the note reads it; using it again destroys it.
+- **"Where Are We?"** now runs: talk to Ruth, touch the stone, collect 3 boar hides, follow the compass to the Landing.
 - Test: `Tools\test-play.ps1 -Test opening`.
 
 ## The Reborn bank: the estate across the river
@@ -234,6 +234,7 @@ The south side of the river past the Ford (levels 3 to 5) belongs to the Reborn.
 - **Measurements live in one file**, `Art/Blender/estate_data.py`. `estate.py` makes the models from it (`Art/Estate.fbx`, kept out of LFS) and `estate_layout.py` writes `EstateLayout.Data.cs` (hedges, fences, places). Run both after a change; they need only `pip install bpy`. A plan point (x, y) is world (870 - x, 198 + y). The gate, huts, cages and braziers still come from `reborn.py` -> `Reborn.fbx`.
 - **Where:** x 680 to 870, z 198 to 398, right on the river. The River Road (`trail_e`) runs from the Ford bridge along the bank to the great gate (x 700, z 398). The South Woods trail goes round the back by the mast.
 - **The tower** (53 m) shows from the Waking Stone, 650 m away over the water: `EstateLayout.InTowerView` keeps trees off that line.
+- **The hedges** (12-24) are `Art/Blender/hedges.py`: bodies in place, leaf sets placed by `HedgeLayout.Data.cs` (drawn near by only), iron ribs, canes and roses; `Editor/WorldBuilder.Hedges.cs` builds them. The boxes you bump into still come from `EstateLayout.Hedges`.
 - **The maze** is 20 by 11 cells of 6 m with 4.8 m between hedges. It is blank on the map, the camera stays within 5 m in it, and Wendz follows instead of leading. From the yard a character can lift the bar on the **yew walk** once; both its gates are then open for that character only.
 - **The yard:** huts and the Quiet Stone, a black pond (**screaming eels**, packs of 3 to 5: very little health, a bite a second), a graveyard, a glasshouse (**botanists**; the flowers turn to you), an orchard of one tree repeated, a carriage house, cages. The front door is in the court between the wings and leads down to the dungeon.
 - **The undertaker** answers one question and is gone for that character. **One tombstone** has cyan static on it.
@@ -306,7 +307,7 @@ The first model from Blender. `Art/Blender/monolith.py` builds it from code (run
 ## Art: huts, the dock, rocks and two curios
 
 `Art/Blender/village.py` builds them with the helpers in `artkit.py` and exports four FBX files to `Assets/WaterRoad/Art` (`village_render.py` makes the lineup render in `Art/Renders/village.png`).
-- **Huts:** a wattle roundhouse with a hide door, a log longhouse with a drying rack, and an open-fronted workshop with a bench and firewood. The village rotates through all three, doors toward the hearth. 300 to 900 triangles each.
+- **Huts:** a wattle roundhouse with a hide door, a log longhouse with a drying rack, and an open-fronted workshop with a bench and firewood. The Waking Camp uses the roundhouse; the town has its own houses (town.py). 300 to 900 triangles each.
 - **Dock:** below the village, on posts where the bank meets the water, with a dugout canoe tied up at the end.
 - **Rocks:** three shapes for the scatter, two of them mossy on top.
 - **Curios:** the phone cairn by the Waking Stone (river stones with a ring of dead phones, and a plastic lawn chair facing the water) and the fallen halo in the woods past the village (an arch of architect material half sunk in the forest floor, its inner edge still lit). Walking up to one the first time logs it under **Places** in the Discovery Log and gives a little XP (`GameServer.Curios`).
@@ -690,7 +691,7 @@ portrait otherwise. Test: `Tools\test-icons.ps1`.
   the swimmer, no simulation, so it costs no frame time.
 - **Bridges**: the Ford's gravel bar is gone; the Ford has a railed plank bridge (the road to the Reborn town),
   and two more cross to the Plains' far side at x 1335 and 1765 (`Wilds.PlankBridgeX`, WorldBuilder.Bridges.cs),
-  plus the old log bridge by the Edge.
+  plus the old log bridge at x 1010.
 - **NavMesh**: deep water is its own area, "Water" (index 3, `Water.NavArea`): land animals and people keep out
   of it (and give up on a swimmer), eels still swim it.
 - **Camera** (PlayerMotor.Camera.cs, World/CameraFade.cs): walls, cliffs and the ground pull the camera in at once
@@ -706,7 +707,7 @@ portrait otherwise. Test: `Tools\test-icons.ps1`.
 - **Gold and silver** (`Money` in ItemDef.cs, GameServer.Money.cs): 100 silver to the gold, kept in the character
   flag `coin` (in silver). People, robed folk and skeletons drop coin (65% x LUCK, 1-3 x level silver, split in
   the group); animals don't. Every item has a `SellValue` (gear by item level, x4 rare, x6 boss, x12 ultra; quest
-  items 0). **Selling**: Nkem at the Edge and Sela at the Ford have "I've got things to sell" in their talk; it opens
+  items 0). **Selling**: Nkem and Sela, in the Landing, have "I've got things to sell" in their talk; it opens
   the bag with a Sell button (and Shift+right-click) while you stand near them. They also sell candles, torches and
   a ration. Dev: `/coin [n]`, `/coin sell [slot]`.
 - **Basic gear drops**: on top of the visible gear an enemy carries, a kill may drop one plain common piece of its

@@ -143,24 +143,24 @@ namespace WaterRoad.EditorTools
             Herd("Deer Near A", "deer", 214, 562, 1, 1, 6, 15, 60f);   // these two are Ruth's hunt (they were made at runtime until 12-22)
             Herd("Deer Near B", "deer", 165, 640, 1, 1, 6, 15, 60f);
             Herd("Deer Near C", "deer", 270, 652, 1, 2, 5, 15, 60f);
-            Herd("Deer Near D", "deer", 312, 530, 1, 2, 5, 14, 60f);
+            Herd("Deer Near D", "deer", 280, 552, 1, 2, 5, 14, 60f);
             Herd("Deer Near E", "deer", 122, 536, 1, 1, 4, 13, 60f);
             Herd("Rabbits Near A", "rabbit", 240, 488, 1, 2, 5, 13);
             Herd("Rabbits Near B", "rabbit", 208, 614, 1, 2, 5, 13);
             Herd("Rabbits Near C", "rabbit", 256, 588, 1, 2, 5, 13);
-            Herd("Rabbits Near D", "rabbit", 296, 488, 1, 2, 5, 12);
+            Herd("Rabbits Near D", "rabbit", 268, 484, 1, 2, 5, 12);
             Herd("Rabbits Near E", "rabbit", 112, 580, 1, 1, 4, 12);
             Herd("Rabbits Near F", "rabbit", 236, 664, 1, 2, 5, 12);
             Herd("Rabbits Near G", "rabbit", 150, 604, 1, 1, 4, 11);
 
-            // The pack: out of the woods south of the Stone Ring, across the grass past the herds, round under the
+            // The pack: out of the trees by the Stone Ring, across the grass past the herds, round under the
             // north wall and back in among the trees. They hunt what they come near (Npc.Hunt, 24 m) and leave
             // people be unless hit: this is where everyone starts.
             Vector2[] beat =
             {
-                new Vector2(332, 548), new Vector2(304, 552), new Vector2(276, 556), new Vector2(244, 540), new Vector2(218, 536),
+                new Vector2(300, 596), new Vector2(288, 580), new Vector2(272, 562), new Vector2(244, 540), new Vector2(218, 536),
                 new Vector2(190, 552), new Vector2(180, 582), new Vector2(186, 612), new Vector2(200, 640), new Vector2(228, 642),
-                new Vector2(236, 614), new Vector2(246, 582), new Vector2(276, 566), new Vector2(306, 560),
+                new Vector2(236, 614), new Vector2(246, 582), new Vector2(270, 584), new Vector2(288, 592),
             };
             var wolves = Spawner(root, terrain, "Meadow Wolves", "grey_wolf", beat[0].x, beat[0].y - WorldLayout.RiverZ(beat[0].x), 2, 3, 3, 5, true, null, null, 150f);   // one camp: hit one and you fight them all (Bruce 12-23)
             wolves.pack = true;

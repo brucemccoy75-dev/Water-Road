@@ -36,7 +36,7 @@ $s = @(
   "say /tp 1270 230; wait 4; face 60; cam 0 5 6; wait 2; fps 3; shot $logs\terrain-plains.png"
   # Still working: bind, gather, NPCs and a raider camp; the Stone Ring wakes; the minimap has trails.
   'cam off; say /tpm 1; wait 3; interact; wait 1; client; gather wood 1; say /bag'
-  'say /tp 322 486; wait 4; say /npcs'
+  'say /tp 266 510; wait 4; say /npcs'
   'say /tp 1200 236; wait 4; say /npcs'
   "say /tp 318 610; wait 10; say /npcs; wait 1; shot $logs\terrain-hud.png"
   'say /tp 1478 548; wait 5; client; quit'

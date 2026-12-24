@@ -607,7 +607,7 @@ namespace WaterRoad.World
         {
             new Picture(0, 32.8f, 2.55f, 2.85f, 0f, 1f, 1.3f, 1.7f, "greeter_1"),
             new Picture(0, 49.96f, 4.5f, 2.8f, -1f, 0f, 1.2f, 1.6f, "watch"),
-            new Picture(0, 17.45f, 14.5f, 2.7f, -1f, 0f, 1.2f, 1.6f, "preacher"),
+            new Picture(0, 17.45f, 14.5f, 2.7f, -1f, 0f, 1.2f, 1.6f, "builder"),
             new Picture(0, 17.45f, 20.7f, 2.53f, -1f, 0f, 1.1f, 1.45f, "waker2"),
             new Picture(0, 23.7f, 2.55f, 2.35f, 0f, 1f, 1f, 1.3f, "trader"),
             new Picture(0, 50.04f, 15.8f, 2.5f, 1f, 0f, 1.1f, 1.4f, "dana"),
@@ -619,17 +619,17 @@ namespace WaterRoad.World
             new Picture(1, 37.5f, 2.55f, 2.42f, 0f, 1f, 1.25f, 1.65f, "tinkerer"),
             new Picture(1, 42.5f, 2.55f, 2.42f, 0f, 1f, 1.25f, 1.65f, "greeter_1"),
             new Picture(1, 47.5f, 2.55f, 2.42f, 0f, 1f, 1.25f, 1.65f, "trader"),
-            new Picture(1, 52.5f, 2.55f, 2.42f, 0f, 1f, 1.25f, 1.65f, "preacher"),
+            new Picture(1, 52.5f, 2.55f, 2.42f, 0f, 1f, 1.25f, 1.65f, "builder"),
             new Picture(1, 57.5f, 2.55f, 2.42f, 0f, 1f, 1.25f, 1.65f, "waker3"),
-            new Picture(1, 20.1f, 12.45f, 2.45f, 0f, -1f, 1.35f, 1.8f, "greeter_2"),
+            new Picture(1, 20.1f, 12.45f, 2.45f, 0f, -1f, 1.35f, 1.8f, "waker5"),
             new Picture(1, 27.1f, 12.45f, 2.45f, 0f, -1f, 1.35f, 1.8f, "dana"),
-            new Picture(1, 52.1f, 12.45f, 2.45f, 0f, -1f, 1.35f, 1.8f, "greeter_3"),
+            new Picture(1, 52.1f, 12.45f, 2.45f, 0f, -1f, 1.35f, 1.8f, "waker2"),
             new Picture(1, 60.5f, 12.45f, 2.45f, 0f, -1f, 1.35f, 1.8f, "watch"),
-            new Picture(1, 0.05f, 14.9f, 2.53f, 1f, 0f, 1.1f, 1.45f, "greeter_2"),
+            new Picture(1, 0.05f, 14.9f, 2.53f, 1f, 0f, 1.1f, 1.45f, "waker5"),
             new Picture(1, 14.5f, 17.55f, 2.05f, 0f, 1f, 0.55f, 0.7f, "waker4"),
-            new Picture(1, 3f, 17.55f, 2.05f, 0f, 1f, 0.55f, 0.7f, "greeter_3"),
+            new Picture(1, 3f, 17.55f, 2.05f, 0f, 1f, 0.55f, 0.7f, "waker2"),
             new Picture(2, 77f, 17.55f, 2.05f, 0f, 1f, 0.55f, 0.7f, "waker4"),
-            new Picture(2, 65.5f, 17.55f, 2.05f, 0f, 1f, 0.55f, 0.7f, "greeter_3"),
+            new Picture(2, 65.5f, 17.55f, 2.05f, 0f, 1f, 0.55f, 0.7f, "waker2"),
         };
 
         /// <summary>The boards over the still water: x, y, whether it holds.</summary>

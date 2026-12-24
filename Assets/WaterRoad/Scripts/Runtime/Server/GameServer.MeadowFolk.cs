@@ -32,7 +32,7 @@ namespace WaterRoad.Server
         static readonly MeadowPerson[] Folk =
         {
             new MeadowPerson { name = "Quintus", wears = "sharpened_stick|cloth_shirt|cloth_wraps", at = new Vector2(238, 566) },
-            new MeadowPerson { name = "Marjorie", wears = "sharpened_stick|cloth_shirt|cloth_pants|cloth_wraps", at = new Vector2(288, 506) },
+            new MeadowPerson { name = "Marjorie", wears = "sharpened_stick|cloth_shirt|cloth_pants|cloth_wraps", at = new Vector2(258, 506) },
             new MeadowPerson { name = "Ansa", wears = "sharpened_stick|cloth_pants", at = new Vector2(186, 634) },
             new MeadowPerson { name = "Delroy", wears = "sharpened_stick|cloth_shirt|cloth_pants", at = new Vector2(300, 600) },
             new MeadowPerson { name = "Ilka", wears = "sharpened_stick|cloth_shirt|cloth_pants|cloth_wraps", at = new Vector2(128, 598) },

@@ -30,7 +30,7 @@ namespace WaterRoad.Server
         const string BatteryWait = "tut:battery", LineVersion = "where:v";
         public const string TutorialBoarName = "a wild boar";
         const int HuntEach = 3;
-        /// <summary>Downriver past this, the hunt step turns you back (the Ford is at x 486).</summary>
+        /// <summary>Downriver past this, the hunt step turns you back (the Ford is at x 500).</summary>
         const float HuntMaxX = 455f;
 
         readonly Dictionary<Session, Npc> tutorialBoars = new Dictionary<Session, Npc>();

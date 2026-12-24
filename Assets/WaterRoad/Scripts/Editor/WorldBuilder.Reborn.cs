@@ -230,7 +230,8 @@ namespace WaterRoad.EditorTools
 
             // ---- The maze ----
             var maze = Group("Estate Maze");
-            for (int i = 0; i < 3; i++) for (int j = 0; j < 2; j++) InPlace($"Maze_{i}{j}", maze, false);
+            if (!BuildHedges(maze, origin, turn))
+                for (int i = 0; i < 3; i++) for (int j = 0; j < 2; j++) InPlace($"Maze_{i}{j}", maze, false);
             foreach (Vector4 h in EstateLayout.Hedges) Run(maze, h, 1.2f, HedgeHeight + 0.5f, "Hedge");
             InPlace("Sundial", maze, true);
             Marker(maze, "curio_estate_maze", "the hedge maze", 7f, At(EstateLayout.Sundial));

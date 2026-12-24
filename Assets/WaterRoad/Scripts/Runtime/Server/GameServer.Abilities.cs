@@ -742,7 +742,7 @@ namespace WaterRoad.Server
         static string Answer(Talker t, string about)
         {
             if (about == "calm")
-                return $"{t.displayName} looks at you properly for the first time. \"Am I? Are you?\" A long breath. \"The woman by the stone says there are people at the ford. I'll go when my legs remember how.\"";
+                return $"{t.displayName} looks at you properly for the first time. \"Am I? Are you?\" A long breath. \"The woman by the stone says there's a village, up the river. I'll go when my legs remember how.\"";
             if (about == "long" && IsGreeter(t)) return "\"Since the stone.\"";
             if (Answers.TryGetValue(t.id + ":" + about, out string said)) return said;
             return about switch

@@ -386,11 +386,11 @@ namespace WaterRoad.Server
                 case "elder":
                     return sus >= 3
                         ? "Oru grips your sleeve before you speak. \"You notice things. Good. Don't stop. They count the ones who notice, I think. Count them and... I don't know what.\""
-                        : "Oru sits by the Edge's hearth, too close to it, and doesn't seem to feel the heat. \"Another one. Sit. The stones are humming tonight. They always are. Things that are born don't hum.\"";
+                        : "Oru sits by the town's hearth, too close to it, and doesn't seem to feel the heat. \"Another one. Sit. The stones are humming tonight. They always are. Things that are born don't hum.\"";
                 case "dana":
                     return sus >= 3
                         ? "Dana is drawing squares in the dirt, one inside another. \"You see it too. I can tell. Don't say it out loud near the stones.\""
-                        : "Dana Whitfield is pacing a tight line by the watch post, her back to the grass. \"Look at the shadows. Look at the river. It's too clean. This is a simulation. I'm not crazy. I was an engineer.\"";
+                        : "Dana Whitfield is pacing a tight line by the watch tower, her back to the woods. \"Look at the shadows. Look at the river. It's too clean. This is a simulation. I'm not crazy. I was an engineer.\"";
             }
             return null;
         }
@@ -477,9 +477,8 @@ namespace WaterRoad.Server
         {
             if (DungeonLayout.FloorAt(p) is DungeonLayout.Floor under) return (DungeonLayout.RoomAt(p)?.name ?? under.name) + " in the Reborn house";
             Monolith near = Monolith.All.Where(m => !m.underground).OrderBy(m => (m.transform.position - p).sqrMagnitude).FirstOrDefault();
-            if (Flat(WorldLayoutVillage() - p) < 60f) return "the Edge";
-            WorldMarker ford = WorldMarker.Find("ford_hamlet"), camp = WorldMarker.Find("camp_fire");
-            if (ford != null && Flat(ford.transform.position - p) < 45f) return "the Ford";
+            if (Flat(WorldLayoutVillage() - p) < 45f) return "the Landing";
+            WorldMarker camp = WorldMarker.Find("camp_fire");
             if (camp != null && Flat(camp.transform.position - p) < 40f) return "the Waking Camp";
             return near != null ? "near " + near.displayName : WorldLayout.BiomeName(WorldLayout.BiomeAt(p));
         }

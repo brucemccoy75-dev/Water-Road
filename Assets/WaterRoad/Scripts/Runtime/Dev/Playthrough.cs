@@ -15,7 +15,7 @@ namespace WaterRoad
     /// <summary>
     /// The bot playthrough (Bruce 12-22), run on demand by Tools/playthrough.ps1: a real client plays a
     /// brand new character through the first hour with the same calls a player's keys make. Ruth and her
-    /// tutorial, the Ford, the hunting round it, the bridge, the Reborn town, and the dungeon to Ezra.
+    /// tutorial, Maud's work in the town, the Ford Stone, the hunting round it, the bridge, the Reborn town, and the dungeon to Ezra.
     ///
     /// It plays honestly: walks, fights, rests, dies and walks back. Only when it cannot get on (a step that
     /// never completes, a spot it can't leave, the same stretch killing it three times) does it use a test
@@ -464,21 +464,22 @@ namespace WaterRoad
             yield return new WaitForSeconds(6f);
         }
 
-        // ---- The Ford ----
+        // ---- The town and the Ford Stone ----
 
         IEnumerator Ford()
         {
-            Begin("ford", "The Ford: bind at the stone, take Maud's work");
-            yield return Bind("forest_2");
-            if (Me.BoundMonolith.Value != "forest_2")
-                Note("softlock", "Could not bind to the Ford Stone", "Pressed E at it and stayed bound to " + (Me.BoundMonolith.Value ?? "nowhere"), true);
+            Begin("ford", "Take Maud's work in the town, bind at the Ford Stone");
             if (Quest("maud_hides").id == null)
             {
                 yield return PressE("talk:builder");
                 if (Hud.OpenDialogOptions().Contains("job:builder")) { Hud.PickReply("job:builder"); yield return new WaitForSeconds(1.5f); }
                 if (Quest("maud_hides").id == null)
-                    Note("softlock", "Maud gave no work", "Talked to the builder at the Ford; no job reply, or taking it started no quest.", true);
+                    Note("softlock", "Maud gave no work", "Talked to the builder in the town; no job reply, or taking it started no quest.", true);
             }
+            yield return CloseDialogs();
+            yield return Bind("forest_2");
+            if (Me.BoundMonolith.Value != "forest_2")
+                Note("softlock", "Could not bind to the Ford Stone", "Pressed E at it and stayed bound to " + (Me.BoundMonolith.Value ?? "nowhere"), true);
             yield return CloseDialogs();
             EndLeg();
         }

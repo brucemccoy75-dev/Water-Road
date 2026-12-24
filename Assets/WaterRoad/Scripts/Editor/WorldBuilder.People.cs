@@ -85,11 +85,8 @@ namespace WaterRoad.EditorTools
 
         static partial void MoreSetPieces(Terrain terrain)
         {
-            var people = new GameObject("People").transform;
-            Vector3 c = VillageCenter;
-            // Who lives where is in WorldBuilder.Settlements.cs: Maud builds at the Ford, Tomas has his bench at the Edge.
+            // Who lives where: Ruth in WorldBuilder.Settlements.cs, everyone else in WorldBuilder.Town.cs.
             BuildSettlements(terrain);
-            Props(terrain, people, c);
             SetPiecesItems(terrain);
             SetPiecesStory(terrain);
             SetPiecesPlains(terrain);
@@ -133,20 +130,5 @@ namespace WaterRoad.EditorTools
             return p;
         }
 
-        /// <summary>The Tinkerer's bench of salvaged copper, at the Edge.</summary>
-        static void Props(Terrain terrain, Transform parent, Vector3 c)
-        {
-            var bench = new GameObject("Tinkerer's Bench").transform;
-            bench.SetParent(parent);
-            Vector3 bp = c + new Vector3(11.5f, 0, 7f); bp.y = terrain.SampleHeight(bp);
-            bench.SetPositionAndRotation(bp, Quaternion.Euler(0, 240f, 0));
-            Part(bench, PrimitiveType.Cube, new Vector3(0, 0.8f, 0), new Vector3(2f, 0.1f, 0.8f), Mat("Bark", Bark, 0.1f));
-            foreach (float x in new[] { -0.9f, 0.9f })
-                Part(bench, PrimitiveType.Cube, new Vector3(x, 0.4f, 0), new Vector3(0.1f, 0.8f, 0.7f), Mat("Bark", Bark, 0.1f));
-            Part(bench, PrimitiveType.Cylinder, new Vector3(-0.4f, 0.95f, 0), new Vector3(0.25f, 0.1f, 0.25f), Mat("Copper", Hex(0xB87333), 0.6f));
-            Part(bench, PrimitiveType.Cube, new Vector3(0.4f, 0.95f, 0.1f), new Vector3(0.35f, 0.2f, 0.25f), Mat("Battery", Hex(0x3A3F46), 0.4f));
-            Part(bench, PrimitiveType.Sphere, new Vector3(0.4f, 1.15f, 0.1f), Vector3.one * 0.12f, Emissive("Lamp Glow", Hex(0x5FE3E0), 3f));
-            bench.gameObject.AddComponent<BoxCollider>().size = new Vector3(2f, 1f, 0.8f);
-        }
     }
 }

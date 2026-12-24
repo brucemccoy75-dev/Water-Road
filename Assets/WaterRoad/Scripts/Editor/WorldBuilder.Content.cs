@@ -89,17 +89,17 @@ namespace WaterRoad.EditorTools
             // off, a gentle first fight (Bruce 12-13).
             MeadowSpawners(root, terrain);
             // From the woods east of x 400 on, everything is level 3-4 (Bruce 12-23).
-            Spawner(root, terrain, "Boars A", "feral_boar", 330, 45, 1, 2, 3, 12).calm = true;
+            Spawner(root, terrain, "Boars A", "feral_boar", 402, 40, 3, 3, 3, 12).calm = true;
             Spawner(root, terrain, "Boars B", "feral_boar", 345, 150, 1, 2, 3, 12).calm = true;
             Spawner(root, terrain, "Boars C", "feral_boar", 420, 95, 3, 3, 3, 14).calm = true;
             Spawner(root, terrain, "Boars D", "feral_boar", 600, -50, 3, 4, 3, 14);
             Spawner(root, terrain, "Boars E", "feral_boar", 660, 65, 3, 4, 3, 14);
             Spawner(root, terrain, "Boars F", "feral_boar", 700, -95, 3, 4, 3, 14);
-            Spawner(root, terrain, "Boars G", "feral_boar", 1012, 95, 4, 4, 2, 14);   // clear of the Edge
+            Spawner(root, terrain, "Boars G", "feral_boar", 1012, 95, 4, 4, 2, 14);
             // The boars share their fields (Bruce 12-13): rabbits 1-2 and deer 2-4 graze in among them.
             // Up to the Ford they are calm like the boars, and wolves leave calm ground alone.
-            Spawner(root, terrain, "Deer A", "deer", 338, 52, 2, 2, 2, 12).calm = true;
-            Spawner(root, terrain, "Rabbits A", "rabbit", 322, 38, 1, 2, 2, 12).calm = true;
+            Spawner(root, terrain, "Deer A", "deer", 414, 52, 3, 3, 2, 12).calm = true;
+            Spawner(root, terrain, "Rabbits A", "rabbit", 394, 34, 3, 3, 2, 12).calm = true;
             Spawner(root, terrain, "Deer B", "deer", 352, 158, 2, 2, 2, 12).calm = true;
             Spawner(root, terrain, "Deer C", "deer", 428, 102, 3, 3, 2, 14).calm = true;
             Spawner(root, terrain, "Rabbits C", "rabbit", 412, 88, 3, 3, 2, 12).calm = true;
@@ -122,7 +122,7 @@ namespace WaterRoad.EditorTools
             Spawner(root, terrain, "Deer North", "deer", 1040, 590 - WorldLayout.RiverZ(1040), 3, 4, 2, 14);
             Spawner(root, terrain, "Bears South", "brown_bear", 1110, 250 - WorldLayout.RiverZ(1110), 6, 7, 2, 18);   // moved off the Great Temple (12-17)
             // Eels in the river.
-            Spawner(root, terrain, "Eels A", "river_eel", 300, 0, 1, 2, 2, 6);
+            Spawner(root, terrain, "Eels A", "river_eel", 262, 0, 1, 2, 2, 6);
             Spawner(root, terrain, "Eels B", "river_eel", 560, 0, 2, 3, 2, 6);
             Spawner(root, terrain, "Eels C", "river_eel", 760, 0, 3, 4, 2, 6);
             Spawner(root, terrain, "Eels D", "river_eel", 1010, 0, 4, 5, 2, 6);

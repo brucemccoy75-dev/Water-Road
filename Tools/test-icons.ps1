@@ -19,7 +19,7 @@ $s = @(
   ($give -join '; ')
   'hotbar 1 taunt; hotbar 2 warcry; hotbar 3 quick_wall; hotbar 4 spark; hotbar 5 item:ration_xp; hotbar 6 recall; wait 2'
   "shot $shots\$Tag-1-hotbar.png"
-  "say /tp 484 500; wait 3; talk builder; wait 3; shot $shots\$Tag-2-dialog-maud.png; choose bye; wait 1"
+  "say /tp 309 513; wait 3; talk builder; wait 3; shot $shots\$Tag-2-dialog-maud.png; choose bye; wait 1"
   "window Bag; hover bag1; wait 2; shot $shots\$Tag-4-bag.png; hover"
   "window Craft; wait 2; shot $shots\$Tag-5-craft.png"
   'wait 1; quit'

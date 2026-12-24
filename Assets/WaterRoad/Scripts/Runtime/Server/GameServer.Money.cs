@@ -11,12 +11,12 @@ namespace WaterRoad.Server
 {
     /// <summary>
     /// Gold and silver (Bruce 12-14): a purse on every character (the "coin" flag, in silver, 100 to the gold),
-    /// coin from people and skeletons when they die, and traders who buy what you carry: Nkem at the Edge,
-    /// Sela at the Ford. Also the basic gear roll, so a level 4 isn't still in the dawn pile's cloth.
+    /// coin from people and skeletons when they die, and traders who buy what you carry: Nkem at her
+    /// stall, Sela by the dock. Also the basic gear roll, so a level 4 isn't still in the dawn pile's cloth.
     /// </summary>
     public sealed partial class GameServer
     {
-        /// <summary>Who buys. Nkem trades for a living; Sela, at the Ford, is the first trader a new arrival meets.</summary>
+        /// <summary>Who buys. Nkem trades for a living; Sela buys what the river or the woods gave you.</summary>
         static readonly string[] Traders = { "trader", "fisher" };
         static bool IsTrader(Talker t) => t != null && System.Array.IndexOf(Traders, t.id) >= 0;
 
@@ -171,7 +171,7 @@ namespace WaterRoad.Server
             ItemDef d = ItemAt(s, slot);
             if (d == null || !slot.StartsWith("bag")) return;
             Talker t = sellingTo.TryGetValue(s, out string id) ? Talker.Find(id) : null;
-            if (t == null || !NearTalker(s, t)) { Tell(s, "There's nobody here to sell to. Nkem at the Edge buys, and Sela at the Ford."); sellingTo.Remove(s); SendState(s); return; }
+            if (t == null || !NearTalker(s, t)) { Tell(s, "There's nobody here to sell to. Nkem buys, at the Landing, and Sela down by its dock."); sellingTo.Remove(s); SendState(s); return; }
             int each = d.SellValue;
             if (each <= 0) { Tell(s, $"{t.displayName} won't take the {d.displayName.ToLower()}."); return; }
             int n = ItemsOf(s)[slot].count;

@@ -276,7 +276,7 @@ picture('hall','n',2.8,2.0,1.3,1.7,'greeter_1'); picture('hall','e',2.0,2.0,1.2,
 r=fur('drawing'); fr=r.frame('w'); place('hearth',.3,7.5*S,90); place('from_hearth',2.6,7.5*S,90)
 hearth(fr,7.5*S,2.6,False,.7); rug(r.cx+.5,7.5*S,5,6); [chair(at(x,y,0,a)) for x,y,a in((r.cx-1.4,7.5*S-2.2,150),(r.cx-1.4,7.5*S+2.2,30))]
 for y in(2.6,11.4): cabinet(at(14*S-.05,y*S,0,-90),2.2,.5,.95); candelabra(at(14*S-.3,y*S,1.0),2)
-table(at(r.cx+3,r.y1-3,0,20),1.2,1.2,.7); candelabra(at(r.cx+3,r.y1-3,.7),4); light(r.cx+3,r.y1-3,1.9,'warm',9,4); root(fr,2.0,4.3,-1.2,3.2,.13,8); picture('drawing','e',14*S-3,1.9,1.2,1.6,'preacher')
+table(at(r.cx+3,r.y1-3,0,20),1.2,1.2,.7); candelabra(at(r.cx+3,r.y1-3,.7),4); light(r.cx+3,r.y1-3,1.9,'warm',9,4); root(fr,2.0,4.3,-1.2,3.2,.13,8); picture('drawing','e',14*S-3,1.9,1.2,1.6,'builder')
 r=fur('music')            # the piano that stops when you come in
 M=at(r.cx+1.0,r.cy-1.0,0,200); place('piano',r.cx+1.0,r.cy-1.0)
 PL=[(-.75,-.9),(.75,-.9),(.75,.1),(.45,.5),(.25,1.0),(-.2,1.25),(-.75,1.2)]; k=len(PL)
@@ -349,7 +349,7 @@ for i in range(4):
 r=fur('gallery'); rug(r.cx,(2+1.9)*S,40,2.0); h0=HOLES['gallery']; x0,y0,x1,y1=[v*S for v in h0]
 flight(x0+.1,x1-.1,y0,y1,-3.4,None); rail(x0,y0,x0,y1); rail(x1,y0,x1,y1); rail(x0,y1,x1,y1); solid(x0,y0+.35,x1,y1,1.1,0,1); solid(x0,y0,x1,y0+.4,.9,0,1); place('stair_upper',(x0+x1)/2,y0-.3,0); place('foot_upper',(x0+x1)/2,y0-1.6,270)
 [box(Matrix(),a,-d,-3.6,b,-c,-.02,BLACK) for a,b,c,d in((x0-.05,x0+.02,y0,y1),(x1-.02,x1+.05,y0,y1),(x0,x1,y1-.02,y1+.05))]; box(Matrix(),x0,-y1,-3.7,x1,-y0,-3.6,BLACK)
-FACES=['elder','fisher','waker1','tinkerer','greeter_1','trader','preacher','waker3','waker5','greeter_2','dana','greeter_3','watch','builder','waker2','waker4']
+FACES=['elder','fisher','waker1','tinkerer','greeter_1','trader','builder','waker3','waker5','waker5','dana','waker2','watch','builder','waker2','waker4']
 fr=r.frame('n')
 SW=r.w; n=int(SW//4.6)
 for i in range(n-1): u=SW*(i+1)/n; picture('gallery','n',u,1.6,1.25,1.65,FACES[i%16]); (sconce(fr,u+.0-1.05,2.2,0) if i%2 else None)
@@ -357,7 +357,7 @@ fr=r.frame('s');
 for i,u in enumerate((2.6,9.6,34.6,43)): picture('gallery','s',u,1.55,1.35,1.8,FACES[(i+9)%16])
 [sconce(r.frame('s'),u) for u in(11.2,33.2)]; [chandelier(r.x0+f*SW,r.y0+3.6,r.h,3.9,.8,6,6) for f in(.14,.4,.86)]; root(r.frame('e'),8.6,5.2,-2.4,4.2,.17,4); root(r.frame('w'),1.0,5.0,-1.0,3.8,.15,12); place('gallery',r.cx,r.y0+3)
 r=fur('bay'); fr=r.frame('s'); [chair(at(r.x0+a,r.y1-1.4,0,0+b)) for a,b in((4,170),(9.6,190),(15,175))]; box(at(r.cx,r.y1-.55),-7,-.4,0,7,.4,.45,WOOD); box(at(r.cx,r.y1-.55),-7,-.38,.45,7,.38,.52,CLOTH); block(at(r.cx,r.y1-.55),-7,-.4,7,.4,.5)
-r=fur('master'); bed(at(r.x0+3.0,r.cy-1.5,0,90),2.0,CLOTH,True); cabinet(at(r.x0+3,r.y1-.02,0,180),2.4,.65,2.3); hearth(r.frame('e'),r.d-3.4,1.8,True); rug(r.cx,r.cy,5,5); table(at(r.cx+4.5,r.y0+1.6),1.5,.7); chair(at(r.cx+4.5,r.y0+2.4,0,0)); picture('master','w',r.d-2.6,1.8,1.1,1.45,'greeter_2'); chair(at(r.x1-3.2,r.y1-5,0,-50)); [candelabra(at(x,y,.78),2,.2) for x,y in((r.cx+5,r.y0+1.6),)]
+r=fur('master'); bed(at(r.x0+3.0,r.cy-1.5,0,90),2.0,CLOTH,True); cabinet(at(r.x0+3,r.y1-.02,0,180),2.4,.65,2.3); hearth(r.frame('e'),r.d-3.4,1.8,True); rug(r.cx,r.cy,5,5); table(at(r.cx+4.5,r.y0+1.6),1.5,.7); chair(at(r.cx+4.5,r.y0+2.4,0,0)); picture('master','w',r.d-2.6,1.8,1.1,1.45,'waker5'); chair(at(r.x1-3.2,r.y1-5,0,-50)); [candelabra(at(x,y,.78),2,.2) for x,y in((r.cx+5,r.y0+1.6),)]
 def nursery(id,win):
     r=fur(id); fr=r.frame(win); rug(r.cx,r.cy,4.4,4.4,BLUE); s=1 if win=='w' else -1
     # cot and mobile, dolls' house, drawers: the same in both rooms. The ball, the horse and the doll's chair are not drawn: they move.
@@ -369,7 +369,7 @@ def nursery(id,win):
     for k in range(6): a=k*pi/3; p=X(cx+.36*math.cos(a),cy+.36*math.sin(a),2.12); tube([X(cx,cy,2.14),p],.008,GOLD,4); ball(p-V((0,0,.25+.08*(k%3))),.06,GOLD,(1,.3,1),6); tube([p,p-V((0,0,.25+.08*(k%3)))],.004,LINEN,4)
     M=at(r.cx+s*5.6,r.cy+4.6,0,90 if s<0 else -90); box(M,-.7,-.35,0,.7,.35,.55,WOOD); block(M,-.7,-.35,.7,.35,1.2); D=M@Matrix.Translation((0,0,.55)); box(D,-.5,-.2,0,.5,.2,.42,STONE); mesh(IRON,[D@V(p) for p in((-.54,-.24,.42),(.54,-.24,.42),(.54,.24,.42),(-.54,.24,.42),(-.54,0,.68),(.54,0,.68))],[(0,1,5,4),(2,3,4,5),(0,4,3),(1,2,5),(0,3,2,1)]); lathe(D@Matrix.Translation((-.56,-.12,0)),[(.12,0),(.12,.72),(.135,.73),(.0,.98)],STONE,10); [box(D,x-.035,-.215,z,x+.035,-.2,z+.1,FLAME if (x,z)==(.18,.25) else BLACK) for x in(-.3,-.06,.18,.4) for z in(.06,.25)]
     cabinet(at(r.cx-s*1.8,r.y0+.02),1.6,.5,.85,PAINT,3); lathe(at(r.cx-s*1.8,r.y0+.3,.91),[(.07,0),(.02,.05),(.015,.24)],GOLD,8); lathe(at(r.cx-s*1.8,r.y0+.3,1.1),[(.17,0),(.1,.22)],FLAME,10); light(r.cx-s*1.8,r.y0+.8,1.5,'warm',9,4); light(r.cx,r.cy,2.9,'moon',10,2.4,0)
-    [box(at(r.cx-s*3+a,r.cy-2.4+b,z,t),-.07,-.07,0,.07,.07,.14,m) for a,b,z,t,m in((0,0,0,20,RED),(.22,.12,0,-15,BLUE),(.1,.06,.14,40,GOLD),(-.35,.3,0,60,GREEN),(.45,-.25,0,8,GOLD))]; fr=r.frame('n'); picture(id,'n',r.w-3,1.7,.55,.7,'waker4'); picture(id,'n',3,1.7,.55,.7,'greeter_3')
+    [box(at(r.cx-s*3+a,r.cy-2.4+b,z,t),-.07,-.07,0,.07,.07,.14,m) for a,b,z,t,m in((0,0,0,20,RED),(.22,.12,0,-15,BLUE),(.1,.06,.14,40,GOLD),(-.35,.3,0,60,GREEN),(.45,-.25,0,8,GOLD))]; fr=r.frame('n'); picture(id,'n',r.w-3,1.7,.55,.7,'waker4'); picture(id,'n',3,1.7,.55,.7,'waker2')
     place(id,r.cx,r.cy)
 nursery('nursery','w')
 r=fur('dressing'); [cabinet(at(r.x1-.02,r.y0+2.4+i*3.4,0,-90),2.8,.65,2.4) for i in range(5)]; rug(r.cx-1,r.cy,4,12)

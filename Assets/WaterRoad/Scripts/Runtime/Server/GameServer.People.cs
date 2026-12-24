@@ -8,31 +8,20 @@ using WaterRoad.World;
 namespace WaterRoad.Server
 {
     /// <summary>
-    /// The people of the three settlements (the Waking Camp, the Ford, the Edge) and the greeters who
-    /// keep the stones. Nobody here is an authority: each one explains the world from where they stand,
+    /// The people of the Waking Camp and the Landing (the one town, since 12-24). Nobody here is an authority: each one explains the world from where they stand,
     /// and the explanations do not agree.
     ///
-    /// Greeters are the in-world tutorial: Ruth, at the Waking Stone, talks new arrivals through their
-    /// first hour (GameServer.Opening.cs); the others hand the dawn pile (plain cloth clothes and a
-    /// ration) to anyone who reaches them before touching a stone, give one rule each visit, and meet you again when you die at their stone. Their
-    /// welcome is word for word the same at every stone, whoever says it; a player who hears it from two
-    /// of them has noticed something (Suspicion).
+    /// Ruth, at the Waking Stone, is the greeter: she talks new arrivals through their first hour
+    /// (GameServer.Opening.cs), gives one rule each visit, and meets you again when you die at her stone. Maud, in
+    /// town, says Ruth's welcome to a newcomer word for word; a player who has heard it from both has noticed
+    /// something (Suspicion).
     /// </summary>
     public sealed partial class GameServer
     {
         public const string GreeterRole = "Greeter";
 
-        /// <summary>The same words at every stone.</summary>
+        /// <summary>The same words, whoever says them.</summary>
         public const string Welcome = "\"Easy. You're here now. Touch the stone so it knows you. If you die, you wake here. It hurts the first few times.\"";
-
-        static readonly string[] DawnPile = { "cloth_shirt", "cloth_pants", "cloth_wraps" };
-
-        static readonly Dictionary<string, string> GreeterLooks = new Dictionary<string, string>
-        {
-            ["greeter_1"] = "Ruth has a stack of folded cloth over one arm and is already holding a shirt out to the next person. She says it kindly, and fast, the way you say a thing for the hundredth time today.",
-            ["greeter_2"] = "Tak looks you over from head to foot, the way a hunter checks an animal for hurts. He has few words of your tongue. These ones come out whole.",
-            ["greeter_3"] = "Halloran sits with his back against the stone and his eyes half shut. The words come out flat, worn smooth as river rock.",
-        };
 
         /// <summary>One rule a visit, in turn: binding, the ration, the sickness, the way on.</summary>
         static readonly Dictionary<string, string[]> GreeterRules = new Dictionary<string, string[]>
@@ -42,21 +31,7 @@ namespace WaterRoad.Server
                 "\"Touch every stone you come to. The last one you touched is the one that takes you back.\"",
                 "\"At dawn there's a ration in the cylinder at its foot. One each. Eat it; it's the only breakfast going.\"",
                 "\"Dying costs. You come back weak for a few minutes: slower, softer. Die again before it lifts and it's worse. Sit by the stone until it passes.\"",
-                "\"There are people at the ford. Follow the river east and keep the water on your right. It's a fair walk. Don't leave the path for anything that calls you by name.\"",
-            },
-            ["greeter_2"] = new[]
-            {
-                "He lays his palm flat on the stone, then on your chest. \"Touch. Each stone. Last one keeps you.\"",
-                "He points at the cylinder, then at the sky where the sun comes up. \"Dawn. Food. One.\"",
-                "He mimes falling, then getting up slowly, one hand on his ribs. \"Come back small. Sit. Wait.\"",
-                "He points east along the water. \"Old ones. Where trees stop.\" Then south, across the river, and shakes his head.",
-            },
-            ["greeter_3"] = new[]
-            {
-                "\"Bind here. It's the last stone with anyone standing at it.\"",
-                "\"The ration comes at dawn. Out on the grass, Greg's people take the dawn pile before you're awake. So eat here.\"",
-                "\"You'll die out there. Everyone does. You come back weak, and you come back, and after a while that's the part that frightens you.\"",
-                "\"Past the trees it's grass, and Greg's bandits. The stones out there have a cold fire and a note. Read the note.\"",
+                "\"There are people at the Landing. Follow the river east and keep the water on your right. It isn't far; you can see the smoke. Don't leave the path for anything that calls you by name.\"",
             },
         };
 
@@ -65,48 +40,35 @@ namespace WaterRoad.Server
             // The word in the note. Nobody has one; everybody does something when they hear it.
             ["greeter_1:captain"] = "Ruth's stick stops halfway to the fire. \"Who's been saying that word to you?\" Then she is busy with the coals again. \"There's no captain here, love. There isn't a boat. I'd not go asking it too loudly, if I were you. There's some across the water who'd come a long way to hear it.\"",
             ["builder:captain"] = "\"Captain?\" Maud weighs a stone in her hand and forgets to put it down. \"No boats, no captains. Folk have tried boats. The river takes them apart and leaves the planks on the bank, tidy, like it was handing them back.\"",
-            ["preacher:captain"] = "\"A captain!\" Amos beams. \"I like that. Somebody steering.\" The smile takes a moment too long to go. \"No. I'd have remembered.\"",
             ["fisher:captain"] = "Sela's knife stops. \"The old women had a story. A man who rides up the water against the pull, to see where it comes from.\" She starts gutting again. \"In the story he does not come back down.\"",
             ["tinkerer:captain"] = "\"You'd want a boat first.\" Tomas looks at the river the way he looks at a broken radio. \"Something with an engine. Metal hull. There isn't that much metal on this whole bank.\" He is already counting on his fingers. \"Ask me again if you find some.\"",
             ["elder:captain"] = "Oru closes his eyes. \"I walked toward the top of the river for a season, and I met a man walking down. He asked me whether the captain had come. I said, what is a captain? He sat down and wept.\"",
             ["dana:captain"] = "Dana stops pacing. \"Where did you read that? No. Don't tell me here.\" She glances at the nearest stone. \"If this place has an operator, it has somebody who's supposed to be in charge of the operator. I'd like a word with them.\"",
-            ["trader:captain"] = "\"You're the fourth to ask me that.\" Nkem doesn't look up from the blanket. \"The other three asked it with the same face. I never saw them again, and I never forget a customer.\"",
+            ["trader:captain"] = "\"You're the fourth to ask me that.\" Nkem doesn't look up from the counter. \"The other three asked it with the same face. I never saw them again, and I never forget a customer.\"",
             ["watch:captain"] = "\"Greg asks that.\" Ilse still doesn't turn round. \"Everyone his people take off the road, he asks them that before anything else. Has the captain come. He never says what he'll do about it.\"",
 
-            // The greeters. Asked how long, they all say the same thing.
-            ["greeter_2:who"] = "He taps his chest. \"Tak.\" He holds up both hands, all fingers, closes them, opens them again, many times, and shrugs.",
-            ["greeter_2:place"] = "He crouches and draws in the dirt: a long wavy line, and stones standing along it at even spaces. He looks at the spaces for a while. Then he rubs it out.",
-            ["greeter_2:advice"] = "He points at the woman laying the wall. \"Maud. Work.\" Then at the wolves' side of the woods, and shows you his teeth.",
-            ["greeter_3:who"] = "\"Halloran. I was going somewhere when I woke here. I stopped at this stone to rest.\" He looks at his hands. \"I'm still resting.\"",
-            ["greeter_3:place"] = "\"The old ones at the Edge will tell you. Oru says somebody made it. Dana says it's a machine dreaming. Me, I think it's a waiting room, and nobody is coming out to call a name.\"",
-            ["greeter_3:advice"] = "\"Go and see the Edge. It's a short walk east, where the trees give up. They've been here longest. Then decide if you want to see the grass.\"",
-
-            // The Ford: a second chance.
-            ["builder:who"] = "\"Maud Ashby. I laid brick for thirty years, then I woke up here with no bricks. So I'm learning mud and timber. It's the same job. Things fall down unless somebody minds.\"",
-            ["builder:place"] = "\"A ford with a wall round half of it, because we put one there. Three hundred dawns, give or take. Before us there was nobody at this stone, and now there's a dozen. That's all the answer I need.\"",
-            ["builder:advice"] = "\"Gather driftwood on the bank and reeds by the water. Lend me a hand and I'll see you right. Nobody here teaches anybody anything, mind; you get better by doing, same as anywhere. And when you've outgrown the boars, the old ones live at the edge of the trees. Tomas is with them. He knows wire, if wire's your thing.\"",
-            ["preacher:who"] = "\"Amos. Brother Amos, they call me, which is a joke that stuck. I sold insurance. I know what a second policy looks like.\"",
-            ["preacher:place"] = "\"We were given another go. Every one of us died, and every one of us woke up fed, whole and young enough to work. You don't have to know who signed it to know what it is. Don't waste it.\"",
-            ["preacher:advice"] = "\"Build something. That's the whole of it. And don't listen to the old ones at the Edge. A woman there will tell you none of this is real. Ask her why she eats.\"",
+            // The Landing.
+            ["builder:who"] = "\"Maud Ashby. I laid brick for thirty years, then I woke up here with no bricks. So I'm learning mud and timber, and whatever the others brought in their heads. It's the same job. Things fall down unless somebody minds.\"",
+            ["builder:place"] = "\"A town. Look at it: a Roman's porch, a brick terrace, tents, a shed made of doors. Everybody builds the house they remember. Three hundred dawns, give or take, and before that there was grass. We were given another go. That's all the answer I need.\"",
+            ["builder:advice"] = "\"Gather driftwood on the bank and reeds by the water. Lend me a hand and I'll see you right. Nobody here teaches anybody anything, mind; you get better by doing, same as anywhere. Tomas is across the square, under the blue sheet. He knows wire, if wire's your thing. And sit with old Oru by the fire. He's been here longest.\"",
             ["fisher:who"] = "\"Sela. I fished the cold water before the ice took me. This water is warmer and the fish are stupider. I am not complaining.\"",
             ["fisher:place"] = "\"A river. It has fish in it, the same fish, in the same pools, every morning. I do not ask a river questions.\"",
-            ["fisher:advice"] = "\"Bring me reeds or hides and I will trade. Cross on the bridge, never swim it: the current throws you back at your own bank and wears you out till you go under. And keep away from the hollow south of the bridge where the trees stand in the water. Something long lives there. If you must walk somewhere, walk to the black tree, past the second stone and back from the river. No storm did that to it.\"",
+            ["fisher:advice"] = "\"Bring me reeds or hides and I will trade. Cross on the bridge, never swim it: the current throws you back at your own bank and wears you out till you go under. And keep away from the hollow south of the bridge where the trees stand in the water. Something long lives there. If you must walk somewhere, walk to the black tree. Up the river past the second stone, then back from the water. No storm did that to it.\"",
 
-            // The Edge: the oldest arrivals, tired and split.
             ["tinkerer:who"] = "\"Tomas Reyes. I fixed radios, then phones, then things that didn't have names yet. Here I fix eels.\" He grins. \"It's a living.\"",
             ["tinkerer:place"] = "\"Honestly? Something built. Look at the stones: no tool marks, no weathering, and they hum at a steady pitch. Nature isn't that tidy. But don't quote me by the stones.\"",
-            ["tinkerer:advice"] = "\"Catch an eel or two, bring me copper if you find it, and I'll show you a trick or two. Can't teach you more than that; it comes to you or it doesn't. And bind at the Pine Stone before you go out on the grass. You wake where you're bound.\"",
+            ["tinkerer:advice"] = "\"Catch an eel or two, bring me copper if you find it, and I'll show you a trick or two. Can't teach you more than that; it comes to you or it doesn't. And bind at the Pine Stone before you go out on the grass, a long way up the river. You wake where you're bound.\"",
             ["elder:who"] = "\"Oru. I was old before your people had a word for old. I have died here more times than I have fingers, and I wake by the same stone each time, and the fire is always this warm.\"",
             ["elder:place"] = "\"The river runs one way and does not end. I walked it for a season. The stones are always the same distance apart. A hunter knows a made thing from a grown thing.\"",
-            ["elder:advice"] = "\"Eat what the stone gives at dawn. Do work for people: the wall-woman at the ford, the wire-man here. Hands that work get clever. And when you die, listen to what you dream. Then come and tell me.\"",
+            ["elder:advice"] = "\"Eat what the stone gives at dawn. Do work for people: the wall-woman at the gate, the wire-man under his blue sheet. Hands that work get clever. And when you die, listen to what you dream. Then come and tell me.\"",
             ["dana:who"] = "\"Dana Whitfield. Structural engineer. I know what load paths look like and I know what rendering shortcuts look like, and I am telling you this place is full of the second kind.\"",
             ["dana:place"] = "\"Count the tree shapes. There are about nine. Watch the river: the ripples repeat. Somebody built this cheaply and well, which is the worst combination.\"",
             ["dana:advice"] = "\"Keep a log. Write down everything that's wrong. One odd thing is a mistake. Ten odd things are a design.\"",
-            ["trader:who"] = "\"Nkem. I had a stall in a market that smelled of diesel and oranges. Now I have a blanket. The trade is the same: you have a thing, I have a thing.\"",
+            ["trader:who"] = "\"Nkem. I had a stall in a market that smelled of diesel and oranges. Now I have a striped awning and nobody collecting the rent. The trade is the same: you have a thing, I have a thing.\"",
             ["trader:place"] = "\"I don't sell answers. Oru and Dana give those away, and you see what they're worth. Ask who was here first. Everyone names somebody older. I've followed it round twice and ended up back at myself.\"",
             ["trader:advice"] = "\"Bring pelts, bring salvage off the grass. And don't bring me anything with Greg's mark on it. His people come back for their things.\"",
-            ["watch:who"] = "\"Ilse. I keep the watch. Somebody has to face the grass.\"",
-            ["watch:place"] = "\"Out there? Greg's. He woke early and worked out before anyone that dying doesn't stick. Decided that meant nothing counts. He's very calm about it. That's the frightening part.\"",
+            ["watch:who"] = "\"Ilse. I keep the watch. Somebody has to face up the river.\"",
+            ["watch:place"] = "\"Up there? Woods, then grass, and the grass is Greg's. He woke early and worked out before anyone that dying doesn't stick. Decided that meant nothing counts. He's very calm about it. That's the frightening part.\"",
             ["watch:advice"] = "\"His people are bandits, and they'd die for him. He feeds them better than anyone on the river: tins, biscuit, coffee. Nobody knows where from. They hold a stone of their own under the north mountains, and a town on a rock past Watch Hill that you can only reach by his bridge. Kill one and he's back by dark. That's the trouble with Greg.\"",
         };
 
@@ -126,17 +88,11 @@ namespace WaterRoad.Server
         string PeopleGreeting(Session s, Talker t)
         {
             if (t.id == RuthId) return RuthGreeting(s);
-            if (IsGreeter(t))
-            {
-                GreeterLooks.TryGetValue(t.id, out string look);
-                return (look ?? t.displayName + " meets you at the stone.") + "\n\n" + Welcome;
-            }
             switch (t.id)
             {
-                case "preacher": return "Amos is splitting kindling and talking to nobody in particular, loudly. \"Another one! Good. You look terrible. That's how you know it's a fresh start.\"";
                 case "fisher": return "Sela is gutting fish on a flat stone without looking at her hands. \"You want to trade, or you want to stare?\"";
-                case "trader": return "Nkem has a blanket spread with things: pelts, a coil of wire, half a boot. \"Everything here came out of somebody's hands. Yours next.\"";
-                case "watch": return "Ilse doesn't turn round. She is watching the grass. \"Say what you want. I can listen and look.\"";
+                case "trader": return "Nkem has a counter spread with things under a striped awning: pelts, a coil of wire, half a boot. \"Everything here came out of somebody's hands. Yours next.\"";
+                case "watch": return "Ilse doesn't turn round. She is watching the road up the river, where it goes in under the trees. \"Say what you want. I can listen and look.\"";
             }
             return null;
         }
@@ -145,17 +101,6 @@ namespace WaterRoad.Server
         {
             if (IsGreeter(t))
             {
-                // The dawn pile, once, for anyone who reached a greeter before their first stone
-                // (the welcome kit has clothes in it). Ruth sends you to the stone for yours.
-                if (t.id != RuthId && Flag(s, "dawnpile") == null && Flag(s, "kit") == null)
-                {
-                    SetFlag(s, "dawnpile", "1");
-                    foreach (string item in DawnPile) AddItem(s, item, 1, false, keep: true);
-                    AddItem(s, "ration_recovery", 1, false, keep: true);
-                    text.Append("\n\nA bundle is pushed into your arms: a cloth shirt, cloth pants, wraps for your feet, a ration. \"Every dawn there's a pile by the stone. Nobody's ever seen it arrive.\"");
-                    Tell(s, "You are given a cloth shirt, cloth pants, cloth wraps and a ration. Open your bag (I) to put them on.", ChatKind.Loot);
-                    Log($"{s.Name} takes the dawn pile from {t.id}");
-                }
                 // One rule a visit (Ruth's start once you have your kit).
                 if (GreeterRules.TryGetValue(t.id, out string[] rules) && (t.id != RuthId || Flag(s, "kit") != null))
                 {
@@ -166,22 +111,31 @@ namespace WaterRoad.Server
                 HeardWelcome(s, t);
                 options.Add(("ask:long", "How long have you been here?"));
             }
+            if (t.id == "builder") MaudsWelcome(s, t, text);
             MoneyOpen(s, t, options);
             if (Trades.Any(tr => tr.talker == t.id)) options.Add(("shop:swap", "Would you swap for something?"));
         }
 
-        /// <summary>The second greeter you hear say it: the same words, from a different mouth.</summary>
+        /// <summary>Once, if Ruth has said it to you: somebody else has just come in at the gate, and Maud tells them.</summary>
+        void MaudsWelcome(Session s, Talker t, StringBuilder text)
+        {
+            if (Flag(s, "heard:" + RuthId) == null || Flag(s, "heard:" + t.id) != null) return;
+            text.Append("\n\nSomebody has wandered in at the gate behind you, still dripping. Maud looks past your shoulder, and her voice goes kind and quick, like someone else's. " + Welcome + " Then she picks up her hammer as if she hadn't spoken.");
+            HeardWelcome(s, t);
+        }
+
+        /// <summary>The second person you hear say it: the same words, from a different mouth.</summary>
         void HeardWelcome(Session s, Talker t)
         {
             if (Flag(s, "heard:" + t.id) != null) return;
             SetFlag(s, "heard:" + t.id, "1");
             int heard = s.Character.Flags.Keys.Count(k => k.StartsWith("heard:"));
-            int index = System.Array.FindIndex(StoryTables.Slips, sl => sl.talker == "greeters");
+            int index = System.Array.FindIndex(StoryTables.Slips, sl => sl.talker == "welcome");
             if (heard < 2 || index < 0 || Flag(s, "slip:" + index) != null) return;
             SetFlag(s, "slip:" + index, $"{t.displayName}|{PlaceName(s.Player.transform.position)}");
             Tell(s, StoryTables.Slips[index].line, ChatKind.Story);
-            Tell(s, "Noted in your Discovery Log: the greeters all say the same words.", ChatKind.Slip);
-            Log($"{s.Name} notices the greeters' welcome; suspicion {Suspicion(s)}");
+            Tell(s, "Noted in your Discovery Log: Ruth and Maud say the same words.", ChatKind.Slip);
+            Log($"{s.Name} notices the welcome; suspicion {Suspicion(s)}");
         }
 
         bool PeopleChoice(Session s, Talker t, string option)
@@ -218,8 +172,7 @@ namespace WaterRoad.Server
                 else if (m != null && m.biome == "plains") Tell(s, "You wake by a cold fire. Nobody is here to say anything.", ChatKind.Story);
                 return;
             }
-            string line = g.id == "greeter_2" ? "He holds up fingers for how many times, and almost smiles. \"Back. Easier now. Should not be.\""
-                : "\"Back already? It gets easier. It shouldn't, but it does.\"";
+            string line = "\"Back already? It gets easier. It shouldn't, but it does.\"";
             Tell(s, $"{g.displayName}: {line}", ChatKind.Say);
         }
 

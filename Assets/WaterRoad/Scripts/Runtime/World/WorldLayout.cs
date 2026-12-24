@@ -27,15 +27,14 @@ namespace WaterRoad.World
         public const float MountainBand = 140f;    // mountains rise within this many metres of an edge
         public const float WallInset = 95f;        // invisible walls this far in from each edge
 
-        /// <summary>The Edge: the oldest settlement, where the trees stop (a short walk east of the Pine Stone).</summary>
-        public const float VillageX = 930f;
+        /// <summary>The Landing: the one town, where the meadow meets the woods, 200 m east of Ruth (Bruce 12-24; until
+        /// then the Edge at x 930 and a hamlet at the Ford). Its hearth is 62 m north of the river's middle.</summary>
+        public const float VillageX = 330f;
         public const float StartX = 110f;
         /// <summary>The Waking Camp's firepit, beside the Waking Stone: Ruth's fire and her hut, a few steps from where you wake.</summary>
         public const float CampX = 136f;
         /// <summary>Where new arrivals wake: right by the Waking Stone, between it and the water.</summary>
         public const float WakeX = 146f;
-        /// <summary>The Ford hamlet, just west of the Ford Stone.</summary>
-        public const float FordHamletX = 486f;
 
         /// <summary>Monoliths along the north bank: 3 in the Forest, 2 in the Plains. (A sixth, broken, stands
         /// under the north mountains and is held by Greg's Chosen: the world builder places it.)</summary>

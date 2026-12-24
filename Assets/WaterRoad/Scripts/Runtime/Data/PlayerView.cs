@@ -34,7 +34,7 @@ namespace WaterRoad.Data
         public int suspicion;
         public bool compass;                   // the welcome kit's compass: minimap and compass strip on
         public bool hasCompassTarget;
-        public Vector3 compassTarget;          // where the compass needle points (the village, then the Edge)
+        public Vector3 compassTarget;          // where the compass needle points (the village, until you have got there)
         public string compassLabel = "";
         public bool noteHeld;                  // the welcome note is still carried (it lives in the Discovery Log)
         public bool noteRead;                  // its seal is broken

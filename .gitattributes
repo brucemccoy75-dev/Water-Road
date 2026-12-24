@@ -29,3 +29,6 @@ Packages/com.firstgeargames.fishnet/**/*.png -filter binary
 # The estate's art is small and made by Art/Blender/estate.py: kept out of LFS
 Assets/WaterRoad/Art/Estate.fbx -filter -diff -merge -text
 Assets/WaterRoad/Art/House.fbx -filter -diff -merge -text
+# The town and the hedges (Art/Blender/town.py, hedges.py), the same.
+Assets/WaterRoad/Art/Town.fbx -filter -diff -merge -text
+Assets/WaterRoad/Art/Hedges.fbx -filter -diff -merge -text

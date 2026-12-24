@@ -43,7 +43,6 @@ namespace WaterRoad.Server
             GregTick();
             DungeonTick();
             ChosenTick();
-            CompassTick();
             CurioTick();
             WildsTick();
             DrownTick();
