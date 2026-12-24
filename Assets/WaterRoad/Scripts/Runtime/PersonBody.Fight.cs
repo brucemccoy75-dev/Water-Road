@@ -18,22 +18,22 @@ namespace WaterRoad
         public enum Style { Fists, One, Dual, Two, Pole, Bow }
 
         /// <summary>One way to strike: its state, when the blow lands in the clip (seconds, measured from the fastest
-        /// moment of the weapon's end), and whether the other hand's blade is in it.</summary>
+        /// moment of the weapon's end), and how far ahead of the feet it lands then (metres; the clips lunge).</summary>
         readonly struct Move
         {
             public readonly string state;
-            public readonly float lands;
-            public Move(string state, float lands) { this.state = state; this.lands = lands; }
+            public readonly float lands, reach;
+            public Move(string state, float lands, float reach = 1.95f) { this.state = state; this.lands = lands; this.reach = reach; }
         }
 
         static readonly Move[]
-            OneHand = { new Move("Swing0", 0.36f), new Move("Swing1", 0.42f), new Move("Swing2", 0.31f), new Move("Swing3", 0.40f), new Move("Swing4", 0.28f) },
+            OneHand = { new Move("Swing0", 0.36f), new Move("Swing1", 0.42f, 1.45f), new Move("Swing2", 0.31f), new Move("Swing3", 0.40f), new Move("Swing4", 0.28f) },
             OffHand = { new Move("Off0", 0.34f), new Move("Off1", 0.24f) },
             BothHands = { new Move("Dual0", 0.30f), new Move("Dual1", 0.28f) },
             TwoHands = { new Move("Two0", 0.57f), new Move("Two1", 0.73f), new Move("Two2", 0.48f) },
-            Polearm = { new Move("Pole0", 0.50f), new Move("Pole1", 0.52f) },
-            Punches = { new Move("Punch0", 0.27f), new Move("Punch1", 0.11f), new Move("Punch2", 0.24f) },
-            Kicks = { new Move("Kick", 0.34f) },
+            Polearm = { new Move("Pole0", 0.50f, 2.4f), new Move("Pole1", 0.52f, 2.4f) },
+            Punches = { new Move("Punch0", 0.27f, 1.6f), new Move("Punch1", 0.11f, 1.6f), new Move("Punch2", 0.24f, 1.6f) },
+            Kicks = { new Move("Kick", 0.34f, 1.7f) },
             Shots = { new Move("Shoot", 0.04f) },
             Throws = { new Move("Throw", 1.0f) },
             Casts = { new Move("Cast", 0.35f), new Move("Cast1", 0.75f) };
@@ -153,7 +153,7 @@ namespace WaterRoad
             if (!Play(m.state, fade, m.lands - wait)) return 0f;
             ownLands = Time.time + wait;
             if (moves == Shots) loosed = ownLands;
-            if (kind != BlowKind.Shot && at != null) StepIn(at, moves == Kicks ? 1.7f : moves == Punches ? 1.6f : moves == Polearm ? 2.4f : 1.95f, wait);   // (the clips lunge too)
+            if (kind != BlowKind.Shot && at != null) StepIn(at, m.reach, wait);
             if (moves == Throws) { goneFrom = ownLands; goneUntil = ownLands + 0.9f; }
             if (kind == BlowKind.Weapon)
             {
