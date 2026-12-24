@@ -19,8 +19,8 @@ namespace WaterRoad.EditorTools
                 "A compass, of sorts: a smooth stone disc with a needle under something that isn't quite glass. It doesn't point north. It points where people are. With it you know where you are (your map and heading).");
             I("discovery_book", "Discovery book", ItemKind.Quest, EquipSlot.None, 0x6B4A32,
                 "A plain book for discovery and research. Its pages fill with what you find, in a tongue you read easily. (L opens your Discovery Log.)");
-            I("sealed_note", "Sealed note", ItemKind.Quest, EquipSlot.None, 0xDDD2B0,
-                "A note folded small and sealed. Your name is on the outside. Use it to read it.");
+            I("sealed_note", "Sealed note", ItemKind.Curious, EquipSlot.None, 0xDDD2B0,
+                "A note folded small and sealed. Your name is on the outside, in a hand you don't know.");
             // Beat 2 (Bruce 12-18): one comfort snack in the kit, for your era. No stats; eating it is the point.
             I("honey_nut_cake", "Honeyed nut cake", ItemKind.Quest, EquipSlot.None, 0xC08A3E,
                 "A honeyed nut cake wrapped in a broad green leaf, still warm. It looks and smells exactly like the one Mom used to make. Use it to eat it.");

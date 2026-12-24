@@ -117,11 +117,11 @@ namespace WaterRoad.Server
                         say = "A wall, half built, round a handful of roofs and a second stone. Somebody here decided to stay." },
                 },
                 next = "where_threads" },
-            new QuestDef { id = "where_threads", title = "Where Are We? Three Threads", source = "Line", xp = 150, next = "where_carvings",
+            new QuestDef { id = "where_threads", title = "Where Are We? What People Know", source = "Line", xp = 150, next = "where_carvings",
                 steps = new[]
                 {
-                    new QuestStep { kind = StepKind.Threads, text = "Find out what this place is. Three threads to pull: the spiral, the hum in the stones, the scorched shard.",
-                        hint = "At the Ford they talk about the old ones at the edge of the trees, east past the Pine Stone: an old man who won't stop talking about the stones, and a woman who says none of this is real. Wolves den west of the Pine Stone, away from the river, and something glints in the ashes there. And the dead dream." },
+                    new QuestStep { kind = StepKind.Threads, text = "Find out what this place is. Ask around, look about, and notice what doesn't fit.",
+                        hint = "Talk to the people who have been here longest: an old man who won't stop going on about the stones, a woman who says none of this is real. Look twice at anything that glints. And the dead dream." },
                 } },
             new QuestDef { id = "where_carvings", title = "Where Are We? The Carvings", source = "Line", xp = 400,
                 steps = new[]
@@ -146,7 +146,7 @@ namespace WaterRoad.Server
                 steps = new[]
                 {
                     new QuestStep { kind = StepKind.Go, target = "burned_tree", text = "Find the spiral somewhere in the forest.",
-                        hint = "The burned tree I saw... somewhere past the second monolith, away from the river.",
+                        hint = "Something this place burned into itself. Sela says there is a black tree standing past the second stone, away from the river, that no storm put there.",
                         say = "A lightning-split pine, black to the root. Burned into the heartwood: the spiral. Exactly the spiral." },
                     new QuestStep { kind = StepKind.Bind, target = "forest_2", text = "Touch the Ford Stone.", hint = "The tree faces the second stone, as if it's pointing.",
                         say = "Under your palm the stone's crown shows the same spiral, faint as frost, then gone. Your eyes ache, and things look slightly too sharp." },
@@ -287,15 +287,34 @@ namespace WaterRoad.Server
                     new QuestStep { kind = StepKind.Go, target = "dungeon_hill_landing", text = "Find the way through the hedge maze to the Reborn house.",
                         hint = "Steer by the clock tower. The maze lets you out on the far side of the yard; the front door is in the court between the wings." },
                     new QuestStep { kind = StepKind.Go, target = "dungeon_landing_3", text = "Find the way through the Reborn house, up to the clock and down behind the hearth, to what is under it.",
-                        hint = "Up the stairs, along the gallery to the back stair, and up again. The clock's warden has a key with a fireplace on it, and the drawing room has the fireplace. Under the house an iron door wants the right words: the Librarian on the top floor keeps a list of them." },
+                        hint = "Everyone says Ezra is at the bottom, and there is no stair down. The clock can be seen from everywhere. Whoever keeps it might keep other things." },
                     new QuestStep { kind = StepKind.Event, target = "dungeon_cat", text = "Find Ezra and stop her.",
                         hint = "Wendz says Ezra can look like anyone. Or anything." },
                     new QuestStep { kind = StepKind.Event, target = "dungeon_cat", text = "Make Ezra tell you why her people were at the Waking Stone.",
                         hint = "She is sitting on the wet stone. Talk to her (E)." },
+                }, next = AfterEzra },
+            new QuestDef { id = AfterEzra, title = "After Ezra", source = "Wendz", xp = 300,
+                lore = "With Ezra caught, nobody waits at the Waking Stone to read the notes. People wake, and Ruth gives them a shirt, and that is all that happens to them. But something still writes the notes and sends them down the river, and the first person to cheer when Ezra fell was Greg.",
+                steps = new[]
+                {
+                    new QuestStep { kind = StepKind.Talk, target = "greeter_1", text = "Tell Ruth that Ezra has been stopped.", hint = "She has sat by that stone through every raid. She should hear it first.",
+                        ask = "We found Ezra. It's over.",
+                        say = "Ruth puts the stick down. For a while there is only the fire. \"They came up this morning, a dozen of them,\" she says, \"and I kept waiting for it to start. And nobody came. They stood about and cried, and I gave them their shirts. An ordinary morning.\" She wipes her face with the back of her hand. \"Thank you, love.\"\n\nThen she looks up the river, and the office voice comes back. \"It won't stay empty over there, though. It never does. That Greg has been afraid of her for as long as I've been here, and he won't be afraid now. If you're set on going up the river, you'll be going through him. See what he's up to before he comes to see us.\"" },
+                    new QuestStep { kind = StepKind.Go, target = "curio_gregs_bridge", text = "Go up the river and see what Greg is doing, now that Ezra is gone.", hint = "His town is on the rock past Watch Hill, out on the Plains, and only a bridge reaches it. It's a hard road. Go when you're strong enough, and bring people.",
+                        say = "There are more fires on the rock than anyone told you, and they are singing. Someone on the far side sees you and shouts across the drop: \"Is it true? Is the witch caught?\" He doesn't wait for an answer. \"Then it's all his! All of it, right down to the water!\" The singing gets louder." },
+                } },
+
+            // What the note asks for (Bruce 12-24): it stays open in the log until the river has an answer.
+            new QuestDef { id = Captain, title = "The Source and the Captain", source = "The note", xp = 150,
+                steps = new[]
+                {
+                    new QuestStep { kind = StepKind.Event, text = "Ask somebody whether they know of a captain.", hint = "\"He should be waiting for you.\" Then somebody ought to have seen him." },
+                    new QuestStep { kind = StepKind.Event, text = "Find someone who knows who the captain is.", hint = "People here go quiet at the word. Somebody must know what the notes say, or who writes them." },
+                    new QuestStep { kind = StepKind.Event, text = "Find the source of the river, and the captain.", hint = "Everything on this shore came down the water. Go up it, as far as it goes. Greg is in the way." },
                 } },
         };
 
-        public const string WendzQuest = "stop_ezra";
+        public const string WendzQuest = "stop_ezra", AfterEzra = "after_ezra", Captain = "captain";
 
         public static readonly SlipDef[] Slips =
         {

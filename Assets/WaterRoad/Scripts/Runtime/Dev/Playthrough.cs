@@ -224,6 +224,7 @@ namespace WaterRoad
             yield return FirstQuest();
             if (!TimeUp) yield return Ford();
             if (!TimeUp) yield return HuntToLevel("hunt_ford", "Hunting round the Ford, to level 4", 4, 1500f, 500f);
+            if (!TimeUp) yield return Assist("/wendz open");   // the raid comes last here (RaidAtTheStone), so nobody can take the bot over
             if (!TimeUp) yield return Trek("bridge", "Over the Ford Bridge", Grounded(new Vector3(Wilds.FordX, 0f, WorldLayout.RiverZ(Wilds.FordX) - 45f)), 6f);
             if (!TimeUp) yield return Trek("town", "Through the maze to the door of the Reborn house", StairsPosition("hill"), 3f);
             if (!TimeUp) yield return HouseGround();
@@ -306,6 +307,7 @@ namespace WaterRoad
             if (scenesSeen > 0 || Level < 4 || stone == null) yield break;
             if (Dead) yield return ComeBack();
             Begin("raid", "Back to the Waking Stone: the raid");
+            if (Quest("stop_ezra").id == null) { Motor.Teleport(OnFoot(Grounded(new Vector3(Wilds.FordX, 0f, WorldLayout.RiverZ(Wilds.FordX) + 26f))), 0f); }
             float t0 = Time.time;
             while (Quest("stop_ezra").id == null && Time.time - t0 < 15f) yield return null;
             Motor.Teleport(OnFoot(Grounded(stone.transform.position + new Vector3(110f, 0f, 20f))), 0f);

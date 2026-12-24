@@ -189,7 +189,7 @@ namespace WaterRoad.Server
                     SetFlag(s, "hunt:boar", "0");
                     RuthCalls(s, "Ruth hurries over, staring at the smoking boar, then at your hands.\n\n" +
                         $"\"Oh my. I've never seen a newcomer use the power like that. You, {s.Name}, are something.\" She gathers herself. " +
-                        "\"There are more folks downriver, but it isn't safe there either. Get some practice surviving here first, with the smaller animals. " +
+                        "\"There are more folks up the river, but it isn't safe there either. Get some practice surviving here first, with the smaller animals. " +
                         "Bring down three deer and three boar, then come back to me. I'll have a gift for you.\"",
                         "\"Three deer, three boar.\"", 4.2f);
                     break;

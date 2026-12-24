@@ -62,6 +62,17 @@ namespace WaterRoad.Server
 
         static readonly Dictionary<string, string> Answers = new Dictionary<string, string>
         {
+            // The word in the note. Nobody has one; everybody does something when they hear it.
+            ["greeter_1:captain"] = "Ruth's stick stops halfway to the fire. \"Who's been saying that word to you?\" Then she is busy with the coals again. \"There's no captain here, love. There isn't a boat. I'd not go asking it too loudly, if I were you. There's some across the water who'd come a long way to hear it.\"",
+            ["builder:captain"] = "\"Captain?\" Maud weighs a stone in her hand and forgets to put it down. \"No boats, no captains. Folk have tried boats. The river takes them apart and leaves the planks on the bank, tidy, like it was handing them back.\"",
+            ["preacher:captain"] = "\"A captain!\" Amos beams. \"I like that. Somebody steering.\" The smile takes a moment too long to go. \"No. I'd have remembered.\"",
+            ["fisher:captain"] = "Sela's knife stops. \"The old women had a story. A man who rides up the water against the pull, to see where it comes from.\" She starts gutting again. \"In the story he does not come back down.\"",
+            ["tinkerer:captain"] = "\"You'd want a boat first.\" Tomas looks at the river the way he looks at a broken radio. \"Something with an engine. Metal hull. There isn't that much metal on this whole bank.\" He is already counting on his fingers. \"Ask me again if you find some.\"",
+            ["elder:captain"] = "Oru closes his eyes. \"I walked toward the top of the river for a season, and I met a man walking down. He asked me whether the captain had come. I said, what is a captain? He sat down and wept.\"",
+            ["dana:captain"] = "Dana stops pacing. \"Where did you read that? No. Don't tell me here.\" She glances at the nearest stone. \"If this place has an operator, it has somebody who's supposed to be in charge of the operator. I'd like a word with them.\"",
+            ["trader:captain"] = "\"You're the fourth to ask me that.\" Nkem doesn't look up from the blanket. \"The other three asked it with the same face. I never saw them again, and I never forget a customer.\"",
+            ["watch:captain"] = "\"Greg asks that.\" Ilse still doesn't turn round. \"Everyone his people take off the road, he asks them that before anything else. Has the captain come. He never says what he'll do about it.\"",
+
             // The greeters. Asked how long, they all say the same thing.
             ["greeter_2:who"] = "He taps his chest. \"Tak.\" He holds up both hands, all fingers, closes them, opens them again, many times, and shrugs.",
             ["greeter_2:place"] = "He crouches and draws in the dirt: a long wavy line, and stones standing along it at even spaces. He looks at the spaces for a while. Then he rubs it out.",
@@ -79,7 +90,7 @@ namespace WaterRoad.Server
             ["preacher:advice"] = "\"Build something. That's the whole of it. And don't listen to the old ones at the Edge. A woman there will tell you none of this is real. Ask her why she eats.\"",
             ["fisher:who"] = "\"Sela. I fished the cold water before the ice took me. This water is warmer and the fish are stupider. I am not complaining.\"",
             ["fisher:place"] = "\"A river. It has fish in it, the same fish, in the same pools, every morning. I do not ask a river questions.\"",
-            ["fisher:advice"] = "\"Bring me reeds or hides and I will trade. Cross on the bridge, never swim it: the current throws you back at your own bank and wears you out till you go under. And keep away from the hollow south of the bridge where the trees stand in the water. Something long lives there.\"",
+            ["fisher:advice"] = "\"Bring me reeds or hides and I will trade. Cross on the bridge, never swim it: the current throws you back at your own bank and wears you out till you go under. And keep away from the hollow south of the bridge where the trees stand in the water. Something long lives there. If you must walk somewhere, walk to the black tree, past the second stone and back from the river. No storm did that to it.\"",
 
             // The Edge: the oldest arrivals, tired and split.
             ["tinkerer:who"] = "\"Tomas Reyes. I fixed radios, then phones, then things that didn't have names yet. Here I fix eels.\" He grins. \"It's a living.\"",

@@ -15,7 +15,8 @@ namespace WaterRoad.Server
     /// their hides, and the compass to the village.
     ///
     /// Flags: ruth:&lt;topic&gt; = asked; kit = the welcome kit was given; compass = the HUD map and
-    /// compass are on; note:held = carrying the note (in the Discovery Log, not the bag); note:read = its seal is broken (log entry); note:gone = destroyed;
+    /// compass are on; note:held = was given the note (a bag item again since 12-24); note:read = its seal is broken (log entry, and
+    /// the goal it sets: StoryTables.Captain); note:gone = destroyed;
     /// compass:edge = reached the Edge (the compass stops pointing anywhere).
     /// </summary>
     public sealed partial class GameServer
@@ -135,10 +136,11 @@ namespace WaterRoad.Server
             // The kit waits in the cylinders of the stones on the bank, not under the hill: binding the
             // Cellar Stone first leaves it for the next stone you touch up top.
             if (m.underground) return;
-            // The compass, the book and the note are not bag items (Bruce 12-14): the compass turns the
-            // map and heading on, the book IS the Discovery Log, and the note lives in the log until read.
+            // The compass and the book are not bag items (Bruce 12-14): the compass turns the map and heading
+            // on, the book IS the Discovery Log. The note is one (Bruce 12-23): right click it to read it.
             SetFlag(s, "compass", "1");
             SetFlag(s, "note:held", "1");
+            AddItem(s, NoteItem, 1, false, keep: true);
             // Somebody who already took the dawn pile from a greeter doesn't need a second set.
             if (Flag(s, "dawnpile") == null) foreach (string item in KitClothes) AddItem(s, item, 1, false, keep: true);
             SetFlag(s, "dawnpile", "1");
@@ -153,7 +155,7 @@ namespace WaterRoad.Server
             }
             Toast(s, "Your welcome kit");
             Tell(s, $"In the cylinder at the foot of {m.displayName} lies a bundle tied with cord: a compass of sorts, a book, plain clothes, a sharpened stick, {(s.Character.Era == "stone_age" ? "a honeyed nut cake wrapped in a leaf, still warm" : "a chocolate chip cookie in a paper napkin, still warm")}, and a sealed note with your name on it.", ChatKind.Story);
-            Tell(s, "Open your bag (I) to put the clothes and the stick on. The compass is working already: your map and heading are up. The book is your Discovery Log (L); the note is tucked inside it.", ChatKind.Loot);
+            Tell(s, "Open your bag (I) to put the clothes and the stick on. The compass is working already: your map and heading are up. The book is your Discovery Log (L). The note is in your bag too: right click it to break the seal.", ChatKind.Loot);
             Log($"{s.Name} takes the welcome kit at {m.id}");
             // Set last, so the "touch the stone" step completes after the kit is in your hands.
             SetFlag(s, "kit", m.id);
@@ -161,19 +163,22 @@ namespace WaterRoad.Server
             SendState(s);
         }
 
-        /// <summary>Using an old kit item still in a bag (characters made before 12-14): tidy it away.</summary>
+        const string NoteItem = "sealed_note", NoteDialog = "note";
+
+        /// <summary>Using the note reads it; an old compass or book still in a bag (characters made before 12-14) is tidied away.</summary>
         bool UseKitItem(Session s, ItemDef d)
         {
-            if (d.id != "sealed_note" && d.id != "discovery_book" && d.id != "stone_compass") return false;
+            if (d.id == NoteItem) { ReadNote(s); return true; }
+            if (d.id != "discovery_book" && d.id != "stone_compass") return false;
             TidyKit(s);
             SendState(s);
             return true;
         }
 
-        static readonly string[] OldKitItems = { "stone_compass", "discovery_book", "sealed_note" };
+        static readonly string[] OldKitItems = { "stone_compass", "discovery_book" };
 
-        /// <summary>Characters made before 12-14 carry the compass, book and note as bag items: take them
-        /// out of the bag. The compass flag is already set; a note still carried moves into the log.</summary>
+        /// <summary>Characters made before 12-14 carry the compass and book as bag items: take them out of the
+        /// bag. Between then and 12-24 the note was kept in the log only: put it back in the bag.</summary>
         void TidyKit(Session s)
         {
             foreach (string id in OldKitItems)
@@ -181,14 +186,50 @@ namespace WaterRoad.Server
                 int n = CountItem(s, id);
                 if (n <= 0) continue;
                 RemoveItem(s, id, n);
-                if (id == "sealed_note" && Flag(s, "note:gone") == null) SetFlag(s, "note:held", "1");
                 if (id == "stone_compass") SetFlag(s, "compass", "1");
             }
+            bool has = CountItem(s, NoteItem) > 0;
+            if (has && Flag(s, "note:held") == null) SetFlag(s, "note:held", "1");
+            if (!has && Flag(s, "note:held") != null && Flag(s, "note:gone") == null) AddItem(s, NoteItem, 1, false, keep: true);
+            if (Flag(s, "note:read") != null) StartCaptain(s, true);
         }
 
         public const string NoteText = "\"You are different. You are special. Find the source of the river, and find the captain. He should be waiting for you. Destroy this note.\"";
 
-        /// <summary>The note, from the Discovery Log: "read" breaks the seal (and writes it into the log),
+        /// <summary>The note in your hand: its words, and whether to do the last thing it says.</summary>
+        void ReadNote(Session s)
+        {
+            if (Flag(s, "note:held") == null) SetFlag(s, "note:held", "1");
+            NoteAction(s, "read");
+            var sb = new System.Text.StringBuilder($"Folded small. On the outside, in a hand you don't know: {s.Name}.\n\n{NoteText}");
+            AppendOptions(s, NoteDialog, sb, new[] { ("note:destroy", "Tear it up, as it says."), ("bye", "Keep it.") });
+            s.Actions.TargetDialog(s.Conn, $"{NoteDialog}|The note", sb.ToString());
+        }
+
+        bool NoteChoice(Session s, string talker, string option)
+        {
+            if (talker != NoteDialog) return false;
+            if (option == "note:destroy") NoteAction(s, "destroy");
+            return true;
+        }
+
+        /// <summary>What the note asks for stays in the log until there is an answer (Bruce 12-24): the captain, and the source.</summary>
+        void StartCaptain(Session s, bool quiet = false)
+        {
+            if (!StartQuest(s, StoryTables.Captain, quiet)) return;
+            if (Flag(s, "slip:x:ezra_note") != null) { AskedAboutCaptain(s); EzraOnTheCaptain(s); }
+        }
+
+        void AskedAboutCaptain(Session s) => CaptainStep(s, 0);
+
+        void EzraOnTheCaptain(Session s) { CaptainStep(s, 0); CaptainStep(s, 1); }
+
+        void CaptainStep(Session s, int step)
+        {
+            if (StepOf(s, StoryTables.Captain) == step) CompleteStep(s, StoryTables.Quest(StoryTables.Captain), false);
+        }
+
+        /// <summary>The note's actions: "read" breaks the seal (and writes it into the log),
         /// "destroy" tears it up. The words stay in the log either way.</summary>
         void NoteAction(Session s, string what)
         {
@@ -199,12 +240,14 @@ namespace WaterRoad.Server
                 SetFlag(s, "note:read", "1");
                 Toast(s, "\"Find the source of the river, and find the captain.\"");
                 Tell(s, "Noted in your Discovery Log: the sealed note.", ChatKind.Story);
+                StartCaptain(s);
                 Log($"{s.Name} reads the note");
             }
             else if (what == "destroy")
             {
                 SetFlag(s, "note:gone", "1");
-                if (Flag(s, "note:read") == null) SetFlag(s, "note:read", "1");
+                RemoveItem(s, NoteItem, CountItem(s, NoteItem));
+                if (Flag(s, "note:read") == null) { SetFlag(s, "note:read", "1"); StartCaptain(s); }
                 Tell(s, "You tear the note into small pieces and let the river have them. The words stay with you anyway.", ChatKind.Story);
                 Log($"{s.Name} destroys the note");
             }
@@ -224,6 +267,7 @@ namespace WaterRoad.Server
                 v.log.Add(new PlayerView.LogEntry { id = "note", kind = "note", title = "The sealed note", source = v.noteHeld ? "Carried" : "Destroyed",
                     text = $"Folded small and sealed. On the outside, in a hand you don't know: {s.Name}. Inside: {NoteText}", done = true });
             FillViewTutorial(s, v);
+            FillViewBridges(s, v);
             v.compassLabel = "";
             if (!v.compass) return;
             string target = null;

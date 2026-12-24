@@ -120,7 +120,7 @@ $tests = @{
   )
   'bridgeguards' = @(
     ,@('pike', 'pike:river717', 'Pike:modern:electronics',
-      "waitintro; say /level 4; say /god; say /tp 590 482; wait 5; face 180; cam 0 6 12; wait 1; shot $logs\bridgeguards-north.png; say /npcs; cam off; walk 590 440 25; wait 2; say /npcs; walk 590 431 25; wait 1.5; say /npcs; cam 20 5 10; wait 0.5; shot $logs\bridgeguards-pulled.png; cam off; fight reborn_acolyte 60; fight reborn_acolyte 60; say /npcs; quit")
+      "waitintro; say /wendz open; say /level 4; say /god; say /tp 590 482; wait 5; face 180; cam 0 6 12; wait 1; shot $logs\bridgeguards-north.png; say /npcs; cam off; walk 590 440 25; wait 2; say /npcs; walk 590 431 25; wait 1.5; say /npcs; cam 20 5 10; wait 0.5; shot $logs\bridgeguards-pulled.png; cam off; fight reborn_acolyte 60; fight reborn_acolyte 60; say /npcs; quit")
   )
   'skeleton' = @(
     ,@('rib', 'rib:river919', 'Rib:modern:electronics',
@@ -173,27 +173,27 @@ $tests = @{
   )
   'ezra' = @(
     ,@('vale', 'vale:river1218', 'Vale:modern',
-      "waitintro; say /tpm 1; wait 1; say /where; interact monolith:forest_1; wait 2; choose class:building; wait 2; say /bag; hover; window bag; wait 1; shot $logs\ezra-bag.png; window bag; useitem warm_cookie; wait 1; note read; say /log; say /tp 330 480; wait 3; say /level 4; wait 4; say /wendz; chat 4; walk 212 472 60; waitscene; chat 4; say /where; say /wendz; say /npcs; cam 200 4 8; wait 1; shot $logs\ezra-hidden.png; cam off; face 270; wait 1; shot $logs\ezra-raid.png; talk npc:companion_w; wait 1; shot $logs\ezra-wendz.png; choose wz:what; wait 1; choose wz:reborn; wait 1; choose wz:notes; wait 1; choose wz:mine; wait 1; choose wz:ezra; wait 1; choose wz:greg; wait 1; choose wz:stop; wait 1; shot $logs\ezra-insist.png; choose wz:go; wait 1; choose bye; wait 12; chat 6; say /wendz; say /npcs; wait 14; say /npcs; say /tp 560 478; wait 10; say /npcs; wait 8; say /npcs; cam 160 5 10; wait 1; shot $logs\ezra-lead.png; cam off; say /tp 770 274; wait 4; say /wendz; chat 4; say /dng hill; wait 4; say /wendz; interact; wait 1; choose crawl:normal; wait 4; say /npcs; say /dng room ezra 0.5 0.2; wait 4; say /wendz; chat 4; say /level 10; say /god; say /dng ezra; wait 2; say /dng cat; wait 6; interact; wait 1; choose ezra:pet; wait 3; choose bye; target ezra; attack; say /dng phase 2; wait 4; say /dng phase 3; wait 4; say /dng phase 4; wait 5; say /wendz; interact; wait 1; shot $logs\ezra-greeting.png; choose ezra:stone; wait 1; shot $logs\ezra-stone.png; choose ezra:died; wait 1; choose ezra:greg; wait 1; shot $logs\ezra-greg.png; choose bye; wait 3; say /wendz; chat 6; say /log; window log; wait 1; shot $logs\ezra-log.png; window log; say /tpm 1; wait 3; chat 3; talk greeter_1; wait 1; choose ruth:raid; wait 1; shot $logs\ezra-ruth.png; choose bye; say /log; quit")
+      "waitintro; say /tpm 1; wait 1; say /where; interact monolith:forest_1; wait 2; choose class:building; wait 2; say /bag; hover; window bag; wait 1; shot $logs\ezra-bag.png; window bag; useitem warm_cookie; wait 1; note read; say /log; say /tp 590 492; wait 3; say /level 4; wait 4; say /tp 330 480; wait 2; say /wendz; chat 4; walk 212 472 60; waitscene; chat 4; say /where; say /wendz; say /npcs; cam 200 4 8; wait 1; shot $logs\ezra-hidden.png; cam off; face 270; wait 1; shot $logs\ezra-raid.png; talk npc:companion_w; wait 1; shot $logs\ezra-wendz.png; choose wz:what; wait 1; choose wz:reborn; wait 1; choose wz:notes; wait 1; choose wz:mine; wait 1; choose wz:ezra; wait 1; choose wz:greg; wait 1; choose wz:stop; wait 1; shot $logs\ezra-insist.png; choose wz:go; wait 1; choose bye; wait 12; chat 6; say /wendz; say /npcs; wait 14; say /npcs; say /tp 560 478; wait 10; say /npcs; wait 8; say /npcs; cam 160 5 10; wait 1; shot $logs\ezra-lead.png; cam off; say /tp 770 274; wait 4; say /wendz; chat 4; say /dng hill; wait 4; say /wendz; interact; wait 1; choose crawl:normal; wait 4; say /npcs; say /dng room ezra 0.5 0.2; wait 4; say /wendz; chat 4; say /level 10; say /god; say /dng ezra; wait 2; say /dng cat; wait 6; interact; wait 1; choose ezra:pet; wait 3; choose bye; target ezra; attack; say /dng phase 2; wait 4; say /dng phase 3; wait 4; say /dng phase 4; wait 5; say /wendz; interact; wait 1; shot $logs\ezra-greeting.png; choose ezra:stone; wait 1; shot $logs\ezra-stone.png; choose ezra:died; wait 1; choose ezra:greg; wait 1; shot $logs\ezra-greg.png; choose bye; wait 3; say /wendz; chat 6; say /log; window log; wait 1; shot $logs\ezra-log.png; window log; say /tpm 1; wait 3; chat 3; talk greeter_1; wait 1; choose ruth:raid; wait 1; shot $logs\ezra-ruth.png; choose bye; say /log; quit")
   )
   # The raid cutscene (Cutscene/RaidScene.cs): watched through; hurt in the middle of it (nothing may land), then Esc;
   # killed in the middle of it. Then each walks up to the stone again: it must not play twice. Run it again with -Keep
   # and the same characters, back after a logout, must not see it either.
   'raidscene' = @(
     @('reva', 'reva:river1222', 'Reva:modern',
-      "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; choose class:building; wait 1; choose bye; say /tp 330 480; wait 3; say /level 4; wait 3; walk 212 472 60; waitscene; shot $logs\raidscene-watched.png; chat 6; say /tp 330 480; wait 3; walk 212 472 60; waitscene; say /wendz; quit"),
+      "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; choose class:building; wait 1; choose bye; say /tp 590 492; wait 3; say /level 4; wait 4; say /tp 330 480; wait 2; walk 212 472 60; waitscene; shot $logs\raidscene-watched.png; chat 6; say /tp 330 480; wait 3; walk 212 472 60; waitscene; say /wendz; quit"),
     @('skye', 'skye:river1222', 'Skye:modern',
-      "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; choose class:building; wait 1; choose bye; say /tp 330 480; wait 3; say /level 4; wait 3; walk 212 472 60; wait 3; say /hurt 40; skipscene; shot $logs\raidscene-skipped.png; say /status; chat 6; say /tp 330 480; wait 3; walk 212 472 60; waitscene; say /wendz; quit"),
+      "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; choose class:building; wait 1; choose bye; say /tp 590 492; wait 3; say /level 4; wait 4; say /tp 330 480; wait 2; walk 212 472 60; wait 3; say /hurt 40; skipscene; shot $logs\raidscene-skipped.png; say /status; chat 6; say /tp 330 480; wait 3; walk 212 472 60; waitscene; say /wendz; quit"),
     @('dorn', 'dorn:river1222', 'Dorn:modern',
-      "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; choose class:building; wait 1; choose bye; say /tp 330 480; wait 3; say /level 4; wait 3; walk 212 472 60; wait 5; say /die; wait 10; wake; wait 2; client; waitscene; say /status; say /wendz; quit")
+      "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; choose class:building; wait 1; choose bye; say /tp 590 492; wait 3; say /level 4; wait 4; say /tp 330 480; wait 2; walk 212 472 60; wait 5; say /die; wait 10; wake; wait 2; client; waitscene; say /status; say /wendz; quit")
   )
   # The same scene filmed: 30 frames a second and the sound into Builds\Logs\raidvideo (ffmpeg joins them). Slow. -QuitAfter 900
   'raidvideo' = @(
     ,@('mira', 'mira:river1222', 'Mira:modern',
-      "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; choose class:building; wait 1; choose bye; say /tp 330 480; wait 3; say /level 4; wait 3; walk 212 472 60; waitscene; quit", '-scenevideo BUILDLOGS\raidvideo')
+      "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; choose class:building; wait 1; choose bye; say /tp 590 492; wait 3; say /level 4; wait 4; say /tp 330 480; wait 2; walk 212 472 60; waitscene; quit", '-scenevideo BUILDLOGS\raidvideo')
   )
   'raidpocket' = @(   # the same with the note already destroyed: shot 7 finds an empty pocket
     ,@('pim', 'pim:river1222', 'Pim:modern',
-      "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; choose class:building; wait 1; choose bye; note destroy; say /tp 330 480; wait 3; say /level 4; wait 3; walk 212 472 60; waitscene; quit", '-scenevideo BUILDLOGS\raidpocket')
+      "waitintro; say /tpm 1; wait 1; interact monolith:forest_1; wait 2; choose class:building; wait 1; choose bye; note destroy; say /tp 590 492; wait 3; say /level 4; wait 4; say /tp 330 480; wait 2; walk 212 472 60; waitscene; quit", '-scenevideo BUILDLOGS\raidpocket')
   )
   'wendzlead' = @(
     ,@('lena', 'lena:river1219', 'Lena:stone_age',
@@ -316,7 +316,7 @@ $tests = @{
   )
   'fordwalk' = @(
     ,@('tam', 'tam:river915', 'Tam:modern:building',
-      "waitintro; say /level 7; say /god; say /tp 590 484; wait 3; walk 590 416 40; walk 618 424 40; walk 660 420 40; walk 688 416 40; walk 700 408 20; stamina; face 180; cam 0 9 16; wait 1; shot $logs\fordwalk-gate.png; cam off; say /where; quit")
+      "waitintro; say /wendz open; say /level 7; say /god; say /tp 590 484; wait 3; walk 590 416 40; walk 618 424 40; walk 660 420 40; walk 688 416 40; walk 700 408 20; stamina; face 180; cam 0 9 16; wait 1; shot $logs\fordwalk-gate.png; cam off; say /where; quit")
   )
   'swim' = @(
     ,@('kai', 'kai:river914', 'Kai:modern:electronics',

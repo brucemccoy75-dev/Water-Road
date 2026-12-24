@@ -364,7 +364,9 @@ namespace WaterRoad
         Vector3 Leash(Vector3 move)
         {
             WaterRoad.Data.PlayerView v = WaterRoad.Data.PlayerView.Current;
-            if (v == null || (v.leashRadius <= 0f && v.leashMaxX <= 0f)) return move;
+            if (v == null) return move;
+            if (!string.IsNullOrEmpty(v.bridgeText)) move = ShutBridges(move, v.bridgeText);
+            if (v.leashRadius <= 0f && v.leashMaxX <= 0f) return move;
             Vector3 p = transform.position, n = Vector3.zero;
             float over = 0f;
             if (v.leashRadius > 0f)
@@ -378,11 +380,33 @@ namespace WaterRoad
             if (outward > 0f) move -= n * outward;
             move -= n * Mathf.Clamp01(0.25f + over / 3f) * 0.8f;
             if (move.sqrMagnitude > 1f) move.Normalize();
-            if (Time.time >= nextLeashToast && !string.IsNullOrEmpty(v.leashText))
+            LeashToast(v.leashText);
+            return move;
+        }
+
+        void LeashToast(string text)
+        {
+            if (Time.time < nextLeashToast || string.IsNullOrEmpty(text)) return;
+            nextLeashToast = Time.time + 6f;
+            PlayerActions.LocalToast(text);
+            Debug.Log("[WaterRoad] leash: " + text);
+        }
+
+        /// <summary>No way over the river yet: on the north half of a bridge you get no further, and drift back off it.
+        /// Coming home from the far side is always allowed.</summary>
+        Vector3 ShutBridges(Vector3 move, string why)
+        {
+            Vector3 p = transform.position;
+            foreach (string id in WaterRoad.World.Wilds.BridgeMarkers)
             {
-                nextLeashToast = Time.time + 6f;
-                PlayerActions.LocalToast(v.leashText);
-                Debug.Log("[WaterRoad] leash: " + v.leashText);
+                WaterRoad.World.WorldMarker m = WaterRoad.World.WorldMarker.Find(id);
+                if (m == null) continue;
+                Vector3 off = p - m.transform.position;
+                if (Mathf.Abs(off.x) > 9f || off.z < 3f || off.z > 13f) continue;
+                if (move.z < 0f) { move.z = 0f; LeashToast(why); }
+                move.z += 0.3f;
+                if (move.sqrMagnitude > 1f) move.Normalize();
+                break;
             }
             return move;
         }

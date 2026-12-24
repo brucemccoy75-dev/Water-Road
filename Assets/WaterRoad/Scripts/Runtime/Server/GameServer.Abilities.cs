@@ -693,6 +693,7 @@ namespace WaterRoad.Server
                 options.Add(("ask:place", "What is this place?"));
                 options.Add(("ask:advice", "What should I be doing?"));
             }
+            if (Flag(s, "note:read") != null && Answers.ContainsKey(t.id + ":captain")) options.Add(("ask:captain", "Do you know of a captain?"));
             options.Add(("bye", "Goodbye."));
             Dialog(s, t, text.ToString(), options.ToArray());
         }
@@ -716,6 +717,7 @@ namespace WaterRoad.Server
             if (option.StartsWith("~")) option = option.Substring(1);   // an older client sends the asked mark back
             NoteAsked(s, talker, option);
             if (StoneChoice(s, talker ?? "", option)) return;
+            if (NoteChoice(s, talker ?? "", option)) return;
             if (CrawlChoice(s, talker ?? "", option)) return;
             if (CompanionChoice(s, talker ?? "", option)) return;
             if (NpcChoice(s, talker, option)) return;
@@ -723,7 +725,12 @@ namespace WaterRoad.Server
             if (t == null || !NearTalker(s, t)) return;
             if (option == "bye") return;
             if (DungeonChoice(s, t, option) || EstateChoice(s, t, option)) return;
-            if (option.StartsWith("ask:")) { Say(s, t, Answer(t, option.Substring(4))); return; }
+            if (option.StartsWith("ask:"))
+            {
+                if (option == "ask:captain") AskedAboutCaptain(s);
+                Say(s, t, Answer(t, option.Substring(4)));
+                return;
+            }
             if (WorkChoice(s, t, option)) return;
             if (TalkChoiceMore(s, t, option)) return;
             if (PeopleChoice(s, t, option)) return;

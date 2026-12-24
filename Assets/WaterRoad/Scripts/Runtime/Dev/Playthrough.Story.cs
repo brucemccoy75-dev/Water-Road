@@ -49,7 +49,21 @@ namespace WaterRoad
             if (!TimeUp) yield return HouseUnder();
             if (!TimeUp) yield return DeepRoom();
             if (!TimeUp) yield return EzraCaught();
+            if (!TimeUp) yield return AfterEzra();
             stayGod = false;
+        }
+
+        /// <summary>What comes after: Ruth hears it, and the log still has somewhere to go.</summary>
+        IEnumerator AfterEzra()
+        {
+            Begin("story_after", "Story: after Ezra");
+            Motor.Teleport(OnFoot(Grounded(Monolith.Find("forest_1").transform.position + new Vector3(20f, 0f, 0f))), 0f);
+            yield return new WaitForSeconds(6f);
+            yield return AskAll("greeter_1");
+            yield return AskAll("npc:companion_w");
+            if (!View.log.Any(l => l.kind == "quest" && !l.done && (l.id == "after_ezra" || l.id == "captain")))
+                Note("softlock", "Nothing left to do after Ezra", "The log has neither the way up the river nor the captain open.", true);
+            EndLeg();
         }
 
         // ---- Talking like someone who wants to know ----
@@ -196,8 +210,11 @@ namespace WaterRoad
             Begin("story_raid", "Story: the screaming, the raid, Wendz");
             if (Level < 4) yield return Assist("/level 4");
             yield return SpendPoints();
+            // The screaming starts when you head for the Ford bridge, and the bridge is shut until Wendz takes you over.
+            yield return Go(OnFoot(Grounded(new Vector3(Wilds.FordX, 0f, WorldLayout.RiverZ(Wilds.FordX) + 26f))), 5f, 400f);
             float t = Time.time + 20f;
             while (Quest("stop_ezra").id == null && Time.time < t) yield return null;
+            if (Quest("stop_ezra").id == null) Note("softlock", "Nobody screamed at the Ford bridge", $"At level {Level}, stood at the north end of the bridge for 20 s.", true);
             Monolith stone = Monolith.Find("forest_1");
             int seen = scenesSeen;
             yield return Go(OnFoot(Grounded(stone.transform.position + new Vector3(12f, 0f, 0f))), 6f, 500f);

@@ -21,6 +21,9 @@ namespace WaterRoad.World
         /// only ways over. The Ford's is the road to the Reborn town; two more cross into the Plains' far side.</summary>
         public static readonly float[] PlankBridgeX = { FordX, 1335f, 1765f };
 
+        /// <summary>Every way over the river: the marker at the middle of each bridge.</summary>
+        public static readonly string[] BridgeMarkers = { "ford", "log_bridge", "bridge_1335", "bridge_1765" };
+
         public sealed class Trail
         {
             public string id, name;

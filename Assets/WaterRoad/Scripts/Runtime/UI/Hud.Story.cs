@@ -54,16 +54,9 @@ namespace WaterRoad
             if (kb.mKey.wasPressedThisFrame) Toggle(Window.Map);
         }
 
-        bool noteShown;   // the log opened itself once for the unread note this session
 
         partial void DrawStoryHook(PlayerCharacter me)
         {
-            PlayerView pv = PlayerView.Current;
-            if (!noteShown && pv.noteHeld && !pv.noteRead && !introPlaying && !Companion.Active)
-            {
-                noteShown = true;
-                if (!IsOpen(Window.Log)) Toggle(Window.Log);
-            }
             if (IsOpen(Window.Log)) DrawLog();
             if (IsOpen(Window.Map)) DrawMap(me);
         }
@@ -137,20 +130,15 @@ namespace WaterRoad
             UL.EndArea();
         }
 
-        /// <summary>The welcome kit's sealed note lives here, not in the bag: break the seal to read it
-        /// (that writes it into the log), and tear it up when you like. The words stay either way.</summary>
+        /// <summary>The welcome kit's note: carried in the bag, and read there. Once read its words stay here,
+        /// whether you tear it up or not.</summary>
         void DrawLogNote(PlayerView v)
         {
             if (!v.noteHeld && !v.noteRead) return;
             UL.Label("<b>Notes</b>");
             if (!v.noteRead)
             {
-                UL.Label("<b>A sealed note</b>  <size=13>Folded small, sealed with dark red wax. Your name is on the outside, in a hand you don't know.</size>");
-                UL.BeginHorizontal();
-                if (UL.Button("Break the seal", UL.Width(140))) PlayerActions.Local?.CmdItem("note", "read", null);
-                if (UL.Button("Destroy it unread", UL.Width(150))) PlayerActions.Local?.CmdItem("note", "destroy", null);
-                UL.FlexibleSpace();
-                UL.EndHorizontal();
+                UL.Label("<b>A sealed note</b>  <size=13>Folded small, sealed with dark red wax. Your name is on the outside, in a hand you don't know. It's in your bag (I): right click it to break the seal.</size>");
             }
             else
             {

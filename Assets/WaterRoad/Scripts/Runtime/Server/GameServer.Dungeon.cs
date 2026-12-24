@@ -578,7 +578,7 @@ namespace WaterRoad.Server
             e.Combatant.SetTarget(null);
             e.Form.Value = "woman";
             e.NameOverride.Value = "Ezra";
-            DungeonSay(e.transform.position, "The robe empties and falls, and there is a woman on the floor where it was: small, grey, barefoot on the wet stone, one hand up. \"Stop. Stop! ...Stop. That's enough.\"", 80f);
+            DungeonSay(e.transform.position, "The robe empties and falls, and there is a woman on the floor where it was: barefoot on the wet stone, breathing hard, one hand up. \"Stop. Stop! ...Stop. That's enough.\"", 80f);
 
             // The kill, as if she had died: XP and her loot for the group, and they remember it.
             foreach (Combatant c in e.Hate.Keys.Where(c => c != null && c.IsPlayer).ToList())
@@ -662,6 +662,7 @@ namespace WaterRoad.Server
             }
             string hello = EzraGreeting(s) ?? "";
             var asks = new List<(string, string)> { ("ezra:stone", "Why were your people at the Waking Stone?"), ("ezra:greg", "What about Greg?") };
+            if (Flag(s, "note:read") != null) asks.Insert(1, ("ezra:captain", "Who is the captain?"));
             string chosen = Flag(s, "magic");
             if (chosen != null)
             {
@@ -726,7 +727,7 @@ namespace WaterRoad.Server
                 SetFlag(s, "magic_from", "ezra");
                 NpcDialog(s, n, $"She takes your hand. Hers is neither warm nor cold. \"{Cap(school)}, then.\" She says one word you don't catch, and something in the back of your head clicks, like a door shutting somewhere far off in a big house. \"That's the first lesson. You won't feel it yet. When you do, come and find me. You won't.\"", ("bye", "Goodbye."));
                 Toast(s, $"Ezra will teach you {Cap(school)}.");
-                Tell(s, $"You chose {Cap(school)}. (Only the choice is kept for now; what it teaches comes later.)", ChatKind.Story);
+                Tell(s, $"You chose {Cap(school)}. Something was put in you, a long way down, and it is waiting.", ChatKind.Story);
                 Log($"{s.Name} chooses {school} from ezra");
                 Save(s, "magic choice");
                 SendState(s);   // the Special tab of the character sheet shows it
@@ -814,7 +815,7 @@ namespace WaterRoad.Server
              "You are on your feet before you have finished falling. Benches, a stone table, candles, and over the table a ring of iron with two red lamps in it, set a face's width apart. The pews are worn by knees.",
              "The Reborn pray to a pair of eyes in a ring. You have seen that somewhere, or you are going to."),
             ("curio_house_gallery", "The portrait gallery",
-             "Sixteen portraits in gold frames, forty paces of them. You know that face. You know that one too: she sold you bread. The old man from the Ford is here in a lace collar, painted by somebody who died, by the look of the varnish, two hundred years ago.",
+             "Sixteen portraits in gold frames, forty paces of them. You know that face: the woman by the fire at the stone, in a high white ruff. The stranger who came up out of the water next to you is here in a lace collar, painted by somebody who died, by the look of the varnish, two hundred years ago.",
              "Everyone you have met on this river is hanging in the Reborn's gallery, in the clothes of some other century. There are hooks at the far end with nothing on them yet."),
             ("curio_house_nursery", "The nursery",
              "A cot, a rug, a dolls' house, and a ball, a rocking horse and a doll in a small chair. No child has ever been born on this river. Someone has turned down the blanket.",

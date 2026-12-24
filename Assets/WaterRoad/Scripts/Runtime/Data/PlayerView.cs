@@ -42,6 +42,8 @@ namespace WaterRoad.Data
         public Vector3 leashCenter;
         public float leashRadius, leashMaxX;
         public string leashText = "";
+        /// <summary>Not empty: the bridges are shut to you, and this is why (GameServer.Wendz.cs).</summary>
+        public string bridgeText = "";
         /// <summary>Bump when the server and the client must come from the same build (the world layout,
         /// the gather flow...). A client that hears another number from its server says so on screen.</summary>
         public const int Build = 7;

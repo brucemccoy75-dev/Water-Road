@@ -12,8 +12,9 @@ namespace WaterRoad.Server
     /// <summary>
     /// Beat 3 (Bruce 12-18): the story up to Ezra's capture, and Wendz, who replaces Bram.
     ///
-    /// At level 4 you hear screaming from the Waking Stone, wherever you are (chat, every half minute, with the
-    /// direction). The Reborn have overrun it: the new arrivals lie dead round the stone, robed acolytes go through
+    /// From level 4, the first time you head for a bridge over the river (Bruce 12-24), you hear screaming from the
+    /// Waking Stone (chat, every half minute, with the direction). No bridge lets you over until Wendz comes with you:
+    /// nobody reaches the estate without having met her. The Reborn have overrun it: the new arrivals lie dead round the stone, robed acolytes go through
     /// their things, and a tall one in purple goes from body to body reading each one's sealed note. Before you are
     /// close enough to see faces, Wendz (a fighter of your level) hauls you into the brush. From there you watch the
     /// dead wake again at the stone, one by one, and get searched again. She tells you about the Reborn and Ezra,
@@ -26,12 +27,13 @@ namespace WaterRoad.Server
     /// Greg's tins and coffee are stacked at the Reborn gate, and Ezra knows where Greg's stores come from.
     ///
     /// Flags: q:stop_ezra (the steps), comp:w (Wendz, the companion system), wz:&lt;topic&gt; (asked her), wz:said =
-    /// the last step she remarked on, wz:shallows = read the notes in the shallows, ezra:greeted.
+    /// the last step she remarked on, wz:shallows = read the notes in the shallows, ezra:greeted, bridge:open = tests only.
     /// </summary>
     public sealed partial class GameServer
     {
         const string WendzKey = "w", WakingStoneId = "forest_1";
-        const float RaidSpawnRange = 170f, RaidCatchRange = 70f;
+        const float RaidSpawnRange = 170f, RaidCatchRange = 70f, BridgeRange = 75f;
+        const int RaidLevel = 4;
 
         sealed class Raid
         {
@@ -70,7 +72,7 @@ namespace WaterRoad.Server
         /// <summary>Wendz is held back from the Followers tab while her first scene is still playing.</summary>
         bool CompanionStoryHolds(Session s, string key) => key == WendzKey && StepOf(s, StoryTables.WendzQuest) == 0;
 
-        void CompanionStoriesOnLevel(Session s) => StartScreams(s);
+        void CompanionStoriesOnLevel(Session s) { }
 
         void CompanionStoriesOnRespawn(Session s) { }
 
@@ -88,7 +90,10 @@ namespace WaterRoad.Server
             if (step == 1) MeetStep(s);
             if (raids.TryGetValue(s, out Raid r)) RaidTick(r);
             if (step >= 2) WendzRemarks(s, step);
+            else if (step < 0 && QuestDone(s, StoryTables.WendzQuest)) WendzRemarks(s, 7);
             NotesInTheShallows(s);
+            // Whoever caught Ezra before there was anything after her.
+            if (step < 0 && QuestDone(s, StoryTables.WendzQuest) && !QuestKnown(s, StoryTables.AfterEzra)) StartQuest(s, StoryTables.AfterEzra);
             // A capture from before this quest reached that step doesn't count: Ezra has to be caught for it.
             if (step == 5 && Flag(s, "wz:fresh") == null) { SetFlag(s, "wz:fresh", "1"); SetFlag(s, "ezra_caught", null); }
         }
@@ -97,13 +102,32 @@ namespace WaterRoad.Server
 
         void StartScreams(Session s)
         {
-            if (s.Character == null || s.Pc.Level.Value < 4 || QuestKnown(s, StoryTables.WendzQuest)) return;
-            if (!HasClass(s) || Flag(s, "kit") == null || DungeonLayout.Inside(s.Player.transform.position)) return;
+            if (s.Character == null || s.Pc.Level.Value < RaidLevel || QuestKnown(s, StoryTables.WendzQuest)) return;
+            if (!HasClass(s) || Flag(s, "kit") == null || !NearABridge(s.Player.transform.position)) return;
             if (!StartQuest(s, StoryTables.WendzQuest, true)) return;
             Toast(s, "Somewhere far off, people are screaming.");
-            Tell(s, $"Screaming. Far off, {DirectionTo(s, WakingStone())}, back toward the Waking Stone: a lot of voices, and then fewer.", ChatKind.Story);
+            Tell(s, $"You have one foot turned toward the bridge when it reaches you. Screaming. Far off, {DirectionTo(s, WakingStone())}, back toward the Waking Stone: a lot of voices, and then fewer.", ChatKind.Story);
             Tell(s, "New in your Discovery Log: Stop Ezra. Find out who is screaming at the Waking Stone. (It's on your map, M.)", ChatKind.Story);
             nextScream[s] = Time.time + 30f;
+        }
+
+        static bool NearABridge(Vector3 p)
+        {
+            if (DungeonLayout.Inside(p)) return false;
+            foreach (string id in Wilds.BridgeMarkers)
+                if (WorldMarker.Find(id) is WorldMarker m && Flat(m.transform.position - p) < BridgeRange) return true;
+            return false;
+        }
+
+        /// <summary>The bridges are shut to you until Wendz takes you over (the client holds you: PlayerMotor.Leash).</summary>
+        void FillViewBridges(Session s, PlayerView v)
+        {
+            int step = StepOf(s, StoryTables.WendzQuest);
+            bool open = QuestDone(s, StoryTables.WendzQuest) || step >= 2 || Flag(s, "bridge:open") != null;
+            v.bridgeText = open ? ""
+                : step == 1 ? "Wendz knows the way over there. I'm not going without her."
+                : step == 0 ? "Those people are still screaming. I can't walk away from that."
+                : "Purple robes on the far bank, and they've seen me. Ruth said not yet. She's right. (Level 4)";
         }
 
         Vector3 WakingStone() => Monolith.Find(WakingStoneId) is Monolith m ? m.transform.position : new Vector3(146f, 0f, 470f);
@@ -343,10 +367,12 @@ namespace WaterRoad.Server
                 5 => "\"She's down here. I can feel it, like the air before a storm.\" She glances at you. \"Ezra can look like anyone. Or anything. Don't trust anything that looks harmless.\"",
                 6 => "Wendz watches the woman on the floor without blinking. \"Make her talk. Whatever she was looking for up there, I want to know what it was.\"",
                 _ => QuestDone(s, StoryTables.WendzQuest)
-                    ? "Wendz checks the edge of her sword with her thumb. \"So that was Ezra. Smaller than I thought.\" She looks north, toward the Plains. \"With her down, Greg's going to get ideas. He's been waiting for this.\""
+                    ? "Wendz checks the edge of her sword with her thumb. \"So that was Ezra. I thought there'd be more to her.\" She looks up the river, toward the Plains. \"With her down, Greg's going to get ideas. He's been waiting for this.\""
                     : CompanionLine(c.key, "with"),
             };
             var options = new List<(string, string)>();
+            if (QuestDone(s, StoryTables.WendzQuest) && Flag(s, "wz:knew") == null) options.Add(("wz:knew", "What do you make of what she said?"));
+            if (Flag(s, "note:read") != null && Flag(s, "wz:captain") == null) options.Add(("wz:captain", "Do you know of a captain?"));
             if (Flag(s, "wz:greg") == null) options.Add(("wz:greg", "Is anyone else like the Reborn?"));
             options.Add(($"comp:{c.key}:gear", "What are you carrying?"));
             options.Add(($"comp:{c.key}:kick", "Wait for me at my stone."));
@@ -371,7 +397,7 @@ namespace WaterRoad.Server
             string text = first
                 ? "A woman is crouched beside you in the brush, a sword across her knees, her hand still fisted in your collar. About your age here, a fighter by the scars on her knuckles. She lets go. \"Don't. Don't go down there. That's Reborn, six of them, and you're one.\" She peers through the leaves toward the stone. \"I'm Wendz. I've been following this lot since the Ford.\""
                 : CompanionState(s, WendzKey) == "waiting"
-                    ? "Wendz is waiting by your stone, sword across her knees. \"Changed your mind? Good. They're still out there, and she's still under that hill.\""
+                    ? "Wendz is waiting by your stone, sword across her knees. \"Changed your mind? Good. They're still out there, and she's still under that house.\""
                     : "Wendz keeps low, watching the stone through the leaves. \"Quietly.\"";
             NpcDialog(s, c.npc, text, WendzOptions(s));
         }
@@ -403,7 +429,7 @@ namespace WaterRoad.Server
                     NpcDialog(s, n, "\"Watch.\" She points with two fingers. \"They come at dawn, sometimes, when there's a lot of new ones. They kill whoever's come up out of the water, and then they wait. Your stone brings you back. It brings everyone back. And when the dead wake up again, they're waiting for them.\" Her jaw works. \"Over and over, till they've had what they came for.\"", WendzOptions(s));
                     return true;
                 case "reborn":
-                    NpcDialog(s, n, "\"Reborn. The R-Cult, Ruth calls them. Purple robes, red eyes in the dark. They've got the whole far bank past the Ford: a town of iron, all of a piece, like it was poured. Skeletons that walk.\" She spits. \"They think dying's a door and they've got the key. Maybe they do. I've seen one of them raise a man I'd just killed, before he'd even hit the ground.\"", WendzOptions(s));
+                    NpcDialog(s, n, "\"Reborn. The R-Cult, Ruth calls them. Purple robes, red eyes in the dark. They've got the whole far bank past the Ford: an iron gate, a maze, and one great stone house with iron growing up through it. Nobody saw it built. Skeletons that walk.\" She spits. \"They think dying's a door and they've got the key. Maybe they do. I've seen one of them raise a man I'd just killed, before he'd even hit the ground.\"", WendzOptions(s));
                     return true;
                 case "notes":
                     NpcDialog(s, n, "\"Notes. Everybody wakes with one. You did too, didn't you? Sealed, your name on the outside.\" She doesn't look away from the stone. \"She's reading them. Every single one, everyone who comes up out of that water. Like she's looking for one in particular.\" A pause. \"What did yours say?\"",
@@ -417,15 +443,24 @@ namespace WaterRoad.Server
                 case "secret":
                     NpcDialog(s, n, "\"Fair.\" She nods slowly. \"Keep it that way. Whatever's in it, she wants it.\"", WendzOptions(s));
                     return true;
+                case "captain":
+                    NpcDialog(s, n, "\"Captain of what?\" She looks at the river, then at you. \"There's nothing on this water bigger than a raft. You'd need something to be captain of.\" She thinks about it. \"If somebody told you there was one, I'd want to know who told them. Try whoever reads other people's post.\"",
+                        scene ? WendzOptions(s) : new[] { ("back", "Back."), ("bye", "Let's keep moving.") });
+                    AskedAboutCaptain(s);
+                    return true;
+                case "knew":
+                    NpcDialog(s, n, "Wendz takes a while to answer. \"She knew your name. She knew how you died. She knew what was in your pocket.\" She turns the sword over. \"I've killed people on this river, and I've been killed by them, and that's the first time I've been frightened of somebody sitting down.\" She shakes it off. \"She was looking for one note. We stopped her reading. We didn't stop whoever's writing them. And they come down the river from somewhere.\"",
+                        ("back", "Back."), ("bye", "Let's keep moving."));
+                    return true;
                 case "ezra":
-                    NpcDialog(s, n, "\"Ezra. One of the first ever to wake on the bank, so they say.\" She lowers her voice even more. \"Nobody can tell you what she looks like. Ask three people who've seen her and you get three different women. One swore it was a man.\" She nods at the tall one. \"That could be her. Could be anyone.\" She pulls a stick of charcoal from her belt. \"But I know where she sleeps. Under the hill behind their town, at the very bottom. I've heard it from three people who don't know each other.\"", WendzOptions(s));
+                    NpcDialog(s, n, "\"Ezra. One of the first ever to wake on the bank, so they say.\" She lowers her voice even more. \"Nobody can tell you what she looks like. Ask three people who've seen her and you get three different women. One swore it was a man.\" She nods at the tall one. \"That could be her. Could be anyone.\" She pulls a stick of charcoal from her belt. \"But I know where she sleeps. Under that house of theirs, at the very bottom. I've heard it from three people who don't know each other.\"", WendzOptions(s));
                     return true;
                 case "greg":
                     NpcDialog(s, n, "\"Greg.\" She says it like a bad taste. \"Up on the Plains, on that rock past Watch Hill. Him and his bandits. They say the same words when they fight, every one of them, like they learned it off a page. And they eat well. Tinned meat. Coffee. Real coffee, on a river with no beans.\" She shakes her head. \"Somebody's feeding Greg. It isn't the river.\"",
                         scene ? WendzOptions(s) : new[] { ("back", "Back."), ("bye", "Let's keep moving.") });
                     return true;
                 case "stop":
-                    NpcDialog(s, n, "\"No. We can't.\" She grips your arm. \"Not here, though. Not six of them in the open. But all of this is her: the raids, the dead, the notes. Cut off the head.\" She marks your map with the charcoal: the hill behind the Reborn town. \"Ezra. We go and find her, and we make her stop. I'll take you. I know the way to the Ford and over, and I know their gate.\"",
+                    NpcDialog(s, n, "\"No. We can't.\" She grips your arm. \"Not here, though. Not six of them in the open. But all of this is her: the raids, the dead, the notes. Cut off the head.\" She marks your map with the charcoal: the house on the far bank. \"Ezra. We go and find her, and we make her stop. I'll take you. I know the way to the Ford and over, and I know their gate.\"",
                         ("wz:go", "Lead the way."), ("wz:later", "Not yet."));
                     return true;
                 case "go":
@@ -587,12 +622,17 @@ namespace WaterRoad.Server
                     NpcDialog(s, n, "\"Looking.\" She draws her knees up. \"Every one of you comes up out of that water with a note, and every note is written for one reader. I read them. All of them. I have been reading them since before there was a camp on that shore.\" Her eyes come to you and stay there. " +
                         (read ? "\"Yours said captain, didn't it. 'He should be waiting for you.'\" Something like pity crosses her face. \"He isn't. He never waits. He's very bad at it.\""
                               : "\"Yours is still sealed. You haven't even read it.\" She smiles at that. \"It says captain. Go on, look. I'll wait.\""),
-                        ("ezra:died", "How do you know any of this?"), ("ezra:greg", "What about Greg?"), ("back", "Back"));
+                        ("ezra:captain", "Who is the captain?"), ("ezra:died", "How do you know any of this?"), ("ezra:greg", "What about Greg?"), ("back", "Back"));
                     AddWrong(s, "ezra_note", "Ezra", "the deep room", "Ezra knew the words of my note before I told her.");
                     QuestDef q = StoryTables.Quest(StoryTables.WendzQuest);
                     if (StepOf(s, q.id) == 6) CompleteStep(s, q, false);
                     return true;
                 }
+                case "ezra:captain":
+                    NpcDialog(s, n, "\"Somebody who should have been here by now.\" For the first time she looks away from you, at the wall, in the direction the river comes from. \"Go up the river if you want to be disappointed in person. All the way up, to where it starts. Everything on this shore came down that water: the notes, the biscuits, you.\" A small shrug. \"You'll have to get past Greg. He thinks it starts with him.\"",
+                        ("ezra:died", "How do you know any of this?"), ("ezra:greg", "What about Greg?"), ("back", "Back"));
+                    EzraOnTheCaptain(s);
+                    return true;
                 case "ezra:died":
                     NpcDialog(s, n, "\"I know how you got here.\" " + EraDeath(s) + " She says it gently, the way you'd tell someone their shoe is untied. \"I know how all of you got here. It's the first thing I read.\"",
                         ("ezra:greg", "What about Greg?"), ("back", "Back"));
@@ -674,7 +714,7 @@ namespace WaterRoad.Server
             {
                 EndRaid(s, true);
                 if (CompanionOf(s, WendzKey) is Companion old) { if (old.npc != null) old.npc.Despawn(); companions.Remove(old); }
-                foreach (string k in s.Character.Flags.Keys.Where(k => k.StartsWith("wz:") || k == "comp:w" || k == "comp:w:gear" || k == "q:" + StoryTables.WendzQuest || k == "ezra:greeted" || k.StartsWith("slip:x:ezra")).ToList())
+                foreach (string k in s.Character.Flags.Keys.Where(k => k.StartsWith("wz:") || k == "comp:w" || k == "comp:w:gear" || k == "bridge:open" || k.EndsWith(":" + StoryTables.AfterEzra) || k == "q:" + StoryTables.WendzQuest || k == "ezra:greeted" || k.StartsWith("slip:x:ezra")).ToList())
                     s.Character.Flags.Remove(k);
                 Tell(s, "Wendz's story reset.");
             }
@@ -687,7 +727,8 @@ namespace WaterRoad.Server
                 Tell(s, $"Stop Ezra: step {n + 1}.");
                 SendState(s);
             }
-            else Tell(s, $"/wendz step n | reset. Now: q={Flag(s, "q:" + StoryTables.WendzQuest)} comp:w={CompanionState(s, WendzKey)} raid={raids.ContainsKey(s)}");
+            else if (what == "open") { SetFlag(s, "bridge:open", "1"); Tell(s, "The bridges are open."); SendState(s); }
+            else Tell(s, $"/wendz step n | reset | open. Now: q={Flag(s, "q:" + StoryTables.WendzQuest)} comp:w={CompanionState(s, WendzKey)} raid={raids.ContainsKey(s)}");
             Log($"wendz {s.Name}: q={Flag(s, "q:" + StoryTables.WendzQuest)} comp={CompanionState(s, WendzKey)} raid={raids.ContainsKey(s)}");
             return true;
         }
