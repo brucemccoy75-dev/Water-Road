@@ -231,7 +231,7 @@ $tests = @{
        "say /tp 190 575; wait 4; face 90; cam 0 4 6; wait 2; fps 3; shot $logs\meadow-3-mid-east.png; face 270; wait 2; fps 3; shot $logs\meadow-4-mid-west.png; " +
        "say /tp 200 655; wait 4; face 170; cam 0 5 10; wait 2; fps 3; shot $logs\meadow-5-north-wall.png; " +
        "say /tp 262 540; wait 4; face 90; cam 0 4 6; wait 2; fps 3; shot $logs\meadow-6-treeline.png; " +
-       "say /tp 330 520; wait 4; face 270; cam 0 4 6; wait 2; fps 3; shot $logs\meadow-7-from-woods.png; " +
+       "say /tp 420 520; wait 4; face 270; cam 0 4 6; wait 2; fps 3; shot $logs\meadow-7-from-woods.png; " +
        "say /tp 200 560; wait 3; face 60; cam 0 60 45; wait 2; fps 3; shot $logs\meadow-8-above.png; cam off; quit"))
   )
   'meadowlife' = @(

@@ -30,6 +30,8 @@ namespace WaterRoad.World
         /// <summary>The Landing: the one town, where the meadow meets the woods, 200 m east of Ruth (Bruce 12-24; until
         /// then the Edge at x 930 and a hamlet at the Ford). Its hearth is 62 m north of the river's middle.</summary>
         public const float VillageX = 330f;
+        public static bool InVillage(Vector3 p, float r = 34f) =>
+            (new Vector2(p.x, p.z) - new Vector2(VillageX, RiverZ(VillageX) + 62f)).sqrMagnitude < r * r;
         public const float StartX = 110f;
         /// <summary>The Waking Camp's firepit, beside the Waking Stone: Ruth's fire and her hut, a few steps from where you wake.</summary>
         public const float CampX = 136f;
