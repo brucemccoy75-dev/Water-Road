@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7c948d564b8d2c4ab22b6041ae387dc, type: 3}
+  m_Name: companion_hunter
+  m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.EnemyDef
+  id: companion_hunter
+  displayName: newcomer
+  group: companions
+  shape: 3
+  color: {r: 0.5411765, g: 0.47843137, b: 0.4, a: 1}
+  size: 1
+  healthScale: 1.3
+  damageMin: 2
+  damageMax: 5
+  attackDelay: 2.6
+  damageType: 0
+  armour: 1
+  walkSpeed: 2.4
+  runSpeed: 5
+  canParry: 1
+  backstab: 0
+  xpScale: 0
+  behaviour: 0
+  disposition: 3
+  rangedRange: 20
+  aggression: 0
+  courage: 10
+  social: 0
+  cunning: 5
+  immuneStun: 0
+  immuneRoot: 0
+  immuneSlow: 0
+  immunePoison: 0
+  immuneBleed: 0
+  immuneInterrupt: 0
+  waterOnly: 0
+  weakTo: 0
+  resistShock: 0
+  resistFire: 0
+  resistPoison: 0
+  resistNanite: 0
+  animal: 0
+  huntsAnimals: 0
+  howl: 0
+  loot: []
+  model: 
+  talkForms: 
+  risesFromFloor: 0
+  considerText: 

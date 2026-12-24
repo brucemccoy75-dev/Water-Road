@@ -56,6 +56,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 927e29829edf60145a6723d81d8142bb, type: 2}
   - {fileID: 11400000, guid: cd012fd0971c42a4cb1c353845ceae9e, type: 2}
   - {fileID: 11400000, guid: 72bbcacb536e086429b40a79f76d18c2, type: 2}
+  - {fileID: 11400000, guid: 24373cef52c63924d8b2114629204f41, type: 2}
   - {fileID: 11400000, guid: 0a15cdbd7ac842c46962a04813111fd8, type: 2}
   abilities:
   - {fileID: 11400000, guid: 355880ddf8befeb408927f25ed13ad02, type: 2}

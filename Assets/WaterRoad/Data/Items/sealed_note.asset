@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: WaterRoad.Runtime::WaterRoad.Data.ItemDef
   id: sealed_note
   displayName: Sealed note
-  kind: 7
+  kind: 6
   slot: 0
   stack: 1
   color: {r: 0.8666667, g: 0.8235294, b: 0.6901961, a: 1}
@@ -23,8 +23,8 @@ MonoBehaviour:
   boss: 0
   ultra: 0
   crafted: 0
-  description: A note folded small and sealed. Your name is on the outside. Use it
-    to read it.
+  description: A note folded small and sealed. Your name is on the outside, in a
+    hand you don't know.
   damageMin: 0
   damageMax: 0
   delay: 2.6
