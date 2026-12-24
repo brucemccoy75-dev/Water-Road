@@ -47,12 +47,13 @@ namespace WaterRoad.World
         {
             // The stone's extent, from whatever art the monolith carries.
             bool any = false;
-            var glyphs = new System.Collections.Generic.List<Renderer>();
+            var glyphs = new System.Collections.Generic.List<(Renderer, int)>();
             foreach (Renderer r in GetComponentsInChildren<Renderer>())
             {
                 if (r is ParticleSystemRenderer || r is LineRenderer) continue;
-                foreach (Material m in r.sharedMaterials)
-                    if (m != null && m.name.StartsWith("SignalCyan")) { glyphs.Add(r); break; }
+                Material[] ms = r.sharedMaterials;
+                for (int i = 0; i < ms.Length; i++)
+                    if (ms[i] != null && ms[i].name.StartsWith("SignalCyan")) glyphs.Add((r, i));
                 if (!any) { stone = r.bounds; any = true; } else stone.Encapsulate(r.bounds);
             }
             if (!any || stone.size.y < 1f) stone = new Bounds(transform.position + Vector3.up * 3f, new Vector3(2f, 6f, 2f));
@@ -194,7 +195,9 @@ namespace WaterRoad.World
         }
 
         static readonly Color ArchitectCyan = new Color32(0x5F, 0xE3, 0xE0, 255);
-        Renderer[] cyanGlyphs;
+        // The renderer and which of its materials: the stone and its glyphs are one mesh, and lighting all of it turned
+        // the whole slab white, a third of the screen for anyone standing at it (Bruce's report of 12-23).
+        (Renderer r, int material)[] cyanGlyphs;
         MaterialPropertyBlock pulse;
         float phase, surge, stirUntil, nextStir, restGlowFull;
         Light restGlow;                       // the builder's steady cyan light: off at rest now
@@ -213,7 +216,7 @@ namespace WaterRoad.World
                 if (restGlow != null) restGlow.intensity = restGlowFull * surge;
                 if (moteEmission.HasValue) { var em = moteEmission.Value; em.rateOverTime = Time.time < stirUntil ? 40f : 0f; }
                 pulse.SetColor("_EmissionColor", ArchitectCyan * s);
-                foreach (Renderer r in cyanGlyphs) if (r != null) r.SetPropertyBlock(pulse);
+                foreach (var (r, material) in cyanGlyphs) if (r != null) r.SetPropertyBlock(pulse, material);
             }
             // The stone stirs now and then (every 6 to 16 s, each stone on its own clock): a second or
             // two of lightning and a surge in the glyphs, then quiet.

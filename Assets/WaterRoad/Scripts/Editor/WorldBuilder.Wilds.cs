@@ -863,8 +863,8 @@ namespace WaterRoad.EditorTools
                     break;
                 }
                 case "glade_halo":
-                    WildSpawner(spawners, terrain, "Halo Boars", "feral_boar", g.c.x + 20f, g.c.y + 14f, 2, 2, 2, 10f);
-                    WildSpawner(spawners, terrain, "Halo Rabbits", "rabbit", g.c.x + 12f, g.c.y + 20f, 1, 2, 3, 10f);
+                    WildSpawner(spawners, terrain, "Halo Boars", "feral_boar", g.c.x + 20f, g.c.y + 14f, 3, 3, 2, 10f);
+                    WildSpawner(spawners, terrain, "Halo Rabbits", "rabbit", g.c.x + 12f, g.c.y + 20f, 3, 3, 3, 10f);
                     break;
                 case "glade_perfect":
                 {

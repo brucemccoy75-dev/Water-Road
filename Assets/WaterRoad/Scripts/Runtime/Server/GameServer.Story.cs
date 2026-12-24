@@ -61,7 +61,7 @@ namespace WaterRoad.Server
             SetFlag(s, "qc:" + id, null);
             if (id == StoryTables.Line) SetFlag(s, LineVersion, "2");
             Log($"{s.Name} starts quest {id}");
-            if (!quiet) Tell(s, $"New in your Discovery Log: {q.title}. {q.steps[0].text}", ChatKind.Story);
+            if (!quiet) Tell(s, $"New in your Discovery Log: {q.title}{(q.title.EndsWith("?") ? "" : ".")} {q.steps[0].text}", ChatKind.Story);
             CheckPassiveSteps(s);
             SendState(s);
             return true;
