@@ -1,0 +1,77 @@
+[WaterRoad] server Starting on port 7901, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7901, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\v3e\d7.db (sqlite 3.55.0)
+[WaterRoad] player 0 Started
+[WaterRoad] account created: d7fin
+[WaterRoad] d7fin logged in (connection 0)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L1 at (278, 18, 560)
+[WaterRoad] d7fin created Finng (modern, building, look f4110)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\v3e\d7-playtest\2026-12-24_101658.jsonl
+[WaterRoad] Finng wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Finng enters the Starting Forest (bound: nowhere)
+[WaterRoad] d7fin plays Finng at (141.0,14.0,477.9)
+[WaterRoad] Finng unlocks stone forest_1
+[WaterRoad] server sees | 0@(141.0,477.9)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] Finng saw the intro
+[WaterRoad] Finng starts quest where
+[WaterRoad] Finng chose class building
+[WaterRoad] saved Finng (class) at (141.0,477.9)
+[WaterRoad] Finng learned bait at level 10
+[WaterRoad] Finng learned brace at level 10
+[WaterRoad] Finng learned warcry at level 10
+[WaterRoad] Finng learned quick_wall at level 10
+[WaterRoad] Finng learned field_mend at level 10
+[WaterRoad] Finng learned dual_wield at level 10
+[WaterRoad] Finng learned fortify at level 10
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (283, 17, 564)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (281, 17, 566)
+[WaterRoad] time set to 12:00 by command
+[WaterRoad] Marjorie is out in the meadow at (258,506)
+[WaterRoad] Finng despawn 60 m: 3 npcs, 0 spawners
+[WaterRoad] Finng chose class electronics
+[WaterRoad] saved Finng (class) at (330.0,470.0)
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] spawned husk L11 near Finng, rooted
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for rabbit L1 at (262, 19, 581)
+[WaterRoad] hunt: grey wolf L3 (Perfect Wolves) goes for deer L4 at (708, 21, 587)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 1 wolves
+[WaterRoad] rabbit L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (270, 17, 580)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (270, 17, 582)
+[WaterRoad] Finng uses arc_chain on husk
+[WaterRoad] npc: husk (lv 11) resets: gave up at (330, 13, 474)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for rabbit L2 at (268, 18, 594)
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] rabbit L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (277, 17, 582)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (276, 17, 581)
+[WaterRoad] npc: husk (lv 11) resets: gave up at (330, 13, 474)
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (703, 19, 599)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (703, 19, 596)
+[WaterRoad] rabbit L1 killed by nobody
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L2 at (274, 19, 562)
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (277, 17, 570)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (280, 17, 572)
+[WaterRoad] npc: husk (lv 11) resets: gave up at (330, 13, 474)
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Finng (logout) at (330.0,470.0)
+[WaterRoad] d7fin logged out

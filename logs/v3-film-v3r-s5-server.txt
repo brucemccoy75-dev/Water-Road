@@ -1,0 +1,64 @@
+[WaterRoad] server Starting on port 7795, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7795, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\v3r\s5.db (sqlite 3.55.0)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (319, 18, 583)
+[WaterRoad] player 0 Started
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] account created: s5fin
+[WaterRoad] s5fin logged in (connection 0)
+[WaterRoad] s5fin created Finnse (modern, building, look m0310)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\v3r\s5-playtest\2026-12-24_100604.jsonl
+[WaterRoad] Finnse wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Finnse enters the Starting Forest (bound: nowhere)
+[WaterRoad] s5fin plays Finnse at (141.0,14.0,477.9)
+[WaterRoad] server sees | 0@(141.0,477.9)
+[WaterRoad] Finnse unlocks stone forest_1
+[WaterRoad] Finnse saw the intro
+[WaterRoad] Finnse starts quest where
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (312, 18, 585)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (311, 18, 582)
+[WaterRoad] Finnse chose class building
+[WaterRoad] saved Finnse (class) at (141.0,477.9)
+[WaterRoad] Finnse learned bait at level 10
+[WaterRoad] Finnse learned brace at level 10
+[WaterRoad] Finnse learned warcry at level 10
+[WaterRoad] Finnse learned quick_wall at level 10
+[WaterRoad] Finnse learned field_mend at level 10
+[WaterRoad] Finnse learned dual_wield at level 10
+[WaterRoad] Finnse learned fortify at level 10
+[WaterRoad] time set to 12:00 by command
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (315, 17, 579)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (315, 17, 579)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] Finnse despawn 60 m: 20 npcs, 4 spawners
+[WaterRoad] hunt: grey wolf L4 (Perfect Wolves) goes for deer L3 at (705, 20, 590)
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] Finnse equips rusty_sword in eq:MainHand
+[WaterRoad] server sees | 0@(190.0,575.0)
+[WaterRoad] spawned feral_boar L5 near Finnse
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (310, 17, 588)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (311, 18, 586)
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (696, 17, 596)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (694, 16, 598)
+[WaterRoad] deer L1 killed by Finnse
+[WaterRoad] loot deer_hide x1 -> Finnse
+[WaterRoad] rabbit L1 killed by Finnse
+[WaterRoad] feral boar L5 killed by Finnse
+[WaterRoad] Finnse killall 60 m: 3
+[WaterRoad] server sees | 0@(184.4,581.6)
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Finnse (logout) at (184.4,581.6)
+[WaterRoad] s5fin logged out
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (309, 16, 569)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves

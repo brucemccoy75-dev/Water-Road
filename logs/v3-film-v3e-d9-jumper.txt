@@ -1,0 +1,57 @@
+[WaterRoad] client Starting
+[WaterRoad] dev: loaded panel.json
+[WaterRoad] dev: loaded bots.json
+[WaterRoad] client Started
+[WaterRoad] camera fade: 0 objects can fade
+[WaterRoad] client 0 sees | 0@(141.0,477.9)
+[WaterRoad] bot: waitintro
+[WaterRoad] client 0 sees | 0@(141.0,477.9) | 1@(141.5,478.6)
+[WaterRoad] client 0 sees | 0@(141.0,477.9) | 1@(330.0,470.0)
+[WaterRoad] client 0 sees | 0@(141.0,477.9) | 1@(330.0,470.0)
+[WaterRoad] client 0 sees | 0@(141.0,477.9) | 1@(330.0,470.0)
+[WaterRoad] client 0 sees | 0@(141.0,477.9) | 1@(330.0,470.0)
+[WaterRoad] client 0 sees | 0@(141.0,477.9) | 1@(330.0,470.0)
+[WaterRoad] bot: say /tp 333 473
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: jump
+[WaterRoad] bot: jump height 1.10 m
+[WaterRoad] bot: jump
+[WaterRoad] bot: jump height 1.10 m
+[WaterRoad] bot: jump
+[WaterRoad] bot: jump height 1.10 m
+[WaterRoad] bot: jump
+[WaterRoad] client 0 sees | 0@(333.0,473.0) | 1@(330.0,470.0)
+[WaterRoad] bot: jump height 1.10 m
+[WaterRoad] bot: jump
+[WaterRoad] bot: jump height 1.10 m
+[WaterRoad] bot: jump
+[WaterRoad] bot: jump height 1.10 m
+[WaterRoad] bot: jump
+[WaterRoad] bot: jump height 1.10 m
+[WaterRoad] bot: jump
+[WaterRoad] bot: jump height 1.10 m
+[WaterRoad] bot: jump
+[WaterRoad] client 0 sees | 0@(333.0,473.0) | 1@(330.0,470.0)
+[WaterRoad] bot: jump height 1.10 m
+[WaterRoad] bot: jump
+[WaterRoad] bot: jump height 1.10 m
+[WaterRoad] bot: jump
+[WaterRoad] bot: jump height 1.10 m
+[WaterRoad] bot: jump
+[WaterRoad] bot: jump height 1.10 m
+[WaterRoad] bot: jump
+[WaterRoad] bot: jump height 1.10 m
+[WaterRoad] bot: jump
+[WaterRoad] client 0 sees | 0@(333.0,473.0) | 1@(330.0,470.0)
+[WaterRoad] bot: jump height 1.10 m
+[WaterRoad] bot: jump
+[WaterRoad] bot: jump height 1.10 m
+[WaterRoad] bot: jump
+[WaterRoad] bot: jump height 1.10 m
+[WaterRoad] bot: jump
+[WaterRoad] bot: jump height 1.10 m
+[WaterRoad] bot: jump
+[WaterRoad] bot: jump height 1.10 m
+[WaterRoad] bot: quit
+[WaterRoad] bot: script done
+[WaterRoad] client Stopping

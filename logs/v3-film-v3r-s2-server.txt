@@ -1,0 +1,71 @@
+[WaterRoad] server Starting on port 7792, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7792, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\v3r\s2.db (sqlite 3.55.0)
+[WaterRoad] player 0 Started
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (307, 17, 571)
+[WaterRoad] account created: s2fin
+[WaterRoad] s2fin logged in (connection 0)
+[WaterRoad] s2fin created Finnsb (modern, building, look f5520)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\v3r\s2-playtest\2026-12-24_100602.jsonl
+[WaterRoad] Finnsb wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Finnsb enters the Starting Forest (bound: nowhere)
+[WaterRoad] s2fin plays Finnsb at (141.0,14.0,477.9)
+[WaterRoad] Finnsb unlocks stone forest_1
+[WaterRoad] server sees | 0@(141.0,477.9)
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (302, 16, 577)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (304, 17, 575)
+[WaterRoad] Finnsb saw the intro
+[WaterRoad] Finnsb starts quest where
+[WaterRoad] Finnsb chose class building
+[WaterRoad] saved Finnsb (class) at (141.0,477.9)
+[WaterRoad] Finnsb learned bait at level 10
+[WaterRoad] Finnsb learned brace at level 10
+[WaterRoad] Finnsb learned warcry at level 10
+[WaterRoad] Finnsb learned quick_wall at level 10
+[WaterRoad] Finnsb learned field_mend at level 10
+[WaterRoad] Finnsb learned dual_wield at level 10
+[WaterRoad] Finnsb learned fortify at level 10
+[WaterRoad] time set to 12:00 by command
+[WaterRoad] Finnsb despawn 60 m: 24 npcs, 4 spawners
+[WaterRoad] server sees | 0@(190.0,575.0)
+[WaterRoad] Finnsb equips rusty_sword in eq:MainHand
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for rabbit L2 at (270, 17, 583)
+[WaterRoad] hunt: grey wolf L3 (Wolves A) goes for deer L3 at (644, 16, 562)
+[WaterRoad] spawned greg L8 near Finnsb
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L4 (Wolves B) goes for deer L4 at (716, 11, 383)
+[WaterRoad] rabbit L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: leashed at (717, 11, 403)
+[WaterRoad] npc: grey wolf (lv 4) resets: leashed at (782, 11, 396)
+[WaterRoad] npc: grey wolf (lv 4) resets: leashed at (805, 11, 385)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (279, 17, 579)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (281, 17, 582)
+[WaterRoad] hit Greg -> Finnsb 8, 190/198 left
+[WaterRoad] server sees | 0@(184.4,581.6)
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (638, 16, 574)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (637, 16, 571)
+[WaterRoad] hit Greg -> Finnsb 11, 171/198 left
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L3 at (321, 19, 596)
+[WaterRoad] Greg L8 killed by Finnsb
+[WaterRoad] loot bandit_sash x1 -> Finnsb
+[WaterRoad] Greg falls to Finnsb
+[WaterRoad] greg loot sampling_arm -> Finnsb (need 59)
+[WaterRoad] greg loot chosen_banner -> Finnsb (need 29)
+[WaterRoad] greg loot creed_helm -> Finnsb (need 56)
+[WaterRoad] Finnsb killall 60 m: 1
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Finnsb (logout) at (184.4,581.6)
+[WaterRoad] s2fin logged out

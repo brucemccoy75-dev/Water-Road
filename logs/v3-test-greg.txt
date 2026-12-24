@@ -1,0 +1,251 @@
+[WaterRoad] server Starting on port 7849, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7849, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\test-greg.db (sqlite 3.55.0)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (311, 17, 579)
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L3 at (636, 16, 562)
+[WaterRoad] player 0 Started
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (305, 17, 584)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (307, 17, 584)
+[WaterRoad] account created: odo
+[WaterRoad] odo logged in (connection 0)
+[WaterRoad] odo created Odo (modern, electronics, look f3510)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\test-greg-playtest\2026-12-24_101758.jsonl
+[WaterRoad] Odo wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Odo enters the Starting Forest (bound: nowhere)
+[WaterRoad] odo plays Odo at (141.0,14.0,477.9)
+[WaterRoad] Odo unlocks stone forest_1
+[WaterRoad] hunt: grey wolf L3 (Perfect Wolves) goes for deer L4 at (714, 22, 587)
+[WaterRoad] Odo saw the intro
+[WaterRoad] Odo starts quest where
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 1 wolves
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] Odo learned galvanic_snare at level 10
+[WaterRoad] Odo learned charge_skin at level 10
+[WaterRoad] Odo learned med_kit at level 10
+[WaterRoad] Odo learned kick at level 10
+[WaterRoad] Odo learned lamp_of_clarity at level 10
+[WaterRoad] Odo learned electrify at level 10
+[WaterRoad] Odo learned arc_chain at level 10
+[WaterRoad] Odo god True
+[WaterRoad] Odo starts quest where_carvings
+[WaterRoad] Odo quest where_carvings step 2/5
+[WaterRoad] Odo quest where_carvings step 3/5
+[WaterRoad] Odo quest where_carvings step 4/5
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (636, 16, 573)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (635, 16, 571)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (320, 17, 576)
+[WaterRoad] 338 npcs; nearest: bandit L10 Engaged hp 126/126 at 2m; Commander Hask L11 Idle hp 645/645 at 17m; Commander Dell L11 Idle hp 645/645 at 18m; bandit skirmisher L10 Idle hp 108/108 at 18m; Greg L12 Idle hp 2242/2242 at 21m; bandit L10 Idle hp 126/126 carrying raider_buckler at 22m
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] /fell: Greg at 2242/2242 (100%)
+[WaterRoad] Greg L12 killed by Odo
+[WaterRoad] Odo quest where_carvings step 5/5
+[WaterRoad] Greg falls to Odo
+[WaterRoad] greg loot creed_helm -> Odo (need 76)
+[WaterRoad] greg loot architect_plate -> Odo (need 24)
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (711, 21, 597)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (708, 20, 594)
+[WaterRoad] bag Odo: bag0=creed_helmx1, bag1=architect_platex1
+[WaterRoad] Odo finishes quest where_carvings
+[WaterRoad] Odo completes the MVP story
+[WaterRoad] Odo unlocks stone broken
+[WaterRoad] hunt: grey wolf L3 (Perfect Wolves) goes for deer L3 at (719, 21, 591)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (313, 17, 578)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (312, 17, 578)
+[WaterRoad] log Odo: suspicion 0; where=0; where_carvings=done; flashes ; echoes 
+[WaterRoad] Odo bound to broken
+[WaterRoad] Odo takes the welcome kit at broken
+[WaterRoad] saved Odo (bind) at (1790.0,630.0)
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] status Odo L10 xp 0 hp 198/198 en 176/176 sit False combat False bound broken at (1790.0,12.5,630.0) effects []
+[WaterRoad] Odo flash roll in plains: chance 10 % first True pity False forced False -> none
+[WaterRoad] Odo died in plains to a test command; flash: none; sickness 20 %
+[WaterRoad] Odo wakes at broken (1788,631)
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (711, 21, 598)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (711, 21, 595)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for rabbit L1 at (272, 18, 594)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] rabbit L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (285, 17, 591)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (282, 17, 593)
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Odo (logout) at (1788.0,630.6)
+[WaterRoad] odo logged out
+== companion bot-ada ==
+[WaterRoad] companion: role tank: 5 rules
+[WaterRoad] companion: role tank: 5 rules
+[WaterRoad] companion: in the world as Ada, following Brann as tank
+[WaterRoad] companion: intro skipped
+[WaterRoad] companion: invited; joining
+[WaterRoad] companion: group: Brann, Cole, Ada
+[WaterRoad] companion: setup: say /level 10; wait 1; say /echo mend; wait 0.5; gear rusty_sword,raider_buckler,hide_cap; spendall CON,STR; say /heal
+[WaterRoad] companion: setup done: level 10, abilities taunt,kick,bait,brace,warcry,quick_wall,field_mend,dual_wield,fortify,mend
+[WaterRoad] companion: fighting feral boar (11 m)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: order: dismiss
+[WaterRoad] companion: leaving
+== companion bot-cole ==
+[WaterRoad] companion: role striker: 5 rules
+[WaterRoad] companion: role striker: 5 rules
+[WaterRoad] companion: in the world as Cole, following Brann as striker
+[WaterRoad] companion: intro skipped
+[WaterRoad] companion: invited; joining
+[WaterRoad] companion: group: Brann, Cole
+[WaterRoad] companion: group: Brann, Cole, Ada
+[WaterRoad] companion: setup: say /level 10; wait 1; say /echo mend; wait 0.5; gear copper_baton,welding_mask; spendall INT,STR,INT; say /heal
+[WaterRoad] companion: setup done: level 10, abilities kick,spark,recharge,galvanic_snare,charge_skin,med_kit,lamp_of_clarity,electrify,arc_chain,mend
+[WaterRoad] companion: fighting feral boar (9 m)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: order: dismiss
+[WaterRoad] companion: leaving
+== odo ==
+[WaterRoad] bot: waitintro
+[WaterRoad] bot: say /level 10
+[WaterRoad] bot: say /god
+[WaterRoad] bot: say /quest where_carvings
+[WaterRoad] bot: say /quest where_carvings step
+[WaterRoad] bot: say /quest where_carvings step
+[WaterRoad] bot: say /quest where_carvings step
+[WaterRoad] bot: say /tp 1606 553
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: say /npcs
+[WaterRoad] bot: cam 0 8 16
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\greg-tent.png
+[WaterRoad] bot: cam off
+[WaterRoad] bot: target greg
+[WaterRoad] bot: target Greg at 21.5m
+[WaterRoad] bot: say /fell
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: say /bag
+[WaterRoad] bot: say /tp 1790 630
+[WaterRoad] bot: wait 4
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\greg-end.png
+[WaterRoad] bot: wake
+[WaterRoad] bot: say /log
+[WaterRoad] bot: interact
+[WaterRoad] bot: interact monolith:broken
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: say /status
+[WaterRoad] bot: say /die
+[WaterRoad] bot: wait 9
+[WaterRoad] bot: wake
+[WaterRoad] bot: wait 2
+[WaterRoad] bot: log
+[WaterRoad] bot: log quest where 'Where Are We?' Find someone who isn't panicking.
+[WaterRoad] bot: log quest where_carvings 'Where Are We? The Carvings' done
+[WaterRoad] bot: suspicion 0
+[WaterRoad] bot: quit
+[WaterRoad] bot: script done

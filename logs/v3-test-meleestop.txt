@@ -1,0 +1,349 @@
+[WaterRoad] server Starting on port 7848, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7848, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\test-meleestop.db (sqlite 3.55.0)
+[WaterRoad] player 0 Started
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (308, 17, 576)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] account created: stay
+[WaterRoad] stay logged in (connection 0)
+[WaterRoad] stay created Stay (modern, electronics, look m2141)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\test-meleestop-playtest\2026-12-24_101752.jsonl
+[WaterRoad] Stay wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Stay enters the Starting Forest (bound: nowhere)
+[WaterRoad] stay plays Stay at (141.0,14.0,477.9)
+[WaterRoad] Stay unlocks stone forest_1
+[WaterRoad] Stay saw the intro
+[WaterRoad] Stay starts quest where
+[WaterRoad] Stay god True
+[WaterRoad] Stay learned galvanic_snare at level 3
+[WaterRoad] Stay learned charge_skin at level 3
+[WaterRoad] Stay learned med_kit at level 3
+[WaterRoad] time set to 12:00 by command
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (303, 17, 580)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (303, 17, 579)
+[WaterRoad] Stay despawn 60 m: 10 npcs, 4 spawners
+[WaterRoad] near Stay at (640.00, 15.59, 520.00): grey_wolf Idle centre 59.94 reach 59.86 speed 0.00; grey_wolf Idle centre 69.39 reach 69.32 speed 0.00; grey_wolf Idle centre 72.84 reach 72.77 speed 0.00; deer Idle centre 84.46 reach 84.32 speed 0.00
+[WaterRoad] spawned grey_wolf L3 near Stay
+[WaterRoad] spawned grey_wolf L3 near Stay
+[WaterRoad] hunt: grey wolf L3 (Perfect Wolves) goes for deer L3 at (713, 22, 583)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (314, 18, 584)
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 1 wolves
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (309, 17, 589)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] near Stay at (639.11, 15.25, 518.49): grey_wolf Engaged with Stay centre 1.80 reach 1.72 speed 0.00; grey_wolf Engaged with Stay centre 2.24 reach 2.18 speed 0.00; grey_wolf Idle centre 61.01 reach 60.93 speed 0.00; grey_wolf Idle centre 73.94 reach 73.86 speed 0.00
+[WaterRoad] npc: grey wolf (lv 2) climbs to (307, 17, 590)
+[WaterRoad] nearwatch Stay 6.0 s: moved 1.75 m; 2 engaged; fighting Stay: 2, at once 2; closest 0.07 m centre (grey_wolf)
+[WaterRoad] grey wolf L3 killed by Stay
+[WaterRoad] Stay +30 xp (kill) -> L3 30
+[WaterRoad] loot bone x1 -> Stay
+[WaterRoad] grey wolf L3 killed by Stay
+[WaterRoad] Stay +30 xp (kill) -> L3 60
+[WaterRoad] loot bone x1 -> Stay
+[WaterRoad] Stay killall 25 m: 2
+[WaterRoad] spawned grey_wolf L3 near Stay
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] spawned grey_wolf L3 near Stay
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (704, 20, 589)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (707, 20, 590)
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (310, 17, 590)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (308, 17, 587)
+[WaterRoad] near Stay at (639.11, 15.25, 518.49): grey_wolf Engaged with Stay centre 1.80 reach 1.72 speed 0.00; grey_wolf Engaged with Stay centre 2.16 reach 2.09 speed 0.00; grey_wolf Idle centre 49.51 reach 49.44 speed 0.00; grey_wolf Idle centre 64.01 reach 63.93 speed 0.00
+[WaterRoad] nearwatch Stay 6.0 s: moved 0.00 m; 2 engaged; fighting Stay: 2, at once 2; closest 1.62 m centre (grey_wolf)
+[WaterRoad] grey wolf L3 killed by Stay
+[WaterRoad] Stay +30 xp (kill) -> L3 90
+[WaterRoad] grey wolf L3 killed by Stay
+[WaterRoad] Stay +30 xp (kill) -> L3 120
+[WaterRoad] loot bone x1 -> Stay
+[WaterRoad] loot rusty_bar x1 -> Stay
+[WaterRoad] loot flint_hatchet x1 -> Stay
+[WaterRoad] Stay killall 25 m: 2
+[WaterRoad] spawned rabbit L3 near Stay
+[WaterRoad] Stay uses spark on rabbit
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L2 at (290, 15, 565)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] near Stay at (639.11, 15.25, 518.49): rabbit Engaged with Stay centre 1.94 reach 2.12 speed 0.00; grey_wolf Idle centre 56.37 reach 56.29 speed 0.00; grey_wolf Idle centre 67.91 reach 67.83 speed 0.00; grey_wolf Idle centre 76.16 reach 76.08 speed 2.40
+[WaterRoad] nearwatch Stay 5.0 s: moved 0.00 m; 1 engaged; fighting Stay: 1, at once 1; closest 1.94 m centre (rabbit)
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (294, 16, 575)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (295, 16, 572)
+[WaterRoad] rabbit L3 killed by Stay
+[WaterRoad] Stay +18 xp (kill) -> L3 138
+[WaterRoad] loot rabbit_fur x1 -> Stay
+[WaterRoad] Stay killall 25 m: 1
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for rabbit L2 at (269, 18, 593)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for rabbit L2 at (269, 18, 593)
+[WaterRoad] spawned rabbit L3 near Stay
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] Stay uses spark on rabbit
+[WaterRoad] near Stay at (639.11, 15.25, 518.49): rabbit Engaged with Stay centre 2.01 reach 2.18 speed 0.00; grey_wolf Idle centre 57.33 reach 57.25 speed 0.00; grey_wolf Idle centre 69.05 reach 68.97 speed 2.38; grey_wolf Idle centre 73.77 reach 73.69 speed 2.40
+[WaterRoad] rabbit L2 killed by nobody
+[WaterRoad] saved Stay (autosave) at (639.1,518.5)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (279, 17, 586)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (277, 17, 585)
+[WaterRoad] nearwatch Stay 5.0 s: moved 0.00 m; 1 engaged; fighting Stay: 1, at once 1; closest 2.01 m centre (rabbit)
+[WaterRoad] rabbit L3 killed by Stay
+[WaterRoad] Stay +18 xp (kill) -> L3 156
+[WaterRoad] loot rabbit_fur x1 -> Stay
+[WaterRoad] Stay killall 25 m: 1
+[WaterRoad] spawned rabbit L3 near Stay
+[WaterRoad] Stay uses spark on rabbit
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for rabbit L2 at (257, 20, 580)
+[WaterRoad] near Stay at (639.11, 15.25, 518.49): rabbit Engaged with Stay centre 1.94 reach 2.13 speed 0.00; grey_wolf Idle centre 59.25 reach 59.18 speed 2.39; grey_wolf Idle centre 69.61 reach 69.53 speed 2.40; grey_wolf Idle centre 70.67 reach 70.59 speed 0.00
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] nearwatch Stay 5.0 s: moved 0.00 m; 1 engaged; fighting Stay: 1, at once 1; closest 1.94 m centre (rabbit)
+[WaterRoad] rabbit L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (267, 17, 575)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (272, 17, 577)
+[WaterRoad] rabbit L3 killed by Stay
+[WaterRoad] Stay +18 xp (kill) -> L3 174
+[WaterRoad] loot rabbit_fur x1 -> Stay
+[WaterRoad] loot sharpened_stick x1 -> Stay
+[WaterRoad] Stay killall 25 m: 1
+[WaterRoad] spawned rabbit L3 near Stay
+[WaterRoad] near Stay at (639.11, 15.25, 518.49): rabbit Idle centre 16.46 reach 16.63 speed 1.60; grey_wolf Idle centre 60.93 reach 60.86 speed 0.00; grey_wolf Idle centre 67.42 reach 67.34 speed 0.00; grey_wolf Idle centre 69.42 reach 69.35 speed 2.40
+[WaterRoad] nearwatch Stay 5.0 s: moved 0.00 m; 0 engaged; fighting Stay: 0, at once 0; closest - m centre (-)
+[WaterRoad] rabbit L3 killed by Stay
+[WaterRoad] Stay +18 xp (kill) -> L3 192
+[WaterRoad] loot rabbit_fur x1 -> Stay
+[WaterRoad] loot bone x1 -> Stay
+[WaterRoad] Stay killall 25 m: 1
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L1 at (270, 20, 552)
+[WaterRoad] near Stay at (639.11, 15.25, 518.49): grey_wolf Idle centre 60.93 reach 60.86 speed 0.00; grey_wolf Idle centre 67.42 reach 67.34 speed 0.00; grey_wolf Idle centre 78.05 reach 77.98 speed 0.00; grey_wolf Idle centre 88.45 reach 88.37 speed 1.91
+[WaterRoad] 324 npcs; nearest: rabbit L3 Dead hp 0/30 at 17m; grey wolf L4 Idle hp 60/60 at 61m; grey wolf L3 Idle hp 47/47 at 67m; grey wolf L4 Idle hp 60/60 at 78m; grey wolf L3 Idle hp 47/47 at 88m; deer L3 Idle hp 50/50 at 90m
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Stay (logout) at (639.1,518.5)
+[WaterRoad] stay logged out
+== companion bot-ada ==
+[WaterRoad] companion: role tank: 5 rules
+[WaterRoad] companion: role tank: 5 rules
+[WaterRoad] companion: in the world as Ada, following Brann as tank
+[WaterRoad] companion: intro skipped
+[WaterRoad] companion: invited; joining
+[WaterRoad] companion: group: Brann, Cole, Ada
+[WaterRoad] companion: setup: say /level 10; wait 1; say /echo mend; wait 0.5; gear rusty_sword,raider_buckler,hide_cap; spendall CON,STR; say /heal
+[WaterRoad] companion: setup done: level 10, abilities taunt,kick,bait,brace,warcry,quick_wall,field_mend,dual_wield,fortify,mend
+[WaterRoad] companion: fighting feral boar (11 m)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: order: dismiss
+[WaterRoad] companion: leaving
+== companion bot-cole ==
+[WaterRoad] companion: role striker: 5 rules
+[WaterRoad] companion: role striker: 5 rules
+[WaterRoad] companion: in the world as Cole, following Brann as striker
+[WaterRoad] companion: intro skipped
+[WaterRoad] companion: invited; joining
+[WaterRoad] companion: group: Brann, Cole
+[WaterRoad] companion: group: Brann, Cole, Ada
+[WaterRoad] companion: setup: say /level 10; wait 1; say /echo mend; wait 0.5; gear copper_baton,welding_mask; spendall INT,STR,INT; say /heal
+[WaterRoad] companion: setup done: level 10, abilities kick,spark,recharge,galvanic_snare,charge_skin,med_kit,lamp_of_clarity,electrify,arc_chain,mend
+[WaterRoad] companion: fighting feral boar (9 m)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: order: dismiss
+[WaterRoad] companion: leaving
+== stay ==
+[WaterRoad] bot: waitintro
+[WaterRoad] bot: say /god
+[WaterRoad] bot: say /level 3
+[WaterRoad] bot: say /time 12
+[WaterRoad] bot: say /tp 640 520
+[WaterRoad] bot: wait 4
+[WaterRoad] bot: say /despawn 60
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: say /near
+[WaterRoad] bot: face 0
+[WaterRoad] bot: say /spawn grey_wolf 3
+[WaterRoad] bot: say /spawn grey_wolf 3
+[WaterRoad] bot: say /near watch 6
+[WaterRoad] bot: wait 3.5
+[WaterRoad] bot: cam 90 4 12
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\meleestop-wolves-side.png
+[WaterRoad] bot: cam 0 6 40
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\meleestop-wolves-top.png
+[WaterRoad] bot: cam off
+[WaterRoad] bot: say /near
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: say /killall 25
+[WaterRoad] bot: wait 1.5
+[WaterRoad] bot: face 180
+[WaterRoad] bot: say /spawn grey_wolf 3
+[WaterRoad] bot: say /spawn grey_wolf 3
+[WaterRoad] bot: say /near watch 6
+[WaterRoad] bot: wait 3.5
+[WaterRoad] bot: say /near
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: say /killall 25
+[WaterRoad] bot: wait 1.5
+[WaterRoad] bot: face 0
+[WaterRoad] bot: say /spawn rabbit 3
+[WaterRoad] bot: wait 0.8
+[WaterRoad] bot: target rabbit
+[WaterRoad] bot: target rabbit at 12.1m
+[WaterRoad] bot: use spark
+[WaterRoad] bot: say /near watch 5
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: cam 90 3 12
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\meleestop-rabbit-side.png
+[WaterRoad] bot: cam 0 5 45
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\meleestop-rabbit-top.png
+[WaterRoad] bot: cam off
+[WaterRoad] bot: say /near
+[WaterRoad] bot: wait 2.5
+[WaterRoad] bot: say /killall 25
+[WaterRoad] bot: wait 1.5
+[WaterRoad] bot: face 90
+[WaterRoad] bot: say /spawn rabbit 3
+[WaterRoad] bot: wait 0.8
+[WaterRoad] bot: target rabbit
+[WaterRoad] bot: target rabbit at 12.0m
+[WaterRoad] bot: use spark
+[WaterRoad] bot: say /near watch 5
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: say /near
+[WaterRoad] bot: wait 2.5
+[WaterRoad] bot: say /killall 25
+[WaterRoad] bot: wait 1.5
+[WaterRoad] bot: face 45
+[WaterRoad] bot: say /spawn rabbit 3
+[WaterRoad] bot: wait 0.8
+[WaterRoad] bot: target rabbit
+[WaterRoad] bot: target rabbit at 12.0m
+[WaterRoad] bot: use spark
+[WaterRoad] bot: say /near watch 5
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: say /near
+[WaterRoad] bot: wait 2.5
+[WaterRoad] bot: say /killall 25
+[WaterRoad] bot: wait 1.5
+[WaterRoad] bot: face 270
+[WaterRoad] bot: say /spawn rabbit 3
+[WaterRoad] bot: wait 0.8
+[WaterRoad] bot: target rabbit
+[WaterRoad] bot: target rabbit at 12.0m
+[WaterRoad] bot: use spark
+[WaterRoad] bot: say /near watch 5
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: say /near
+[WaterRoad] bot: wait 2.5
+[WaterRoad] bot: say /killall 25
+[WaterRoad] bot: wait 1.5
+[WaterRoad] bot: say /near
+[WaterRoad] bot: say /npcs
+[WaterRoad] bot: quit
+[WaterRoad] bot: script done

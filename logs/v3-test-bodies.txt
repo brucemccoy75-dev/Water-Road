@@ -1,0 +1,618 @@
+[WaterRoad] server Starting on port 7842, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7842, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\test-bodies.db (sqlite 3.55.0)
+[WaterRoad] player 0 Started
+[WaterRoad] player 1 Started
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (306, 17, 581)
+[WaterRoad] account created: brann
+[WaterRoad] brann logged in (connection 0)
+[WaterRoad] hunt: grey wolf L3 (Wolves A) goes for deer L4 at (636, 16, 567)
+[WaterRoad] brann created Brann (modern, building, look m3211)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\test-bodies-playtest\2026-12-24_101333.jsonl
+[WaterRoad] Brann wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Brann enters the Starting Forest (bound: nowhere)
+[WaterRoad] brann plays Brann at (141.0,14.0,477.9)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] Brann unlocks stone forest_1
+[WaterRoad] account created: isla
+[WaterRoad] isla logged in (connection 1)
+[WaterRoad] Brann saw the intro
+[WaterRoad] Brann starts quest where
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] isla created Isla (stone_age, electronics, look f4300)
+[WaterRoad] Isla enters the Starting Forest (bound: nowhere)
+[WaterRoad] isla plays Isla at (141.5,14.0,478.6)
+[WaterRoad] Isla unlocks stone forest_1
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] Isla saw the intro
+[WaterRoad] Isla starts quest where
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (304, 17, 583)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (303, 17, 581)
+[WaterRoad] Brann learned bait at level 10
+[WaterRoad] Brann learned brace at level 10
+[WaterRoad] Brann learned warcry at level 10
+[WaterRoad] Brann learned quick_wall at level 10
+[WaterRoad] Brann learned field_mend at level 10
+[WaterRoad] Brann learned dual_wield at level 10
+[WaterRoad] Brann learned fortify at level 10
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L3 at (320, 19, 588)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L3 at (320, 19, 588)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L3 (Perfect Wolves) goes for deer L4 at (713, 21, 579)
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (629, 17, 572)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (626, 17, 571)
+[WaterRoad] Isla learned galvanic_snare at level 10
+[WaterRoad] Isla learned charge_skin at level 10
+[WaterRoad] Isla learned med_kit at level 10
+[WaterRoad] Isla learned kick at level 10
+[WaterRoad] Isla learned lamp_of_clarity at level 10
+[WaterRoad] Isla learned electrify at level 10
+[WaterRoad] Isla learned arc_chain at level 10
+[WaterRoad] Brann equips hide_cap in eq:Head
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] Brann equips fur_wrap in eq:Chest
+[WaterRoad] Brann equips work_gloves in eq:Hands
+[WaterRoad] Brann equips hide_leggings in eq:Legs
+[WaterRoad] Brann equips boots in eq:Feet
+[WaterRoad] Isla equips purple_hood in eq:Head
+[WaterRoad] Brann equips rope_belt in eq:Waist
+[WaterRoad] Isla equips purple_robe in eq:Chest
+[WaterRoad] Brann equips reed_cloak in eq:Back
+[WaterRoad] Isla equips purple_trousers in eq:Legs
+[WaterRoad] Brann equips bone_bracers in eq:Arms
+[WaterRoad] Isla equips felt_boots in eq:Feet
+[WaterRoad] feral boar L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (312, 17, 594)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (313, 18, 591)
+[WaterRoad] Isla equips iron_mitts in eq:Hands
+[WaterRoad] Isla equips purple_sash in eq:Waist
+[WaterRoad] Isla equips hunting_bow in eq:MainHand
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (310, 17, 580)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (309, 17, 580)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (703, 20, 585)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (703, 20, 584)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] Isla equips purple_hood in eq:Head
+[WaterRoad] Brann equips hide_cap in eq:Head
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (308, 17, 587)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (306, 17, 584)
+[WaterRoad] Brann equips boots in eq:Feet
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (310, 17, 579)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (311, 17, 579)
+[WaterRoad] Brann equips rusty_sword in eq:MainHand
+[WaterRoad] Brann equips bark_shield in eq:OffHand
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L3 (Wolves A) goes for deer L3 at (640, 16, 563)
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (311, 18, 584)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (309, 17, 586)
+[WaterRoad] hunt: grey wolf L3 (Perfect Wolves) goes for deer L3 at (712, 21, 580)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (319, 18, 583)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (318, 18, 583)
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] player 2 Started
+[WaterRoad] player 3 Started
+[WaterRoad] account created: botcole
+[WaterRoad] botcole logged in (connection 2)
+[WaterRoad] account created: botada
+[WaterRoad] botada logged in (connection 3)
+[WaterRoad] botcole created Cole (modern, electronics, look m1531)
+[WaterRoad] Cole enters the Starting Forest (bound: nowhere)
+[WaterRoad] botcole plays Cole at (140.2,14.0,477.4)
+[WaterRoad] Cole saw the intro
+[WaterRoad] Cole starts quest where
+[WaterRoad] botada created Ada (stone_age, building, look f5120)
+[WaterRoad] Ada enters the Starting Forest (bound: nowhere)
+[WaterRoad] botada plays Ada at (141.8,14.0,479.3)
+[WaterRoad] Ada saw the intro
+[WaterRoad] Ada starts quest where
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] Cole unlocks stone forest_1
+[WaterRoad] Ada unlocks stone forest_1
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (629, 17, 567)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (626, 17, 566)
+[WaterRoad] Cole learned galvanic_snare at level 10
+[WaterRoad] Cole learned charge_skin at level 10
+[WaterRoad] Cole learned med_kit at level 10
+[WaterRoad] Cole learned kick at level 10
+[WaterRoad] Cole learned lamp_of_clarity at level 10
+[WaterRoad] Cole learned electrify at level 10
+[WaterRoad] Cole learned arc_chain at level 10
+[WaterRoad] Ada learned bait at level 10
+[WaterRoad] Ada learned brace at level 10
+[WaterRoad] Ada learned warcry at level 10
+[WaterRoad] Ada learned quick_wall at level 10
+[WaterRoad] Ada learned field_mend at level 10
+[WaterRoad] Ada learned dual_wield at level 10
+[WaterRoad] Ada learned fortify at level 10
+[WaterRoad] saved Brann (autosave) at (142.5,480.4)
+[WaterRoad] saved Isla (autosave) at (141.5,478.6)
+[WaterRoad] saved Cole (autosave) at (140.2,477.4)
+[WaterRoad] saved Ada (autosave) at (141.8,479.3)
+[WaterRoad] Cole learns echo mend
+[WaterRoad] Ada learns echo mend
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (708, 21, 588)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (709, 21, 591)
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] Cole equips copper_baton in eq:MainHand
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (312, 18, 588)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (310, 18, 587)
+[WaterRoad] Ada equips rusty_sword in eq:MainHand
+[WaterRoad] Cole equips welding_mask in eq:Head
+[WaterRoad] Ada equips raider_buckler in eq:OffHand
+[WaterRoad] saved Cole (stat) at (140.2,477.4)
+[WaterRoad] saved Cole (stat) at (140.2,477.4)
+[WaterRoad] saved Cole (stat) at (140.2,477.4)
+[WaterRoad] saved Cole (stat) at (140.2,477.4)
+[WaterRoad] saved Cole (stat) at (140.2,477.4)
+[WaterRoad] Ada equips hide_cap in eq:Head
+[WaterRoad] saved Cole (stat) at (140.2,477.4)
+[WaterRoad] saved Cole (stat) at (140.2,477.4)
+[WaterRoad] saved Ada (stat) at (141.8,479.3)
+[WaterRoad] saved Cole (stat) at (140.2,477.4)
+[WaterRoad] saved Cole (stat) at (140.2,477.4)
+[WaterRoad] saved Ada (stat) at (141.8,479.3)
+[WaterRoad] saved Ada (stat) at (141.8,479.3)
+[WaterRoad] saved Ada (stat) at (141.8,479.3)
+[WaterRoad] saved Ada (stat) at (141.8,479.3)
+[WaterRoad] saved Ada (stat) at (141.8,479.3)
+[WaterRoad] saved Ada (stat) at (141.8,479.3)
+[WaterRoad] saved Ada (stat) at (141.8,479.3)
+[WaterRoad] saved Ada (stat) at (141.8,479.3)
+[WaterRoad] hunt: grey wolf L3 (Perfect Wolves) goes for deer L3 at (718, 23, 584)
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] howl: grey wolf L3 lifts 1 wolves
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L2 at (286, 16, 562)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (706, 20, 590)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (709, 21, 590)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (289, 16, 569)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (288, 16, 572)
+[WaterRoad] spawned feral_boar L10 near Brann
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L2 at (285, 15, 558)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L2 at (286, 16, 564)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (284, 16, 570)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (285, 17, 572)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for rabbit L1 at (263, 19, 582)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] rabbit L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (275, 17, 582)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (276, 17, 584)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L1 at (288, 15, 558)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (290, 16, 570)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (287, 16, 567)
+[WaterRoad] saved Brann (autosave) at (138.2,471.3)
+[WaterRoad] saved Isla (autosave) at (141.5,478.6)
+[WaterRoad] saved Cole (autosave) at (138.2,472.2)
+[WaterRoad] saved Ada (autosave) at (138.4,472.1)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L2 at (279, 14, 545)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L3 (Perfect Wolves) goes for deer L3 at (709, 21, 588)
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] npc: grey wolf (lv 4) climbs to (708, 21, 590)
+[WaterRoad] npc: grey wolf (lv 3) climbs to (708, 21, 590)
+[WaterRoad] npc: grey wolf (lv 3) climbs to (708, 21, 590)
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (279, 17, 559)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (280, 17, 557)
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (707, 20, 589)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (711, 21, 589)
+[WaterRoad] hunt: grey wolf L3 (Wolves A) goes for deer L4 at (637, 17, 561)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L1 at (268, 19, 538)
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] feral boar L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (268, 21, 549)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (270, 19, 548)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L2 at (287, 13, 549)
+[WaterRoad] player 1 Stopped
+[WaterRoad] saved Isla (logout) at (141.5,478.6)
+[WaterRoad] isla logged out
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (633, 17, 568)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (630, 17, 568)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] group Brann: bots dismiss
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (281, 16, 556)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (279, 17, 554)
+[WaterRoad] player 3 Stopped
+[WaterRoad] saved Ada (logout) at (138.4,472.1)
+[WaterRoad] botada logged out
+[WaterRoad] player 2 Stopped
+[WaterRoad] saved Cole (logout) at (138.2,472.2)
+[WaterRoad] botcole logged out
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L1 at (288, 14, 556)
+[WaterRoad] hunt: grey wolf L3 (Perfect Wolves) goes for deer L3 at (707, 21, 586)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (280, 17, 558)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (280, 17, 561)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for rabbit L1 at (261, 20, 583)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (706, 20, 593)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (708, 20, 591)
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Brann (logout) at (142.0,479.9)
+[WaterRoad] brann logged out
+[WaterRoad] rabbit L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (267, 18, 573)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (268, 17, 576)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L2 at (291, 14, 556)
+== companion bot-ada ==
+[WaterRoad] companion: role tank: 5 rules
+[WaterRoad] companion: role tank: 5 rules
+[WaterRoad] companion: in the world as Ada, following Brann as tank
+[WaterRoad] companion: intro skipped
+[WaterRoad] companion: invited; joining
+[WaterRoad] companion: group: Brann, Cole, Ada
+[WaterRoad] companion: setup: say /level 10; wait 1; say /echo mend; wait 0.5; gear rusty_sword,raider_buckler,hide_cap; spendall CON,STR; say /heal
+[WaterRoad] companion: setup done: level 10, abilities taunt,kick,bait,brace,warcry,quick_wall,field_mend,dual_wield,fortify,mend
+[WaterRoad] companion: fighting feral boar (11 m)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: order: dismiss
+[WaterRoad] companion: leaving
+== companion bot-cole ==
+[WaterRoad] companion: role striker: 5 rules
+[WaterRoad] companion: role striker: 5 rules
+[WaterRoad] companion: in the world as Cole, following Brann as striker
+[WaterRoad] companion: intro skipped
+[WaterRoad] companion: invited; joining
+[WaterRoad] companion: group: Brann, Cole
+[WaterRoad] companion: group: Brann, Cole, Ada
+[WaterRoad] companion: setup: say /level 10; wait 1; say /echo mend; wait 0.5; gear copper_baton,welding_mask; spendall INT,STR,INT; say /heal
+[WaterRoad] companion: setup done: level 10, abilities kick,spark,recharge,galvanic_snare,charge_skin,med_kit,lamp_of_clarity,electrify,arc_chain,mend
+[WaterRoad] companion: fighting feral boar (9 m)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: order: dismiss
+[WaterRoad] companion: leaving
+== brann ==
+[WaterRoad] bot: waitintro
+[WaterRoad] bot: wait 2
+[WaterRoad] bot: cam 200 3.2 8
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\bodies-start.png
+[WaterRoad] bot: body
+[WaterRoad] bot: body Brann look m3211 gear [||||||||||]: Head=M/Head/Q_Skin_Male Eyes=M/Eyes/Q_Eye Brows=M/Brows/Q_Hair_1 Hair=Hair/Hair_SimpleParted/Q_Hair_1 Beard=Hair/Hair_Beard/Q_Hair_1 Torso=M/Peasant/Torso/Q_Peasant_2 Arms=M/Peasant/Arms/Q_Peasant_2 Legs=M/Peasant/Legs/Q_Peasant_2 Feet=M/Peasant/Feet/Q_Peasant_2 Hands=M/Hands/Q_Skin_Male
+[WaterRoad] bot: bodyhas Torso Peasant
+[WaterRoad] bot: body check ok: bodyhas Torso Peasant -> Torso=M/Peasant/Torso/Q_Peasant_2
+[WaterRoad] bot: bodylacks Hood
+[WaterRoad] bot: body check ok: bodylacks Hood -> (none)
+[WaterRoad] bot: bodyhas Hair
+[WaterRoad] bot: body check ok: bodyhas Hair -> Hair=Hair/Hair_SimpleParted/Q_Hair_1
+[WaterRoad] bot: bodyhas Beard
+[WaterRoad] bot: body check ok: bodyhas Beard -> Beard=Hair/Hair_Beard/Q_Hair_1
+[WaterRoad] bot: say /level 10
+[WaterRoad] bot: say /give hide_cap
+[WaterRoad] bot: say /give fur_wrap
+[WaterRoad] bot: say /give work_gloves
+[WaterRoad] bot: say /give hide_leggings
+[WaterRoad] bot: say /give boots
+[WaterRoad] bot: say /give rope_belt
+[WaterRoad] bot: say /give reed_cloak
+[WaterRoad] bot: say /give bone_bracers
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: cam 165 2.8 6
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\bodies-gear-before.png
+[WaterRoad] bot: equip hide_cap
+[WaterRoad] bot: equip fur_wrap
+[WaterRoad] bot: equip work_gloves
+[WaterRoad] bot: equip hide_leggings
+[WaterRoad] bot: equip boots
+[WaterRoad] bot: equip rope_belt
+[WaterRoad] bot: equip reed_cloak
+[WaterRoad] bot: equip bone_bracers
+[WaterRoad] bot: wait 1.5
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\bodies-gear-after.png
+[WaterRoad] bot: body
+[WaterRoad] bot: body Brann look m3211 gear [||hide_cap|fur_wrap|bone_bracers|work_gloves|hide_leggings|boots|reed_cloak|rope_belt|]: Head=M/Head/Q_Skin_Male Eyes=M/Eyes/Q_Eye Brows=M/Brows/Q_Hair_1 Hair=Hair/Hair_SimpleParted/Q_Hair_1(hidden) Beard=Hair/Hair_Beard/Q_Hair_1 Hood=M/Ranger/Hood/Q_Ranger_1 Torso=M/Peasant/Torso/Q_Peasant_2 Belt=M/Ranger/Belt/Q_Ranger_3 Arms=M/Ranger/Arms/Q_Ranger_2 Bracers=M/Ranger/Bracers/Q_Ranger_3 Shoulders=M/Ranger/Shoulders/Q_Ranger_2 Legs=M/Peasant/Legs/Q_Peasant_2 Feet=M/Ranger/Feet/Q_Ranger_3
+[WaterRoad] bot: bodyhas Hood Ranger
+[WaterRoad] bot: body check ok: bodyhas Hood Ranger -> Hood=M/Ranger/Hood/Q_Ranger_1
+[WaterRoad] bot: bodylacks Hair
+[WaterRoad] bot: body check ok: bodylacks Hair -> Hair=Hair/Hair_SimpleParted/Q_Hair_1(hidden)
+[WaterRoad] bot: bodyhas Beard
+[WaterRoad] bot: body check ok: bodyhas Beard -> Beard=Hair/Hair_Beard/Q_Hair_1
+[WaterRoad] bot: bodyhas Torso Peasant
+[WaterRoad] bot: body check ok: bodyhas Torso Peasant -> Torso=M/Peasant/Torso/Q_Peasant_2
+[WaterRoad] bot: bodyhas Arms Ranger
+[WaterRoad] bot: body check ok: bodyhas Arms Ranger -> Arms=M/Ranger/Arms/Q_Ranger_2
+[WaterRoad] bot: bodyhas Feet Ranger
+[WaterRoad] bot: body check ok: bodyhas Feet Ranger -> Feet=M/Ranger/Feet/Q_Ranger_3
+[WaterRoad] bot: bodyhas Belt Ranger
+[WaterRoad] bot: body check ok: bodyhas Belt Ranger -> Belt=M/Ranger/Belt/Q_Ranger_3
+[WaterRoad] bot: bodyhas Shoulders Ranger
+[WaterRoad] bot: body check ok: bodyhas Shoulders Ranger -> Shoulders=M/Ranger/Shoulders/Q_Ranger_2
+[WaterRoad] bot: bodyhas Bracers Ranger
+[WaterRoad] bot: body check ok: bodyhas Bracers Ranger -> Bracers=M/Ranger/Bracers/Q_Ranger_3
+[WaterRoad] bot: unequip Head
+[WaterRoad] bot: unequip Waist
+[WaterRoad] bot: unequip Feet
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: body
+[WaterRoad] bot: body Brann look m3211 gear [|||fur_wrap|bone_bracers|work_gloves|hide_leggings||reed_cloak||]: Head=M/Head/Q_Skin_Male Eyes=M/Eyes/Q_Eye Brows=M/Brows/Q_Hair_1 Hair=Hair/Hair_SimpleParted/Q_Hair_1 Beard=Hair/Hair_Beard/Q_Hair_1 Torso=M/Peasant/Torso/Q_Peasant_2 Arms=M/Ranger/Arms/Q_Ranger_2 Bracers=M/Ranger/Bracers/Q_Ranger_3 Shoulders=M/Ranger/Shoulders/Q_Ranger_2 Legs=M/Peasant/Legs/Q_Peasant_2 Feet=M/Peasant/Feet/Q_Peasant_2
+[WaterRoad] bot: bodylacks Hood
+[WaterRoad] bot: body check ok: bodylacks Hood -> (none)
+[WaterRoad] bot: bodyhas Hair
+[WaterRoad] bot: body check ok: bodyhas Hair -> Hair=Hair/Hair_SimpleParted/Q_Hair_1
+[WaterRoad] bot: bodylacks Belt
+[WaterRoad] bot: body check ok: bodylacks Belt -> (none)
+[WaterRoad] bot: bodyhas Feet Peasant
+[WaterRoad] bot: body check ok: bodyhas Feet Peasant -> Feet=M/Peasant/Feet/Q_Peasant_2
+[WaterRoad] bot: equip hide_cap
+[WaterRoad] bot: equip boots
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: bodyhas Hood
+[WaterRoad] bot: body check ok: bodyhas Hood -> Hood=M/Ranger/Hood/Q_Ranger_1
+[WaterRoad] bot: bodyhas Feet Ranger
+[WaterRoad] bot: body check ok: bodyhas Feet Ranger -> Feet=M/Ranger/Feet/Q_Ranger_3
+[WaterRoad] bot: say /give rusty_sword
+[WaterRoad] bot: say /give bark_shield
+[WaterRoad] bot: equip rusty_sword
+[WaterRoad] bot: equip bark_shield
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: body
+[WaterRoad] bot: body Brann look m3211 gear [rusty_sword|bark_shield|hide_cap|fur_wrap|bone_bracers|work_gloves|hide_leggings|boots|reed_cloak||]: Head=M/Head/Q_Skin_Male Eyes=M/Eyes/Q_Eye Brows=M/Brows/Q_Hair_1 Hair=Hair/Hair_SimpleParted/Q_Hair_1(hidden) Beard=Hair/Hair_Beard/Q_Hair_1 Hood=M/Ranger/Hood/Q_Ranger_1 Torso=M/Peasant/Torso/Q_Peasant_2 Arms=M/Ranger/Arms/Q_Ranger_2 Bracers=M/Ranger/Bracers/Q_Ranger_3 Shoulders=M/Ranger/Shoulders/Q_Ranger_2 Legs=M/Peasant/Legs/Q_Peasant_2 Feet=M/Ranger/Feet/Q_Ranger_3
+[WaterRoad] bot: say /tpto Isla
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: body Isla
+[WaterRoad] bot: body Isla look f4300 gear [hunting_bow||purple_hood|purple_robe||iron_mitts|purple_trousers|felt_boots||purple_sash|]: Head=F/Head/Q_Skin_Female Eyes=F/Eyes/Q_Eye Brows=F/Brows/Q_Hair_2 Hair=Hair/Hair_Long/Q_Hair_2(hidden) Hood=F/Ranger/Hood/Q_Ranger_1 Torso=F/Peasant/Torso/Q_Peasant_2 Belt=F/Ranger/Belt/Q_Ranger_3 Arms=F/Ranger/Arms/Q_Ranger_2 Legs=F/Ranger/Legs/Q_Ranger_1 Feet=F/Ranger/Feet/Q_Ranger_3
+[WaterRoad] bot: bodyhas Hood / Isla
+[WaterRoad] bot: body check ok: bodyhas Hood / Isla -> Hood=F/Ranger/Hood/Q_Ranger_1
+[WaterRoad] bot: bodylacks Hair Isla
+[WaterRoad] bot: body check ok: bodylacks Hair Isla -> Hair=Hair/Hair_Long/Q_Hair_2(hidden)
+[WaterRoad] bot: bodylacks Beard Isla
+[WaterRoad] bot: body check ok: bodylacks Beard Isla -> (none)
+[WaterRoad] bot: targetplayer Isla
+[WaterRoad] bot: face target
+[WaterRoad] bot: facing target at 2.0m
+[WaterRoad] bot: cam 100 4.5 8
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\bodies-two.png
+[WaterRoad] bot: cam 280 4.5 8
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\bodies-two-b.png
+[WaterRoad] bot: dev /bots add 2
+[WaterRoad] bot: wait 28
+[WaterRoad] bot: cam 195 6.5 10
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\bodies-group.png
+[WaterRoad] bot: say /spawn feral_boar 10
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: target feral_boar
+[WaterRoad] bot: target feral boar at 12.1m
+[WaterRoad] bot: attack
+[WaterRoad] bot: wait 2.5
+[WaterRoad] bot: cam 95 4.5 8
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\bodies-fight.png
+[WaterRoad] bot: fight feral_boar 60
+[WaterRoad] bot: fight timed out in 60.0s, hp 205/205
+[WaterRoad] bot: cam 190 7 12
+[WaterRoad] bot: wait 2
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\bodies-group-after.png
+[WaterRoad] bot: cam off
+[WaterRoad] bot: dev /bots dismiss
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: say /tpm 1
+[WaterRoad] bot: wait 2
+[WaterRoad] bot: talk greeter_1
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: choose bye
+[WaterRoad] bot: cam 200 4 8
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\bodies-ruth.png
+[WaterRoad] bot: cam off
+[WaterRoad] bot: quit
+[WaterRoad] bot: script done
+== isla ==
+[WaterRoad] bot: creation screen shot ~\water-road-sunrise\Builds\Logs\bodies-create.png look f4300
+[WaterRoad] bot: waitintro
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: body
+[WaterRoad] bot: body Isla look f4300 gear [||||||||||]: Head=F/Head/Q_Skin_Female Eyes=F/Eyes/Q_Eye Brows=F/Brows/Q_Hair_2 Hair=Hair/Hair_Long/Q_Hair_2 Torso=F/Peasant/Torso/Q_Peasant_1 Arms=F/Peasant/Arms/Q_Peasant_1 Legs=F/Peasant/Legs/Q_Peasant_1 Feet=F/Peasant/Feet/Q_Peasant_1
+[WaterRoad] bot: bodyhas Hair Long
+[WaterRoad] bot: body check ok: bodyhas Hair Long -> Hair=Hair/Hair_Long/Q_Hair_2
+[WaterRoad] bot: bodylacks Beard
+[WaterRoad] bot: body check ok: bodylacks Beard -> (none)
+[WaterRoad] bot: bodyhas Torso Peasant
+[WaterRoad] bot: body check ok: bodyhas Torso Peasant -> Torso=F/Peasant/Torso/Q_Peasant_1
+[WaterRoad] bot: say /level 10
+[WaterRoad] bot: say /give purple_hood
+[WaterRoad] bot: say /give purple_robe
+[WaterRoad] bot: say /give purple_trousers
+[WaterRoad] bot: say /give felt_boots
+[WaterRoad] bot: say /give iron_mitts
+[WaterRoad] bot: say /give purple_sash
+[WaterRoad] bot: say /give hunting_bow
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: equip purple_hood
+[WaterRoad] bot: equip purple_robe
+[WaterRoad] bot: equip purple_trousers
+[WaterRoad] bot: equip felt_boots
+[WaterRoad] bot: equip iron_mitts
+[WaterRoad] bot: equip purple_sash
+[WaterRoad] bot: equip hunting_bow
+[WaterRoad] bot: wait 1.5
+[WaterRoad] bot: body
+[WaterRoad] bot: body Isla look f4300 gear [hunting_bow||purple_hood|purple_robe||iron_mitts|purple_trousers|felt_boots||purple_sash|]: Head=F/Head/Q_Skin_Female Eyes=F/Eyes/Q_Eye Brows=F/Brows/Q_Hair_2 Hair=Hair/Hair_Long/Q_Hair_2(hidden) Hood=F/Ranger/Hood/Q_Ranger_1 Torso=F/Peasant/Torso/Q_Peasant_2 Belt=F/Ranger/Belt/Q_Ranger_3 Arms=F/Ranger/Arms/Q_Ranger_2 Legs=F/Ranger/Legs/Q_Ranger_1 Feet=F/Ranger/Feet/Q_Ranger_3
+[WaterRoad] bot: bodyhas Hood
+[WaterRoad] bot: body check ok: bodyhas Hood -> Hood=F/Ranger/Hood/Q_Ranger_1
+[WaterRoad] bot: bodylacks Hair
+[WaterRoad] bot: body check ok: bodylacks Hair -> Hair=Hair/Hair_Long/Q_Hair_2(hidden)
+[WaterRoad] bot: bodyhas Torso
+[WaterRoad] bot: body check ok: bodyhas Torso -> Torso=F/Peasant/Torso/Q_Peasant_2
+[WaterRoad] bot: bodyhas Arms Ranger
+[WaterRoad] bot: body check ok: bodyhas Arms Ranger -> Arms=F/Ranger/Arms/Q_Ranger_2
+[WaterRoad] bot: bodyhas Belt
+[WaterRoad] bot: body check ok: bodyhas Belt -> Belt=F/Ranger/Belt/Q_Ranger_3
+[WaterRoad] bot: unequip Head
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: bodyhas Hair Long
+[WaterRoad] bot: body check ok: bodyhas Hair Long -> Hair=Hair/Hair_Long/Q_Hair_2
+[WaterRoad] bot: bodylacks Hood
+[WaterRoad] bot: body check ok: bodylacks Hood -> (none)
+[WaterRoad] bot: equip purple_hood
+[WaterRoad] bot: wait 40
+[WaterRoad] bot: body Brann
+[WaterRoad] bot: body Brann look m3211 gear [rusty_sword|bark_shield|hide_cap|fur_wrap|bone_bracers|work_gloves|hide_leggings|boots|reed_cloak||]: Head=M/Head/Q_Skin_Male Eyes=M/Eyes/Q_Eye Brows=M/Brows/Q_Hair_1 Hair=Hair/Hair_SimpleParted/Q_Hair_1(hidden) Beard=Hair/Hair_Beard/Q_Hair_1 Hood=M/Ranger/Hood/Q_Ranger_1 Torso=M/Peasant/Torso/Q_Peasant_2 Arms=M/Ranger/Arms/Q_Ranger_2 Bracers=M/Ranger/Bracers/Q_Ranger_3 Shoulders=M/Ranger/Shoulders/Q_Ranger_2 Legs=M/Peasant/Legs/Q_Peasant_2 Feet=M/Ranger/Feet/Q_Ranger_3
+[WaterRoad] bot: bodyhas Hood / Brann
+[WaterRoad] bot: body check ok: bodyhas Hood / Brann -> Hood=M/Ranger/Hood/Q_Ranger_1
+[WaterRoad] bot: bodyhas Shoulders / Brann
+[WaterRoad] bot: body check ok: bodyhas Shoulders / Brann -> Shoulders=M/Ranger/Shoulders/Q_Ranger_2
+[WaterRoad] bot: wait 70
+[WaterRoad] bot: quit
+[WaterRoad] bot: script done

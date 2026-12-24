@@ -1,0 +1,81 @@
+[WaterRoad] server Starting on port 7794, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7794, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\v3r\s4.db (sqlite 3.55.0)
+[WaterRoad] player 0 Started
+[WaterRoad] hunt: grey wolf L3 (Wolves A) goes for rabbit L3 at (648, 16, 564)
+[WaterRoad] account created: s4fin
+[WaterRoad] s4fin logged in (connection 0)
+[WaterRoad] s4fin created Finnsd (modern, building, look f4500)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\v3r\s4-playtest\2026-12-24_100602.jsonl
+[WaterRoad] Finnsd wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Finnsd enters the Starting Forest (bound: nowhere)
+[WaterRoad] s4fin plays Finnsd at (141.0,14.0,477.9)
+[WaterRoad] Finnsd unlocks stone forest_1
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] howl: grey wolf L3 lifts 1 wolves
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] server sees | 0@(141.0,477.9)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L1 at (289, 15, 561)
+[WaterRoad] Finnsd saw the intro
+[WaterRoad] Finnsd starts quest where
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] Finnsd chose class building
+[WaterRoad] saved Finnsd (class) at (141.0,477.9)
+[WaterRoad] Finnsd learned bait at level 10
+[WaterRoad] Finnsd learned brace at level 10
+[WaterRoad] Finnsd learned warcry at level 10
+[WaterRoad] Finnsd learned quick_wall at level 10
+[WaterRoad] Finnsd learned field_mend at level 10
+[WaterRoad] Finnsd learned dual_wield at level 10
+[WaterRoad] Finnsd learned fortify at level 10
+[WaterRoad] time set to 12:00 by command
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (292, 16, 570)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (295, 15, 568)
+[WaterRoad] rabbit L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (638, 16, 571)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (641, 16, 573)
+[WaterRoad] Finnsd despawn 60 m: 21 npcs, 4 spawners
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L2 at (280, 17, 563)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L2 at (280, 17, 563)
+[WaterRoad] server sees | 0@(190.0,575.0)
+[WaterRoad] Finnsd equips rusty_sword in eq:MainHand
+[WaterRoad] Finnsd equips rusty_sword in eq:OffHand
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] spawned bandit_commander L7 near Finnsd
+[WaterRoad] hunt: grey wolf L3 (Wolves A) goes for deer L3 at (631, 18, 555)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 1 wolves
+[WaterRoad] server sees | 0@(184.4,581.6)
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (282, 17, 573)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (284, 17, 571)
+[WaterRoad] deer L1 killed by Finnsd
+[WaterRoad] loot deer_hide x1 -> Finnsd
+[WaterRoad] deer L1 killed by Finnsd
+[WaterRoad] loot deer_hide x1 -> Finnsd
+[WaterRoad] loot bone x1 -> Finnsd
+[WaterRoad] bandit commander L7 killed by Finnsd
+[WaterRoad] loot tinned_meat x2 -> Finnsd
+[WaterRoad] loot small_beer x2 -> Finnsd
+[WaterRoad] loot scrap_vest x1 -> Finnsd
+[WaterRoad] coin 30 from bandit_commander L7 -> Finnsd
+[WaterRoad] Finnsd killall 60 m: 3
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for rabbit L1 at (267, 19, 590)
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (627, 17, 565)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (629, 17, 567)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Finnsd (logout) at (184.4,581.6)
+[WaterRoad] s4fin logged out
+[WaterRoad] rabbit L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (274, 17, 584)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (271, 17, 585)

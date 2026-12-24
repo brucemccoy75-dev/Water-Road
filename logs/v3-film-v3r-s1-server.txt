@@ -1,0 +1,64 @@
+[WaterRoad] server Starting on port 7791, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7791, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\v3r\s1.db (sqlite 3.55.0)
+[WaterRoad] player 0 Started
+[WaterRoad] account created: s1fin
+[WaterRoad] s1fin logged in (connection 0)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L2 at (288, 15, 560)
+[WaterRoad] s1fin created Finnsa (modern, building, look m0540)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\v3r\s1-playtest\2026-12-24_100603.jsonl
+[WaterRoad] Finnsa wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Finnsa enters the Starting Forest (bound: nowhere)
+[WaterRoad] s1fin plays Finnsa at (141.0,14.0,477.9)
+[WaterRoad] server sees | 0@(141.0,477.9)
+[WaterRoad] Finnsa unlocks stone forest_1
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] Finnsa saw the intro
+[WaterRoad] Finnsa starts quest where
+[WaterRoad] Finnsa chose class building
+[WaterRoad] saved Finnsa (class) at (141.0,477.9)
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L3 at (637, 16, 575)
+[WaterRoad] Finnsa learned bait at level 10
+[WaterRoad] Finnsa learned brace at level 10
+[WaterRoad] Finnsa learned warcry at level 10
+[WaterRoad] Finnsa learned quick_wall at level 10
+[WaterRoad] Finnsa learned field_mend at level 10
+[WaterRoad] Finnsa learned dual_wield at level 10
+[WaterRoad] Finnsa learned fortify at level 10
+[WaterRoad] time set to 12:00 by command
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] Finnsa despawn 60 m: 19 npcs, 4 spawners
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (286, 16, 563)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (284, 16, 561)
+[WaterRoad] spawned raider L6 near Finnsa
+[WaterRoad] server sees | 0@(190.0,575.0)
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (631, 15, 579)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (631, 16, 579)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for rabbit L1 at (268, 19, 587)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for rabbit L1 at (267, 18, 586)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] hit bandit -> Finnsa 11, 187/198 left
+[WaterRoad] rabbit L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (277, 17, 582)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (278, 17, 582)
+[WaterRoad] hit bandit -> Finnsa 11, 177/198 left
+[WaterRoad] rabbit L1 killed by Finnsa
+[WaterRoad] loot rabbit_fur x1 -> Finnsa
+[WaterRoad] bandit L6 killed by Finnsa
+[WaterRoad] loot copper_ore x1 -> Finnsa
+[WaterRoad] loot work_gloves x1 -> Finnsa
+[WaterRoad] coin 6 from raider L6 -> Finnsa
+[WaterRoad] Finnsa killall 60 m: 2
+[WaterRoad] server sees | 0@(184.4,581.6)
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Finnsa (logout) at (184.4,581.6)
+[WaterRoad] s1fin logged out
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for rabbit L2 at (260, 20, 583)

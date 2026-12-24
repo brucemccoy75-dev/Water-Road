@@ -1,0 +1,88 @@
+[WaterRoad] server Starting on port 7781, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7781, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\v3r\r1.db (sqlite 3.55.0)
+[WaterRoad] player 0 Started
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (310, 17, 580)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] account created: r1fin
+[WaterRoad] r1fin logged in (connection 0)
+[WaterRoad] r1fin created Finnra (modern, building, look f2340)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\v3r\r1-playtest\2026-12-24_100442.jsonl
+[WaterRoad] Finnra wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Finnra enters the Starting Forest (bound: nowhere)
+[WaterRoad] r1fin plays Finnra at (141.0,14.0,477.9)
+[WaterRoad] server sees | 0@(141.0,477.9)
+[WaterRoad] Finnra unlocks stone forest_1
+[WaterRoad] Finnra saw the intro
+[WaterRoad] Finnra starts quest where
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (307, 17, 582)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (306, 17, 583)
+[WaterRoad] Finnra chose class building
+[WaterRoad] saved Finnra (class) at (141.0,477.9)
+[WaterRoad] Finnra learned bait at level 10
+[WaterRoad] Finnra learned brace at level 10
+[WaterRoad] Finnra learned warcry at level 10
+[WaterRoad] Finnra learned quick_wall at level 10
+[WaterRoad] Finnra learned field_mend at level 10
+[WaterRoad] Finnra learned dual_wield at level 10
+[WaterRoad] Finnra learned fortify at level 10
+[WaterRoad] time set to 12:00 by command
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L3 at (645, 15, 569)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (317, 19, 590)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] Finnra despawn 60 m: 22 npcs, 4 spawners
+[WaterRoad] server sees | 0@(190.0,575.0)
+[WaterRoad] spawned raider L6 near Finnra
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (637, 16, 574)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (636, 16, 571)
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (309, 17, 591)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (309, 16, 593)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L3 at (321, 18, 584)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L3 at (321, 18, 584)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L3 at (640, 16, 562)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] server sees | 0@(190.0,575.0)
+[WaterRoad] rabbit L1 killed by Finnra
+[WaterRoad] loot rabbit_fur x1 -> Finnra
+[WaterRoad] bandit L6 killed by Finnra
+[WaterRoad] coin 12 from raider L6 -> Finnra
+[WaterRoad] Finnra killall 60 m: 2
+[WaterRoad] Finnra equips rusty_sword in eq:MainHand
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (632, 16, 571)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (635, 16, 570)
+[WaterRoad] feral boar L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (314, 19, 590)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (312, 18, 587)
+[WaterRoad] spawned greg L8 near Finnra
+[WaterRoad] server sees | 0@(190.0,575.0)
+[WaterRoad] feral boar L1 killed by Finnra
+[WaterRoad] loot boar_hide x1 -> Finnra
+[WaterRoad] Greg L8 killed by Finnra
+[WaterRoad] coin 78 from greg L8 -> Finnra
+[WaterRoad] Greg falls to Finnra
+[WaterRoad] greg loot lattice_greaves -> Finnra (need 28)
+[WaterRoad] greg loot sampling_arm -> Finnra (need 41)
+[WaterRoad] Finnra killall 60 m: 2
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Finnra (logout) at (190.0,575.0)
+[WaterRoad] r1fin logged out
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L1 at (274, 19, 563)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves

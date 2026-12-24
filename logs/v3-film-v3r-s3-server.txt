@@ -1,0 +1,66 @@
+[WaterRoad] server Starting on port 7793, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7793, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\v3r\s3.db (sqlite 3.55.0)
+[WaterRoad] player 0 Started
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (311, 17, 572)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] account created: s3fin
+[WaterRoad] s3fin logged in (connection 0)
+[WaterRoad] s3fin created Finnsc (modern, building, look m2330)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\v3r\s3-playtest\2026-12-24_100602.jsonl
+[WaterRoad] Finnsc wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Finnsc enters the Starting Forest (bound: nowhere)
+[WaterRoad] s3fin plays Finnsc at (141.0,14.0,477.9)
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L4 at (633, 17, 564)
+[WaterRoad] server sees | 0@(141.0,477.9)
+[WaterRoad] Finnsc unlocks stone forest_1
+[WaterRoad] Finnsc saw the intro
+[WaterRoad] Finnsc starts quest where
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] Finnsc chose class building
+[WaterRoad] saved Finnsc (class) at (141.0,477.9)
+[WaterRoad] Finnsc learned bait at level 10
+[WaterRoad] Finnsc learned brace at level 10
+[WaterRoad] Finnsc learned warcry at level 10
+[WaterRoad] Finnsc learned quick_wall at level 10
+[WaterRoad] Finnsc learned field_mend at level 10
+[WaterRoad] Finnsc learned dual_wield at level 10
+[WaterRoad] Finnsc learned fortify at level 10
+[WaterRoad] time set to 12:00 by command
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (299, 16, 573)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (300, 16, 575)
+[WaterRoad] Finnsc despawn 60 m: 20 npcs, 4 spawners
+[WaterRoad] Finnsc equips short_spear in eq:MainHand
+[WaterRoad] server sees | 0@(190.0,575.0)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (320, 18, 585)
+[WaterRoad] spawned bone_guard L8 near Finnsc
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (316, 18, 587)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] hit skeleton guard -> Finnsc 11, 187/198 left
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (629, 17, 568)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (631, 17, 568)
+[WaterRoad] hit skeleton guard -> Finnsc 8, 179/198 left
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (312, 18, 589)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (310, 17, 589)
+[WaterRoad] server sees | 0@(184.4,581.6)
+[WaterRoad] deer L1 killed by Finnsc
+[WaterRoad] loot bone x1 -> Finnsc
+[WaterRoad] rabbit L1 killed by Finnsc
+[WaterRoad] loot rabbit_fur x1 -> Finnsc
+[WaterRoad] loot bone x1 -> Finnsc
+[WaterRoad] rabbit L1 killed by Finnsc
+[WaterRoad] loot rabbit_fur x1 -> Finnsc
+[WaterRoad] skeleton guard L8 killed by Finnsc
+[WaterRoad] Finnsc killall 60 m: 4
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Finnsc (logout) at (184.4,581.6)
+[WaterRoad] s3fin logged out

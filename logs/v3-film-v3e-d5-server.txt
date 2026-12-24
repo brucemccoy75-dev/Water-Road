@@ -1,0 +1,96 @@
+[WaterRoad] server Starting on port 7881, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7881, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\v3e\d5.db (sqlite 3.55.0)
+[WaterRoad] hunt: grey wolf L4 (Perfect Wolves) goes for deer L4 at (711, 22, 587)
+[WaterRoad] player 0 Started
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (311, 17, 580)
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] account created: d5fin
+[WaterRoad] d5fin logged in (connection 0)
+[WaterRoad] d5fin created Finne (modern, building, look f2320)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\v3e\d5-playtest\2026-12-24_101435.jsonl
+[WaterRoad] Finne wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Finne enters the Starting Forest (bound: nowhere)
+[WaterRoad] d5fin plays Finne at (141.0,14.0,477.9)
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (304, 17, 581)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (305, 17, 580)
+[WaterRoad] server sees | 0@(141.0,477.9)
+[WaterRoad] Finne unlocks stone forest_1
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (704, 20, 594)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (703, 19, 591)
+[WaterRoad] Finne saw the intro
+[WaterRoad] Finne starts quest where
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L3 at (641, 17, 560)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (312, 17, 575)
+[WaterRoad] Finne chose class building
+[WaterRoad] saved Finne (class) at (141.0,477.9)
+[WaterRoad] Finne learned bait at level 10
+[WaterRoad] Finne learned brace at level 10
+[WaterRoad] Finne learned warcry at level 10
+[WaterRoad] Finne learned quick_wall at level 10
+[WaterRoad] Finne learned field_mend at level 10
+[WaterRoad] Finne learned dual_wield at level 10
+[WaterRoad] Finne learned fortify at level 10
+[WaterRoad] time set to 12:00 by command
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] Marjorie is out in the meadow at (258,506)
+[WaterRoad] Finne despawn 60 m: 3 npcs, 0 spawners
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] spawned bandit_commander L7 near Finne, rooted
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (309, 18, 585)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (309, 18, 582)
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (633, 17, 566)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (633, 17, 563)
+[WaterRoad] Finne despawn 60 m: 1 npcs, 0 spawners
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L2 at (325, 18, 602)
+[WaterRoad] spawned bandit_commander L7 near Finne, rooted
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] Finne despawn 60 m: 1 npcs, 0 spawners
+[WaterRoad] spawned bandit_commander L7 near Finne, rooted
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (314, 17, 599)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (314, 17, 596)
+[WaterRoad] Finne despawn 60 m: 1 npcs, 0 spawners
+[WaterRoad] spawned bandit_commander L7 near Finne, rooted
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] Finne despawn 60 m: 1 npcs, 0 spawners
+[WaterRoad] spawned bandit_commander L7 near Finne, rooted
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (309, 17, 575)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] Finne despawn 60 m: 1 npcs, 0 spawners
+[WaterRoad] spawned bandit_commander L7 near Finne, rooted
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (306, 17, 582)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (307, 17, 581)
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] Finne despawn 60 m: 1 npcs, 0 spawners
+[WaterRoad] spawned bandit_commander L7 near Finne, rooted
+[WaterRoad] saved Finne (autosave) at (330.0,470.0)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (322, 17, 579)
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] Finne despawn 60 m: 1 npcs, 0 spawners
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Finne (logout) at (330.0,470.0)
+[WaterRoad] d5fin logged out

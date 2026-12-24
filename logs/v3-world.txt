@@ -1,0 +1,29 @@
+[WaterRoad] weapon models built: Weapon_Staff sub=6 c=(0.00, 0.25, 0.01) s=(0.13, 1.87, 0.12); Weapon_Mace sub=5 c=(0.00, 0.23, 0.00) s=(0.13, 0.86, 0.13); Weapon_Sword sub=6 c=(0.00, 0.37, 0.01) s=(0.21, 0.99, 0.06); Weapon_Mace[Weapon Ash.mat,Weapon Iron.mat,Weapon Leather.mat,Weapon Cord.mat,Weapon Steel.mat,] Weapon_Staff[Weapon Wood.mat,Weapon Iron.mat,Staff Stone.mat,Weapon Leather.mat,Weapon Cord.mat,Weapon Bronze.mat,] Weapon_Sword[Weapon Steel.mat,Weapon Fuller.mat,Weapon Bronze.mat,Weapon Leather.mat,Weapon Cord.mat,Weapon Iron.mat,] 
+[WaterRoad] game data built
+[WaterRoad] FishNet prefabs refreshed
+[WaterRoad] relief mask ready (501x201, 83 set pieces kept flat)
+[WaterRoad] Watch Hill trail: 507 m, climbing 15.5 -> 70.4 m from 62 m along
+[WaterRoad] water: 116014 vertices in 20 pieces
+[WaterRoad] the Landing: hearth at 330, 509 (13.2 m), 7 people, 196 m from Ruth's fire
+[WaterRoad] rapids: 16 boulders in the Ruin Rapids
+[WaterRoad] spawn Bandit Watch 2 moved 6 m off a cliff or ruin to (1391, 494)
+[WaterRoad] hedges: 674 sets of leaves
+[WaterRoad] reborn estate: 96 hedges, the house, the Quiet Stone (base 10.7 m); tower at 764, 282, 646 m from the Waking Stone
+[WaterRoad] nature pack: 30 tree prefabs, 13 plants, 3 rocks
+[WaterRoad] ruins: 7 temples, causeway 136 m (11 slabs, 16 columns), 26 walls, 158 ledge plants, 108 ring trees, 23 hoodoos
+[WaterRoad] wilds: 6 trails, 71 cairns, 6 clearings, Watch Hill, 7 tors
+[WaterRoad] Greg's temple: 341 vines
+[WaterRoad] Greg's temple: 36 rim trees
+[WaterRoad] Greg's temple: strata, lagoon, caves, stair, vines, shrines
+[WaterRoad] scatter: 36 trees, 619 shrubs, 115 rocks, 1804 flower patches and pebbles
+[WaterRoad] woods: 8242 trees by density, 238 in the too-perfect grid, 2009 ferns, 655 floor plants and grasses, 220 rocks
+[WaterRoad] forest edge: 1520 edge trees, 214 stumps/logs/snags, 499 dry bushes, 655 dry grass tufts
+[WaterRoad] meadow: 9 lone trees, 20 boulders, 27 bushes and young trees along the wood
+[WaterRoad] river bed: 553 rocks
+[WaterRoad] raid view: 2 trees and plants cleared between the brush and the Waking Stone, 6 trees round the brush
+[WaterRoad] ground cover: 2,427,585 grass clumps, flowers, reeds and moss tufts in 12 layers
+[WaterRoad] skeleton bodies built from Assets/ThirdParty/Skeleton/skeleton_animated.FBX
+[WaterRoad] house built: 38 rooms, 219 blocks, 235 lamps, 25 portraits
+[WaterRoad] dungeon built: 4 floors
+[WaterRoad] navmesh baked
+[WaterRoad] world built: Assets/WaterRoad/Scenes/World.unity, 5 monoliths

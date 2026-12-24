@@ -1,0 +1,115 @@
+[WaterRoad] server Starting on port 7783, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7783, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\v3r\r3.db (sqlite 3.55.0)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (318, 17, 580)
+[WaterRoad] player 0 Started
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 2 wolves
+[WaterRoad] account created: r3fin
+[WaterRoad] r3fin logged in (connection 0)
+[WaterRoad] hunt: grey wolf L4 (Perfect Wolves) goes for deer L4 at (707, 20, 590)
+[WaterRoad] r3fin created Finnrc (modern, building, look f5500)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\v3r\r3-playtest\2026-12-24_100442.jsonl
+[WaterRoad] Finnrc wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Finnrc enters the Starting Forest (bound: nowhere)
+[WaterRoad] r3fin plays Finnrc at (141.0,14.0,477.9)
+[WaterRoad] server sees | 0@(141.0,477.9)
+[WaterRoad] Finnrc unlocks stone forest_1
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] Finnrc saw the intro
+[WaterRoad] Finnrc starts quest where
+[WaterRoad] Finnrc chose class building
+[WaterRoad] saved Finnrc (class) at (141.0,477.9)
+[WaterRoad] Finnrc learned bait at level 10
+[WaterRoad] Finnrc learned brace at level 10
+[WaterRoad] Finnrc learned warcry at level 10
+[WaterRoad] Finnrc learned quick_wall at level 10
+[WaterRoad] Finnrc learned field_mend at level 10
+[WaterRoad] Finnrc learned dual_wield at level 10
+[WaterRoad] Finnrc learned fortify at level 10
+[WaterRoad] time set to 12:00 by command
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (702, 19, 597)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (705, 19, 597)
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (311, 18, 585)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (312, 18, 583)
+[WaterRoad] Finnrc despawn 60 m: 22 npcs, 4 spawners
+[WaterRoad] server sees | 0@(190.0,575.0)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (320, 18, 582)
+[WaterRoad] Finnrc equips hunting_bow in eq:MainHand
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] spawned grey_wolf L14 near Finnrc
+[WaterRoad] hunt: grey wolf L3 (Wolves A) goes for deer L4 at (636, 18, 557)
+[WaterRoad] howl: grey wolf L14 lifts 1 wolves
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] hit grey wolf -> Finnrc 22, 176/198 left
+[WaterRoad] hunt: grey wolf L4 (Perfect Wolves) goes for deer L3 at (712, 22, 587)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] hit grey wolf -> Finnrc 11, 165/198 left
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (314, 19, 588)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (313, 18, 586)
+[WaterRoad] server sees | 0@(190.0,575.0)
+[WaterRoad] hit grey wolf -> Finnrc 28, 138/198 left
+[WaterRoad] hit grey wolf -> Finnrc 44 crit, 94/198 left
+[WaterRoad] grey wolf L14 killed by Finnrc
+[WaterRoad] loot rusty_bar x1 -> Finnrc
+[WaterRoad] Finnrc killall 60 m: 1
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (315, 17, 573)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (629, 17, 562)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (625, 17, 561)
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (705, 20, 591)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (702, 19, 591)
+[WaterRoad] Finnrc equips rusty_sword in eq:MainHand
+[WaterRoad] Finnrc equips rusty_sword in eq:OffHand
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] spawned bandit_commander L7 near Finnrc
+[WaterRoad] hunt: grey wolf L4 (Perfect Wolves) goes for deer L3 at (711, 22, 585)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] server sees | 0@(190.0,575.0)
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (307, 17, 582)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (310, 17, 580)
+[WaterRoad] howl: grey wolf L4 lifts 1 wolves
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (325, 20, 597)
+[WaterRoad] deer L1 killed by Finnrc
+[WaterRoad] loot bone x1 -> Finnrc
+[WaterRoad] bandit commander L7 killed by Finnrc
+[WaterRoad] loot torch x1 -> Finnrc
+[WaterRoad] loot scrap_vest x1 -> Finnrc
+[WaterRoad] coin 22 from bandit_commander L7 -> Finnrc
+[WaterRoad] Finnrc killall 60 m: 2
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 2 wolves
+[WaterRoad] server sees | 0@(190.0,575.0)
+[WaterRoad] spawned feral_boar L5 near Finnrc
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (318, 19, 596)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (319, 19, 596)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (707, 20, 590)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (709, 20, 592)
+[WaterRoad] saved Finnrc (autosave) at (190.0,575.0)
+[WaterRoad] feral boar L5 killed by Finnrc
+[WaterRoad] loot boar_hide x1 -> Finnrc
+[WaterRoad] Finnrc killall 60 m: 1
+[WaterRoad] server sees | 0@(190.0,575.0)
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Finnrc (logout) at (190.0,575.0)
+[WaterRoad] r3fin logged out

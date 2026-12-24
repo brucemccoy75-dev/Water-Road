@@ -1,0 +1,558 @@
+[WaterRoad] server Starting on port 7841, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7841, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\test-reborn.db (sqlite 3.55.0)
+[WaterRoad] player 0 Started
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L4 at (627, 17, 560)
+[WaterRoad] player 1 Started
+[WaterRoad] hunt: grey wolf L4 (Perfect Wolves) goes for deer L4 at (714, 21, 575)
+[WaterRoad] account created: vex
+[WaterRoad] vex logged in (connection 0)
+[WaterRoad] player 2 Started
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] vex created Vex (modern, building, look m2241)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\test-reborn-playtest\2026-12-24_101332.jsonl
+[WaterRoad] Vex wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Vex enters the Starting Forest (bound: nowhere)
+[WaterRoad] vex plays Vex at (141.0,14.0,477.9)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] Vex unlocks stone forest_1
+[WaterRoad] Vex saw the intro
+[WaterRoad] Vex starts quest where
+[WaterRoad] account created: mara
+[WaterRoad] mara logged in (connection 1)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L1 at (281, 17, 560)
+[WaterRoad] mara created Mara (modern, building, look m2231)
+[WaterRoad] Mara enters the Starting Forest (bound: nowhere)
+[WaterRoad] mara plays Mara at (141.5,14.0,478.6)
+[WaterRoad] Vex learned bait at level 7
+[WaterRoad] Vex learned brace at level 7
+[WaterRoad] Vex learned warcry at level 7
+[WaterRoad] Vex learned quick_wall at level 7
+[WaterRoad] Vex learned field_mend at level 7
+[WaterRoad] Vex learned dual_wield at level 7
+[WaterRoad] Vex learned fortify at level 7
+[WaterRoad] account created: odd
+[WaterRoad] odd logged in (connection 2)
+[WaterRoad] Vex god True
+[WaterRoad] time set to 13:00 by command
+[WaterRoad] Mara unlocks stone forest_1
+[WaterRoad] Mara saw the intro
+[WaterRoad] Mara starts quest where
+[WaterRoad] odd created Odd (modern, building, look m1521)
+[WaterRoad] Odd enters the Starting Forest (bound: nowhere)
+[WaterRoad] odd plays Odd at (140.2,14.0,477.4)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] Odd unlocks stone forest_1
+[WaterRoad] Mara learned bait at level 7
+[WaterRoad] Mara learned brace at level 7
+[WaterRoad] Mara learned warcry at level 7
+[WaterRoad] Mara learned quick_wall at level 7
+[WaterRoad] Mara learned field_mend at level 7
+[WaterRoad] Mara learned dual_wield at level 7
+[WaterRoad] Mara learned fortify at level 7
+[WaterRoad] Odd saw the intro
+[WaterRoad] Odd starts quest where
+[WaterRoad] Marjorie is out in the meadow at (258,506)
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] Mara god True
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (285, 16, 567)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (281, 17, 567)
+[WaterRoad] time set to 13:00 by command
+[WaterRoad] Mara +44 xp (discovery) -> L7 44
+[WaterRoad] Mara finds curio_estate_graves
+[WaterRoad] Odd learned bait at level 7
+[WaterRoad] Odd learned brace at level 7
+[WaterRoad] Odd learned warcry at level 7
+[WaterRoad] Odd learned quick_wall at level 7
+[WaterRoad] Odd learned field_mend at level 7
+[WaterRoad] Odd learned dual_wield at level 7
+[WaterRoad] Odd learned fortify at level 7
+[WaterRoad] Odd god True
+[WaterRoad] time set to 13:00 by command
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (704, 20, 581)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (707, 21, 581)
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (624, 17, 570)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (621, 17, 568)
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L4 at (635, 16, 563)
+[WaterRoad] hunt: grey wolf L3 (Wolves A) goes for deer L4 at (635, 16, 563)
+[WaterRoad] time set to 20:00 by command
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L2 at (288, 13, 549)
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] time set to 13:00 by command
+[WaterRoad] Mara asks the undertaker
+[WaterRoad] saved Mara (undertaker) at (796.0,227.0)
+[WaterRoad] Odd was stuck 3 s at (738,359), moved
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (286, 16, 563)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (287, 15, 560)
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: skeleton (lv 5) climbs to (738, 11, 326)
+[WaterRoad] Odd opens the yew walk
+[WaterRoad] saved Odd (yew walk) at (738.0,324.0)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (311, 17, 571)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (632, 16, 572)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (632, 17, 569)
+[WaterRoad] Mara +44 xp (discovery) -> L7 88
+[WaterRoad] Mara finds curio_estate_grave
+[WaterRoad] npc: skeleton (lv 5) climbs to (738, 11, 341)
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (302, 16, 574)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (300, 16, 574)
+[WaterRoad] 334 npcs; nearest: Reborn warden L5 Engaged hp 95/95 at 2m; Reborn acolyte L4 Engaged hp 67/67 at 2m; deer L4 Idle hp 63/63 at 32m; feral boar L3 Idle hp 55/55 at 35m; Reborn acolyte L3 Idle hp 52/52 at 36m; feral boar L3 Idle hp 55/55 at 37m
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L1 at (284, 15, 556)
+[WaterRoad] npc: skeleton (lv 5) climbs to (738, 11, 361)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (287, 16, 571)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (288, 16, 568)
+[WaterRoad] Mara touches the static stone
+[WaterRoad] saved Mara (static stone) at (818.0,225.0)
+[WaterRoad] Mara: cutscene estate starts
+[WaterRoad] Mara: cutscene estate could not be played, health 145/145 at (818.0,225.0)
+[WaterRoad] Odd +44 xp (discovery) -> L7 44
+[WaterRoad] Odd finds curio_quiet_stone
+[WaterRoad] Odd unlocks stone quiet
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (314, 17, 573)
+[WaterRoad] npc: skeleton (lv 5) resets: gave up at (754, 11, 388)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] Vex +44 xp (discovery) -> L7 44
+[WaterRoad] Vex finds curio_estate_maze
+[WaterRoad] Odd bound to quiet
+[WaterRoad] Odd takes the welcome kit at quiet
+[WaterRoad] saved Odd (bind) at (838.0,313.6)
+[WaterRoad] saved Vex (autosave) at (799.1,363.9)
+[WaterRoad] saved Mara (autosave) at (765.0,210.0)
+[WaterRoad] saved Odd (autosave) at (838.0,313.6)
+[WaterRoad] npc: Reborn acolyte (lv 4) resets: gave up at (740, 11, 381)
+[WaterRoad] npc: Reborn warden (lv 5) resets: gave up at (742, 11, 381)
+[WaterRoad] status Odd L7 xp 44 hp 145/145 en 152/152 sit False combat True bound quiet at (838.0,10.8,313.6) effects []
+[WaterRoad] npc: Reborn acolyte (lv 5) resets: gave up at (837, 11, 280)
+[WaterRoad] Mara +44 xp (discovery) -> L7 132
+[WaterRoad] Mara finds curio_estate_glass
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (300, 16, 573)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (298, 16, 575)
+[WaterRoad] npc: Reborn warden (lv 5) resets: gave up at (826, 11, 336)
+[WaterRoad] npc: bound skeleton (lv 4) resets: gave up at (828, 11, 336)
+[WaterRoad] npc: Reborn adept (lv 5) resets: gave up at (799, 11, 340)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L2 at (271, 20, 551)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] 331 npcs; nearest: skeleton L5 Idle hp 73/73 at 15m; Reborn warden L5 Idle hp 95/95 at 16m; the Stair Keeper L5 Idle hp 206/206 at 25m; bound skeleton L3 Idle hp 30/30 at 35m; Reborn acolyte L4 Idle hp 67/67 at 39m; Reborn warden L5 Idle hp 95/95 at 46m
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Vex (logout) at (738.0,282.0)
+[WaterRoad] vex logged out
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (276, 19, 559)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (274, 19, 560)
+[WaterRoad] npc: Reborn acolyte (lv 3) flees at 4 %
+[WaterRoad] npc: Reborn botanist (lv 4) flees at 8 %
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L1 at (275, 18, 553)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] Reborn botanist L4 killed by Mara
+[WaterRoad] loot bitter_tea x2 -> Mara
+[WaterRoad] loot felt_boots x1 -> Mara
+[WaterRoad] Mara +44 xp (discovery) -> L7 176
+[WaterRoad] Mara finds curio_estate_pond
+[WaterRoad] Reborn acolyte L3 killed by Odd
+[WaterRoad] loot felt_boots x1 -> Odd
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (280, 17, 562)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (280, 17, 565)
+[WaterRoad] npc: Reborn acolyte (lv 4) resets: could not reach at (692, 11, 404)
+[WaterRoad] npc: Reborn warden (lv 5) resets: could not reach at (692, 11, 405)
+[WaterRoad] Odd +44 xp (discovery) -> L7 88
+[WaterRoad] Odd finds curio_reborn_stair
+[WaterRoad] npc: Reborn botanist (lv 5) resets: gave up at (774, 11, 224)
+[WaterRoad] hunt: grey wolf L3 (Wolves A) goes for deer L3 at (641, 16, 563)
+[WaterRoad] hunt: grey wolf L4 (Wolves B) goes for deer L4 at (706, 11, 390)
+[WaterRoad] Odd changes zone: enemies forget them
+[WaterRoad] Odd goes into the house (normal)
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] Odd +44 xp (discovery) -> L7 132
+[WaterRoad] Odd finds curio_house_hall
+[WaterRoad] howl: grey wolf L4 lifts 1 wolves
+[WaterRoad] npc: grey wolf (lv 4) resets: leashed at (713, 11, 403)
+[WaterRoad] npc: grey wolf (lv 4) resets: leashed at (763, 11, 397)
+[WaterRoad] npc: grey wolf (lv 4) resets: leashed at (813, 11, 365)
+[WaterRoad] screaming eel L4 killed by Mara
+[WaterRoad] loot eel_organ x1 -> Mara
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L1 at (274, 18, 552)
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (635, 16, 571)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (633, 16, 573)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] player 2 Stopped
+[WaterRoad] saved Odd (logout) at (650.0,-94.5)
+[WaterRoad] odd logged out
+[WaterRoad] npc: screaming eel (lv 4) resets: could not reach at (808, 7, 274)
+[WaterRoad] npc: screaming eel (lv 4) resets: could not reach at (810, 7, 272)
+[WaterRoad] npc: screaming eel (lv 5) resets: could not reach at (809, 7, 273)
+[WaterRoad] npc: screaming eel (lv 4) resets: could not reach at (809, 7, 273)
+[WaterRoad] npc: screaming eel (lv 4) resets: could not reach at (811, 7, 272)
+[WaterRoad] npc: screaming eel (lv 4) resets: could not reach at (811, 7, 272)
+[WaterRoad] npc: screaming eel (lv 4) resets: could not reach at (811, 7, 273)
+[WaterRoad] saved Mara (autosave) at (704.0,326.0)
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (275, 18, 563)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (276, 18, 563)
+[WaterRoad] player 1 Stopped
+[WaterRoad] saved Mara (logout) at (704.0,326.0)
+[WaterRoad] mara logged out
+[WaterRoad] hunt: grey wolf L4 (Wolves B) goes for deer L4 at (753, 11, 400)
+[WaterRoad] npc: deer (lv 4) resets: leashed at (758, 11, 400)
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] npc: grey wolf (lv 4) climbs to (743, 11, 401)
+== companion bot-ada ==
+[WaterRoad] companion: role tank: 5 rules
+[WaterRoad] companion: role tank: 5 rules
+[WaterRoad] companion: in the world as Ada, following Brann as tank
+[WaterRoad] companion: intro skipped
+[WaterRoad] companion: invited; joining
+[WaterRoad] companion: group: Brann, Cole, Ada
+[WaterRoad] companion: setup: say /level 10; wait 1; say /echo mend; wait 0.5; gear rusty_sword,raider_buckler,hide_cap; spendall CON,STR; say /heal
+[WaterRoad] companion: setup done: level 10, abilities taunt,kick,bait,brace,warcry,quick_wall,field_mend,dual_wield,fortify,mend
+[WaterRoad] companion: fighting feral boar (11 m)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+== companion bot-cole ==
+[WaterRoad] companion: role striker: 5 rules
+[WaterRoad] companion: role striker: 5 rules
+[WaterRoad] companion: in the world as Cole, following Brann as striker
+[WaterRoad] companion: intro skipped
+[WaterRoad] companion: invited; joining
+[WaterRoad] companion: group: Brann, Cole
+[WaterRoad] companion: group: Brann, Cole, Ada
+[WaterRoad] companion: setup: say /level 10; wait 1; say /echo mend; wait 0.5; gear copper_baton,welding_mask; spendall INT,STR,INT; say /heal
+[WaterRoad] companion: setup done: level 10, abilities kick,spark,recharge,galvanic_snare,charge_skin,med_kit,lamp_of_clarity,electrify,arc_chain,mend
+[WaterRoad] companion: fighting feral boar (9 m)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+== vex ==
+[WaterRoad] bot: waitintro
+[WaterRoad] bot: say /level 7
+[WaterRoad] bot: say /god
+[WaterRoad] bot: say /time 13
+[WaterRoad] bot: say /tpm 1
+[WaterRoad] bot: say /tp 158 476
+[WaterRoad] bot: wait 6
+[WaterRoad] bot: face 108
+[WaterRoad] bot: cam 14 5 0
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-from-stone.png 2
+[WaterRoad] bot: say /time 20
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-from-stone-dusk.png 2
+[WaterRoad] bot: say /time 13
+[WaterRoad] bot: say /tp 640 420
+[WaterRoad] bot: wait 6
+[WaterRoad] bot: face 95
+[WaterRoad] bot: cam 0 6 8
+[WaterRoad] bot: wait 2
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-road.png
+[WaterRoad] bot: say /estate gate
+[WaterRoad] bot: wait 5
+[WaterRoad] bot: face 180
+[WaterRoad] bot: cam 0 7 6
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-gate.png
+[WaterRoad] bot: stats 2
+[WaterRoad] bot: stats setpass calls 583, draw calls -1, batches -1, triangles 10476704, shadow casters 1199, visible skinned meshes 185 (lodBias 0.80, canopy 0.48) at (700,412)
+[WaterRoad] bot: say /npcs
+[WaterRoad] bot: say /estate 170 186
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: face 180
+[WaterRoad] bot: cam 0 6 5
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-forecourt.png
+[WaterRoad] bot: stats 2
+[WaterRoad] bot: stats setpass calls 550, draw calls -1, batches -1, triangles 9376641, shadow casters 1045, visible skinned meshes 172 (lodBias 0.80, canopy 0.00) at (700,384)
+[WaterRoad] bot: say /estate maze
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: face 90
+[WaterRoad] bot: cam 0 5 12
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-maze.png
+[WaterRoad] bot: say /estate sundial
+[WaterRoad] bot: wait 2
+[WaterRoad] bot: face 90
+[WaterRoad] bot: cam 0 5 12
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-sundial.png
+[WaterRoad] bot: say /estate out
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: face 235
+[WaterRoad] bot: cam 0 7 6
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-out.png
+[WaterRoad] bot: say /estate yard
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: face 225
+[WaterRoad] bot: cam 0 8 5
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-yard.png
+[WaterRoad] bot: stats 2
+[WaterRoad] bot: stats setpass calls 365, draw calls -1, batches -1, triangles 7415409, shadow casters 1335, visible skinned meshes 93 (lodBias 0.80, canopy 0.00) at (782,304)
+[WaterRoad] bot: say /estate court
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: face 180
+[WaterRoad] bot: cam 0 8 2
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-court.png
+[WaterRoad] bot: stats 2
+[WaterRoad] bot: stats setpass calls 332, draw calls -1, batches -1, triangles 7719483, shadow casters 1918, visible skinned meshes 83 (lodBias 0.80, canopy 0.00) at (738,282)
+[WaterRoad] bot: say /npcs
+[WaterRoad] bot: quit
+[WaterRoad] bot: script done
+== mara ==
+[WaterRoad] bot: waitintro
+[WaterRoad] bot: say /level 7
+[WaterRoad] bot: say /god
+[WaterRoad] bot: say /time 13
+[WaterRoad] bot: say /estate graves
+[WaterRoad] bot: wait 6
+[WaterRoad] bot: face 180
+[WaterRoad] bot: cam 0 7 8
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-graves.png
+[WaterRoad] bot: say /estate 74 29
+[WaterRoad] bot: wait 2
+[WaterRoad] bot: face 160
+[WaterRoad] bot: cam 15 4 6
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-undertaker.png
+[WaterRoad] bot: interact talk:undertaker
+[WaterRoad] bot: interact talk:undertaker
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-undertaker-ask.png
+[WaterRoad] bot: choose undertaker:why
+[WaterRoad] bot: wait 1.5
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-undertaker-says.png
+[WaterRoad] bot: choose bye
+[WaterRoad] bot: wait 1.5
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-undertaker-goes.png
+[WaterRoad] bot: wait 8
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-undertaker-gone.png
+[WaterRoad] bot: say /estate 76 38
+[WaterRoad] bot: wait 2
+[WaterRoad] bot: face 180
+[WaterRoad] bot: cam 0 3 18
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-name.png
+[WaterRoad] bot: say /estate 52 27
+[WaterRoad] bot: wait 2
+[WaterRoad] bot: face 180
+[WaterRoad] bot: cam 0 3 8
+[WaterRoad] bot: wait 0.3
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-static1.png
+[WaterRoad] bot: wait 0.7
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-static2.png
+[WaterRoad] bot: interact estate:static
+[WaterRoad] bot: interact estate:static
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: chat 3
+[WaterRoad] bot: chat Xp You gain 44 experience.
+[WaterRoad] bot: chat Story The stone is not cold. It is not anything. For as long as your hand is on it there is no house, no hedge, no fence: only wet grass and the river, and then lines of cyan light standing up out of the ground, one after another, and the lines fill in. The fence. The maze. The house, from the ground up. Then the stone is a stone, and all of it has always been here.
+[WaterRoad] bot: chat Slip Noted in your Discovery Log: You touched a tombstone and saw the bank before the estate was on it. Nobody built that house. It was put there, all at once, by something that draws in cyan light.
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-static3.png
+[WaterRoad] bot: say /estate glass
+[WaterRoad] bot: wait 4
+[WaterRoad] bot: face 270
+[WaterRoad] bot: cam 0 5 8
+[WaterRoad] bot: wait 2
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-glass.png
+[WaterRoad] bot: walk 755 210 6
+[WaterRoad] bot: walked to (756.1,209.6)
+[WaterRoad] bot: cam 40 4 8
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-glass-in.png
+[WaterRoad] bot: fight reborn_botanist 60
+[WaterRoad] bot: fight won in 34.2s, hp 145/145
+[WaterRoad] bot: say /estate pond
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: face 0
+[WaterRoad] bot: cam 0 6 10
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-pond.png
+[WaterRoad] bot: walk 805 264 6
+[WaterRoad] bot: walked to (805.0,263.0)
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-eels.png
+[WaterRoad] bot: say /tp 812 277
+[WaterRoad] bot: wait 2
+[WaterRoad] bot: fight screaming_eel 60
+[WaterRoad] bot: fight won in 3.3s, hp 145/145
+[WaterRoad] bot: say /estate orchard
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: face 0
+[WaterRoad] bot: cam 0 7 6
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-orchard.png
+[WaterRoad] bot: quit
+[WaterRoad] bot: script done
+== odd ==
+[WaterRoad] bot: waitintro
+[WaterRoad] bot: say /level 7
+[WaterRoad] bot: say /god
+[WaterRoad] bot: say /time 13
+[WaterRoad] bot: say /estate front
+[WaterRoad] bot: wait 5
+[WaterRoad] bot: face 180
+[WaterRoad] bot: cam 0 5 6
+[WaterRoad] bot: interact estate:walk_front
+[WaterRoad] bot: interact estate:walk_front
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: chat 2
+[WaterRoad] bot: chat System The sky lurches: it is 13:00.
+[WaterRoad] bot: chat Story An iron leaf across the end of a walk of black yews. There is a bar on it, and the bar is on the other side.
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-walk-front.png
+[WaterRoad] bot: walk 738 350 5
+[WaterRoad] bot: walked to (738.0,358.7)
+[WaterRoad] bot: say /where
+[WaterRoad] bot: say /estate walk
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: face 0
+[WaterRoad] bot: cam 0 5 6
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-walk-shut.png
+[WaterRoad] bot: interact estate:walk_yard
+[WaterRoad] bot: interact estate:walk_yard
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: chat 2
+[WaterRoad] bot: chat System The yew walk is open to you
+[WaterRoad] bot: chat Combat The skeleton tries to hit you, but misses.
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-walk-opening.png
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-walk-open.png
+[WaterRoad] bot: walk 738 364 25
+[WaterRoad] bot: walked to (738.0,362.9)
+[WaterRoad] bot: say /where
+[WaterRoad] bot: window map
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-map.png
+[WaterRoad] bot: close map
+[WaterRoad] bot: say /estate huts
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: face 0
+[WaterRoad] bot: cam 0 7 8
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-huts.png
+[WaterRoad] bot: say /tpm quiet
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: face 0
+[WaterRoad] bot: cam 0 7 8
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-quiet.png
+[WaterRoad] bot: interact
+[WaterRoad] bot: interact monolith:quiet
+[WaterRoad] bot: wait 2
+[WaterRoad] bot: say /status
+[WaterRoad] bot: say /estate gate
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: fight reborn_acolyte 60
+[WaterRoad] bot: fight won in 36.7s, hp 145/145
+[WaterRoad] bot: say /estate court
+[WaterRoad] bot: wait 2
+[WaterRoad] bot: walk 738 250.6 20
+[WaterRoad] bot: walked to (738.1,251.7)
+[WaterRoad] bot: close Log
+[WaterRoad] bot: interact stairs:hill
+[WaterRoad] bot: interact stairs:hill
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-door.png
+[WaterRoad] bot: choose crawl:normal
+[WaterRoad] bot: wait 0.3
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-door-fade.png
+[WaterRoad] bot: wait 4
+[WaterRoad] bot: say /where
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\estate-door-hall.png
+[WaterRoad] bot: quit
+[WaterRoad] bot: script done

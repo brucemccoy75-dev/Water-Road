@@ -1,0 +1,88 @@
+[WaterRoad] client Starting
+[WaterRoad] fx: spell effects ready (High)
+[WaterRoad] HUD: UI Toolkit
+[WaterRoad] dev: loaded panel.json
+[WaterRoad] dev: loaded bots.json
+[WaterRoad] client Started
+[WaterRoad] critter Pike at 133,455
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] blow feral boar -> grey wolf: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] critter Perch at 120,452
+[WaterRoad] intro starts
+[WaterRoad] terminal intro starts (FINNSB c93ff65f-fbaf-4113-2ab7-21ac67663a3f)
+[WaterRoad] camera fade: 13786 objects can fade
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 10, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Crit 16, lands in 0.45 s
+[WaterRoad] client 0 sees | 0@(141.0,477.9)
+[WaterRoad] terminal intro skipped at 1.0 s
+[WaterRoad] terminal intro done (skipped)
+[WaterRoad] intro done (skipped)
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 10, lands in 0.45 s
+[WaterRoad] critter Salmon at 128,457
+[WaterRoad] bot: waitintro
+[WaterRoad] bot: say /class warrior
+[WaterRoad] bot: say /level 10
+[WaterRoad] critter Butterfly at 117,485
+[WaterRoad] bot: say /time 12
+[WaterRoad] bot: say /level 20
+[WaterRoad] bot: say /give rusty_sword
+[WaterRoad] bot: say /tp 190 575
+[WaterRoad] bot: wait 4
+[WaterRoad] critter Butterfly at 162,583
+[WaterRoad] critter Butterfly at 173,583
+[WaterRoad] critter visit: Butterfly comes over after 8 s still (18.6 m off)
+[WaterRoad] critter Butterfly at 185,568
+[WaterRoad] bot: say /despawn 60
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: hud off
+[WaterRoad] bot: say /heal
+[WaterRoad] bot: equip rusty_sword
+[WaterRoad] client 0 sees | 0@(190.0,575.0)
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: say /heal
+[WaterRoad] bot: say /spawn greg 8
+[WaterRoad] bot: wait 0.8
+[WaterRoad] bot: target greg
+[WaterRoad] bot: target Greg at 12.0m
+[WaterRoad] blow grey wolf -> rabbit: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow rabbit -> grey wolf: Bare Main Hit 2, lands in 0.45 s
+[WaterRoad] bot: walk target 2.2 6
+[WaterRoad] critter visit ends: Butterfly leaves (you moved, 9.5 m off)
+[WaterRoad] blow deer -> grey wolf: Bare Main Hit 4, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow Greg -> Finnsb: Weapon Main Miss 0, lands in 0.50 s
+[WaterRoad] bot: walked to (184.4,581.6)
+[WaterRoad] bot: attack
+[WaterRoad] blow grey wolf -> rabbit: Bare Main Hit 7, lands in 0.45 s
+[WaterRoad] bot: wait 0.4
+[WaterRoad] blow Finnsb -> Greg: Weapon Main Hit 16, lands in 0.31 s
+[WaterRoad] blow grey wolf -> rabbit: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] bot: cam 90 4.4 8
+[WaterRoad] blow grey wolf -> rabbit: Bare Main Hit 3, lands in 0.45 s
+[WaterRoad] blow rabbit -> grey wolf: Bare Main Hit 2, lands in 0.45 s
+[WaterRoad] bot: record ~\water-road-sunrise\Builds\Logs\v3r\anim-greg 7 20
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 8, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Crit 10, lands in 0.45 s
+[WaterRoad] blow deer -> grey wolf: Bare Main Hit 7, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 8, lands in 0.45 s
+[WaterRoad] blow grey wolf -> rabbit: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] blow grey wolf -> rabbit: Bare Main Hit 2, lands in 0.45 s
+[WaterRoad] blow Greg -> Finnsb: Weapon Main Hit 8, lands in 0.50 s
+[WaterRoad] blow Finnsb -> Greg: Weapon Main Hit 12, lands in 0.36 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 8, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow deer -> grey wolf: Bare Main Hit 7, lands in 0.45 s
+[WaterRoad] client 0 sees | 0@(184.4,581.6)
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow Finnsb -> Greg: Weapon Main Miss 0, lands in 0.28 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] blow Greg -> Finnsb: Weapon Main Hit 11, lands in 0.50 s
+[WaterRoad] bot: recorded 140 frames to ~\water-road-sunrise\Builds\Logs\v3r\anim-greg (game time 7.00 s, effects 7.00 s)
+[WaterRoad] bot: cam off
+[WaterRoad] bot: say /killall 60
+[WaterRoad] bot: wait 1.5
+[WaterRoad] bot: quit
+[WaterRoad] bot: script done
+[WaterRoad] client Stopping

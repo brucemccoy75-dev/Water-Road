@@ -1,0 +1,272 @@
+[WaterRoad] server Starting on port 7847, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7847, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\test-animals.db (sqlite 3.55.0)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (317, 18, 585)
+[WaterRoad] player 0 Started
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] account created: bob
+[WaterRoad] bob logged in (connection 0)
+[WaterRoad] bob created Bob (modern, building, look m0501)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\test-animals-playtest\2026-12-24_101650.jsonl
+[WaterRoad] Bob wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Bob enters the Starting Forest (bound: nowhere)
+[WaterRoad] bob plays Bob at (141.0,14.0,477.9)
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for rabbit L3 at (636, 17, 558)
+[WaterRoad] Bob unlocks stone forest_1
+[WaterRoad] Bob saw the intro
+[WaterRoad] Bob starts quest where
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] Bob learned bait at level 10
+[WaterRoad] Bob learned brace at level 10
+[WaterRoad] Bob learned warcry at level 10
+[WaterRoad] Bob learned quick_wall at level 10
+[WaterRoad] Bob learned field_mend at level 10
+[WaterRoad] Bob learned dual_wield at level 10
+[WaterRoad] Bob learned fortify at level 10
+[WaterRoad] Bob god True
+[WaterRoad] rabbit L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (632, 17, 564)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (629, 17, 565)
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (311, 18, 588)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (312, 18, 585)
+[WaterRoad] Bob despawn 60 m: 13 npcs, 4 spawners
+[WaterRoad] spawned deer L3 near Bob
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (315, 19, 591)
+[WaterRoad] spawned deer L3 near Bob
+[WaterRoad] spawned rabbit L2 near Bob
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (315, 19, 591)
+[WaterRoad] spawned feral_boar L3 near Bob
+[WaterRoad] spawned brown_bear L6 near Bob
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] 329 npcs; nearest: deer L3 Idle hp 50/50 at 11m; rabbit L2 Idle hp 23/23 at 12m; deer L3 Idle hp 50/50 at 12m; feral boar L3 Idle hp 55/55 at 12m; brown bear L6 Idle hp 165/165 at 13m; grey wolf L4 Idle hp 60/60 at 95m
+[WaterRoad] spawned grey_wolf L4 near Bob
+[WaterRoad] spawned grey_wolf L4 near Bob
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (311, 17, 593)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (308, 17, 592)
+[WaterRoad] hunt: grey wolf L4 (loose) goes for deer L3 at (625, 16, 526)
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (322, 17, 581)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (313, 18, 586)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (314, 18, 584)
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (316, 17, 576)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (313, 18, 585)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (310, 18, 584)
+[WaterRoad] saved Bob (autosave) at (640.0,520.0)
+[WaterRoad] 328 npcs; nearest: grey wolf L4 Idle hp 60/60 at 6m; feral boar L3 Idle hp 55/55 at 11m; deer L3 Idle hp 50/50 at 13m; brown bear L6 Idle hp 165/165 at 16m; rabbit L2 Idle hp 23/23 at 17m; grey wolf L4 Idle hp 60/60 at 20m
+[WaterRoad] Bob despawn 60 m: 6 npcs, 4 spawners
+[WaterRoad] spawned grey_wolf L3 near Bob
+[WaterRoad] spawned grey_wolf L3 near Bob
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for rabbit L1 at (267, 17, 580)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] rabbit L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (275, 17, 581)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (273, 17, 582)
+[WaterRoad] status Bob L3 xp 0 hp 80/80 en 120/120 sit False combat True bound - at (639.5,15.4,519.0) effects []
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for rabbit L2 at (265, 19, 593)
+[WaterRoad] Bob learned quick_wall at level 10
+[WaterRoad] Bob learned field_mend at level 10
+[WaterRoad] Bob learned dual_wield at level 10
+[WaterRoad] Bob learned fortify at level 10
+[WaterRoad] Bob despawn 60 m: 2 npcs, 4 spawners
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Bob (logout) at (639.5,519.0)
+[WaterRoad] bob logged out
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+== companion bot-ada ==
+[WaterRoad] companion: role tank: 5 rules
+[WaterRoad] companion: role tank: 5 rules
+[WaterRoad] companion: in the world as Ada, following Brann as tank
+[WaterRoad] companion: intro skipped
+[WaterRoad] companion: invited; joining
+[WaterRoad] companion: group: Brann, Cole, Ada
+[WaterRoad] companion: setup: say /level 10; wait 1; say /echo mend; wait 0.5; gear rusty_sword,raider_buckler,hide_cap; spendall CON,STR; say /heal
+[WaterRoad] companion: setup done: level 10, abilities taunt,kick,bait,brace,warcry,quick_wall,field_mend,dual_wield,fortify,mend
+[WaterRoad] companion: fighting feral boar (11 m)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: use taunt (taunt if fighting and not targetOnMe)
+[WaterRoad] companion: order: dismiss
+[WaterRoad] companion: leaving
+== companion bot-cole ==
+[WaterRoad] companion: role striker: 5 rules
+[WaterRoad] companion: role striker: 5 rules
+[WaterRoad] companion: in the world as Cole, following Brann as striker
+[WaterRoad] companion: intro skipped
+[WaterRoad] companion: invited; joining
+[WaterRoad] companion: group: Brann, Cole
+[WaterRoad] companion: group: Brann, Cole, Ada
+[WaterRoad] companion: setup: say /level 10; wait 1; say /echo mend; wait 0.5; gear copper_baton,welding_mask; spendall INT,STR,INT; say /heal
+[WaterRoad] companion: setup done: level 10, abilities kick,spark,recharge,galvanic_snare,charge_skin,med_kit,lamp_of_clarity,electrify,arc_chain,mend
+[WaterRoad] companion: fighting feral boar (9 m)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: use spark (spark if fighting and energyAbove 0.25)
+[WaterRoad] companion: order: dismiss
+[WaterRoad] companion: leaving
+== bob ==
+[WaterRoad] bot: waitintro
+[WaterRoad] bot: say /level 10
+[WaterRoad] bot: say /god
+[WaterRoad] bot: say /tp 640 520
+[WaterRoad] bot: wait 4
+[WaterRoad] bot: say /despawn 60
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: say /spawn deer 3
+[WaterRoad] bot: say /spawn deer 3
+[WaterRoad] bot: say /spawn rabbit 2
+[WaterRoad] bot: say /spawn feral_boar 3
+[WaterRoad] bot: say /spawn brown_bear 6
+[WaterRoad] bot: wait 2
+[WaterRoad] bot: cam 30 4 9
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\animals-herd.png
+[WaterRoad] bot: cam 120 3 6
+[WaterRoad] bot: wait 0.5
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\animals-herd2.png
+[WaterRoad] bot: say /npcs
+[WaterRoad] bot: say /spawn grey_wolf 4
+[WaterRoad] bot: say /spawn grey_wolf 4
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: cam 60 5 12
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\animals-hunt.png
+[WaterRoad] bot: wait 4
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\animals-hunt2.png
+[WaterRoad] bot: wait 30
+[WaterRoad] bot: say /npcs
+[WaterRoad] bot: cam 60 6 14
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\animals-after.png
+[WaterRoad] bot: say /despawn 60
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: say /level 3
+[WaterRoad] bot: say /spawn grey_wolf 3
+[WaterRoad] bot: say /spawn grey_wolf 3
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: target grey_wolf
+[WaterRoad] bot: target grey wolf at 11.9m
+[WaterRoad] bot: attack
+[WaterRoad] bot: wait 5
+[WaterRoad] bot: cam 90 4 8
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\animals-howl.png
+[WaterRoad] bot: wait 8
+[WaterRoad] bot: say /status
+[WaterRoad] bot: cam off
+[WaterRoad] bot: say /level 10
+[WaterRoad] bot: say /despawn 60
+[WaterRoad] bot: quit
+[WaterRoad] bot: script done
