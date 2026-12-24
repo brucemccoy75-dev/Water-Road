@@ -95,7 +95,7 @@ namespace WaterRoad.World
             Profile a = Forest, b = Plains;
 
             // The time of day (DayNight): the sun crosses from east to west and sets; the moon has the night.
-            DayNight.TickSunrise(Time.deltaTime, TerminalIntro.Playing || PlayerCharacter.Local == null);   // the arrival flight plays it on (ArrivalFlight jumps it to dawn)
+            DayNight.TickSunrise(Time.deltaTime, CrashIntro.Playing || TerminalIntro.Playing || PlayerCharacter.Local == null);   // the arrival flight plays it on (ArrivalFlight jumps it to dawn)
             float phase = DayNight.SkyPhase, h = DayNight.SunHeight(phase), arc = DayNight.ArcAt(phase);
             float day = DayNight.Step(-0.12f, 0.2f, h);
             float golden = (1f - DayNight.Step(0f, 0.55f, Mathf.Abs(h))) * DayNight.Step(-0.25f, 0.02f, h);   // near the horizon (a longer golden hour, 12-17)

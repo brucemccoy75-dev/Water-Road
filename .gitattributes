@@ -34,3 +34,5 @@ Assets/WaterRoad/Art/Town.fbx -filter -diff -merge -text
 Assets/WaterRoad/Art/Hedges.fbx -filter -diff -merge -text
 # Drawn by Art/Blender/note.py, small, kept out of LFS too.
 Assets/WaterRoad/Resources/Icons/Items/sealed_note.png -filter -diff -merge -text
+# The car crash's sound, made by Tools/crash-intro/snd.py: small, kept out of LFS too.
+Assets/WaterRoad/Resources/Intro/CrashSound.ogg -filter -diff -merge -text

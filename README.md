@@ -129,7 +129,7 @@ Test: `Tools\test-play.ps1 -Test m6` - a Builder gathers wood, reeds and flint, 
 > Parts of this were changed by the story build and the opening below: the village became three settlements (one town again since 12-24),
 > Maud and Tomas no longer train, and "Where Are We?" now starts with Ruth.
 
-- **The Earth-death intro**: a new character sees how they died, by Era (a phone glance on the highway home; the ice on the big river), then white, then the hum, then wakes on the riverbank among panicking strangers from both Eras who shout at anyone near. Space skips it.
+- **The Earth-death intro**: a new character sees how they died, by Era (a mountain road and an invention that would not wait; the ice on the big river), then white, then the hum, then wakes on the riverbank among panicking strangers from both Eras who shout at anyone near. Space skips it.
 - **Clue flashes**: 5 per Era (3 Forest, 2 Plains), played in tier order. Each death rolls 10% + 1% per LUCK over 10; after 6 deaths without one the next is a flash. A flash is a short text dream with a nod to the machine (the quilt's spiral pulses, the cake hums, the fire never flickers) and opens a Memory Thread.
 - **"Where Are We?"**: find water, follow the crowd, touch the stone; then three Forest threads in any order (the Spiral from the first dream, the Hum in the Stones from Elder Oru and Dana Whitfield, the Scorched Shard from the wolf den); then the carvings on the Plains, read with Sight of the Makers. The last two steps (the broken site and the Warden) land in milestone 8.
 - **Memory Threads**: 12 quests of 1 to 4 steps (go somewhere, touch a stone, collect, bring to a place, defeat, talk, see hidden markings). Hints only, no markers. Groupmates on the same step get it too.
@@ -162,7 +162,7 @@ Code: `UI/TerminalIntro.cs`, shaders in `Resources/Intro/`. Started from `Hud.In
 
 - The terminal types `INSERT NEW SUBJECT? Y`, the character's name, a subject code (a GUID made from the name with
   `TerminalIntro.SubjectCode`, so it is always the same and can be shown again later), the record (deceased, cause by
-  era: the highway and the phone, or the ice on the big river) and `COMMIT? Y`.
+  era: the mountain road and the device, or the ice on the big river) and `COMMIT? Y`.
 - A security feed builds the subject on a dark stage: a cyan lattice from the feet up, then skin; a flicker rolls it
   back ("REVERTING TO AGE 25 BASELINE"). The lights slam on, the test pass runs and the subject wakes.
 - The panic (12.4 to 18 s): the feed fills the screen, the subject whips round and flinches, hard cuts between three
@@ -176,6 +176,24 @@ Code: `UI/TerminalIntro.cs`, shaders in `Resources/Intro/`. Started from `Hud.In
 - Test: `Tools\test-play.ps1 -Test intro -Builds Test -Width 1280 -Height 720`. Nova records it at a fixed 30 fps
   (`-introvideo <folder>`: a PNG per frame and `audio.wav` from `AudioRenderer`; join them with ffmpeg), Rook skips
   it like any bot. `-introshots <folder>` takes 14 stills instead.
+
+## The car crash before the terminal (12-24)
+
+A new Modern character first sees how they died: 22 s through their own eyes (`UI/CrashIntro.cs`), then black, and the
+terminal types `INSERT NEW SUBJECT` over it. Stone Age characters go straight to the terminal. Every Modern character
+gets it, because Warrior or Inventor is only chosen later, at the stone.
+
+- Shots: the road and the busy hand; a glimpse of their own face in the mirror (under a second); the sign for a sharp
+  turn; the invention sparks and the eyes go down; it works; a moose, the eyes come up, the barrier; slow motion through
+  the glass; the car leaving the cliff from outside, fading out.
+- The set (`Resources/Intro/CrashSet.bytes`, read by `UI/CrashSet.cs`) and the sound (`CrashSound.ogg`) are made from the
+  approved mock-up by the scripts in `Tools/crash-intro` (README there). The timing, the looks and the poses are in
+  `CrashIntro.cs`; every frame is worked out from the clock alone.
+- It has its own light, fog and tone curve (`CrashSet.shader`) and stands at y 1000 on layer 31 with its own cameras, so
+  the world's weather and hour never touch it. The driver is the player's own look (`HumanBodies.Create`), posed in code.
+- Esc or Space skips to the terminal. Bots do not play it unless `-introvideo` or `-introshots` asks.
+- Test: `Tools\test-play.ps1 -Test crash -Builds Test -Width 1280 -Height 720` films the crash alone; `-Test intro`
+  films all of the opening.
 
 ## Ruth's welcome and the Inventor's first hour (12-20)
 

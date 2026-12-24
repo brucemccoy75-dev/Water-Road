@@ -9,7 +9,7 @@ namespace WaterRoad
     /// <summary>The Earth-death intro and the Discovery Log (L).</summary>
     public sealed partial class Hud
     {
-        // ---- The intro: the Architect's terminal inserts you (TerminalIntro, 12-19) ----
+        // ---- The intro: the car crash (CrashIntro, 12-24, Modern only), then the Architect's terminal inserts you (TerminalIntro, 12-19) ----
         // It replaced the Earth-death cards; the cause of death is now a line on the terminal's record.
 
         bool introPlaying, introSent;
@@ -39,7 +39,10 @@ namespace WaterRoad
                 if (vid != null) IntroRecorder.Begin(vid);
                 if (ArrivalFlight.Play(done)) return;
             }
-            TerminalIntro.Play(me, done);
+            // Tests: -crashonly plays just the crash.
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-crashonly") >= 0 && CrashIntro.Play(me, () => { IntroRecorder.Stop(); done(false); })) return;
+            // How a Modern character died, then the terminal that puts them here.
+            if (!CrashIntro.Play(me, () => TerminalIntro.Play(me, done))) TerminalIntro.Play(me, done);
         }
 
         // ---- The Discovery Log ----

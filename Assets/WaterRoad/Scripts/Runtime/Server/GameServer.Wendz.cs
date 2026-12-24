@@ -609,7 +609,7 @@ namespace WaterRoad.Server
 
         static string EraDeath(Session s) => s.Character.Era == "stone_age"
             ? "\"The ice on the big river. You heard it go before you felt it. You still look down at your feet before you take a step, don't you?\""
-            : "\"The highway home. You looked down at your phone for one second, and the lights were coming the wrong way. You still flinch at a bright light.\"";
+            : "\"A mountain road, going dark. You looked down at the thing you were building, and it worked, it finally worked, and when you looked up the road was gone. You still flinch at a bright light.\"";
 
         /// <summary>Ezra's extra answers once caught. True if it was one of them.</summary>
         bool EzraStoryChoice(Session s, Npc n, string option)

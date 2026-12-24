@@ -121,7 +121,7 @@ namespace WaterRoad
             name_ = me != null && !string.IsNullOrEmpty(me.CharacterName.Value) ? me.CharacterName.Value.ToUpperInvariant() : "UNNAMED";
             code = SubjectCode(name_);
             bool stone = me != null && me.Era.Value == "stone_age";
-            cause = stone ? "THROUGH THE ICE, BIG RIVER" : "HIGHWAY, EYES ON PHONE 1.0 S";
+            cause = stone ? "THROUGH THE ICE, BIG RIVER" : "MOUNTAIN ROAD, EYES ON DEVICE 6.0 S";
             string[] args = Environment.GetCommandLineArgs();
             bot = Array.IndexOf(args, "-script") >= 0;
             int si = Array.IndexOf(args, "-introshots");

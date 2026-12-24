@@ -537,6 +537,11 @@ $tests['sunrise2'] = @(
   @('nox', 'nox:river1223', 'Nox:stone_age:building', "waitintro; wait 3; say /time; log; quit")
 )
 
+# The car crash alone (CrashIntro), recorded like the intro, to Builds\Logs\crash-video.
+$tests['crash'] = @(
+  ,@('odell', 'odell:river1224', 'Odell:modern', "waitintro; wait 3; shot $logs\crash-after.png; quit", '-crashonly -introvideo BUILDLOGS\crash-video')
+)
+
 # The arrival flight alone (ArrivalFlight), recorded like the intro, to Builds\Logs\arrival-video.
 $tests['arrival'] = @(
   ,@('vega', 'vega:river1220', 'Vega:modern', "waitintro; wait 3; shot $logs\arrival-after.png; quit", '-arrivalonly -introvideo BUILDLOGS\arrival-video')
