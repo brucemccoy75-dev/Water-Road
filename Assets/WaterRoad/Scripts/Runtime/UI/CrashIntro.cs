@@ -280,7 +280,7 @@ namespace WaterRoad
                 if (tint.isEmpty) head.GetPropertyBlock(tint, 0);
                 r.SetPropertyBlock(tint);
             }
-            Material skin = set.Make("", Vector4.one, 0.62f, twoSided: true);
+            Material skin = set.Make("", new Vector4(0.72f, 0.72f, 0.72f, 1f), 0.62f, twoSided: true);
             if (head != null) { skin.SetTexture("_BaseMap", head.sharedMaterial.GetTexture("_BaseMap")); skin.SetColor("_BaseColor", head.sharedMaterial.GetColor("_BaseColor")); }
             Wear(arms.skin, skin);
             Wear(arms.sleeve, set.Make("", female ? new Vector4(0.045f, 0.061f, 0.095f, 1f) : new Vector4(0.028f, 0.069f, 0.058f, 1f), 1f, twoSided: true));
@@ -304,8 +304,10 @@ namespace WaterRoad
                 return c;
             }
             int w = Mathf.Clamp(Mathf.Min(Screen.width, Mathf.RoundToInt(Screen.height * Aspect)), 640, 2560), h = Mathf.RoundToInt(w / Aspect);
-            rt = new RenderTexture(w, h, 24) { name = "Crash", antiAliasing = 4 };
-            mirrorRt = new RenderTexture(900, 276, 24) { name = "Crash Mirror", antiAliasing = 4 };
+            // Drawn at up to twice the size and shrunk on the way to the screen: the game's pipeline has no other smoothing here.
+            int big = Mathf.Min(w * 2, 3840);
+            rt = new RenderTexture(big, Mathf.RoundToInt(big / Aspect), 24) { name = "Crash" };
+            mirrorRt = new RenderTexture(1200, 368, 24) { name = "Crash Mirror" };
             glowA = new RenderTexture(w / 4, h / 4, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear) { name = "Crash Glow" };
             glowB = new RenderTexture(w / 4, h / 4, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear) { name = "Crash Glow B" };
             mirrorCam = Make("Crash Mirror Camera", -52f, mirrorRt);
@@ -461,7 +463,7 @@ namespace WaterRoad
             // Right hand round the screwdriver, thrown open and up by the crash.
             Vector3 f = new Vector3(-0.7f, -0.12f, -0.6f);
             Reach("r", tip + tilt * 0.108f + new Vector3(0.075f, 0.03f, 0.075f) + new Vector3(0.05f, 0.16f, 0.10f) * air, new Vector3(0.8f, -1f, 0.35f));
-            Hand("r", f, Turn(f.normalized, twist * 0.22f) * new Vector3(-0.4f, -0.25f, 0.6f), air > 0f ? new Vector4(0.35f, 0.4f, 0.45f, 0.5f) : new Vector4(0.62f, 0.72f, 0.95f, 1.05f), air > 0f ? 0.1f : 0.55f);
+            Hand("r", f, Turn(f.normalized, twist * 0.22f) * new Vector3(-0.4f, -0.25f, 0.6f), air > 0f ? new Vector4(0.35f, 0.4f, 0.45f, 0.5f) : new Vector4(0.62f, 0.72f, 0.82f, 0.85f), air > 0f ? 0.1f : 0.55f);
         }
 
         // ------------------------------------------------------------------ one frame
@@ -681,7 +683,7 @@ namespace WaterRoad
             if (mirrorCam.enabled)
             {
                 Transform mc = mirrorCam.transform;
-                Vector3 from = car.TransformPoint(new Vector3(0.02f, 1.345f, 0.47f)), to = car.TransformPoint(new Vector3(Eye.x + 0.012f + 0.32f * (1f - Glance(t)), Eye.y + 0.022f, -0.05f));   // at other times it shows the empty back seat
+                Vector3 from = car.TransformPoint(new Vector3(0.02f, 1.345f, 0.47f)), to = car.TransformPoint(new Vector3(Eye.x + 0.012f + 0.75f * (1f - Glance(t)), Eye.y + 0.022f, -0.05f));   // at other times it shows the empty back seat
                 mc.position = from;
                 mc.rotation = Quaternion.LookRotation(to - from, car.up);
             }
@@ -700,16 +702,20 @@ namespace WaterRoad
         Matrix4x4 blur = Matrix4x4.identity;
         Vector4 half = Vector4.one;
 
+        int frames;
+        float slowest;
+
         private void LateUpdate()
         {
             if (over) return;
             float t = T;
+            if (t > 1f) { frames++; slowest = Mathf.Max(slowest, Time.unscaledDeltaTime); }
             Keyboard kb = Keyboard.current;
             bool skip = !recording && shotDir == null && kb != null && (kb.escapeKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame);
             if (skip || t >= Length)
             {
                 over = true;
-                Debug.Log("[WaterRoad] crash intro done" + (skip ? $" (skipped at {t:0.0} s)" : ""));
+                Debug.Log("[WaterRoad] crash intro done" + (skip ? $" (skipped at {t:0.0} s)" : "") + (frames > 0 && !recording ? $", {frames / Mathf.Max(0.1f, t - 1f):0} fps, slowest frame {slowest * 1000f:0} ms" : ""));
                 Unhush();
                 current = null;     // the terminal takes the screen in this same frame
                 Destroy(gameObject);

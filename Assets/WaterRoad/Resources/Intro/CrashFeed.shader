@@ -42,7 +42,7 @@ Shader "Hidden/WaterRoad/CrashFeed"
                 float inner = 0.35 * _MainTex_TexelSize.w / _MainTex_TexelSize.z;
                 c = lerp(c, float3(0.008, 0.012, 0.031), saturate((length(p) - inner) / (0.58 - inner)) * _Edge);
                 c = lerp(c, float3(1, 0.98, 0.94), _Flash);
-                float n = 0.5 + (Hash(floor(i.uv * _MainTex_TexelSize.zw) + floor(_T * 30.0) * 7.0) - 0.5) * 0.35;
+                float n = 0.5 + (Hash(floor(i.uv * _MainTex_TexelSize.zw * 0.5) + floor(_T * 30.0) * 7.0) - 0.5) * 0.35;
                 c = lerp(c, c < 0.5 ? 2 * c * n : 1 - 2 * (1 - c) * (1 - n), 0.16);
                 return fixed4(saturate(c) * (1 - _Black), 1);    // the screen the GUI draws on takes display values
             }
