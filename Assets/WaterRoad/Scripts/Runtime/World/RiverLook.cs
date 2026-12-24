@@ -5,7 +5,7 @@ namespace WaterRoad.World
     /// <summary>
     /// Hands the river's shape to the water and ground shaders (Shaders/WRWater.hlsl, 12-17): the level,
     /// the current, the rapids, the boulders and any ledges, from World/Water.cs. Also keeps a light tint
-    /// for foam particles (the Mouth, the rapids' spray) so they go grey-blue at night instead of glowing.
+    /// for foam particles (the rapids' spray) so they go grey-blue at night instead of glowing.
     /// Client only; sits on the world's River object.
     /// </summary>
     public sealed class RiverLook : MonoBehaviour
@@ -49,7 +49,7 @@ namespace WaterRoad.World
             Shader.SetGlobalFloat(RockCountId, nk);
             Shader.SetGlobalVectorArray(LedgesId, ledges);
             Shader.SetGlobalFloat(LedgeCountId, nl);
-            Shader.SetGlobalVector(WaterId, new Vector4(WorldLayout.WaterLevel, 1f, WorldLayout.MouthWallX, Water.ChannelHalf));
+            Shader.SetGlobalVector(WaterId, new Vector4(WorldLayout.WaterLevel, 1f, WorldLayout.MouthX, Water.ChannelHalf));
         }
 
         private void Update()

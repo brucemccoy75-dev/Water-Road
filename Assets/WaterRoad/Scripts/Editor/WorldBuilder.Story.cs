@@ -40,11 +40,10 @@ namespace WaterRoad.EditorTools
             bt.transform.SetParent(root);
             bt.transform.position = tree;
             Material charcoal = Mat("Charcoal", Hex(0x1E1C1A), 0.05f);
-            Part(bt.transform, PrimitiveType.Cylinder, new Vector3(0, 4f, 0), new Vector3(0.9f, 4f, 0.9f), charcoal);
-            Part(bt.transform, PrimitiveType.Cylinder, new Vector3(0.5f, 7.5f, 0), new Vector3(0.35f, 2.4f, 0.35f), charcoal).transform.localRotation = Quaternion.Euler(0, 0, -28);
-            Part(bt.transform, PrimitiveType.Cylinder, new Vector3(-0.4f, 7f, 0.2f), new Vector3(0.3f, 1.8f, 0.3f), charcoal).transform.localRotation = Quaternion.Euler(10, 0, 32);
-            Spiral(bt.transform, new Vector3(0, 2.2f, 0.47f), 0.35f, Emissive("Ember Spiral", Hex(0xE2B65A), 1.2f), false);
-            Glyphs(bt.transform, new Vector3(0, 3.6f, 0.46f), 0.5f, "a spiral in the burned tree's heartwood, still glowing");
+            BuildBurnedTree(bt.transform, charcoal);
+            // On the flat scar the lightning left, facing the path (WorldBuilder.BurnedTree.cs keeps it at z 0.62).
+            Spiral(bt.transform, new Vector3(0, 2.2f, 0.65f), 0.35f, Emissive("Ember Spiral", Hex(0xE2B65A), 1.2f), false);
+            Glyphs(bt.transform, new Vector3(0, 3.4f, 0.67f), 0.5f, "a spiral in the burned tree's heartwood, still glowing");
             var m = AddWorldMarker(bt, "burned_tree", "the burned tree", 7f);
             m.discoverable = true;
             exclusions.Add((new Vector2(tree.x, tree.z), 6f));

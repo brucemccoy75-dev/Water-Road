@@ -23,10 +23,10 @@ namespace WaterRoad.World
                 if (b.z < 0.95f) continue;   // the small ones only get the shader's wake
                 Vector3 c = Water.BoulderAt(b);
                 float r = b.z;
-                Vector3 face = c + Vector3.left * (r * 0.9f) + Vector3.up * 0.15f;
+                Vector3 face = c + Vector3.right * (r * 0.9f) + Vector3.up * 0.15f;
                 Add(MouthFoam.Make(transform, "Spray", face, new Vector3(0.4f, 0.1f, r * 1.4f), rate: 10f * r,
                     life: (0.5f, 1.1f), size: (0.12f, 0.35f), speed: (1.2f, 2.6f), up: 1.1f, colour: Foam, alpha: 0.8f, gravity: 1f), 0.8f);
-                Add(MouthFoam.Make(transform, "Foam", c + Vector3.right * (r * 1.6f) + Vector3.up * 0.04f, new Vector3(r, 0.05f, r * 0.8f), rate: 2.2f * r,
+                Add(MouthFoam.Make(transform, "Foam", c + Vector3.left * (r * 1.6f) + Vector3.up * 0.04f, new Vector3(r, 0.05f, r * 0.8f), rate: 2.2f * r,
                     life: (2f, 3.5f), size: (0.6f, 1.3f), speed: (1.6f, 2.8f), up: 0f, colour: Foam, alpha: 0.55f, gravity: 0f), 0.55f);
             }
         }

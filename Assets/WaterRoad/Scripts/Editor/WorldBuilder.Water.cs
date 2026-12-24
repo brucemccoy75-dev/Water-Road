@@ -120,6 +120,39 @@ namespace WaterRoad.EditorTools
             return mesh;
         }
 
+        /// <summary>Rocks on the river's bed (Bruce 12-23): singly and in clusters, half sunk, low enough to swim over. No
+        /// colliders: they are only there to be seen through the water.</summary>
+        static void DressRiverBed(Terrain terrain, WoodKit kit)
+        {
+            if (kit.rocks == null) return;
+            var root = new GameObject("River Bed").transform;
+            var rng = new System.Random(Seed + 1224);
+            float R() => (float)rng.NextDouble();
+            int n = 0;
+            for (float x = 70f; x < WorldLayout.SizeX - WorldLayout.WallInset; x += 3.2f + R() * 4f)
+            {
+                float across = (R() + R() - 1f) * 19f;
+                int cluster = R() < 0.35f ? 2 + rng.Next(3) : 1;
+                for (int k = 0; k < cluster; k++)
+                {
+                    float px = x + (k == 0 ? 0f : (R() - 0.5f) * 3.5f), pz = WorldLayout.RiverZ(px) + across + (k == 0 ? 0f : (R() - 0.5f) * 3.5f);
+                    float bed = terrain.SampleHeight(new Vector3(px, 0f, pz)), deep = WorldLayout.WaterLevel - bed;
+                    float sc = 0.35f + R() * R() * 1.1f, yaw = R() * 360f;
+                    GameObject proto = Pick(kit.rocks, rng);
+                    if (deep < 0.7f) continue;
+                    var go = Place(proto, root, new Vector3(px, bed - 0.12f - sc * 0.2f, pz), yaw, sc);
+                    foreach (Collider c in go.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+                    // Whatever its shape, its top stays well under the surface.
+                    float top = float.MinValue;
+                    foreach (Renderer r in go.GetComponentsInChildren<Renderer>()) top = Mathf.Max(top, r.bounds.max.y);
+                    float over = top - (WorldLayout.WaterLevel - 0.35f);
+                    if (over > 0f) go.transform.position += Vector3.down * over;
+                    n++;
+                }
+            }
+            Debug.Log($"[WaterRoad] river bed: {n} rocks");
+        }
+
         // ---- Baked textures: no downloads ----
 
         /// <summary>Ripples: a sum of sine waves that tile, slopes in RG, height in B.</summary>

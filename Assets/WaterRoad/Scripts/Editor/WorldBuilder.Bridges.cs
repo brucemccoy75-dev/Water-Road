@@ -131,7 +131,12 @@ namespace WaterRoad.EditorTools
             float top = WorldLayout.WaterLevel - Water.SwimDepth - 0.2f, bottom = -10f;
             float h = top - bottom, cy = (top + bottom) / 2f;
             const float step = 10f;
-            for (float x = WorldLayout.MouthWallX - 10f; x < WorldLayout.SizeX; x += step)
+            var coast = new GameObject("West Sea").AddComponent<NavMeshModifierVolume>();
+            coast.transform.SetParent(root);
+            coast.transform.position = new Vector3(55f, cy, WorldLayout.SizeZ / 2f);
+            coast.size = new Vector3(130f, h, WorldLayout.SizeZ);
+            coast.area = Water.NavArea;
+            for (float x = 0f; x < WorldLayout.SizeX; x += step)
             {
                 float cx = x + step / 2f;
                 float slope = (WorldLayout.RiverZ(cx + 1f) - WorldLayout.RiverZ(cx - 1f)) * 0.5f;

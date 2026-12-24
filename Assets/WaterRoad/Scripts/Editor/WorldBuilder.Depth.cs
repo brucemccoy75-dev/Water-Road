@@ -256,7 +256,7 @@ namespace WaterRoad.EditorTools
             if (riverMaterial != null)
             {
                 var m = riverMaterial;
-                SeaPlane("Open Sea West", new Vector3(-1750f, WorldLayout.WaterLevel, -1750f), new Vector2(3500f, 5250f), m);   // x -3500..0, z -4375..875
+                SeaPlane("Open Sea West", new Vector3(-1750f, WorldLayout.WaterLevel, 0f), new Vector2(3500f, 8750f), m);   // x -3500..0, z -4375..4375
                 SeaPlane("Open Sea South", new Vector3(375f, WorldLayout.WaterLevel, -1750f), new Vector2(750f, 3500f), m);           // x 0..750, z -3500..0
             }
             if (cam != null) cam.farClipPlane = 4200f;

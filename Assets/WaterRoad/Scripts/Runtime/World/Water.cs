@@ -8,7 +8,7 @@ namespace WaterRoad.World
     /// the ponds; it only counts over the terrain (the dungeon lies off the map, below it).
     ///
     /// The current (Bruce 12-14): too strong to swim across. In the river's deep channel it carries
-    /// you downstream (east) and throws you back toward the bank you came from, faster than anyone
+    /// you downstream (west, to the sea: Bruce 12-24) and throws you back toward the bank you came from, faster than anyone
     /// swims, so the only ways over are the bridges. Plain arithmetic, nothing simulated: no fps cost.
     /// </summary>
     public static class Water
@@ -55,24 +55,25 @@ namespace WaterRoad.World
         /// <summary>The river's pull on a swimmer at p, in m/s (zero outside the channel).</summary>
         public static Vector3 Current(Vector3 p)
         {
-            if (!OnMap(p) || p.x < WorldLayout.MouthWallX) return Vector3.zero;
+            if (!OnMap(p) || p.x < WorldLayout.MouthX) return Vector3.zero;
             float dz = p.z - WorldLayout.RiverZ(p.x);
             float a = Mathf.Abs(dz);
             if (a > ChannelHalf) return Vector3.zero;
             // Flat out in the middle, easing off toward the banks.
             float k = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(5f, ChannelHalf, a));
-            // Downstream: along the river's line, east.
+            // Downstream: along the river's line, west, dying away into the sea.
             float slope = (WorldLayout.RiverZ(p.x + 1f) - WorldLayout.RiverZ(p.x - 1f)) * 0.5f;
-            Vector3 along = new Vector3(1f, 0f, slope).normalized;
-            Vector3 across = new Vector3(-along.z, 0f, along.x);   // toward +z (north)
+            Vector3 along = new Vector3(-1f, 0f, -slope).normalized;
+            Vector3 across = new Vector3(along.z, 0f, -along.x);   // toward +z (north)
             float side = dz >= 0f ? 1f : -1f;                         // back to the bank you are on
-            return along * (Downstream * (0.35f + 0.65f * k)) + across * (side * PushBack * k);
+            float mouth = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WorldLayout.MouthX, WorldLayout.MouthX + 90f, p.x));
+            return along * (Downstream * (0.35f + 0.65f * k) * mouth) + across * (side * PushBack * k);
         }
             // ---- The river's look (12-17, "Make the river water look great"): World/RiverLook.cs hands these to
         // the shaders (Shaders/WRWater.hlsl). The swim current above is unchanged by them. ----
 
-        /// <summary>A stretch of rapids: water runs white from x0 to x1, building up over the first
-        /// <c>ramp</c> metres. Strength 0..1.</summary>
+        /// <summary>A stretch of rapids: water runs white from x1 down to x0, building up over the first
+        /// <c>ramp</c> metres (the river flows toward -x). Strength 0..1.</summary>
         public readonly struct Rapid
         {
             public readonly float x0, x1, strength, ramp;
@@ -80,14 +81,12 @@ namespace WaterRoad.World
             public Rapid(string name, float x0, float x1, float strength, float ramp) { this.name = name; this.x0 = x0; this.x1 = x1; this.strength = strength; this.ramp = ramp; }
         }
 
-        /// <summary>The river bursting out from under the great wall, and the boulder run below the ruins
+        /// <summary>The boulder run below the ruins
         /// (between the log bridge and the plank bridge at 1335).</summary>
         public static readonly Rapid[] Rapids =
         {
-            new Rapid("the Mouth", MouthWallX, MouthWallX + 85f, 1f, 0f),
             new Rapid("the Ruin Rapids", 1150f, 1290f, 0.85f, 25f),
         };
-        const float MouthWallX = WorldLayout.MouthWallX;
 
         /// <summary>A step down in the river's surface (none yet: the valley's water is one height). For the
         /// bigger river past level 10: x where it drops, how far (m), and half the length of the slope.</summary>
@@ -134,8 +133,8 @@ namespace WaterRoad.World
             float r = 0f;
             foreach (var q in Rapids)
             {
-                float k = q.strength * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(q.x0 - 0.01f, q.x0 + Mathf.Max(q.ramp, 0.02f), x))
-                        * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(q.x1 - 30f, q.x1, x)));
+                float k = q.strength * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(q.x0, q.x0 + 30f, x))
+                        * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(q.x1 - Mathf.Max(q.ramp, 0.02f), q.x1 + 0.01f, x)));
                 r = Mathf.Max(r, k);
             }
             return r;

@@ -45,9 +45,22 @@ namespace WaterRoad.World
 
         /// <summary>The Sea: at the west end, where everyone wakes, the river's far (south) side opens
         /// into wide water to the mountains, so from the start it reads as an ocean with no far shore.
-        /// Full width until SeaEnd, gone by SeaEnd + SeaFade. The great wall closes the west end.</summary>
+        /// Full width until SeaEnd, gone by SeaEnd + SeaFade. The west end is open sea too (Bruce 12-24; a great
+        /// wall stood there until then): the river comes from the east and runs out into it.</summary>
         public const float SeaEnd = 420f, SeaFade = 160f;
-        public const float MouthWallX = 90f;
+        /// <summary>The river's mouth: its current dies away into the sea from MouthX + 90 down to here.</summary>
+        public const float MouthX = 20f;
+        /// <summary>The invisible wall off the west beach, where wading turns to swimming.</summary>
+        public const float WestWall = 84f;
+
+        /// <summary>The west coast: 1 on dry land (from about x 108), 0 out where the sea bed lies. The beach between
+        /// wanders; steeper ground falls away over a longer stretch, so the mountains end in headlands, not a cut.</summary>
+        public static float WestLand(float x, float z)
+        {
+            float wob = (Mathf.PerlinNoise(z * 0.021f + 7.7f, 3.3f) - 0.5f) * 12f + (Mathf.PerlinNoise(z * 0.09f + 1.4f, 8.1f) - 0.5f) * 4f;
+            float head = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(SizeZ - MountainBand - 10f, SizeZ - 40f, z));
+            return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Mathf.Lerp(58f, 6f, head), 106f, x + wob));
+        }
 
         /// <summary>1 where the Sea is full, 0 east of it.</summary>
         public static float Sea(float x) => 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(SeaEnd, SeaEnd + SeaFade, x));
@@ -69,5 +82,7 @@ namespace WaterRoad.World
 
         /// <summary>Distance to the nearest map edge (the mountains are within MountainBand of it).</summary>
         public static float EdgeDistance(float x, float z) => Mathf.Min(Mathf.Min(x, SizeX - x), Mathf.Min(z, SizeZ - z));
+        /// <summary>The same, but the west edge doesn't count: there is sea there, no mountains.</summary>
+        public static float MountainDistance(float x, float z) => Mathf.Min(SizeX - x, Mathf.Min(z, SizeZ - z));
     }
 }

@@ -6,13 +6,13 @@
 #ifndef WR_WATER_INCLUDED
 #define WR_WATER_INCLUDED
 
-float4 _WRWater;          // x water level, y 1 once set (overworld), z the Mouth Wall's x, w channel half width
+float4 _WRWater;          // x water level, y 1 once set (overworld), z the river mouth's x (its current ends there), w channel half width
 float4 _WRWater2;         // x downstream current m/s, y how much of it the ripples show, z quality (1 high, 0 low)
-float4 _WRRapids[4];      // x start, y end, z strength 0..1, w metres it builds up over from the start
+float4 _WRRapids[4];      // x start, y end, z strength 0..1, w metres it builds up over from its upstream (+x) end
 float _WRRapidCount;
 float4 _WRRocks[24];      // x, z, radius, unused
 float _WRRockCount;
-float4 _WRLedges[4];      // x, drop (m), half length (m) of the slope: water downstream (+x) is lower
+float4 _WRLedges[4];      // x, drop (m), half length (m) of the slope: water on the +x side is lower
 float _WRLedgeCount;
 half4 _WRSkyTop, _WRSkyHorizon, _WRSkyGlow;   // the sky's own colours (Atmosphere), for reflections
 
@@ -45,7 +45,7 @@ float WR_Rapid(float x)
     {
         if (i >= (int)_WRRapidCount) break;
         float4 q = _WRRapids[i];
-        float k = q.z * WR_SStep(q.x - 0.01, q.x + max(q.w, 0.02), x) * (1.0 - WR_SStep(q.y - 30.0, q.y, x));
+        float k = q.z * WR_SStep(q.x, q.x + 30.0, x) * (1.0 - WR_SStep(q.y - max(q.w, 0.02), q.y + 0.01, x));
         r = max(r, k);
     }
     return r;
@@ -60,7 +60,7 @@ float WR_Channel(float2 p, out float across)
     float k = 1.0 - WR_SStep(5.0, _WRWater.w, a);
     // Past the channel the water slows to nothing within a few metres (the Sea, the bank shallows).
     float live = 1.0 - WR_SStep(_WRWater.w, _WRWater.w + 10.0, a);
-    float onMap = step(_WRWater.z, p.x) * step(p.x, 2000.0);
+    float onMap = WR_SStep(_WRWater.z, _WRWater.z + 90.0, p.x) * step(p.x, 2000.0);
     return (0.35 + 0.65 * k) * live * onMap;
 }
 
@@ -70,7 +70,7 @@ float2 WR_Flow(float2 p, out float speed, out float rapid)
 {
     float across;
     float c = WR_Channel(p, across);
-    float2 t = normalize(float2(1.0, WR_RiverSlope(p.x)));
+    float2 t = -normalize(float2(1.0, WR_RiverSlope(p.x)));   // toward the west and the sea (12-24)
     rapid = WR_Rapid(p.x) * c;
     float s = _WRWater2.x * _WRWater2.y * c * (1.0 + rapid * 1.2 + WR_Steep(p.x) * 7.0);
     float2 v = t * s;

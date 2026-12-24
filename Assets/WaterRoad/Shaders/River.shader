@@ -196,7 +196,7 @@ Shader "WaterRoad/River"
                 float wake = 0.0;
                 if (rapid > 0.001)
                 {
-                    float2 t = normalize(float2(1.0, WR_RiverSlope(p.x)));
+                    float2 t = -normalize(float2(1.0, WR_RiverSlope(p.x)));
                     [loop] for (int k = 0; k < 24; k++)
                     {
                         if (k >= (int)_WRRockCount) break;
@@ -214,14 +214,9 @@ Shader "WaterRoad/River"
                 // fully white (the first cut drew flat white blobs with hard edges over most of a rapid).
                 float e0 = 0.84 - 0.5 * white;
                 float clump = WR_SStep(e0, e0 + 0.3, churn);
-                // Where the water really boils (the Mouth, the heart of a rapid) the whole surface churns: a
+                // Where the water really boils (the heart of a rapid) the whole surface churns: a
                 // lace of white everywhere, not only where the clump texture happens to have a clump.
-                // At the Mouth the river bursts out from under the great wall: it boils white for the
-                // first few tens of metres below the wall's foot, fading as it runs off downstream.
-                float acrossM;
-                float atWall = (1.0 - WR_SStep(4.0, 38.0, p.x - _WRWater.z)) * saturate(WR_Channel(p, acrossM) * 1.6);
-                white = max(white, atWall);
-                float boil = max(WR_SStep(0.7, 1.0, rapid + wake * 0.3) * (1.0 - saturate(tongue)), atWall);
+                float boil = WR_SStep(0.7, 1.0, rapid + wake * 0.3) * (1.0 - saturate(tongue));
                 float foamAmt = saturate(clump * (0.25 + 0.85 * lace) + boil * (0.2 + 0.75 * lace)) * min(white * 2.2, 1.0);
 
                 // ---- ripples: rougher where it runs fast, glassy on a ledge's tongue ----

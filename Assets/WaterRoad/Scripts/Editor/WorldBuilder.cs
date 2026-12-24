@@ -88,6 +88,7 @@ namespace WaterRoad.EditorTools
             Scatter(terrain);
             ScatterWoods(terrain, kit);
             DressMeadow(terrain, kit);
+            DressRiverBed(terrain, kit);
             OpenRaidView(terrain, kit);
             BuildGround(terrain, sun);
             Transform[] spawns = BuildSpawns(terrain);
@@ -242,14 +243,8 @@ namespace WaterRoad.EditorTools
             h = FlattenSetPieces(h, x, z);
             h = RuinsFlatten(h, x, z);
 
-            // Mountains on every side.
-            float e = WorldLayout.EdgeDistance(x, z);
-            // No mountains in the water at the west end: the river and the Sea run up to the great wall.
-            if (x < WorldLayout.MountainBand && d < 60f)
-            {
-                float open = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(20f, 60f, d));
-                e = Mathf.Lerp(e, Mathf.Min(Mathf.Min(WorldLayout.SizeX - x, z), WorldLayout.SizeZ - z), open);
-            }
+            // Mountains on every side but the west.
+            float e = WorldLayout.MountainDistance(x, z);   // none in the west: that is open sea (Bruce 12-24)
             if (e < WorldLayout.MountainBand)
             {
                 float m = 1f - e / WorldLayout.MountainBand;
@@ -261,6 +256,16 @@ namespace WaterRoad.EditorTools
                 // curtain). Nothing changes inside the walls (95 m in), so no path, spawn or set piece moves.
                 h += EdgeGullies(x, z) * Mathf.Pow(m, 1.2f) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(100f, 55f, e));
             }
+            // The river bed is not a gutter (Bruce 12-23): humps and holes in the channel, a little unevenness on the shelf.
+            if (h < WorldLayout.WaterLevel - 0.6f)
+            {
+                float mid = Mathf.Abs(z - WorldLayout.RiverZ(x)), deep = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(9f, 15f, mid));
+                float hump = (Mathf.PerlinNoise(x * 0.13f + 31f, z * 0.13f + 12f) - 0.5f) * 1.3f + (Mathf.PerlinNoise(x * 0.42f + 5f, z * 0.42f + 77f) - 0.5f) * 0.5f;
+                h += hump * Mathf.Lerp(0.22f, 1f, deep);
+                h = Mathf.Min(h, WorldLayout.WaterLevel - 0.6f);
+            }
+            // The west coast: beach, shallows, and the bed falling away.
+            if (x < 125f) h = Mathf.Lerp(Mathf.Min(h, 2.5f), h, WorldLayout.WestLand(x, z));
             return Mathf.Clamp(h, 0f, WorldLayout.MaxHeight - 1f);
         }
 
@@ -388,10 +393,14 @@ namespace WaterRoad.EditorTools
                     float rock = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(26f + 10f * meadow, 38f + 10f * meadow, slope));   // the meadow's knolls stay grass
                     // Bare rock past the walls. Behind the open meadow you see where it starts, so there it comes in
                     // gradually and raggedly instead of along a ruled line.
-                    float edgeM = WorldLayout.EdgeDistance(x, z);
+                    float edgeM = WorldLayout.MountainDistance(x, z);
                     if (meadow > 0.01f) rock = Mathf.Max(rock, 0.85f * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(45f, 92f, edgeM + (blot - 0.5f) * 40f))));
                     else if (edgeM < WorldLayout.MountainBand * 0.55f) rock = Mathf.Max(rock, 0.85f);
                     w[4] = rock * 6f * Mathf.Lerp(1f, rock, meadow);   // times 6, a trace of rock already wins; the meadow's comes in slower
+                    // The west beach, and the river's bed: earth with patches of stone.
+                    float sand = x < 130f && h < 40f ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.9f, 1f, WorldLayout.WestLand(x - 4f, z))) : 0f;
+                    if (sand > 0f) w[3] = Mathf.Max(w[3], sand * 8f);
+                    if (h < WorldLayout.WaterLevel - 0.5f) w[4] = Mathf.Max(w[4], 6f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.5f, 0.66f, Mathf.PerlinNoise(x * 0.17f + 44f, z * 0.17f + 9f))));
                     // Greg's lagoon: bare ochre ground under the water and on the shelves.
                     float lagoon = Wilds.LagoonWeight(x, z);
                     if (lagoon > 0f) w[3] = Mathf.Max(w[3], lagoon * 8f);
@@ -422,7 +431,7 @@ namespace WaterRoad.EditorTools
             float pz = WorldLayout.RiverZ(x) + 24f + Mathf.Sin(x / 37f) * 3f;
             float d = Mathf.Abs(z - pz);
             float along = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.6f, 3.2f, d));
-            if (x < 70f || x > WorldLayout.SizeX - 120f) along = 0f;
+            if (x < 104f || x > WorldLayout.SizeX - 120f) along = 0f;
             // The village square
             float vd = Vector2.Distance(new Vector2(x, z), new Vector2(VillageCenter.x, VillageCenter.z));
             float sq = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(10f, 14f, vd));
@@ -546,7 +555,7 @@ namespace WaterRoad.EditorTools
         {
             var root = new GameObject("Mountain Walls").transform;
             float i = WorldLayout.WallInset, sx = WorldLayout.SizeX, sz = WorldLayout.SizeZ;
-            Wall(root, new Vector3(i, 100, sz / 2), new Vector3(2, 400, sz));
+            Wall(root, new Vector3(WorldLayout.WestWall, 100, sz / 2), new Vector3(2, 400, sz));   // off the west beach
             Wall(root, new Vector3(sx - i, 100, sz / 2), new Vector3(2, 400, sz));
             Wall(root, new Vector3(sx / 2, 100, i), new Vector3(sx, 400, 2));
             Wall(root, new Vector3(sx / 2, 100, sz - i), new Vector3(sx, 400, 2));
@@ -557,7 +566,7 @@ namespace WaterRoad.EditorTools
             float end = WorldLayout.SeaEnd + WorldLayout.SeaFade - 20f;
             Vector3 Near(float x) => new Vector3(x, 100, WorldLayout.RiverZ(x) - 13f);
             Vector3 Far(float x) => new Vector3(x, 100, Mathf.Max(i, WorldLayout.RiverZ(x) - WorldLayout.Sea(x) * 420f - 4f));
-            for (float x = i; x < end; x += 16f)
+            for (float x = WorldLayout.WestWall; x < end; x += 16f)
             {
                 WallBetween(sea, Near(x), Near(Mathf.Min(end, x + 16f)));
                 WallBetween(sea, Far(x), Far(Mathf.Min(end, x + 16f)));
@@ -894,6 +903,7 @@ namespace WaterRoad.EditorTools
         {
             foreach (var (c, r) in exclusions)
                 if ((new Vector2(x, z) - c).sqrMagnitude < r * r) return true;
+            if (x < 122f && WorldLayout.WestLand(x - 3f, z) < 0.97f) return true;   // the west beach
             return EstateLayout.InTowerView(x, z) || EstateLayout.Distance(x, z) < 4f;
         }
 
