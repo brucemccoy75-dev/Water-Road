@@ -1,0 +1,198 @@
+[WaterRoad] client Starting
+[WaterRoad] fx: spell effects ready (High)
+[WaterRoad] HUD: UI Toolkit
+[WaterRoad] dev: loaded panel.json
+[WaterRoad] dev: loaded bots.json
+[WaterRoad] client Started
+[WaterRoad] critter Pike at 122,448
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] critter Perch at 125,456
+[WaterRoad] blow feral boar -> grey wolf: Bare Main Dodge 0, lands in 0.45 s
+[WaterRoad] intro starts
+[WaterRoad] terminal intro starts (FINNM 139e6b8f-b839-4420-1cd5-225fb2c4ab89)
+[WaterRoad] camera fade: 14476 objects can fade
+[WaterRoad] client 0 sees | 0@(141.0,477.9)
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] terminal intro skipped at 1.0 s
+[WaterRoad] terminal intro done (skipped)
+[WaterRoad] intro done (skipped)
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 7, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] critter Crab at 171,476
+[WaterRoad] blow deer -> grey wolf: Bare Main Hit 7, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] bot: waitintro
+[WaterRoad] blow feral boar -> grey wolf: Bare Main Hit 4, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 10, lands in 0.45 s
+[WaterRoad] bot: say /class warrior
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 8, lands in 0.45 s
+[WaterRoad] bot: say /level 20
+[WaterRoad] critter Butterfly at 116,473
+[WaterRoad] bot: say /time 12
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] bot: say /give rusty_sword
+[WaterRoad] bot: say /tp 330 470
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] bot: wait 4
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 8, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] blow deer -> grey wolf: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] critter Pike at 342,451
+[WaterRoad] blow feral boar -> grey wolf: Bare Main Hit 3, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 4, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 10, lands in 0.45 s
+[WaterRoad] critter Perch at 320,460
+[WaterRoad] blow grey wolf -> deer: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 4, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow feral boar -> grey wolf: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] critter Salmon at 314,463
+[WaterRoad] critter Butterfly at 325,472
+[WaterRoad] critter visit: Butterfly comes over after 9 s still (5.8 m off)
+[WaterRoad] bot: say /despawn 60
+[WaterRoad] bot: wait 1
+[WaterRoad] critter Butterfly at 353,487
+[WaterRoad] bot: hud off
+[WaterRoad] bot: say /heal
+[WaterRoad] bot: face 0
+[WaterRoad] bot: say /god
+[WaterRoad] client 0 sees | 0@(330.0,470.0)
+[WaterRoad] bot: equip rusty_sword
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Hit 2, lands in 0.24 s
+[WaterRoad] critter Butterfly at 318,492
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] bot: wait 1
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 7, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 3, lands in 0.45 s
+[WaterRoad] critter Perch at 316,450
+[WaterRoad] bot: say /spawn husk 18
+[WaterRoad] bot: wait 0.8
+[WaterRoad] blow feral boar -> grey wolf: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Miss 0, lands in 0.27 s
+[WaterRoad] bot: target husk
+[WaterRoad] bot: target husk at 10.2m
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Hit 2, lands in 0.45 s
+[WaterRoad] bot: face target
+[WaterRoad] bot: facing target at 8.7m
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] bot: walk target 1
+[WaterRoad] critter visit ends: Butterfly leaves (you moved, 1.6 m off)
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Crit 8, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] blow husk -> Finnm: Bare Main Hit 0, lands in 0.27 s
+[WaterRoad] blow feral boar -> grey wolf: Bare Main Hit 7, lands in 0.45 s
+[WaterRoad] critter Crab at 310,467
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Hit 5, lands in 0.11 s
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Dodge 0, lands in 0.45 s
+[WaterRoad] blow deer -> grey wolf: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 3, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 4, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow husk -> Finnm: Bare Main Hit 0, lands in 0.11 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Crit 13, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Hit 2, lands in 0.45 s
+[WaterRoad] blow deer -> grey wolf: Bare Main Hit 3, lands in 0.45 s
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Miss 0, lands in 0.27 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 8, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Dodge 0, lands in 0.45 s
+[WaterRoad] blow husk -> Finnm: Bare Main Parry 0, lands in 0.24 s
+[WaterRoad] client 0 sees | 0@(330.0,474.5)
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] blow deer -> grey wolf: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 8, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 3, lands in 0.45 s
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Hit 3, lands in 0.11 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] blow feral boar -> grey wolf: Bare Main Crit 7, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 7, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 8, lands in 0.45 s
+[WaterRoad] blow husk -> Finnm: Bare Main Crit 0, lands in 0.27 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Parry 0, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 4, lands in 0.45 s
+[WaterRoad] blow deer -> grey wolf: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Hit 2, lands in 0.27 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] bot: walked to (330.0,474.5)
+[WaterRoad] bot: attack
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 10, lands in 0.45 s
+[WaterRoad] blow feral boar -> grey wolf: Bare Main Hit 7, lands in 0.45 s
+[WaterRoad] bot: cam 90 3 5
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] bot: record ~\water-road-sunrise\Builds\Logs\v5c\nears 7 20
+[WaterRoad] blow Finnm -> husk: Weapon Main Miss 0, lands in 0.28 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 3, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow husk -> Finnm: Bare Main Parry 0, lands in 0.11 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] blow deer -> grey wolf: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Miss 0, lands in 0.11 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 4, lands in 0.45 s
+[WaterRoad] blow Finnm -> husk: Weapon Main Miss 0, lands in 0.36 s
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] blow husk -> Finnm: Bare Main Hit 0, lands in 0.27 s
+[WaterRoad] blow deer -> grey wolf: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Hit 3, lands in 0.24 s
+[WaterRoad] blow Finnm -> husk: Weapon Main Hit 15, lands in 0.42 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] client 0 sees | 0@(330.0,474.5)
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 7, lands in 0.45 s
+[WaterRoad] blow deer -> grey wolf: Bare Main Hit 7, lands in 0.45 s
+[WaterRoad] blow husk -> Finnm: Bare Main Hit 0, lands in 0.11 s
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Hit 3, lands in 0.27 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 4, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 4, lands in 0.45 s
+[WaterRoad] blow Finnm -> husk: Weapon Main Hit 14, lands in 0.31 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Hit 7, lands in 0.45 s
+[WaterRoad] blow deer -> grey wolf: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 10, lands in 0.45 s
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Hit 3, lands in 0.24 s
+[WaterRoad] blow husk -> Finnm: Bare Main Miss 0, lands in 0.24 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 2, lands in 0.45 s
+[WaterRoad] blow Finnm -> husk: Weapon Main Hit 12, lands in 0.36 s
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Hit 4, lands in 0.45 s
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Hit 3, lands in 0.27 s
+[WaterRoad] blow husk -> Finnm: Bare Main Hit 0, lands in 0.11 s
+[WaterRoad] blow Finnm -> husk: Weapon Main Hit 15, lands in 0.31 s
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Hit 3, lands in 0.11 s
+[WaterRoad] blow husk -> Finnm: Bare Main Hit 0, lands in 0.24 s
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow Finnm -> husk: Weapon Main Miss 0, lands in 0.36 s
+[WaterRoad] client 0 sees | 0@(330.0,474.5)
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Miss 0, lands in 0.27 s
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Parry 0, lands in 0.45 s
+[WaterRoad] blow husk -> Finnm: Bare Main Hit 0, lands in 0.27 s
+[WaterRoad] blow Finnm -> husk: Weapon Main Miss 0, lands in 0.42 s
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Miss 0, lands in 0.11 s
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Hit 7, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow Finnm -> husk: Weapon Main Miss 0, lands in 0.36 s
+[WaterRoad] blow husk -> Finnm: Bare Main Dodge 0, lands in 0.11 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 7, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 3, lands in 0.45 s
+[WaterRoad] blow deer -> grey wolf: Bare Main Hit 4, lands in 0.45 s
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Miss 0, lands in 0.27 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 9, lands in 0.45 s
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] bot: recorded 140 frames to ~\water-road-sunrise\Builds\Logs\v5c\nears (game time 7.00 s, effects 7.00 s)
+[WaterRoad] bot: quit
+[WaterRoad] bot: script done
+[WaterRoad] client Stopping
