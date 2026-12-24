@@ -463,7 +463,7 @@ namespace WaterRoad
             // Right hand round the screwdriver, thrown open and up by the crash.
             Vector3 f = new Vector3(-0.7f, -0.12f, -0.6f);
             Reach("r", tip + tilt * 0.108f + new Vector3(0.075f, 0.03f, 0.075f) + new Vector3(0.05f, 0.16f, 0.10f) * air, new Vector3(0.8f, -1f, 0.35f));
-            Hand("r", f, Turn(f.normalized, twist * 0.22f) * new Vector3(-0.4f, -0.25f, 0.6f), air > 0f ? new Vector4(0.35f, 0.4f, 0.45f, 0.5f) : new Vector4(0.62f, 0.72f, 0.82f, 0.85f), air > 0f ? 0.1f : 0.55f);
+            Hand("r", f, Turn(f.normalized, twist * 0.22f) * new Vector3(-0.4f, -0.25f, 0.6f), air > 0f ? new Vector4(0.35f, 0.4f, 0.45f, 0.5f) : new Vector4(0.44f, 0.58f, 0.76f, 0.85f), air > 0f ? 0.1f : 0.55f);
         }
 
         // ------------------------------------------------------------------ one frame
