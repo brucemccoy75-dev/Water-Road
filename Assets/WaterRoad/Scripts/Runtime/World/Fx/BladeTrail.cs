@@ -11,7 +11,7 @@ namespace WaterRoad.World
     {
         const float Life = 0.11f;       // how long a stretch of it stays
         const int Cuts = 4;             // the blade crosses a metre in a frame: curves are drawn between the samples
-        const float Strength = 0.22f;
+        const float Strength = 0.16f;
 
         struct Edge { public Vector3 low, tip; public float at; }
 

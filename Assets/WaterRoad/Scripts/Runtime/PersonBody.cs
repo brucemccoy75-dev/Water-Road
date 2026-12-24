@@ -437,7 +437,7 @@ namespace WaterRoad
                 if (t != null) t.position += frame * new Vector3(0f, 0f, -behind) * s;
         }
 
-        bool InFight =>
+        public bool InFight =>
             (combatant != null && combatant.Attacking.Value) || Time.time - lastFight < SheatheAfter;
 
         /// <summary>What the right hand holds, from the shapes GearVisual made: 1 a bow (a wide stave), 2 a long

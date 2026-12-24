@@ -150,7 +150,8 @@ namespace WaterRoad
             float wait = Mathf.Min(m.lands, LongestWait);
             if (!Play(m.state, 0.08f, m.lands - wait)) return 0f;
             ownLands = Time.time + wait;
-            if (kind != BlowKind.Shot && at != null) StepIn(at, moves == Kicks ? 1.5f : moves == Punches ? 1.3f : moves == Polearm ? 2.2f : moves == TwoHands ? 1.7f : 1.75f, wait);
+            if (kind != BlowKind.Shot && at != null) StepIn(at, moves == Kicks ? 1.7f : moves == Punches ? 1.85f : moves == Polearm ? 2.5f : 2.1f, wait);   // (the clips lunge too)
+            if (moves == Throws) { goneFrom = ownLands; goneUntil = ownLands + 0.9f; }
             if (kind == BlowKind.Weapon)
             {
                 if (!left && bladeR.tip > 0f) (trailR ??= new BladeTrail()).Swing(ownLands - 0.16f, ownLands + 0.1f);
@@ -159,6 +160,9 @@ namespace WaterRoad
             return wait;
         }
 
+        float goneFrom = -9f, goneUntil = -9f;   // what it threw is out of its hand, until it takes the next from its bundle
+        bool gone;
+        Vector3 handRScale;
         Vector3 step;
         float stepFrom = -9f, stepLands;
 
@@ -166,6 +170,8 @@ namespace WaterRoad
         void StepIn(Transform at, float reach, float wait)
         {
             Vector3 to = at.position - owner.position; to.y = 0f;
+            PersonBody other = at.GetComponentInChildren<PersonBody>();
+            if (other != null && Time.time < other.stepFrom + other.stepLands + 0.55f) to += other.step;   // it is coming the other way
             float far = to.magnitude, s = Mathf.Max(0.5f, transform.lossyScale.y);
             float gap = Mathf.Clamp(far - reach * s, 0f, 1.1f);
             step = far > 0.1f ? to / far * gap : Vector3.zero;
@@ -173,28 +179,38 @@ namespace WaterRoad
             stepLands = Mathf.Max(0.1f, wait);
         }
 
-        // How high the knockdown clip throws the whole body, 30 a second: a leap that reads as flying. Most of it is taken out.
-        static readonly float[] KnockAir = { 0f, .06f, .14f, .26f, .39f, .5f, .62f, .73f, .83f, .92f, .98f, .89f, .77f, .51f, .27f, .1f, .06f, .03f, 0f };
+        Transform[] lows;
 
-        /// <summary>Where the body stands off its owner this frame, in the world: the step into a blow, the lift of a swimming stroke, and down out of the knockdown's leap.</summary>
+        /// <summary>How far the pose holds the lowest part of the body off the ground. Some clips leap (a knockdown, a
+        /// flying punch, an overhead slam): on a body that stays where it is, that reads as floating.</summary>
+        float Air()
+        {
+            if (Human == null) return 0f;
+            lows ??= new[] { Human.Bone("foot_l"), Human.Bone("foot_r"), Human.Bone("calf_l"), Human.Bone("calf_r"), Human.Bone("pelvis"), Human.Bone("Head"), Human.Bone("hand_l"), Human.Bone("hand_r") };
+            float low = float.MaxValue;
+            foreach (Transform t in lows) if (t != null) low = Mathf.Min(low, t.position.y);
+            if (low == float.MaxValue) return 0f;
+            float size = transform.lossyScale.y, given = transform.parent != null ? transform.parent.TransformVector(offset).y : offset.y;
+            return Mathf.Clamp(low - given - owner.position.y - 0.16f * size, 0f, 1.5f * size);
+        }
+
+        /// <summary>Where the body stands off its owner this frame, in the world: the step into a blow, the lift of a swimming stroke, and down out of most of a clip's leap.</summary>
         Vector3 Offset()
         {
-            Vector3 o = Vector3.up * swimLift;
-            float t = Time.time - stepFrom;
-            if (t < stepLands + 0.55f)
-                o += step * (still * (t < stepLands ? Mathf.SmoothStep(0f, 1f, t / stepLands) : 1f - Mathf.SmoothStep(0f, 1f, (t - stepLands - 0.12f) / 0.43f)));
-            if (Anim.layerCount > 2 && still > 0f)
-            {
-                AnimatorStateInfo now = Anim.GetCurrentAnimatorStateInfo(2);
-                if (Anim.IsInTransition(2)) { AnimatorStateInfo next = Anim.GetNextAnimatorStateInfo(2); if (next.IsName("KnockFall")) now = next; }
-                if (now.IsName("KnockFall"))
-                {
-                    float f = Mathf.Clamp01(now.normalizedTime) * now.length * 30f;
-                    int i = (int)f;
-                    if (i < KnockAir.Length - 1) o += Vector3.down * (0.75f * still * transform.lossyScale.y * Mathf.Lerp(KnockAir[i], KnockAir[i + 1], f - i));
-                }
-            }
+            Vector3 o = Vector3.up * swimLift + StepNow;
+            if (still > 0f && Anim.layerCount > 2 && !Anim.GetBool("Swimming")) o += Vector3.down * (0.8f * still * Air());
             return o;
+        }
+
+        /// <summary>The step into a blow, as far as it has got.</summary>
+        Vector3 StepNow
+        {
+            get
+            {
+                float t = Time.time - stepFrom;
+                if (t >= stepLands + 0.55f) return Vector3.zero;
+                return step * (still * (t < stepLands ? Mathf.SmoothStep(0f, 1f, t / stepLands) : 1f - Mathf.SmoothStep(0f, 1f, (t - stepLands - 0.12f) / 0.43f)));
+            }
         }
 
         /// <summary>The middle of the chest, where a blow lands.</summary>
@@ -259,7 +275,7 @@ namespace WaterRoad
             lastHealth = vitals != null ? vitals.ShownHealth : -1;
             if (killed) { Fall(from); return; }
             // The biggest take the feet away, if they were standing still. Only for the look: they still act and are hit as before.
-            if (crit && share > 0.3f && still > 0.9f && Time.time - lastKnock > 12f && looping != "Stun" && !Anim.GetBool("Swimming") && Playing(0, "Move"))
+            if (crit && share > 0.3f && !CombatRules.IsBehind(from, owner) && still > 0.9f && Time.time - lastKnock > 12f && looping != "Stun" && !Anim.GetBool("Swimming") && Playing(0, "Move"))
             {
                 lastKnock = Time.time;
                 Fought(true);
@@ -316,7 +332,7 @@ namespace WaterRoad
             bool walking = speed > 0.5f && !Glides || swimming || airTime > 0.18f || Anim.GetBool("Sit");
             still = Mathf.MoveTowards(still, walking || dead ? 0f : 1f, dt * 7f);
             Anim.SetLayerWeight(2, still);
-            if (walking && Down) Release(0.2f);
+            if (walking && Down || Hunch > 0f && Playing(2, "KnockUp") && !Anim.IsInTransition(2)) Release(walking ? 0.2f : 0.6f);   // (a husk doesn't spring up: it unfolds)
 
             // The stance: in once the weapon is out, off again as it goes away. Another weapon: down and up again.
             bool ready = InFight && !dead && (!sheathed || Holding == Style.Fists) && !Anim.GetBool("Sit") && !Anim.GetBool("Gathering");
@@ -347,6 +363,13 @@ namespace WaterRoad
                 if (head != null) Turn(head, right.normalized, -Hunch * 0.6f);
             }
             Grip(Time.deltaTime, fell);
+            bool threw = Time.time >= goneFrom && Time.time < goneUntil;
+            if (threw != gone)
+            {
+                gone = threw;
+                if (gone) handRScale = handR.localScale;
+                handR.localScale = gone ? Vector3.zero : handRScale;
+            }
             trailR?.Tick(handR.TransformPoint(0f, bladeR.low, 0f), handR.TransformPoint(0f, bladeR.tip, 0f));
             Transform l = OffWeaponHand;
             trailL?.Tick(l.TransformPoint(0f, bladeL.low, 0f), l.TransformPoint(0f, bladeL.tip, 0f));

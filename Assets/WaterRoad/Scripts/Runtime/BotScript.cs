@@ -172,11 +172,12 @@ namespace WaterRoad
                         PlayerMotor.BotCam = p.Length > 1 && p[1] == "off" ? (Vector3?)null : new Vector3(F(p, 1, 0f), F(p, 2, 5f), F(p, 3, 12f));
                         yield return new WaitForSeconds(0.2f);
                         break;
-                    case "jump":   // jump once and log how high the feet got
+                    case "jump":   // jump once and log how high the feet got; jump go: just jump
                     {
                         var motor = me.GetComponent<PlayerMotor>();
                         float y0 = me.transform.position.y, peak = y0;
                         motor.BotJump = true;
+                        if (p.Length > 1) break;   // jump go: don't wait (to film it)
                         float until = Time.time + 2f;
                         while (Time.time < until) { peak = Mathf.Max(peak, me.transform.position.y); yield return null; }
                         Log($"jump height {peak - y0:F2} m");

@@ -61,7 +61,7 @@ namespace WaterRoad
             return mats[c] = m;
         }
 
-        void Part(PrimitiveType t, Vector3 pos, Vector3 scale, Color c, Vector3 euler = default)
+        Transform Part(PrimitiveType t, Vector3 pos, Vector3 scale, Color c, Vector3 euler = default)
         {
             var go = GameObject.CreatePrimitive(t);
             Destroy(go.GetComponent<Collider>());
@@ -70,6 +70,7 @@ namespace WaterRoad
             go.transform.localScale = scale;
             go.transform.localEulerAngles = euler;
             go.GetComponent<Renderer>().sharedMaterial = Mat(c);
+            return go.transform;
         }
 
         void Show(string appearance)
@@ -138,7 +139,7 @@ namespace WaterRoad
         }
 
         /// <summary>A bow in the fist, its limbs along the holder's Y and bending back toward the string. away: the way the arrow goes.</summary>
-        void Bow(Vector3 away, Color c)
+        void Bow(PersonBody body, Vector3 away, Color c)
         {
             Vector3 last = Vector3.zero;
             for (int side = -1; side <= 1; side += 2)
@@ -152,7 +153,12 @@ namespace WaterRoad
                     last = p;
                 }
             }
-            Limb(new Vector3(0, -0.58f, 0) - away * 0.17f, new Vector3(0, 0.58f, 0) - away * 0.17f, 0.006f, new Color32(0xC9, 0xB4, 0x6A, 255));
+            var line = new Color32(0xC9, 0xB4, 0x6A, 255);
+            var s = root.gameObject.AddComponent<BowString>();
+            s.body = body; s.away = away; s.tip = 0.58f; s.back = 0.17f;
+            s.upper = Part(PrimitiveType.Cube, Vector3.zero, Vector3.one * 0.006f, line);
+            s.lower = Part(PrimitiveType.Cube, Vector3.zero, Vector3.one * 0.006f, line);
+            s.arrow = Part(PrimitiveType.Cube, Vector3.zero, Vector3.one * 0.012f, new Color32(0x8A, 0x6A, 0x48, 255));
         }
 
         void Limb(Vector3 a, Vector3 b, float thick, Color c) =>
@@ -208,7 +214,7 @@ namespace WaterRoad
                 gearParts.Add(hand.gameObject);
                 Transform keep = root;
                 root = hand;
-                if (bow) Bow(body.BowAway(), main.color);
+                if (bow) Bow(body, body.BowAway(), main.color);
                 else if (main.ranged)
                 {
                     // A bow: a stave across the grip, with a string.

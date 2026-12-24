@@ -438,7 +438,7 @@ hand, outcome, damage) instead of a swing and a separate number, and `Combat/Blo
   standing body down (looks only: they fight on, and moving gets them up).
 - Arrows, thrown spears and an adept's coal fly; their damage shows as they arrive.
 - The rules' reach is longer than an arm, so the body steps the last of the way into a blow and back (`StepIn`). A staff
-  or spear is turned to pass through both fists (`Grip`), and a bow hangs from the left one.
+  or spear is turned to pass through both fists (`Grip`), and a bow hangs from the left one, its string drawn to the right (`BowString`).
 
 `Person.controller` (Build People) holds the actions twice: "Actions" from the waist up, and "FullBody", which
 PersonBody fades in as the feet stop. Standing in a fight blends to a stance by what is held (fists, one hand,

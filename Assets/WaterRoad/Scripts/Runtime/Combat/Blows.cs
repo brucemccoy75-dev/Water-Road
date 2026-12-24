@@ -197,7 +197,7 @@ namespace WaterRoad.Combat
             if (fx == null) return;
             Vector3 to = From(b) - b.d.transform.position; to.y = 0f;
             Vector3 dir = to.sqrMagnitude > 0.01f ? to.normalized : b.d.transform.forward;
-            Vector3 at = Chest(b.d) + dir * Mathf.Clamp(b.d.Radius * 0.7f, 0.2f, 0.6f);
+            Vector3 at = Chest(b.d) + dir * Mathf.Clamp(b.d.Radius * 0.5f, 0.15f, 0.5f);
             Vector3 side = Vector3.Cross(Vector3.up, dir);
             for (int i = SpellFx.Count(count); i > 0; i--)
                 SpellFx.Emit(fx.Sparks, at + Random.insideUnitSphere * 0.05f,
