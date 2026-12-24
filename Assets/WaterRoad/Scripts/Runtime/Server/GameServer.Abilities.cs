@@ -775,6 +775,7 @@ namespace WaterRoad.Server
             v.party = GroupOf(s).Where(m => m != s).Select(m => m.Name).ToList();
             FillViewCompanions(s, v);
             FillViewMap(s, v);
+            FillViewRecall(s, v);
             v.magic = Flag(s, "magic") ?? "";
             FillViewMore(s, v);
             s.Actions.TargetState(s.Conn, v.ToBytes());

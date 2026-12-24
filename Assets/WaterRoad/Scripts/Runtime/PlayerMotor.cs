@@ -384,10 +384,14 @@ namespace WaterRoad
             return move;
         }
 
+        /// <summary>You reached the end of a leash (with the toast, so every 6 s at most).</summary>
+        public static event System.Action Leashed;
+
         void LeashToast(string text)
         {
             if (Time.time < nextLeashToast || string.IsNullOrEmpty(text)) return;
             nextLeashToast = Time.time + 6f;
+            Leashed?.Invoke();
             PlayerActions.LocalToast(text);
             Debug.Log("[WaterRoad] leash: " + text);
         }

@@ -338,6 +338,8 @@ namespace WaterRoad.Server
                 }
                 case "give": GiveItem(s, slot); break;
                 case "sell": SellItem(s, slot); break;   // to the trader you asked (GameServer.Money.cs)
+                case "ruth": RuthCaughtUp(s); break;   // Ruth ran after you (GameServer.Tutorial.cs)
+                case "recall": UseRecallStone(s); break;   // the button after hotbar slot 6 (GameServer.Recall.cs)
                 case "note": NoteAction(s, slot); break;   // the welcome note, from the Discovery Log
             }
         }

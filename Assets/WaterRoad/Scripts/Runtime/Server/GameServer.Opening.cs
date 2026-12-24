@@ -154,8 +154,8 @@ namespace WaterRoad.Server
                 ApplyGear(s);
             }
             Toast(s, "Your welcome kit");
-            Tell(s, $"In the cylinder at the foot of {m.displayName} lies a bundle tied with cord: a compass of sorts, a book, plain clothes, a sharpened stick, {(s.Character.Era == "stone_age" ? "a honeyed nut cake wrapped in a leaf, still warm" : "a chocolate chip cookie in a paper napkin, still warm")}, and a sealed note with your name on it.", ChatKind.Story);
-            Tell(s, "Open your bag (I) to put the clothes and the stick on. The compass is working already: your map and heading are up. The book is your Discovery Log (L). The note is in your bag too: right click it to break the seal.", ChatKind.Loot);
+            Tell(s, $"In the cylinder at the foot of {m.displayName} lies a bundle tied with cord: a compass of sorts, a book, plain clothes, a sharpened stick, {(s.Character.Era == "stone_age" ? "a honeyed nut cake wrapped in a leaf, still warm" : "a chocolate chip cookie in a paper napkin, still warm")}, a small flat stone that hums the way the big one does, and a sealed note with your name on it.", ChatKind.Story);
+            Tell(s, "Open your bag (I) to put the clothes and the stick on. The compass is working already: your map and heading are up. The book is your Discovery Log (L). The note is in your bag too: right click it to break the seal. The small stone is a recall stone: click it, after hotbar slot 6, and it takes you back to the stone you last touched.", ChatKind.Loot);
             Log($"{s.Name} takes the welcome kit at {m.id}");
             // Set last, so the "touch the stone" step completes after the kit is in your hands.
             SetFlag(s, "kit", m.id);

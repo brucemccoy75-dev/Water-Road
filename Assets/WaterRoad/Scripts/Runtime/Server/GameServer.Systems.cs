@@ -48,6 +48,8 @@ namespace WaterRoad.Server
             WildsTick();
             DrownTick();
             CompanionTick();
+            RecallTick();
+            MeadowFolkTick();
             ScenesTick();
             MapTick();
             PlaytestTick();

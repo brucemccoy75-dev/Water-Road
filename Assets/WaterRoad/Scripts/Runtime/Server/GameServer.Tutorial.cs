@@ -300,10 +300,41 @@ namespace WaterRoad.Server
             if (n == null || tutorialBoars.Count == 0) return amount;
             Session owner = TutorialOwner(n);
             if (owner == null) return amount;
-            if (attacker != null && attacker == CombatantOf(owner) && type == DamageType.Shock) return 99999;
+            if (attacker != null && attacker == CombatantOf(owner) && type == DamageType.Shock)
+            {
+                if (boarFinish == n) return 99999;
+                if (sparkedBoar.Contains(n)) return 0;   // already jerking on the end of the first one
+                sparkedBoar.Add(n);
+                StartCoroutine(SparkedBoar(owner, n));
+                return Mathf.Max(1, Mathf.RoundToInt(n.Vitals.Health.Value * 0.55f));
+            }
             Session hitter = attacker != null && attacker.Pc != null ? SessionOfPc(attacker.Pc) : null;
             if (hitter != null) Tell(hitter, hitter == owner ? "The boar barely notices. Ruth said to try the battery.  (Spark: hotbar key 1.)" : "That boar is somebody else's lesson.", ChatKind.Combat);
             return 0;
+        }
+
+        readonly HashSet<Npc> sparkedBoar = new HashSet<Npc>();
+        Npc boarFinish;
+
+        /// <summary>The first Spark (Bruce 12-23): it lands and throws the boar back, the current holds it up and shaking,
+        /// and only then does it drop. The client's camera and the shaking are SparkCam's.</summary>
+        IEnumerator SparkedBoar(Session s, Npc b)
+        {
+            Vector3 away = s.Player != null ? b.transform.position - s.Player.transform.position : b.transform.forward;
+            away.y = 0f; away.Normalize();
+            const float Knock = 0.3f, Thrown = 1.5f;
+            for (float t = 0f; t < Knock && b != null; t += Time.deltaTime)
+            {
+                b.Shove(away * (Thrown * 2f * (1f - t / Knock) / Knock * Time.deltaTime));
+                yield return null;
+            }
+            yield return new WaitForSeconds(SparkCam.ShockSeconds - Knock);
+            sparkedBoar.Remove(b);
+            if (b == null || b.Vitals == null || b.Vitals.Dead.Value) yield break;
+            Combatant by = s.Player != null ? CombatantOf(s) : null;
+            boarFinish = b;
+            if (by != null) b.Combatant.ReceiveDamage(by, 99999, DamageType.Shock);
+            boarFinish = null;
         }
 
         Session SessionOfPc(PlayerCharacter pc) => Playing.FirstOrDefault(x => x.Pc == pc);
@@ -337,6 +368,15 @@ namespace WaterRoad.Server
         static int HuntCount(Session s, string key) => int.TryParse(Flag(s, key), out int n) ? Mathf.Min(n, HuntEach) : 0;
 
         static string HuntProgress(Session s) => $" (deer {HuntCount(s, "hunt:deer")}/{HuntEach}, boar {HuntCount(s, "hunt:boar")}/{HuntEach})";
+
+        /// <summary>She has caught up with you (the client's Ruth ran over).</summary>
+        void RuthCaughtUp(Session s)
+        {
+            if (TutStep(s) != "gear") return;
+            RuthCalls(s, "Ruth has run all the way from the fire. She gets round in front of you with one hand out and the other on her knee, blowing hard.\n\n" +
+                "\"Not. Like that. Love.\" She straightens up. \"You've nothing on your feet and nothing in your hands. I've watched people walk off this bank just as they were, and I've watched them come back up out of the water an hour later. Gear first.\"\n\n(Press I to open your bag. Right click items and weapons to wear them.)",
+                "\"All right. Gear first.\"");
+        }
 
         // ---- Every second ----
 
@@ -375,12 +415,13 @@ namespace WaterRoad.Server
 
         void FillViewTutorial(Session s, PlayerView v)
         {
-            v.leashRadius = 0f; v.leashMaxX = 0f; v.leashText = "";
+            v.leashRadius = 0f; v.leashMaxX = 0f; v.leashText = ""; v.leashRuth = false;
             switch (TutStep(s))
             {
                 case "gear":
                     v.leashCenter = WakingStone(); v.leashRadius = 18f;
-                    v.leashText = "Ruth calls after you: \"Not yet, love. Gear first.\"  (Press I, then right click what fits.)";
+                    v.leashText = "Footsteps behind you, fast. Ruth is coming after you.";
+                    v.leashRuth = true;   // she runs up to you (World/RuthRuns.cs) and says it to your face (Bruce 12-23)
                     break;
                 case "spark":
                     v.leashCenter = WakingStone(); v.leashRadius = 75f;

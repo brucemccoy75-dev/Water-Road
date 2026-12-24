@@ -288,6 +288,7 @@ namespace WaterRoad
                 WireModernSlot(root, bar, s, k);   // tooltip and drag to rearrange (Hud.Hotbar.cs)
                 slots.Add((s, face, nm, cd, cdt));
             }
+            BuildRecall(root, bar);   // the recall stone after slot 6 (Hud.Recall.cs)
             readyBox = E(root, "readying glass");
             readyBar = new HBar(readyBox, "fill-cast");
             BuildStamina();   // Hud.Stamina.cs: shows only while running or swimming
@@ -718,6 +719,7 @@ namespace WaterRoad
             }
 
             UpdateModernTip();
+            UpdateRecall(me);
             if (readyName != null)
             {
                 float frac = Mathf.Clamp01((Time.time - readyStart) / Mathf.Max(0.01f, readyEnd - readyStart));

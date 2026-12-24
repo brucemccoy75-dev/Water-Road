@@ -108,9 +108,29 @@ namespace WaterRoad.Server
         {
             if (!IsTrader(t)) return;
             options.Add(("sell", "I've got things to sell."));
-            foreach (var f in ForSale)
-                if (f.talker == t.id && data.Item(f.item) is ItemDef d)
-                    options.Add(("buy:" + f.item, $"Buy {AOrAn(d.displayName).ToLower()} ({Money.Format(f.price)})."));
+            if (ForSale.Any(f => f.talker == t.id)) options.Add(("shop:buy", "What have you got for sale?"));
+        }
+
+        /// <summary>The counters behind "for sale" and "swap": one short list each, not one long one (Bruce 12-23).</summary>
+        void ShopCounter(Session s, Talker t, string counter, string says = null)
+        {
+            var options = new List<(string, string)>();
+            if (counter == "swap")
+            {
+                foreach (var tr in Trades)
+                    if (tr.talker == t.id) options.Add(("trade:" + tr.id, tr.label));
+                says ??= "\"A thing for a thing. What have you got?\"";
+            }
+            else
+            {
+                foreach (var f in ForSale)
+                    if (f.talker == t.id && data.Item(f.item) is ItemDef d)
+                        options.Add(("buy:" + f.item, $"Buy {AOrAn(d.displayName).ToLower()} ({Money.Format(f.price)})."));
+                says ??= $"\"Coin, then. Let's see it.\"\n\n<size=13>(You have {Money.Words(Coin(s))}.)</size>";
+            }
+            options.Add(("back", "Something else."));
+            options.Add(("bye", "Goodbye."));
+            Dialog(s, t, says, options.ToArray());
         }
 
         bool MoneyChoice(Session s, Talker t, string option)
@@ -125,6 +145,7 @@ namespace WaterRoad.Server
                 SendState(s);
                 return true;
             }
+            if (option == "shop:buy" || option == "shop:swap") { ShopCounter(s, t, option.Substring(5)); return true; }
             if (!option.StartsWith("buy:")) return false;
             string item = option.Substring(4);
             foreach (var f in ForSale)
@@ -132,12 +153,12 @@ namespace WaterRoad.Server
                 if (f.talker != t.id || f.item != item) continue;
                 ItemDef d = data.Item(item);
                 if (d == null) return false;
-                if (Coin(s) < f.price) { Say(s, t, $"\"That's {Money.Words(f.price)}. You've got {Money.Words(Coin(s))}.\""); return true; }
+                if (Coin(s) < f.price) { ShopCounter(s, t, "buy", $"\"That's {Money.Words(f.price)}. You've got {Money.Words(Coin(s))}.\""); return true; }
                 if (AddItem(s, item, 1, false) > 0) { Say(s, t, "\"Your bag's full. Sell me something first.\""); return true; }
                 AddCoin(s, -f.price);
                 Tell(s, $"You buy {AOrAn(d.displayName).ToLower()} for {Money.Words(f.price)}.", ChatKind.Loot);
                 Log($"{s.Name} buys {item} for {f.price}s from {t.id}");
-                Say(s, t, "\"There. Look after it.\"");
+                ShopCounter(s, t, "buy", $"\"There. Look after it. Anything else?\"\n\n<size=13>(You have {Money.Words(Coin(s))}.)</size>");
                 SendState(s);
                 return true;
             }

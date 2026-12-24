@@ -24,8 +24,19 @@ namespace WaterRoad.EditorTools
         static EnemyDef[] CompanionEnemies(string dir) => new[]
         {
             Companion(dir, "companion_w", "Wendz", 0x7A5A6E),   // pulls you into hiding at the raided Waking Stone (level 4)
+            Hunter(dir),
             Arrival(dir),
         };
+
+        /// <summary>A newcomer out hunting in the Waking Meadow (GameServer.MeadowFolk.cs): friendly, never talks, and
+        /// about as good at it as you are.</summary>
+        static EnemyDef Hunter(string dir)
+        {
+            var c = Companion(dir, "companion_hunter", "newcomer", 0x8A7A66);
+            c.healthScale = 1.3f; c.damageMin = 2; c.damageMax = 5; c.attackDelay = 2.6f; c.armour = 1; c.runSpeed = 5f;
+            c.talkForms = "";
+            return c;
+        }
 
         /// <summary>A new arrival at the Waking Stone (the Reborn raid in Wendz's story): a person, friendly, never
         /// fought. The server lays them down as the dead and stands them up again; they never talk.</summary>

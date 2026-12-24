@@ -42,6 +42,10 @@ namespace WaterRoad.Data
         public Vector3 leashCenter;
         public float leashRadius, leashMaxX;
         public string leashText = "";
+        public bool leashRuth;                 // at the end of this leash Ruth comes running after you
+        public bool recallStone;               // carrying the recall stone (the button after hotbar slot 6)
+        public float recallIn;                 // seconds until it can be used, as of this view
+        public string recallTo = "";           // the stone it goes to
         /// <summary>Not empty: the bridges are shut to you, and this is why (GameServer.Wendz.cs).</summary>
         public string bridgeText = "";
         /// <summary>Bump when the server and the client must come from the same build (the world layout,

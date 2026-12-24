@@ -31,7 +31,7 @@ namespace WaterRoad
 
         public const float LeashDistance = 60f;
         public const float LeashSeconds = 8f;
-        public const float UnreachableSeconds = 3f;
+        public const float UnreachableSeconds = 1.5f;
 
         public static readonly List<Npc> All = new List<Npc>();
 
@@ -212,12 +212,16 @@ namespace WaterRoad
             if (Combatant.TargetCombatant == who) Combatant.SetTarget(null);
         }
 
+        /// <summary>Everyone it is fighting.</summary>
+        public ICollection<Combatant> Haters => hate.Keys;
+
         public float HateOf(Combatant who) => hate.TryGetValue(who, out float h) ? h : 0f;
 
         void BeginFight()
         {
             Mind = State.Engaged;
             engagedAt = Time.time;
+            balkedSince = Time.time;
             howled = false;
             lastProgress = Time.time;
             calledHelp = false;
@@ -632,10 +636,21 @@ namespace WaterRoad
             // Never into a safe zone; an unreachable target resets it within 3 s (no free kills from a rock).
             bool unreachable = Monolith.InSafeZone(target.transform.position) || (Def.waterOnly && !InRiver(target.transform.position, 4f));
             if (!unreachable && !inReach && !Shoots) unreachable = !CanGetAt(target, reach);
+            // Standing still below someone it can't hit is the same thing, whatever the path says (Bruce 12-23: a boar
+            // shot from a rock just stood there).
+            // Only on a height: on the level, one waiting its turn behind the others stands still too.
+            if (inReach || held || StandsGround || agent.velocity.sqrMagnitude > 0.2f || Mathf.Abs(target.transform.position.y - transform.position.y) < 1.2f) balkedSince = Time.time;
+            else if (Time.time - balkedSince > 1f) unreachable = true;
             if (unreachable)
             {
                 if (unreachableSince < 0) unreachableSince = Time.time;
-                if (Time.time - unreachableSince > UnreachableSeconds) { ResetCamp("could not reach"); return; }
+                if (Time.time - unreachableSince > UnreachableSeconds)
+                {
+                    // Up onto the rock after them if there is footing beside them; else home, healed.
+                    if (!Def.waterOnly && !Monolith.InSafeZone(target.transform.position) && ClimbTo(target, reach)) { unreachableSince = -1f; balkedSince = lastProgress = Time.time; return; }
+                    ResetCamp("could not reach");
+                    return;
+                }
             }
             else unreachableSince = -1f;
 
@@ -775,6 +790,31 @@ namespace WaterRoad
             Vector3 end = path.corners[path.corners.Length - 1];
             Vector3 gap = tp - end; gap.y *= 0.5f;
             return gap.magnitude - target.Radius - Radius + 0.7f <= reach + 0.3f;
+        }
+
+        float balkedSince;
+
+        /// <summary>A scramble up: to footing within reach of the target that no path leads to (the top of a rock).</summary>
+        bool ClimbTo(Combatant target, float reach)
+        {
+            Vector3 tp = target.transform.position;
+            Vector3 toMe = transform.position - tp; toMe.y = 0f;
+            for (int i = 0; i < 6; i++)
+            {
+                Vector3 p = tp + Quaternion.Euler(0f, i * 60f, 0f) * toMe.normalized * Mathf.Max(1f, reach * 0.6f);
+                if (!NavMesh.SamplePosition(p, out NavMeshHit h, 0.9f, Mask)) continue;
+                if (Mathf.Abs(h.position.y - tp.y) > 1.3f || (h.position - Home).magnitude > LeashDistance - 2f) continue;
+                if (!agent.Warp(h.position)) continue;
+                Debug.Log($"[WaterRoad] npc: {DisplayName} (lv {Level.Value}) climbs to {h.position:F0}");
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Server: knocked along the ground, without taking a step (the first Spark, GameServer.Tutorial.cs).</summary>
+        public void Shove(Vector3 by)
+        {
+            if (agent != null && agent.enabled && agent.isOnNavMesh) agent.Move(by);
         }
 
         // ---- Bait (the Warrior's skill, Bruce 12-14) ----

@@ -132,14 +132,26 @@ namespace WaterRoad.EditorTools
                 s.peaceful = true;   // one fight at a time: a second boar wandering in killed a level 1 in testing (12-22)
                 return s;
             }
+            // Three times as many as at first (Bruce 12-23): eighteen herds, each kind still on its own ground. The two by
+            // the stone (Boars Near A and B) stay small and calm: that is where a level 1 learns.
             Herd("Boars Near A", "feral_boar", 200, 512, 1, 1, 3, 10);
-            Herd("Boars Near B", "feral_boar", 150, 566, 1, 1, 3, 10);
-            Herd("Boars Near C", "feral_boar", 266, 524, 1, 2, 3, 11);
-            Herd("Deer Near A", "deer", 214, 562, 1, 1, 4, 13, 60f);   // these two are Ruth's hunt (they were made at runtime until 12-22)
-            Herd("Deer Near B", "deer", 165, 640, 1, 1, 4, 13, 60f);
-            Herd("Rabbits Near A", "rabbit", 240, 488, 1, 2, 3, 11);
-            Herd("Rabbits Near B", "rabbit", 208, 614, 1, 2, 3, 11);
-            Herd("Rabbits Near C", "rabbit", 256, 588, 1, 2, 3, 11);
+            Herd("Boars Near B", "feral_boar", 150, 566, 1, 1, 4, 12);
+            Herd("Boars Near C", "feral_boar", 266, 524, 1, 2, 5, 14);
+            Herd("Boars Near D", "feral_boar", 300, 636, 1, 2, 5, 14);
+            Herd("Boars Near E", "feral_boar", 118, 634, 1, 2, 5, 14);
+            Herd("Boars Near F", "feral_boar", 318, 576, 2, 2, 4, 12);
+            Herd("Deer Near A", "deer", 214, 562, 1, 1, 6, 15, 60f);   // these two are Ruth's hunt (they were made at runtime until 12-22)
+            Herd("Deer Near B", "deer", 165, 640, 1, 1, 6, 15, 60f);
+            Herd("Deer Near C", "deer", 270, 652, 1, 2, 5, 15, 60f);
+            Herd("Deer Near D", "deer", 312, 530, 1, 2, 5, 14, 60f);
+            Herd("Deer Near E", "deer", 122, 536, 1, 1, 4, 13, 60f);
+            Herd("Rabbits Near A", "rabbit", 240, 488, 1, 2, 5, 13);
+            Herd("Rabbits Near B", "rabbit", 208, 614, 1, 2, 5, 13);
+            Herd("Rabbits Near C", "rabbit", 256, 588, 1, 2, 5, 13);
+            Herd("Rabbits Near D", "rabbit", 296, 488, 1, 2, 5, 12);
+            Herd("Rabbits Near E", "rabbit", 112, 580, 1, 1, 4, 12);
+            Herd("Rabbits Near F", "rabbit", 236, 664, 1, 2, 5, 12);
+            Herd("Rabbits Near G", "rabbit", 150, 604, 1, 1, 4, 11);
 
             // The pack: out of the woods south of the Stone Ring, across the grass past the herds, round under the
             // north wall and back in among the trees. They hunt what they come near (Npc.Hunt, 24 m) and leave

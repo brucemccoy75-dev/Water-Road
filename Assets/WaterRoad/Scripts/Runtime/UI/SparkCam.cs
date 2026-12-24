@@ -8,15 +8,23 @@ namespace WaterRoad
     /// Client only; it starts itself when this player begins (or releases) a Spark at the tutorial boar.
     ///  1. The readying: the camera swings in low over your shoulder, the boar framed past your hand.
     ///  2. The release: spell effects drop to slow motion and the camera chases the bolt down the line.
-    ///  3. The hit: it slides round the boar while it crackles, smokes and goes down, slowed too.
+    ///  3. The hit: the boar is thrown back, stands locked and shaking while the current runs through it, and only
+    ///     then drops (Bruce 12-23); the camera slides round it, slowed too.
     ///  4. Back into the play camera. About 5 s; the HUD hides under letterbox bars meanwhile.
     /// Drives the main camera through <see cref="PlayerMotor.Director"/>, like the arrival flight.
     /// </summary>
     public sealed class SparkCam : MonoBehaviour
     {
-        const float SwingIn = 0.7f, Chase = 0.75f, Orbit = 2.3f, Glide = 0.85f, Slow = 0.14f, NoRelease = 2.6f;
+        const float SwingIn = 0.7f, Chase = 0.75f, Orbit = 3f, Glide = 0.85f, Slow = 0.14f, NoRelease = 2.6f;
+
+        /// <summary>From the hit until the boar drops (the server ends it: GameServer.Tutorial.cs).</summary>
+        public const float ShockSeconds = 1.9f;
 
         static SparkCam current;
+        Transform shaken;            // the boar's body while the current has it
+        Vector3 shakenPos;
+        Quaternion shakenRot;
+        bool dropped;
         public static bool Playing => current != null;
 
         Transform caster, target;
@@ -102,6 +110,40 @@ namespace WaterRoad
                             0.05f, 1.2f, SpellFx.Copper);
                 }
                 if (since > Chase + Orbit + Glide) Finish();
+            }
+        }
+
+        /// <summary>After the animator has posed it: jerk the whole body about, hardest at first.</summary>
+        private void LateUpdate()
+        {
+            if (released < 0f || dropped || target == null) return;
+            var vit = target.GetComponent<WaterRoad.Combat.Vitals>();
+            float since = t - released;
+            if (vit != null && vit.Dead.Value || since > ShockSeconds + 1.2f)
+            {
+                dropped = true;
+                if (shaken != null) shaken.SetLocalPositionAndRotation(shakenPos, shakenRot);
+                if (boarAnim != null) boarAnim.speed = boarAnimSpeed * 0.6f;   // the fall itself, a little slow
+                PlayerMotor.Shake(0.3f);
+                return;
+            }
+            if (since < 0.12f || boarAnim == null) return;
+            if (shaken == null)
+            {
+                shaken = boarAnim.transform;
+                if (shaken == target) { shaken = null; return; }
+                shakenPos = shaken.localPosition; shakenRot = shaken.localRotation;
+                PlayerMotor.Shake(0.45f);
+            }
+            float k = Mathf.Lerp(1f, 0.55f, since / ShockSeconds);
+            // On its toes and leaning back from the blow, trembling much faster than anything alive moves.
+            shaken.localPosition = shakenPos + new Vector3(Random.Range(-0.05f, 0.05f), 0.06f + Random.Range(0f, 0.05f), Random.Range(-0.05f, 0.05f)) * k;
+            shaken.localRotation = shakenRot * Quaternion.Euler(-9f * k + Random.Range(-3f, 3f), Random.Range(-4f, 4f) * k, Random.Range(-7f, 7f) * k);
+            if (Random.value < 0.5f && SpellFx.Instance != null)
+            {
+                Bounds b = SpellFx.BodyBounds(target);
+                Vector3 at = b.center + Vector3.Scale(b.extents, Random.onUnitSphere);
+                SpellFx.Emit(SpellFx.Instance.Embers, at, Random.insideUnitSphere * 1.4f, Random.Range(0.04f, 0.09f), 0.5f, new Color32(150, 235, 255, 255));
             }
         }
 
@@ -195,6 +237,7 @@ namespace WaterRoad
             if (current != this) return;
             current = null;
             SpellFx.Speed = 1f;
+            if (!dropped && shaken != null) shaken.SetLocalPositionAndRotation(shakenPos, shakenRot);
             if (boarAnim != null) boarAnim.speed = boarAnimSpeed;
             if (PlayerMotor.Director == (System.Action<Transform>)Direct) PlayerMotor.Director = null;
             Hud.Hidden = false;

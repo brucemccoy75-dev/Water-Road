@@ -166,9 +166,8 @@ namespace WaterRoad.Server
                 HeardWelcome(s, t);
                 options.Add(("ask:long", "How long have you been here?"));
             }
-            foreach (var tr in Trades)
-                if (tr.talker == t.id) options.Add(("trade:" + tr.id, tr.label));
             MoneyOpen(s, t, options);
+            if (Trades.Any(tr => tr.talker == t.id)) options.Add(("shop:swap", "Would you swap for something?"));
         }
 
         /// <summary>The second greeter you hear say it: the same words, from a different mouth.</summary>
@@ -188,6 +187,7 @@ namespace WaterRoad.Server
         bool PeopleChoice(Session s, Talker t, string option)
         {
             if (MoneyChoice(s, t, option)) return true;
+            if (option == "shop:swap") { ShopCounter(s, t, "swap"); return true; }
             if (!option.StartsWith("trade:")) return false;
             string id = option.Substring(6);
             foreach (var tr in Trades)
@@ -199,7 +199,7 @@ namespace WaterRoad.Server
                 RemoveItem(s, tr.give, tr.n);
                 AddItem(s, tr.get, tr.m, keep: true);
                 Log($"{s.Name} trades {tr.n} {tr.give} for {tr.m} {tr.get} with {t.id}");
-                Say(s, t, "\"Done. A fair swap. They're all fair here; nobody's worked out how to cheat yet.\"");
+                ShopCounter(s, t, "swap", "\"Done. A fair swap. They're all fair here; nobody's worked out how to cheat yet.\"");
                 SendState(s);
                 return true;
             }
