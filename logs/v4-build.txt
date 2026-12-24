@@ -1,0 +1,2 @@
+[WaterRoad] build Server Succeeded: Builds/ServerTest/WaterRoadServer.exe, 222 MB, 0 errors, 31 s
+[WaterRoad] build Player Succeeded: Builds/ClientTest/WaterRoad.exe, 342 MB, 0 errors, 29 s

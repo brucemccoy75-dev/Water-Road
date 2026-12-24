@@ -1,0 +1,304 @@
+[WaterRoad] server Starting on port 7771, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7771, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\test-anim.db (sqlite 3.55.0)
+[WaterRoad] player 0 Started
+[WaterRoad] account created: finn
+[WaterRoad] finn logged in (connection 0)
+[WaterRoad] finn created Finn (modern, building, look m3430)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\test-anim-playtest\2026-12-24_103109.jsonl
+[WaterRoad] Finn wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Finn enters the Starting Forest (bound: nowhere)
+[WaterRoad] finn plays Finn at (141.0,14.0,477.9)
+[WaterRoad] Finn unlocks stone forest_1
+[WaterRoad] server sees | 0@(141.0,477.9)
+[WaterRoad] Finn saw the intro
+[WaterRoad] Finn starts quest where
+[WaterRoad] Finn chose class building
+[WaterRoad] saved Finn (class) at (141.0,477.9)
+[WaterRoad] Finn learned bait at level 10
+[WaterRoad] Finn learned brace at level 10
+[WaterRoad] Finn learned warcry at level 10
+[WaterRoad] Finn learned quick_wall at level 10
+[WaterRoad] Finn learned field_mend at level 10
+[WaterRoad] Finn learned dual_wield at level 10
+[WaterRoad] Finn learned fortify at level 10
+[WaterRoad] time set to 12:00 by command
+[WaterRoad] Marjorie is out in the meadow at (258,506)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L1 at (281, 17, 565)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (279, 17, 567)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (280, 17, 568)
+[WaterRoad] Finn despawn 60 m: 3 npcs, 0 spawners
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] spawned raider L14 near Finn
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (304, 15, 569)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (304, 15, 569)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] hit bandit -> Finn 18, 180/198 left
+[WaterRoad] hit bandit -> Finn 18, 162/198 left
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (298, 16, 575)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (297, 16, 572)
+[WaterRoad] hit bandit -> Finn 14, 184/198 left
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L1 at (274, 19, 563)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] hit bandit -> Finn 18, 166/198 left
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (282, 17, 571)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (280, 17, 568)
+[WaterRoad] hit bandit -> Finn 28 crit, 139/198 left
+[WaterRoad] hit bandit -> Finn 55 crit, 84/198 left
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] hit bandit -> Finn 18, 67/198 left
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L2 at (281, 16, 557)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] hit bandit -> Finn 18, 50/198 left
+[WaterRoad] hit bandit -> Finn 28, 23/198 left
+[WaterRoad] Finn flash roll in forest: chance 10 % first True pity False forced False -> none
+[WaterRoad] Finn died in forest to a bandit; flash: none; sickness 20 %
+[WaterRoad]   Greg stands at 2242/2242
+[WaterRoad] hit bandit -> Finn 24, 0/198 left
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (284, 17, 567)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (285, 16, 570)
+[WaterRoad] Finn wakes at the riverbank (142,479)
+[WaterRoad] Finn equips rusty_sword in eq:MainHand
+[WaterRoad] spawned raider L16 near Finn
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L4 at (630, 17, 558)
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for rabbit L2 at (264, 19, 589)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] saved Finn (autosave) at (141.5,478.6)
+[WaterRoad] server sees | 0@(141.5,478.6)
+[WaterRoad] rabbit L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (275, 17, 585)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (274, 17, 583)
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (628, 17, 563)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (628, 17, 566)
+[WaterRoad] server sees | 0@(151.1,476.3)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for rabbit L1 at (264, 19, 592)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] rabbit L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (270, 18, 584)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (274, 17, 582)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (312, 17, 575)
+[WaterRoad] server sees | 0@(151.1,476.3)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L3 (Perfect Wolves) goes for deer L4 at (710, 21, 589)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (299, 16, 572)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (300, 16, 573)
+[WaterRoad] spawned greg L16 near Finn
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (309, 17, 576)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (309, 17, 576)
+[WaterRoad] server sees | 0@(151.1,476.3)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (708, 20, 601)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (706, 20, 599)
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (299, 16, 577)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (301, 16, 579)
+[WaterRoad] server sees | 0@(152.4,476.2)
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] Finn was stuck 3 s at (152,476), freed
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L2 at (276, 19, 557)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] server sees | 0@(161.2,475.2)
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (278, 17, 568)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (278, 17, 570)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L1 at (283, 16, 556)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L1 at (284, 16, 558)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (285, 16, 568)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (287, 16, 566)
+[WaterRoad] saved Finn (autosave) at (161.2,475.2)
+[WaterRoad] server sees | 0@(161.2,475.2)
+[WaterRoad] spawned raider_archer L7 near Finn, rooted
+[WaterRoad] Finn armed bandit skirmisher with short_spear
+[WaterRoad] Finn equips hunting_bow in eq:MainHand
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for rabbit L1 at (262, 19, 589)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] server sees | 0@(161.2,475.2)
+[WaterRoad] rabbit L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (269, 17, 582)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (270, 17, 582)
+[WaterRoad] feral boar L1 killed by nobody
+[WaterRoad] server sees | 0@(162.1,475.2)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L2 at (271, 20, 553)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (274, 19, 561)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (272, 19, 561)
+[WaterRoad] server sees | 0@(162.1,475.2)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for rabbit L1 at (265, 18, 580)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] rabbit L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (274, 17, 581)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (274, 17, 579)
+[WaterRoad] server sees | 0@(162.1,475.2)
+[WaterRoad] feral boar L1 killed by Finn
+[WaterRoad] loot boar_hide x1 -> Finn
+[WaterRoad] feral boar L1 killed by Finn
+[WaterRoad] loot boar_hide x1 -> Finn
+[WaterRoad] loot bone x1 -> Finn
+[WaterRoad] bandit L16 killed by Finn
+[WaterRoad] loot copper_ore x1 -> Finn
+[WaterRoad] loot work_jacket x1 -> Finn
+[WaterRoad] coin 18 from raider L16 -> Finn
+[WaterRoad] Greg L16 killed by Finn
+[WaterRoad] coin 122 from greg L16 -> Finn
+[WaterRoad] Greg falls to Finn
+[WaterRoad] greg loot lattice_greaves -> Finn (need 27)
+[WaterRoad] greg loot null_band -> Finn (need 85)
+[WaterRoad] greg loot g_spear -> Finn (need 79)
+[WaterRoad] bandit skirmisher L7 killed by Finn
+[WaterRoad] loot short_spear x1 -> Finn
+[WaterRoad] coin 15 from raider_archer L7 -> Finn
+[WaterRoad] Finn killall 60 m: 5
+[WaterRoad] Finn equips iron_staff in eq:MainHand
+[WaterRoad] spawned husk L16 near Finn
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L1 at (283, 13, 545)
+[WaterRoad] server sees | 0@(162.1,475.2)
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L3 at (643, 16, 565)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L4 (Perfect Wolves) goes for deer L4 at (704, 20, 582)
+[WaterRoad] Finn was stuck 23 s at (162,475), freed
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (279, 17, 556)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (281, 17, 556)
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (633, 16, 573)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (633, 16, 574)
+[WaterRoad] saved Finn (autosave) at (172.6,475.0)
+[WaterRoad] server sees | 0@(173.8,474.9)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L1 at (277, 18, 560)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (283, 17, 571)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (280, 17, 570)
+[WaterRoad] hit husk -> Finn 37, 161/198 left
+[WaterRoad] Quintus is out in the meadow at (238,566)
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (695, 17, 587)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (695, 17, 590)
+[WaterRoad] feral boar L1 killed by nobody
+[WaterRoad] hit husk -> Finn 16, 145/198 left
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (313, 17, 576)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] hit husk -> Finn 21, 125/198 left
+[WaterRoad] server sees | 0@(179.3,473.4)
+[WaterRoad] hit husk -> Finn 21, 106/198 left
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (302, 16, 576)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (302, 16, 573)
+[WaterRoad] hit husk -> Finn 64 crit, 43/198 left
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L1 at (288, 14, 557)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L1 at (288, 14, 557)
+[WaterRoad] Finn equips short_spear in eq:MainHand
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] server sees | 0@(179.3,473.4)
+[WaterRoad] hit husk -> Finn 43 crit, 1/198 left
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] spawned bone_guard L16 near Finn
+[WaterRoad] hit husk -> Finn 32, 166/198 left
+[WaterRoad] hit skeleton guard -> Finn 27, 139/198 left
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (286, 16, 569)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (286, 16, 568)
+[WaterRoad] hit husk -> Finn 27, 112/198 left
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L3 at (639, 17, 559)
+[WaterRoad] hit skeleton guard -> Finn 21, 92/198 left
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] hit husk -> Finn 32, 60/198 left
+[WaterRoad] hit skeleton guard -> Finn 27, 33/198 left
+[WaterRoad] server sees | 0@(179.3,473.4)
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] hit husk -> Finn 16, 182/198 left
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (631, 17, 568)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (634, 16, 569)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L1 at (279, 17, 555)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] hit husk -> Finn 32, 150/198 left
+[WaterRoad] hit skeleton guard -> Finn 32, 119/198 left
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (279, 17, 564)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (281, 17, 567)
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] hit husk -> Finn 37, 82/198 left
+[WaterRoad] server sees | 0@(179.9,473.5)
+[WaterRoad] hit husk -> Finn 27, 56/198 left
+[WaterRoad] hit husk -> Finn 21, 36/198 left
+[WaterRoad] hit skeleton guard -> Finn 32, 4/198 left
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for rabbit L1 at (263, 19, 591)
+[WaterRoad] Finn flash roll in forest: chance 10 % first False pity False forced False -> none
+[WaterRoad] Finn died in forest to a husk; flash: none; sickness 20 %
+[WaterRoad]   Greg stands at 2242/2242
+[WaterRoad] hit husk -> Finn 5, 0/198 left
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] Finn wakes at the riverbank (140,477)
+[WaterRoad] Finn equips hunting_bow in eq:MainHand
+[WaterRoad] rabbit L1 killed by nobody
+[WaterRoad] spawned grey_wolf L14 near Finn
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (265, 18, 582)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (268, 17, 581)
+[WaterRoad] server sees | 0@(140.2,477.4)
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Finn (logout) at (140.2,477.4)
+[WaterRoad] finn logged out

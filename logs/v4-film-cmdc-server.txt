@@ -1,0 +1,76 @@
+[WaterRoad] server Starting on port 7935, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7935, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\v4c\cmdc.db (sqlite 3.55.0)
+[WaterRoad] player 0 Started
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (307, 17, 576)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] account created: cmdcfin
+[WaterRoad] cmdcfin logged in (connection 0)
+[WaterRoad] cmdcfin created Finne (modern, building, look f2320)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\v4c\cmdc-playtest\2026-12-24_103209.jsonl
+[WaterRoad] Finne wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Finne enters the Starting Forest (bound: nowhere)
+[WaterRoad] cmdcfin plays Finne at (141.0,14.0,477.9)
+[WaterRoad] server sees | 0@(141.0,477.9)
+[WaterRoad] Finne unlocks stone forest_1
+[WaterRoad] Finne saw the intro
+[WaterRoad] Finne starts quest where
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L4 at (642, 17, 557)
+[WaterRoad] Finne chose class building
+[WaterRoad] saved Finne (class) at (141.0,477.9)
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] Finne learned bait at level 10
+[WaterRoad] Finne learned brace at level 10
+[WaterRoad] Finne learned warcry at level 10
+[WaterRoad] Finne learned quick_wall at level 10
+[WaterRoad] Finne learned field_mend at level 10
+[WaterRoad] Finne learned dual_wield at level 10
+[WaterRoad] Finne learned fortify at level 10
+[WaterRoad] time set to 12:00 by command
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (302, 16, 577)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (305, 17, 578)
+[WaterRoad] Marjorie is out in the meadow at (258,506)
+[WaterRoad] Finne despawn 60 m: 2 npcs, 0 spawners
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (319, 17, 579)
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (633, 17, 566)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (636, 16, 564)
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] Finne equips rusty_sword in eq:MainHand
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] spawned bandit_commander L15 near Finne, rooted
+[WaterRoad] hit bandit commander -> Finne 30, 168/198 left
+[WaterRoad] Finne armed bandit commander with long_knife
+[WaterRoad] hit bandit commander -> Finne 30, 138/198 left
+[WaterRoad] hit bandit commander -> Finne 25, 114/198 left
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (310, 18, 586)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (313, 18, 585)
+[WaterRoad] hit bandit commander -> Finne 35, 79/198 left
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L3 at (321, 19, 590)
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] rabbit L1 killed by nobody
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] hit bandit commander -> Finne 30, 50/198 left
+[WaterRoad] hit bandit commander -> Finne 35, 16/198 left
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] Finne flash roll in forest: chance 10 % first True pity False forced False -> none
+[WaterRoad] Finne died in forest to a bandit commander; flash: none; sickness 20 %
+[WaterRoad]   Greg stands at 2242/2242
+[WaterRoad] hit bandit commander -> Finne 16, 0/198 left
+[WaterRoad] Finne wakes at the riverbank (142,479)
+[WaterRoad] feral boar L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (313, 17, 595)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (312, 18, 592)
+[WaterRoad] server sees | 0@(141.5,478.6)
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Finne (logout) at (141.5,478.6)
+[WaterRoad] cmdcfin logged out

@@ -1,0 +1,114 @@
+[WaterRoad] client Starting
+[WaterRoad] fx: spell effects ready (High)
+[WaterRoad] HUD: UI Toolkit
+[WaterRoad] dev: loaded panel.json
+[WaterRoad] dev: loaded bots.json
+[WaterRoad] client Started
+[WaterRoad] critter Pike at 141,447
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 8, lands in 0.45 s
+[WaterRoad] intro starts
+[WaterRoad] terminal intro starts (FINNF a89dc49e-3468-4e62-5b74-ea2c3bd5dd31)
+[WaterRoad] camera fade: 14476 objects can fade
+[WaterRoad] critter Butterfly at 112,475
+[WaterRoad] client 0 sees | 0@(141.0,477.9)
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] terminal intro skipped at 1.0 s
+[WaterRoad] terminal intro done (skipped)
+[WaterRoad] intro done (skipped)
+[WaterRoad] blow feral boar -> grey wolf: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 3, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 8, lands in 0.45 s
+[WaterRoad] critter Butterfly at 114,480
+[WaterRoad] bot: waitintro
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] bot: say /class warrior
+[WaterRoad] bot: say /level 20
+[WaterRoad] critter Butterfly at 137,485
+[WaterRoad] critter visit: Butterfly comes over after 4 s still (7.9 m off)
+[WaterRoad] bot: say /time 12
+[WaterRoad] critter Salmon at 144,453
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] bot: say /tp 330 470
+[WaterRoad] critter Butterfly at 325,474
+[WaterRoad] critter visit: Butterfly comes over after 5 s still (6.4 m off)
+[WaterRoad] blow feral boar -> grey wolf: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] bot: wait 4
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] critter Crab at 314,467
+[WaterRoad] critter Butterfly at 340,470
+[WaterRoad] blow deer -> grey wolf: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Hit 4, lands in 0.11 s
+[WaterRoad] critter Pike at 317,456
+[WaterRoad] bot: say /despawn 60
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 7, lands in 0.45 s
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: hud off
+[WaterRoad] critter Salmon at 320,447
+[WaterRoad] blow grey wolf -> deer: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] bot: say /heal
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 10, lands in 0.45 s
+[WaterRoad] blow feral boar -> grey wolf: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 3, lands in 0.45 s
+[WaterRoad] bot: face 0
+[WaterRoad] bot: face 90
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 8, lands in 0.45 s
+[WaterRoad] blow deer -> grey wolf: Bare Main Hit 3, lands in 0.45 s
+[WaterRoad] bot: cam 90 3 5
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Dodge 0, lands in 0.45 s
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Miss 0, lands in 0.24 s
+[WaterRoad] client 0 sees | 0@(330.0,470.0)
+[WaterRoad] bot: wait 0.5
+[WaterRoad] bot: jump go
+[WaterRoad] bot: record ~\water-road-sunrise\Builds\Logs\v4c\land 2 20
+[WaterRoad] critter Crab at 344,463
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 7, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 3, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 3, lands in 0.45 s
+[WaterRoad] blow feral boar -> grey wolf: Bare Main Hit 4, lands in 0.45 s
+[WaterRoad] blow deer -> grey wolf: Bare Main Hit 3, lands in 0.45 s
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Crit 9, lands in 0.45 s
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Miss 0, lands in 0.27 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 4, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 4, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 3, lands in 0.45 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 4, lands in 0.45 s
+[WaterRoad] critter Butterfly at 327,492
+[WaterRoad] blow feral boar -> grey wolf: Bare Main Hit 7, lands in 0.45 s
+[WaterRoad] blow deer -> grey wolf: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Miss 0, lands in 0.24 s
+[WaterRoad] blow grey wolf -> deer: Bare Main Dodge 0, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] bot: recorded 40 frames to ~\water-road-sunrise\Builds\Logs\v4c\land (game time 2.00 s, effects 2.00 s)
+[WaterRoad] bot: go 345 470
+[WaterRoad] bot: wait 0.8
+[WaterRoad] critter visit ends: Butterfly leaves (you moved, 1.7 m off)
+[WaterRoad] blow grey wolf -> deer: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] bot: jump go
+[WaterRoad] bot: record ~\water-road-sunrise\Builds\Logs\v4c\landrun 2 20
+[WaterRoad] blow feral boar -> grey wolf: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 5, lands in 0.45 s
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Miss 0, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 6, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 8, lands in 0.45 s
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Hit 3, lands in 0.11 s
+[WaterRoad] blow feral boar -> grey wolf: Bare Main Hit 7, lands in 0.45 s
+[WaterRoad] blow grey wolf -> feral boar: Bare Main Hit 1, lands in 0.45 s
+[WaterRoad] blow feral boar -> Marjorie: Bare Main Hit 2, lands in 0.45 s
+[WaterRoad] client 0 sees | 0@(344.1,470.0)
+[WaterRoad] blow Marjorie -> feral boar: Weapon Main Miss 0, lands in 0.27 s
+[WaterRoad] bot: recorded 40 frames to ~\water-road-sunrise\Builds\Logs\v4c\landrun (game time 2.00 s, effects 2.00 s)
+[WaterRoad] bot: quit
+[WaterRoad] bot: script done
+[WaterRoad] client Stopping

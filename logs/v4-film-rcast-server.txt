@@ -1,0 +1,90 @@
+[WaterRoad] server Starting on port 7952, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7952, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\v4c\rcast.db (sqlite 3.55.0)
+[WaterRoad] hunt: grey wolf L3 (Wolves A) goes for deer L3 at (639, 16, 573)
+[WaterRoad] player 0 Started
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] account created: rcastfin
+[WaterRoad] rcastfin logged in (connection 0)
+[WaterRoad] rcastfin created Finnn (modern, building, look m1010)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\v4c\rcast-playtest\2026-12-24_103542.jsonl
+[WaterRoad] Finnn wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Finnn enters the Starting Forest (bound: nowhere)
+[WaterRoad] rcastfin plays Finnn at (141.0,14.0,477.9)
+[WaterRoad] server sees | 0@(141.0,477.9)
+[WaterRoad] Finnn unlocks stone forest_1
+[WaterRoad] Finnn saw the intro
+[WaterRoad] Finnn starts quest where
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L2 at (284, 16, 559)
+[WaterRoad] Finnn chose class building
+[WaterRoad] saved Finnn (class) at (141.0,477.9)
+[WaterRoad] Finnn learned bait at level 10
+[WaterRoad] Finnn learned brace at level 10
+[WaterRoad] Finnn learned warcry at level 10
+[WaterRoad] Finnn learned quick_wall at level 10
+[WaterRoad] Finnn learned field_mend at level 10
+[WaterRoad] Finnn learned dual_wield at level 10
+[WaterRoad] Finnn learned fortify at level 10
+[WaterRoad] time set to 12:00 by command
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] Marjorie is out in the meadow at (258,506)
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (631, 16, 574)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (634, 16, 575)
+[WaterRoad] Finnn despawn 60 m: 3 npcs, 0 spawners
+[WaterRoad] Finnn chose class electronics
+[WaterRoad] saved Finnn (class) at (330.0,470.0)
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (281, 17, 565)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (283, 17, 565)
+[WaterRoad] hunt: grey wolf L3 (Wolves A) goes for deer L4 at (636, 18, 552)
+[WaterRoad] spawned husk L20 near Finnn, rooted
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (305, 17, 583)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (305, 17, 583)
+[WaterRoad] Finnn uses spark on husk
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] npc: husk (lv 20) resets: gave up at (330, 13, 474)
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (635, 17, 562)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (633, 17, 562)
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (298, 17, 585)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (300, 17, 582)
+[WaterRoad] hunt: grey wolf L3 (Wolves A) goes for deer L4 at (644, 17, 561)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L2 at (280, 17, 565)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L2 at (280, 17, 565)
+[WaterRoad] Finnn uses arc_chain on husk
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L4 at (639, 16, 564)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] npc: husk (lv 20) resets: gave up at (330, 13, 474)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (282, 17, 570)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (283, 17, 572)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (304, 17, 577)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] npc: husk (lv 20) resets: gave up at (330, 13, 474)
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Finnn (logout) at (330.0,470.0)
+[WaterRoad] rcastfin logged out
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (633, 16, 568)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (633, 17, 569)

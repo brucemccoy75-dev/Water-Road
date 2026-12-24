@@ -1,0 +1,82 @@
+[WaterRoad] server Starting on port 7934, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7934, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\v4c\staff.db (sqlite 3.55.0)
+[WaterRoad] player 0 Started
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (317, 18, 583)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] account created: stafffin
+[WaterRoad] stafffin logged in (connection 0)
+[WaterRoad] stafffin created Finnd (modern, building, look m3130)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\v4c\staff-playtest\2026-12-24_103109.jsonl
+[WaterRoad] Finnd wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Finnd enters the Starting Forest (bound: nowhere)
+[WaterRoad] stafffin plays Finnd at (141.0,14.0,477.9)
+[WaterRoad] Finnd unlocks stone forest_1
+[WaterRoad] server sees | 0@(141.0,477.9)
+[WaterRoad] Finnd saw the intro
+[WaterRoad] Finnd starts quest where
+[WaterRoad] Finnd chose class building
+[WaterRoad] saved Finnd (class) at (141.0,477.9)
+[WaterRoad] Finnd learned bait at level 10
+[WaterRoad] Finnd learned brace at level 10
+[WaterRoad] Finnd learned warcry at level 10
+[WaterRoad] Finnd learned quick_wall at level 10
+[WaterRoad] Finnd learned field_mend at level 10
+[WaterRoad] Finnd learned dual_wield at level 10
+[WaterRoad] Finnd learned fortify at level 10
+[WaterRoad] time set to 12:00 by command
+[WaterRoad] Marjorie is out in the meadow at (258,506)
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L3 at (645, 16, 564)
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (312, 18, 586)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (310, 18, 585)
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] Finnd despawn 60 m: 2 npcs, 0 spawners
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] Finnd equips iron_staff in eq:MainHand
+[WaterRoad] spawned husk L18 near Finnd, rooted
+[WaterRoad] hit husk -> Finnd 18, 180/198 left
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (317, 16, 573)
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (637, 16, 576)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (639, 16, 573)
+[WaterRoad] hit husk -> Finnd 25, 155/198 left
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] hit husk -> Finnd 25, 131/198 left
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] hunt: grey wolf L4 (Perfect Wolves) goes for deer L4 at (707, 21, 577)
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (311, 17, 579)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (310, 17, 575)
+[WaterRoad] hit husk -> Finnd 18, 114/198 left
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 1 wolves
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] hit husk -> Finnd 43, 72/198 left
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (314, 17, 580)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (317, 17, 579)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] hit husk -> Finnd 31, 42/198 left
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] Finnd flash roll in forest: chance 10 % first True pity False forced False -> none
+[WaterRoad] Finnd died in forest to a husk; flash: none; sickness 20 %
+[WaterRoad]   Greg stands at 2242/2242
+[WaterRoad] hit husk -> Finnd 43, 0/198 left
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (701, 20, 586)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (703, 20, 588)
+[WaterRoad] Finnd wakes at the riverbank (142,479)
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Finnd (logout) at (141.5,478.6)
+[WaterRoad] stafffin logged out
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (316, 18, 585)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (316, 18, 582)

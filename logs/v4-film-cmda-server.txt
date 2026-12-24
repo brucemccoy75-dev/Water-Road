@@ -1,0 +1,90 @@
+[WaterRoad] server Starting on port 7933, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7933, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\v4c\cmda.db (sqlite 3.55.0)
+[WaterRoad] player 0 Started
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (307, 17, 580)
+[WaterRoad] account created: cmdafin
+[WaterRoad] cmdafin logged in (connection 0)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] cmdafin created Finnc (modern, building, look f4340)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\v4c\cmda-playtest\2026-12-24_103209.jsonl
+[WaterRoad] Finnc wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Finnc enters the Starting Forest (bound: nowhere)
+[WaterRoad] cmdafin plays Finnc at (141.0,14.0,477.9)
+[WaterRoad] server sees | 0@(141.0,477.9)
+[WaterRoad] Finnc unlocks stone forest_1
+[WaterRoad] Finnc saw the intro
+[WaterRoad] Finnc starts quest where
+[WaterRoad] Finnc chose class building
+[WaterRoad] saved Finnc (class) at (141.0,477.9)
+[WaterRoad] Finnc learned bait at level 10
+[WaterRoad] Finnc learned brace at level 10
+[WaterRoad] Finnc learned warcry at level 10
+[WaterRoad] Finnc learned quick_wall at level 10
+[WaterRoad] Finnc learned field_mend at level 10
+[WaterRoad] Finnc learned dual_wield at level 10
+[WaterRoad] Finnc learned fortify at level 10
+[WaterRoad] time set to 12:00 by command
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (303, 17, 581)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (304, 17, 579)
+[WaterRoad] Marjorie is out in the meadow at (258,506)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (318, 18, 582)
+[WaterRoad] Finnc despawn 60 m: 3 npcs, 0 spawners
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (319, 18, 584)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] Finnc equips rusty_sword in eq:MainHand
+[WaterRoad] hunt: grey wolf L3 (Wolves A) goes for deer L4 at (639, 16, 566)
+[WaterRoad] spawned bandit_commander L15 near Finnc, rooted
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] hit bandit commander -> Finnc 20, 178/198 left
+[WaterRoad] Finnc armed bandit commander with long_knife
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] hit bandit commander -> Finnc 20, 158/198 left
+[WaterRoad] hunt: grey wolf L3 (Perfect Wolves) goes for deer L3 at (714, 21, 595)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (312, 18, 591)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (312, 18, 588)
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] hit bandit commander -> Finnc 30, 129/198 left
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (318, 19, 594)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] hit bandit commander -> Finnc 25, 105/198 left
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (632, 16, 574)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (631, 17, 571)
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (311, 16, 596)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (313, 17, 595)
+[WaterRoad] hit bandit commander -> Finnc 20, 86/198 left
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (705, 19, 602)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (705, 20, 605)
+[WaterRoad] hit bandit commander -> Finnc 25, 61/198 left
+[WaterRoad] hit bandit commander -> Finnc 20, 42/198 left
+[WaterRoad] server sees | 0@(330.0,470.0)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (315, 17, 578)
+[WaterRoad] hit bandit commander -> Finnc 20, 23/198 left
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] Finnc flash roll in forest: chance 10 % first True pity False forced False -> none
+[WaterRoad] Finnc died in forest to a bandit commander; flash: none; sickness 20 %
+[WaterRoad]   Greg stands at 2242/2242
+[WaterRoad] hit bandit commander -> Finnc 23, 0/198 left
+[WaterRoad] Finnc wakes at the riverbank (142,479)
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Finnc (logout) at (141.5,478.6)
+[WaterRoad] cmdafin logged out
+[WaterRoad] feral boar L1 killed by nobody

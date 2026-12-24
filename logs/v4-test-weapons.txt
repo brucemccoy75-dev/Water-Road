@@ -1,0 +1,403 @@
+== server ==
+[WaterRoad] server Starting on port 7861, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7861, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\test-weapons.db (sqlite 3.55.0)
+[WaterRoad] player 0 Started
+[WaterRoad] hunt: grey wolf L3 (Perfect Wolves) goes for deer L3 at (704, 20, 578)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (306, 15, 568)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] account created: wade
+[WaterRoad] wade logged in (connection 0)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] wade created Wade (modern, building, look m2410)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\test-weapons-playtest\2026-12-24_103355.jsonl
+[WaterRoad] Wade wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Wade enters the Starting Forest (bound: nowhere)
+[WaterRoad] wade plays Wade at (141.0,14.0,477.9)
+[WaterRoad] Wade unlocks stone forest_1
+[WaterRoad] Wade saw the intro
+[WaterRoad] Wade starts quest where
+[WaterRoad] Wade chose class building
+[WaterRoad] saved Wade (class) at (141.0,477.9)
+[WaterRoad] Wade learned bait at level 10
+[WaterRoad] Wade learned brace at level 10
+[WaterRoad] Wade learned warcry at level 10
+[WaterRoad] Wade learned quick_wall at level 10
+[WaterRoad] Wade learned field_mend at level 10
+[WaterRoad] Wade learned dual_wield at level 10
+[WaterRoad] Wade learned fortify at level 10
+[WaterRoad] Wade god True
+[WaterRoad] time set to 12:00 by command
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (698, 19, 587)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (696, 18, 585)
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L3 at (635, 16, 571)
+[WaterRoad] Marjorie is out in the meadow at (258,506)
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (303, 16, 571)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (303, 15, 568)
+[WaterRoad] Wade despawn 30 m: 0 npcs, 0 spawners
+[WaterRoad] hunt: grey wolf L4 (Perfect Wolves) goes for deer L4 at (711, 21, 578)
+[WaterRoad] Wade equips rusty_sword in eq:MainHand
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 1 wolves
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (310, 17, 579)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (310, 17, 579)
+[WaterRoad] gear Wade: Old sword 8-15/2.6 armour 0 block 0.00 shock 0 stats 0/0/0/0/0/0
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (631, 16, 573)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (632, 17, 570)
+[WaterRoad] spawned feral_boar L4 near Wade
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (301, 17, 582)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (303, 17, 580)
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (709, 21, 584)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (707, 21, 583)
+[WaterRoad] feral boar L1 killed by nobody
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L2 at (277, 18, 561)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] feral boar L4 killed by Wade
+[WaterRoad] loot boar_hide x1 -> Wade
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (273, 19, 563)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (272, 18, 566)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L2 at (287, 16, 563)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] Wade equips rusty_sword in eq:OffHand
+[WaterRoad] gear Wade: Old sword 8-15/2.6 + off Old sword 8-15/3.12 x0.50 armour 0 block 0.00 shock 0 stats 0/0/0/0/0/0
+[WaterRoad] Wade equips rusted_mace in eq:MainHand
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] saved Wade (autosave) at (323.6,477.5)
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (288, 16, 574)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (289, 16, 570)
+[WaterRoad] gear Wade: Rusted mace 11-19/2.8 + off Old sword 8-15/3.12 x0.50 armour 0 block 0.00 shock 0 stats 0/0/0/0/0/0
+[WaterRoad] spawned feral_boar L4 near Wade
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for rabbit L1 at (264, 18, 582)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] rabbit L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (273, 17, 582)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (277, 17, 582)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L2 at (279, 18, 560)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L2 at (279, 18, 560)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] feral boar L4 killed by Wade
+[WaterRoad] loot boar_hide x1 -> Wade
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (281, 17, 571)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (282, 17, 572)
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] Wade equips iron_staff in eq:MainHand
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (312, 17, 573)
+[WaterRoad] gear Wade: Iron staff 11-19/3.2 armour 0 block 0.00 shock 0 stats 0/0/0/0/0/0
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] spawned feral_boar L4 near Wade
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (302, 16, 574)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (303, 16, 573)
+[WaterRoad] Quintus is out in the meadow at (238,566)
+[WaterRoad] Delroy is out in the meadow at (300,600)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L1 at (278, 16, 552)
+[WaterRoad] feral boar L4 killed by Wade
+[WaterRoad] loot bone x1 -> Wade
+[WaterRoad] loot hide_cap x1 -> Wade
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (282, 16, 558)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (284, 16, 558)
+[WaterRoad] hunt: grey wolf L4 (Perfect Wolves) goes for deer L4 at (709, 21, 588)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] Wade changes zone: enemies forget them
+[WaterRoad] Wade finds curio_house_hall
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for rabbit L1 at (266, 19, 591)
+[WaterRoad] rabbit L1 killed by nobody
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] rabbit L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (275, 17, 583)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (277, 17, 584)
+[WaterRoad] Wade despawn 40 m: 9 npcs, 8 spawners
+[WaterRoad] spawned bone_mage L3 near Wade
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (701, 18, 597)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (704, 19, 599)
+[WaterRoad] saved Wade (autosave) at (650.0,-94.5)
+[WaterRoad] hunt: grey wolf L4 (Perfect Wolves) goes for deer L3 at (710, 22, 586)
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L2 at (291, 13, 554)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (706, 20, 594)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (708, 20, 596)
+[WaterRoad] Wade despawn 40 m: 1 npcs, 8 spawners
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (288, 15, 561)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (286, 16, 563)
+[WaterRoad] spawned bone_guard L3 near Wade
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L4 at (638, 18, 557)
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for feral boar L2 at (310, 17, 573)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (310, 17, 573)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (298, 16, 573)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (300, 16, 576)
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (628, 17, 568)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (628, 17, 566)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L2 at (295, 14, 558)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L2 at (295, 14, 557)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] Wade despawn 40 m: 1 npcs, 8 spawners
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] spawned bone_minion L3 near Wade
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (295, 15, 569)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (296, 15, 569)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for rabbit L1 at (262, 19, 582)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L3 at (647, 16, 563)
+[WaterRoad] rabbit L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (272, 17, 582)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (278, 17, 582)
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] 319 npcs; nearest: risen skeleton L3 Idle hp 50/50 at 12m; skeleton guard L5 Idle hp 108/108 at 44m; cellar rat L4 Idle hp 32/32 at 46m; Reborn penitent L5 Idle hp 99/99 at 56m; Reborn adept L5 Idle hp 73/73 at 59m; Reborn surgeon L5 Idle hp 95/95 at 79m
+[WaterRoad] Wade was stuck 28 s at (650,-92), moved
+[WaterRoad] Wade changes zone: enemies forget them
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for rabbit L2 at (262, 19, 582)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (639, 16, 571)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (636, 16, 570)
+[WaterRoad] time set to 12:00 by command
+[WaterRoad] Wade despawn 40 m: 11 npcs, 6 spawners
+[WaterRoad] npc: rabbit (lv 2) climbs to (281, 17, 578)
+[WaterRoad] spawned skeleton L3 near Wade
+[WaterRoad] rabbit L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (280, 17, 579)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (282, 17, 577)
+[WaterRoad] saved Wade (autosave) at (622.0,389.4)
+[WaterRoad] hunt: grey wolf L2 (Meadow Wolves) goes for deer L2 at (280, 17, 556)
+[WaterRoad] 309 npcs; nearest: skeleton L3 Idle hp 47/47 at 5m; deer L3 Idle hp 50/50 at 39m; Reborn acolyte L4 Idle hp 67/67 at 42m; Reborn acolyte L3 Idle hp 52/52 at 50m; Reborn acolyte L4 Idle hp 67/67 carrying iron_cleaver at 52m; Reborn acolyte L3 Idle hp 52/52 at 57m
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Wade (logout) at (622.0,389.4)
+[WaterRoad] wade logged out
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+== wade ==
+[WaterRoad] bot: waitintro
+[WaterRoad] bot: say /class warrior
+[WaterRoad] bot: say /level 10
+[WaterRoad] bot: say /god
+[WaterRoad] bot: say /time 12
+[WaterRoad] bot: say /give rusty_sword
+[WaterRoad] bot: say /give rusty_sword
+[WaterRoad] bot: say /give rusted_mace
+[WaterRoad] bot: say /give iron_staff
+[WaterRoad] bot: say /tp 330 470
+[WaterRoad] bot: wait 4
+[WaterRoad] bot: say /despawn 30
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: equip rusty_sword
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: say /gear
+[WaterRoad] bot: cam 60 1.8 6
+[WaterRoad] bot: wait 0.5
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-sword.png
+[WaterRoad] bot: cam 120 1.8 6
+[WaterRoad] bot: wait 0.3
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-sword-b.png
+[WaterRoad] bot: say /spawn feral_boar 4
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: target feral_boar
+[WaterRoad] bot: target feral boar at 12.0m
+[WaterRoad] bot: attack
+[WaterRoad] bot: wait 0.8
+[WaterRoad] bot: cam 90 2.5 8
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-sword-swing1.png
+[WaterRoad] bot: wait 0.35
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-sword-swing2.png
+[WaterRoad] bot: fight feral_boar 40
+[WaterRoad] bot: fight won in 12.1s, hp 198/198
+[WaterRoad] bot: wait 9
+[WaterRoad] bot: cam 150 2 6
+[WaterRoad] bot: wait 0.3
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-sword-sheathed.png
+[WaterRoad] bot: cam 60 2 6
+[WaterRoad] bot: wait 0.3
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-sword-sheathed-side.png
+[WaterRoad] bot: equip rusty_sword
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: say /gear
+[WaterRoad] bot: cam 20 2.2 6
+[WaterRoad] bot: wait 0.5
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-dual.png
+[WaterRoad] bot: cam 300 2.2 6
+[WaterRoad] bot: wait 0.3
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-dual-b.png
+[WaterRoad] bot: equip rusted_mace
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: say /gear
+[WaterRoad] bot: cam 60 1.8 6
+[WaterRoad] bot: wait 0.5
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-mace.png
+[WaterRoad] bot: say /spawn feral_boar 4
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: target feral_boar
+[WaterRoad] bot: target feral boar at 12.0m
+[WaterRoad] bot: attack
+[WaterRoad] bot: wait 0.8
+[WaterRoad] bot: cam 90 2.5 8
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-mace-swing.png
+[WaterRoad] bot: fight feral_boar 40
+[WaterRoad] bot: fight won in 7.2s, hp 198/198
+[WaterRoad] bot: wait 9
+[WaterRoad] bot: cam 150 2 6
+[WaterRoad] bot: wait 0.3
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-mace-sheathed.png
+[WaterRoad] bot: equip iron_staff
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: say /gear
+[WaterRoad] bot: cam 60 2.4 8
+[WaterRoad] bot: wait 0.5
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-staff.png
+[WaterRoad] bot: say /spawn feral_boar 4
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: target feral_boar
+[WaterRoad] bot: target feral boar at 12.0m
+[WaterRoad] bot: attack
+[WaterRoad] bot: wait 0.8
+[WaterRoad] bot: cam 90 2.5 8
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-staff-swing.png
+[WaterRoad] bot: fight feral_boar 40
+[WaterRoad] bot: fight won in 11.0s, hp 198/198
+[WaterRoad] bot: wait 9
+[WaterRoad] bot: cam 160 2.4 8
+[WaterRoad] bot: wait 0.3
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-staff-sheathed.png
+[WaterRoad] bot: cam off
+[WaterRoad] bot: say /dng 0
+[WaterRoad] bot: wait 4
+[WaterRoad] bot: say /despawn 40
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: say /spawn bone_mage 3
+[WaterRoad] bot: wait 1.5
+[WaterRoad] bot: target bone_mage
+[WaterRoad] bot: target skeleton mage at 12.0m
+[WaterRoad] bot: walk target 3.5
+[WaterRoad] bot: walked to (650.0,-92.5)
+[WaterRoad] bot: face target
+[WaterRoad] bot: facing target at 10.0m
+[WaterRoad] bot: cam 25 4 12
+[WaterRoad] bot: wait 0.4
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-skel-mage.png
+[WaterRoad] bot: cam 330 4 12
+[WaterRoad] bot: wait 0.4
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-skel-mage-b.png
+[WaterRoad] bot: cam off
+[WaterRoad] bot: untarget
+[WaterRoad] bot: say /despawn 40
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: say /spawn bone_guard 3
+[WaterRoad] bot: wait 1.5
+[WaterRoad] bot: target bone_guard
+[WaterRoad] bot: target skeleton guard at 12.0m
+[WaterRoad] bot: walk target 3.5
+[WaterRoad] bot: walked to (650.0,-92.5)
+[WaterRoad] bot: face target
+[WaterRoad] bot: facing target at 12.0m
+[WaterRoad] bot: cam 25 4 12
+[WaterRoad] bot: wait 0.4
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-skel-guard.png
+[WaterRoad] bot: cam 330 4 12
+[WaterRoad] bot: wait 0.4
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-skel-guard-b.png
+[WaterRoad] bot: cam off
+[WaterRoad] bot: untarget
+[WaterRoad] bot: say /despawn 40
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: say /spawn bone_minion 3
+[WaterRoad] bot: wait 1.5
+[WaterRoad] bot: target bone_minion
+[WaterRoad] bot: target risen skeleton at 12.0m
+[WaterRoad] bot: walk target 3.5
+[WaterRoad] bot: walked to (650.0,-92.5)
+[WaterRoad] bot: face target
+[WaterRoad] bot: facing target at 12.0m
+[WaterRoad] bot: cam 25 4 12
+[WaterRoad] bot: wait 0.4
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-skel-minion.png
+[WaterRoad] bot: cam 330 4 12
+[WaterRoad] bot: wait 0.4
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-skel-minion-b.png
+[WaterRoad] bot: cam off
+[WaterRoad] bot: untarget
+[WaterRoad] bot: say /npcs
+[WaterRoad] bot: say /tp 622 382
+[WaterRoad] bot: wait 5
+[WaterRoad] bot: say /time 12
+[WaterRoad] bot: say /despawn 40
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: say /spawn skeleton 3
+[WaterRoad] bot: wait 1.5
+[WaterRoad] bot: target skeleton
+[WaterRoad] bot: target skeleton at 12.0m
+[WaterRoad] bot: walk target 3.5
+[WaterRoad] bot: walked to (622.0,389.4)
+[WaterRoad] bot: face target
+[WaterRoad] bot: facing target at 4.6m
+[WaterRoad] bot: cam 25 4 12
+[WaterRoad] bot: wait 0.4
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-skel-town.png
+[WaterRoad] bot: cam 330 4 12
+[WaterRoad] bot: wait 0.4
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\weapons-skel-town-b.png
+[WaterRoad] bot: cam off
+[WaterRoad] bot: untarget
+[WaterRoad] bot: say /npcs
+[WaterRoad] bot: quit
+[WaterRoad] bot: script done

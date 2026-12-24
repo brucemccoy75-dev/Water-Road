@@ -1,0 +1,67 @@
+[WaterRoad] server Starting on port 7951, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7951, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\v4c\rswim.db (sqlite 3.55.0)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (316, 17, 582)
+[WaterRoad] player 0 Started
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L4 at (644, 16, 567)
+[WaterRoad] account created: rswimfin
+[WaterRoad] rswimfin logged in (connection 0)
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] rswimfin created Finnm (modern, building, look f5410)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\v4c\rswim-playtest\2026-12-24_103706.jsonl
+[WaterRoad] Finnm wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Finnm enters the Starting Forest (bound: nowhere)
+[WaterRoad] rswimfin plays Finnm at (141.0,14.0,477.9)
+[WaterRoad] server sees | 0@(141.0,477.9)
+[WaterRoad] Finnm unlocks stone forest_1
+[WaterRoad] hunt: grey wolf L4 (Perfect Wolves) goes for deer L3 at (718, 21, 589)
+[WaterRoad] Finnm saw the intro
+[WaterRoad] Finnm starts quest where
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] Finnm chose class building
+[WaterRoad] saved Finnm (class) at (141.0,477.9)
+[WaterRoad] Finnm learned bait at level 10
+[WaterRoad] Finnm learned brace at level 10
+[WaterRoad] Finnm learned warcry at level 10
+[WaterRoad] Finnm learned quick_wall at level 10
+[WaterRoad] Finnm learned field_mend at level 10
+[WaterRoad] Finnm learned dual_wield at level 10
+[WaterRoad] Finnm learned fortify at level 10
+[WaterRoad] time set to 12:00 by command
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (308, 18, 584)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (310, 18, 586)
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (637, 16, 572)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (635, 16, 572)
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (707, 20, 594)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (708, 20, 593)
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L3 at (635, 17, 559)
+[WaterRoad] hunt: grey wolf L3 (Wolves A) goes for deer L4 at (639, 16, 564)
+[WaterRoad] server sees | 0@(640.0,472.6)
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (317, 17, 575)
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L2 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] player 1 Started
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] account created: rgregfin
+[WaterRoad] rgregfin logged in (connection 1)
+[WaterRoad] server sees | 0@(627.4,468.6)
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Finnm (logout) at (625.8,468.3)
+[WaterRoad] rswimfin logged out
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 2) resets: nobody left at (309, 17, 581)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (312, 17, 580)

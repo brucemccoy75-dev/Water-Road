@@ -1,0 +1,420 @@
+== server ==
+[WaterRoad] server Starting on port 7863, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] server Started on port 7863, listening on this PC only (127.0.0.1, ::1)
+[WaterRoad] save file ~\water-road-sunrise\Builds\Logs\test-swim.db (sqlite 3.55.0)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (315, 18, 583)
+[WaterRoad] player 0 Started
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L4 (Perfect Wolves) goes for deer L4 at (701, 20, 573)
+[WaterRoad] account created: kai
+[WaterRoad] kai logged in (connection 0)
+[WaterRoad] kai created Kai (modern, electronics, look m1440)
+[WaterRoad] playtest log ~\water-road-sunrise\Builds\Logs\test-swim-playtest\2026-12-24_103355.jsonl
+[WaterRoad] Kai wakes to a new morning: the clock is set to 07:00
+[WaterRoad] Kai enters the Starting Forest (bound: nowhere)
+[WaterRoad] kai plays Kai at (141.0,14.0,477.9)
+[WaterRoad] Kai unlocks stone forest_1
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 1 wolves
+[WaterRoad] Kai saw the intro
+[WaterRoad] Kai starts quest where
+[WaterRoad] Kai learned galvanic_snare at level 3
+[WaterRoad] Kai learned charge_skin at level 3
+[WaterRoad] Kai learned med_kit at level 3
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (308, 17, 587)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (311, 18, 586)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (314, 17, 579)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L3 at (634, 17, 561)
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (694, 18, 582)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (696, 19, 584)
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (306, 17, 587)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (309, 18, 585)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (320, 18, 584)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (320, 18, 583)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (623, 17, 572)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (625, 17, 572)
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (312, 18, 590)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (313, 18, 587)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L1 at (300, 14, 619)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L1 at (300, 14, 619)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] feral boar L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (298, 14, 609)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (298, 14, 610)
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L4 at (637, 17, 562)
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L2 at (285, 16, 564)
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (630, 17, 568)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (630, 17, 570)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] saved Kai (autosave) at (636.9,471.0)
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (288, 16, 570)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (285, 16, 568)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for rabbit L2 at (268, 18, 586)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] rabbit L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (275, 17, 582)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (275, 17, 583)
+[WaterRoad] Kai flash roll in forest: chance 10 % first True pity False forced False -> none
+[WaterRoad] Kai died in forest to the river; flash: none; sickness 20 %
+[WaterRoad]   Greg stands at 2242/2242
+[WaterRoad] Kai wakes at the riverbank (142,479)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L2 at (276, 18, 561)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L4 at (637, 17, 558)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (284, 17, 570)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (280, 17, 570)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for rabbit L1 at (272, 17, 581)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (627, 17, 565)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (628, 17, 567)
+[WaterRoad] rabbit L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (280, 17, 580)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (280, 17, 581)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for rabbit L2 at (267, 19, 590)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] rabbit L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (275, 17, 582)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (276, 17, 584)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for rabbit L1 at (261, 20, 585)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] rabbit L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (270, 17, 579)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (275, 17, 580)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (301, 16, 574)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (298, 16, 577)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (295, 16, 574)
+[WaterRoad] saved Kai (autosave) at (590.0,463.2)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L1 at (274, 19, 564)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (281, 17, 571)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (279, 17, 570)
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L4 at (638, 17, 562)
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L1 at (287, 15, 561)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (287, 16, 568)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (284, 17, 571)
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (632, 17, 568)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (630, 17, 567)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (306, 17, 579)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] feral boar L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (300, 16, 580)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (298, 16, 577)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L1 at (283, 14, 552)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (282, 17, 563)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (281, 17, 560)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L2 at (270, 19, 546)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (273, 19, 554)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (270, 20, 552)
+[WaterRoad] saved Kai (autosave) at (1335.0,378.3)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L1 at (289, 14, 556)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (282, 17, 561)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (280, 17, 558)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L1 at (289, 13, 553)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (281, 16, 555)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (281, 17, 556)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L1 at (278, 15, 548)
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L3 at (641, 16, 569)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (276, 18, 555)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (274, 19, 554)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for rabbit L1 at (260, 20, 583)
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (635, 16, 570)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (634, 16, 571)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] rabbit L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (263, 19, 573)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (265, 18, 575)
+[WaterRoad] hunt: grey wolf L4 (Perfect Wolves) goes for deer L3 at (708, 21, 581)
+[WaterRoad] howl: grey wolf L4 lifts 2 wolves
+[WaterRoad] howl: grey wolf L3 lifts 2 wolves
+[WaterRoad] howl: grey wolf L4 lifts 1 wolves
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L1 at (286, 15, 558)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (277, 18, 557)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (276, 18, 555)
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (698, 18, 589)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (700, 19, 588)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L1 at (261, 22, 538)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] feral boar L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (264, 21, 546)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (265, 21, 543)
+[WaterRoad] saved Kai (autosave) at (1010.0,378.7)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L2 at (277, 17, 552)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (274, 19, 555)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (275, 19, 557)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L1 at (278, 14, 545)
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L4 at (635, 18, 556)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (274, 19, 553)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (274, 18, 551)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L1 at (290, 13, 549)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L1 at (289, 13, 550)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L4 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (630, 17, 565)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (628, 17, 563)
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (281, 16, 555)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (281, 16, 555)
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L3 at (633, 17, 561)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L2 at (281, 13, 544)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L2 at (281, 13, 544)
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] deer L3 killed by nobody
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (630, 17, 571)
+[WaterRoad] npc: grey wolf (lv 4) resets: nobody left at (627, 17, 570)
+[WaterRoad] deer L2 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (278, 17, 554)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (278, 17, 553)
+[WaterRoad] Kai god True
+[WaterRoad] Kai changes zone: enemies forget them
+[WaterRoad] Kai +44 xp (discovery) -> L3 44
+[WaterRoad] Kai finds curio_house_hall
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for deer L1 at (219, 20, 557)
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] howl: grey wolf L3 lifts 3 wolves
+[WaterRoad] player 0 Stopped
+[WaterRoad] saved Kai (logout) at (650.0,-94.5)
+[WaterRoad] kai logged out
+[WaterRoad] deer L1 killed by nobody
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (228, 21, 548)
+[WaterRoad] npc: grey wolf (lv 3) resets: nobody left at (228, 22, 545)
+[WaterRoad] hunt: grey wolf L4 (Wolves A) goes for deer L3 at (637, 16, 564)
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] howl: grey wolf L4 lifts 3 wolves
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (252, 21, 519)
+[WaterRoad] hunt: grey wolf L3 (Meadow Wolves) goes for feral boar L2 at (250, 21, 519)
+== kai ==
+[WaterRoad] bot: waitintro
+[WaterRoad] bot: say /level 3
+[WaterRoad] bot: say /tp 640 488
+[WaterRoad] bot: wait 4
+[WaterRoad] bot: stamina
+[WaterRoad] bot: stamina 96/96 depth 0.0 at (640.0,13.2,488.0) hp 80/80 camera 6.0 m, fading 3 of 14476
+[WaterRoad] bot: tire on
+[WaterRoad] bot: walk 700 520 15
+[WaterRoad] bot: walked to (699.2,519.6)
+[WaterRoad] bot: stamina
+[WaterRoad] bot: stamina 0/96 depth 0.0 at (699.2,14.3,519.6) hp 80/80 camera 6.0 m, fading 1 of 14476
+[WaterRoad] bot: wait 4
+[WaterRoad] bot: stamina
+[WaterRoad] bot: stamina 38/96 depth 0.0 at (699.2,14.3,519.6) hp 80/80 camera 6.0 m, fading 1 of 14476
+[WaterRoad] bot: tire off
+[WaterRoad] bot: say /tp 640 486
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: walk 640 420 9
+[WaterRoad] bot: walked to (624.2,468.0)
+[WaterRoad] bot: stamina
+[WaterRoad] bot: stamina 39/96 swimming depth 1.5 at (624.2,7.7,468.0) hp 80/80 camera 6.0 m, fading 0 of 14476
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\swim-pushed.png
+[WaterRoad] bot: cam 30 4 8
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\swim-close.png
+[WaterRoad] bot: cam off
+[WaterRoad] bot: say /tp 300 390
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: stamina
+[WaterRoad] bot: stamina 91/96 swimming depth 8.3 at (300.0,5.4,390.0) hp 80/80 camera 6.0 m, fading 0 of 14476, underwater
+[WaterRoad] bot: dive 2
+[WaterRoad] bot: dived to y 1.77
+[WaterRoad] bot: stamina
+[WaterRoad] bot: stamina 84/96 swimming depth 8.3 at (300.0,1.8,390.0) hp 80/80 camera 6.0 m, fading 0 of 14476, underwater
+[WaterRoad] bot: cam 0 4 2
+[WaterRoad] bot: wait 0.3
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\swim-under.png
+[WaterRoad] bot: cam off
+[WaterRoad] bot: say /tp 640 486
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: walk 640 420 45
+[WaterRoad] bot: DROWNING starts, hp 80
+[WaterRoad] bot: drowning stops after 2.3 s, hp 56
+[WaterRoad] bot: DROWNING starts, hp 56
+[WaterRoad] bot: drowning stops after 2.2 s, hp 32
+[WaterRoad] bot: DROWNING starts, hp 32
+[WaterRoad] bot: drowning stops after 2.0 s, hp 16
+[WaterRoad] bot: DROWNING starts, hp 17
+[WaterRoad] bot: drowning stops after 1.7 s, hp 1
+[WaterRoad] bot: DROWNING starts, hp 1
+[WaterRoad] bot: drowning stops after 1.1 s, hp 0 dead
+[WaterRoad] bot: walked to (141.5,478.6)
+[WaterRoad] bot: stamina
+[WaterRoad] bot: stamina 86/86 depth 0.0 at (141.5,14.0,478.6) hp 69/69 camera 6.0 m, fading 0 of 14476
+[WaterRoad] bot: wait 9
+[WaterRoad] bot: stamina
+[WaterRoad] bot: stamina 86/86 depth 0.0 at (141.5,13.0,478.6) hp 69/69 camera 6.0 m, fading 0 of 14476
+[WaterRoad] bot: say /tp 590 484
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: walk 590 416 40
+[WaterRoad] bot: walked to (590.0,463.4)
+[WaterRoad] bot: stamina
+[WaterRoad] bot: stamina 96/96 depth 1.2 at (590.0,11.1,463.4) hp 80/80 camera 6.0 m, fading 6 of 14476
+[WaterRoad] bot: say /tp 590 470
+[WaterRoad] bot: wait 2
+[WaterRoad] bot: face 0
+[WaterRoad] bot: cam 70 12 14
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\swim-ford-bridge.png
+[WaterRoad] bot: cam off
+[WaterRoad] bot: say /tp 1335 392
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: walk 1335 336 40
+[WaterRoad] bot: walked to (1335.0,378.3)
+[WaterRoad] bot: stamina
+[WaterRoad] bot: stamina 96/96 depth 1.3 at (1335.0,11.0,378.3) hp 80/80 camera 6.0 m, fading 6 of 14476
+[WaterRoad] bot: say /tp 1765 389
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: walk 1765 334 40
+[WaterRoad] bot: walked to (1765.0,374.4)
+[WaterRoad] bot: stamina
+[WaterRoad] bot: stamina 96/96 depth 1.4 at (1765.0,10.9,374.4) hp 80/80 camera 6.0 m, fading 6 of 14476
+[WaterRoad] bot: say /tp 1010 396
+[WaterRoad] bot: wait 3
+[WaterRoad] bot: walk 1010 334 40
+[WaterRoad] bot: walked to (1010.0,378.7)
+[WaterRoad] bot: stamina
+[WaterRoad] bot: stamina 96/96 depth 1.4 at (1010.0,10.7,378.7) hp 80/80 camera 6.0 m, fading 1 of 14476
+[WaterRoad] bot: say /tp 640 470
+[WaterRoad] bot: wait 2
+[WaterRoad] bot: fps 5
+[WaterRoad] bot: fps 106 (9.4 ms, worst 17 ms) at (637,473)
+[WaterRoad] bot: say /tp 700 530
+[WaterRoad] bot: wait 4
+[WaterRoad] bot: cam 0 8 14
+[WaterRoad] bot: wait 1.5
+[WaterRoad] bot: stamina
+[WaterRoad] bot: stamina 96/96 depth 0.0 at (700.0,21.0,530.0) hp 80/80 camera 8.0 m, fading 3 of 14476
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\camera-woods.png
+[WaterRoad] bot: cam 0 12 6
+[WaterRoad] bot: wait 1.5
+[WaterRoad] bot: stamina
+[WaterRoad] bot: stamina 96/96 depth 0.0 at (700.0,21.0,530.0) hp 80/80 camera 12.0 m, fading 3 of 14476
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\camera-woods-high.png
+[WaterRoad] bot: cam off
+[WaterRoad] bot: say /god
+[WaterRoad] bot: say /dng 0
+[WaterRoad] bot: wait 5
+[WaterRoad] bot: cam 0 10 12
+[WaterRoad] bot: wait 1.5
+[WaterRoad] bot: stamina
+[WaterRoad] bot: stamina 96/96 depth 0.0 at (650.0,-13.9,-94.5) hp 80/80 camera 10.0 m, fading 0 of 14476
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\camera-dungeon.png
+[WaterRoad] bot: cam 180 14 8
+[WaterRoad] bot: wait 1.5
+[WaterRoad] bot: stamina
+[WaterRoad] bot: stamina 96/96 depth 0.0 at (650.0,-13.9,-94.5) hp 80/80 camera 2.1 m, fading 0 of 14476
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\camera-dungeon-tight.png
+[WaterRoad] bot: cam off
+[WaterRoad] bot: wait 1
+[WaterRoad] bot: stamina
+[WaterRoad] bot: stamina 96/96 depth 0.0 at (650.0,-13.9,-94.5) hp 80/80 camera 6.0 m, fading 0 of 14476
+[WaterRoad] bot: shot ~\water-road-sunrise\Builds\Logs\camera-dungeon-own.png
+[WaterRoad] bot: quit
+[WaterRoad] bot: script done
