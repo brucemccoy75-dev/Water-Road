@@ -32,3 +32,5 @@ Assets/WaterRoad/Art/House.fbx -filter -diff -merge -text
 # The town and the hedges (Art/Blender/town.py, hedges.py), the same.
 Assets/WaterRoad/Art/Town.fbx -filter -diff -merge -text
 Assets/WaterRoad/Art/Hedges.fbx -filter -diff -merge -text
+# Drawn by Art/Blender/note.py, small, kept out of LFS too.
+Assets/WaterRoad/Resources/Icons/Items/sealed_note.png -filter -diff -merge -text

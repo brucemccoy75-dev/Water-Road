@@ -32,14 +32,14 @@ namespace WaterRoad.EditorTools
             var bt = new GameObject("Burned Tree");
             bt.transform.SetParent(root);
             bt.transform.position = tree;
-            Material charcoal = Mat("Charcoal", Hex(0x1E1C1A), 0.05f);
+            Material charcoal = Mat("Burned Bark", Hex(0x34302C), 0.12f);
             BuildBurnedTree(bt.transform, charcoal);
             // On the flat scar the lightning left, facing the path (WorldBuilder.BurnedTree.cs keeps it at z 0.62).
             Spiral(bt.transform, new Vector3(0, 2.2f, 0.65f), 0.35f, Emissive("Ember Spiral", Hex(0xE2B65A), 1.2f), false);
             Glyphs(bt.transform, new Vector3(0, 3.4f, 0.67f), 0.5f, "a spiral in the burned tree's heartwood, still glowing");
             var m = AddWorldMarker(bt, "burned_tree", "the burned tree", 7f);
             m.discoverable = true;
-            exclusions.Add((new Vector2(tree.x, tree.z), 6f));
+            exclusions.Add((new Vector2(tree.x, tree.z), 13f));   // its fire took the trees round it: a clearing, so the sun gets in (12-24)
 
             // The Ford Stone's crown carries the spiral.
             var ford = GameObject.Find("Monolith 2");
