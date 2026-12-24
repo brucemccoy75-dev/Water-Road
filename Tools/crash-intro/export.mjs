@@ -26,10 +26,22 @@ export async function dump(){
   const parO=par<0?null:nodes[par].o;nodes[me].o=root;const L=parO?parO.matrixWorld.clone().invert().multiply(root.matrixWorld):new THREE.Matrix4();const P=new THREE.Vector3(),q=new Q(),S=new THREE.Vector3();L.decompose(P,q,S);nodes[me].t=[P.x,P.y,-P.z,-q.x,-q.y,q.z,q.w];nodes[me].parts=await geom(list,root.matrixWorld.clone().invert());for(const k of kids)await walk(k,names.get(k),me)};
  await walk(scene,'world',-1);
  for(const n of['Pine_1','Pine_2','Pine_4']){nodes.push({name:n,par:-2,t:[0,0,0,0,0,0,1],parts:await geom(PINES[n].map(m=>[m.o,m.o.geometry,m.m]),new THREE.Matrix4())})}
- nodes.forEach(n=>delete n.o);return{mats,texs,nodes,trees:TREELIST}}
+  // the driver's own view of their arms: hands and plain sleeves of the full-detail body, at rest, facing the way the car goes
+ const ARM=/^(upperarm|lowerarm|hand|index|middle|ring|pinky|thumb)_/,arms=[];
+ for(const[sex,n]of[['F','nova'],['M','male']]){const P=people[n];P.g.updateMatrixWorld(true);const I=car.matrixWorld.clone().invert();const J=Object.keys(P.b).filter(k=>ARM.test(k)),jx=new Map(J.map((k,i)=>[P.b[k],i]));const at=k=>{const v=wp(P.b[k]).applyMatrix4(I);return[v.x,v.y,-v.z]};
+  const out={sex,joints:J.map(k=>[k,...at(k)]),parts:[]};
+  for(const part of['skin','cloth']){const p=[],nn=[],u=[],bi=[],bw=[],ix=[];for(const m of P.ms.filter(m=>m.material.name.startsWith(part))){const g=m.geometry.index?m.geometry:m.geometry,A=g.attributes,base=p.length/3,score=[],v=V(),q=V();const nm=new THREE.Matrix3();
+    for(let i=0;i<A.position.count;i++){m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld).applyMatrix4(I);p.push(v.x,v.y,-v.z);const M=new THREE.Matrix4().multiplyScalar(0);let s=0;const w=[];
+     for(let k=0;k<4;k++){const b=m.skeleton.bones[A.skinIndex.getComponent(i,k)],x=A.skinWeight.getComponent(i,k);if(x<=0)continue;const E=new THREE.Matrix4().multiplyMatrices(b.matrixWorld,m.skeleton.boneInverses[A.skinIndex.getComponent(i,k)]);for(let e=0;e<16;e++)M.elements[e]+=E.elements[e]*x;if(jx.has(b)){s+=x;w.push([jx.get(b),x])}}
+     v.fromBufferAttribute(A.normal,i).applyMatrix3(nm.setFromMatrix4(I.clone().multiply(M).multiply(m.bindMatrix))).normalize();nn.push(v.x,v.y,-v.z);u.push(A.uv?A.uv.getX(i):0,A.uv?1-A.uv.getY(i):0);score.push(s);for(let k=0;k<4;k++){bi.push(w[k]?.[0]??0);bw.push(w[k]?w[k][1]/s:0)}}
+    const f=g.index.array;for(let i=0;i<f.length;i+=3)if(score[f[i]]>.35&&score[f[i+1]]>.35&&score[f[i+2]]>.35)ix.push(base+f[i],base+f[i+2],base+f[i+1])}
+   const used=[...new Set(ix)],re=new Map(used.map((o,i)=>[o,i])),pick=(a,k)=>used.flatMap(o=>a.slice(o*k,o*k+k));
+   out.parts.push({nv:used.length,ni:ix.length,p:b64(new Float32Array(pick(p,3))),n:b64(new Int8Array(pick(nn,3).map(x=>Math.round(x*127)))),u:b64(new Float32Array(pick(u,2))),bi:b64(new Uint8Array(pick(bi,4))),bw:b64(new Float32Array(pick(bw,4))),i:b64(new Uint32Array(ix.map(o=>re.get(o))))})}
+  arms.push(out)}
+ nodes.forEach(n=>delete n.o);return{mats,texs,nodes,trees:TREELIST,arms}}
 `;
 const src=fs.readFileSync(here+'/scene.js','utf8').replaceAll(/box\(\.14,\.85,\.14\)/g,'new THREE.BoxGeometry(.14,.85,.14)').replace("for(const o of K[n]){const m=o.material.clone();","for(const p of pts){const s=(p[3]||1)*hh/(hi-lo);(globalThis.TREELIST??=[]).push([n,p[0],p[1]-.15,-p[2],s,-p[4]])}for(const o of K[n]){const m=o.material.clone();")
- .replace("m.roughness=1;const im=","m.roughness=1;((globalThis.PINES??={})[n]??=[]).find(x=>x.o==o)||PINES[n].push({o,m});const im=").replace(/for\(const p of\['nova|await person\('/g,m=>m.startsWith('await')?"0&&await person('":m)+tail;
+ .replace("m.roughness=1;const im=","m.roughness=1;((globalThis.PINES??={})[n]??=[]).find(x=>x.o==o)||PINES[n].push({o,m});const im=").replace("await person('dark'","0&&await person('dark'")+tail;
 const html=`<script type=importmap>{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script><canvas id=c></canvas><script type=module>import * as S from '/scene.js';window.S=S;window.ready=1</script>`;
 const sv=http.createServer((q,r)=>{const u=decodeURI(q.url.split('?')[0]);const send=(t,d)=>{r.writeHead(d?200:404,{'content-type':t});r.end(d||'')};if(u=='/')return send('text/html',html);if(u=='/scene.js')return send('text/javascript',src);fs.readFile(path.join(W,u),(e,d)=>send(u.endsWith('js')?'text/javascript':'application/octet-stream',d))}).listen(0);
 const b=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox']}).catch(()=>chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']}));
@@ -40,4 +52,5 @@ i32(0x31435257);i32(j.texs.length);for(const t of j.texs){i32(t.repeat);raw(t.da
 i32(j.mats.length);for(const m of j.mats){str(m.name);f32(...m.c,m.rough,m.metal,...m.e,m.cut);i32(m.unlit);i32(m.tex);i32(m.blend);i32(m.side);i32(m.fog);i32(m.vc)}
 let tri=0;i32(j.nodes.length);for(const n of j.nodes){str(n.name);i32(n.par);f32(...n.t);i32(n.parts.length);let k=0;for(const g of n.parts){i32(g.mi);i32(g.nv);raw(g.p);raw(g.n);raw(g.u);raw(g.c);raw(g.i);tri+=g.ni/3;k+=g.ni/3}console.log(n.name,n.par,n.parts.length,'parts',k,'tris')}
 i32(j.trees.length);for(const t of j.trees){str(t[0]);f32(...t.slice(1))}
+i32(j.arms.length);for(const a of j.arms){str(a.sex);i32(a.joints.length);for(const q of a.joints){str(q[0]);f32(...q.slice(1))}for(const g of a.parts){i32(g.nv);for(const k of['p','n','u','bi','bw','i'])raw(g[k])}console.log('arms',a.sex,a.joints.length,'joints',a.parts.map(g=>g.ni/3+' tris').join(' + '),a.joints.filter(q=>/hand_|01_r/.test(q[0])).map(q=>q[0]+' '+q.slice(1).map(x=>x.toFixed(2))).join(' | '))}
 const z=zlib.gzipSync(Buffer.concat(B),{level:9});fs.writeFileSync(out,z);console.log('mats',j.mats.length,'texs',j.texs.map(t=>Math.round(t.data.length*.75/1024)+'k').join(),'trees',j.trees.length,'tris',tri,'bytes',z.length);j.mats.forEach((m,i)=>console.log(i,JSON.stringify(m)));

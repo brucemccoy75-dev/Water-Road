@@ -73,6 +73,7 @@ namespace WaterRoad
             current = c;
             if (video != null) { IntroRecorder.Begin(video); c.recording = true; c.recStart = IntroRecorder.Seconds; }
             c.start = Time.unscaledTime;
+            if (c.sound != null) { c.worldVolume = AudioListener.volume; AudioListener.volume = 0f; }
             if (c.sound != null) c.sound.Play();
             Debug.Log("[WaterRoad] crash intro starts");
             return true;
@@ -82,7 +83,7 @@ namespace WaterRoad
 
         // ------------------------------------------------------------------ building
 
-        Transform car, wheel, dev, needle, bonnet, tag, driver, crack, far, sky;
+        Transform car, wheel, dev, needle, bonnet, label, driver, crack, far, sky;
         readonly Transform[] cones = new Transform[2], arcs = new Transform[16];
         struct Flying { public Transform t; public Vector3 p, v, w; public Quaternion r; public float life, at, size; }
         readonly List<Flying> sparks = new List<Flying>(), shards = new List<Flying>(), dust = new List<Flying>(), pieces = new List<Flying>();
@@ -101,7 +102,7 @@ namespace WaterRoad
             set = CrashSet.Load(stage.transform, Layer);
             if (set == null) return false;
             car = set["car"]; wheel = set["wheel"]; dev = set["dev"]; needle = set["needle"]; bonnet = set["bonnet"];
-            tag = set["tag"]; driver = set["driver"]; crack = set["crack"]; far = set["far"];
+            label = set["tag"]; driver = set["driver"]; crack = set["crack"]; far = set["far"];
             wheelRest = wheel.localRotation;
             for (int i = 0; i < 2; i++) cones[i] = set["cone" + i];
             for (int i = 0; i < arcs.Length; i++) arcs[i] = set["arc" + i];
@@ -132,7 +133,8 @@ namespace WaterRoad
                 sound.spatialBlend = 0f;
                 sound.playOnAwake = false;
                 sound.ignoreListenerPause = true;
-                sound.volume = 0.9f;
+                sound.ignoreListenerVolume = true;  // the world is turned down under it, so the quiet is quiet
+                sound.volume = 0.8f;
             }
             Frame(0f);
             return true;
@@ -187,6 +189,7 @@ namespace WaterRoad
         {
             body = new GameObject("Driver").transform;
             body.SetParent(car, false);
+            body.localRotation = Quaternion.Euler(0f, 180f, 0f);    // the rig rests facing backwards; its animations turn it
             string seed = me.CharacterName.Value;
             human = HumanBodies.Available ? HumanBodies.Create(body, HumanLook.From(me.Look.Value, seed), seed) : null;
             if (human == null) return;
@@ -196,7 +199,7 @@ namespace WaterRoad
                 string slot = r.name;
                 int at = slot.IndexOf('@');
                 if (at > 0) slot = slot.Substring(0, at);
-                bool hidden = slot == "Hair" || slot == "Beard" || slot == "Eyes" || slot == "Brows";
+                bool hidden = slot == "Hair" || slot == "Beard" || slot == "Eyes" || slot == "Brows" || slot == "Arms" || slot == "Hands";
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 r.receiveShadows = false;
                 Material[] src = r.sharedMaterials, dst = new Material[src.Length];
@@ -214,12 +217,73 @@ namespace WaterRoad
             foreach (Transform t in body.GetComponentsInChildren<Transform>(true))
             {
                 t.gameObject.layer = Layer;
-                bones[t.name] = t;
+                if (t.GetComponent<Renderer>() == null) bones[t.name] = t;     // a worn part can share a bone's name (Head)
                 rest.Add((t, t.localPosition, t.localRotation));
             }
             human.ForceLevel(0);
+            Arms(HumanLook.From(me.Look.Value, seed).Female);
             foreach (string b in new[] { "pelvis", "neck_01", "Head", "upperarm_l", "lowerarm_l", "hand_l", "upperarm_r", "lowerarm_r", "hand_r", "thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r" })
                 if (!bones.ContainsKey(b)) { Debug.LogWarning("[WaterRoad] crash intro: no bone " + b); body.gameObject.SetActive(false); human = null; return; }
+        }
+
+        /// <summary>The driver's own view of their arms. The game's bodies are slimmed for being seen from a few metres off and
+        /// fall apart at arm's length, so these are the full-detail hands, in the character's skin, with a plain sleeve.
+        /// They come from a body of slightly other proportions: each joint's piece is laid along the same joint here.</summary>
+        void Arms(bool female)
+        {
+            if (!set.Arms.TryGetValue(female ? "F" : "M", out CrashSet.ArmsData arms)) return;
+            Vector3 Here(string b) => bones.TryGetValue(b, out Transform t) ? car.InverseTransformPoint(t.position) : Vector3.zero;
+            Vector3 There(string b) { int i = arms.joints.IndexOf(b); return i >= 0 ? arms.at[i] : Vector3.zero; }
+            Matrix4x4 Along(Func<string, Vector3> at, string b)
+            {
+                string s = b.Substring(b.Length - 2), next;
+                if (b.StartsWith("upperarm")) next = "lowerarm" + s;
+                else if (b.StartsWith("lowerarm")) next = "hand" + s;
+                else if (b.StartsWith("hand")) next = "middle_01" + s;
+                else
+                {
+                    string finger = b.Substring(0, b.IndexOf('_'));
+                    int k = b[finger.Length + 2] - '0';
+                    // The last joint has nothing after it: it goes on the way the one before it went.
+                    if (k >= 4) return Matrix4x4.TRS(at(b), Quaternion.LookRotation(at(b) - at($"{finger}_03{s}"), at("index_01" + s) - at("pinky_01" + s)), Vector3.one);
+                    next = k == 3 ? $"{finger}_04_leaf{s}" : $"{finger}_0{k + 1}{s}";
+                }
+                return Matrix4x4.TRS(at(b), Quaternion.LookRotation(at(next) - at(b), at("index_01" + s) - at("pinky_01" + s)), Vector3.one);
+            }
+            var joints = new Transform[arms.joints.Count];
+            var binds = new Matrix4x4[joints.Length];
+            for (int i = 0; i < joints.Length; i++)
+            {
+                if (!bones.TryGetValue(arms.joints[i], out joints[i])) { Debug.LogWarning("[WaterRoad] crash intro: no joint " + arms.joints[i]); return; }
+                binds[i] = joints[i].worldToLocalMatrix * car.localToWorldMatrix * Along(Here, arms.joints[i]) * Along(There, arms.joints[i]).inverse;
+            }
+            Renderer head = null;
+            foreach (Renderer r in body.GetComponentsInChildren<Renderer>(true)) if (r.name == "Head") head = r;
+            void Wear(Mesh mesh, Material m)
+            {
+                m.SetFloat("_Body", 3f);
+                mesh.bindposes = binds;
+                var go = new GameObject("Driver " + mesh.name) { layer = Layer };
+                go.transform.SetParent(body, false);
+                var r = go.AddComponent<SkinnedMeshRenderer>();
+                r.sharedMesh = mesh;
+                r.bones = joints;
+                r.rootBone = body;
+                r.quality = SkinQuality.Bone4;
+                r.localBounds = new Bounds(Vector3.up, Vector3.one * 4f);
+                r.sharedMaterial = m;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                if (head == null || mesh != arms.skin) return;
+                var tint = new MaterialPropertyBlock();     // the same skin as the face
+                head.GetPropertyBlock(tint);
+                if (tint.isEmpty) head.GetPropertyBlock(tint, 0);
+                r.SetPropertyBlock(tint);
+            }
+            Material skin = set.Make("", Vector4.one, 0.62f, twoSided: true);
+            if (head != null) { skin.SetTexture("_BaseMap", head.sharedMaterial.GetTexture("_BaseMap")); skin.SetColor("_BaseColor", head.sharedMaterial.GetColor("_BaseColor")); }
+            Wear(arms.skin, skin);
+            Wear(arms.sleeve, set.Make("", female ? new Vector4(0.045f, 0.061f, 0.095f, 1f) : new Vector4(0.028f, 0.069f, 0.058f, 1f), 1f, twoSided: true));
         }
 
         void Cameras()
@@ -249,6 +313,7 @@ namespace WaterRoad
             mirrorCam.fieldOfView = 16f;
             cam = Make("Crash Camera", -51f, rt);
             set.Picture("mirror", mirrorRt);
+            set.Glow("mirror", 0.6f, 0.6f, 0.62f);     // a dim old glass
         }
 
         // ------------------------------------------------------------------ small sums (the mock-up's own)
@@ -346,6 +411,9 @@ namespace WaterRoad
                 if (bones.ContainsKey($"thumb_0{k}_{s}")) TurnBone($"thumb_0{k}_{s}", Turn(f, sign * thumb * (k == 1 ? 1f : 0.5f)) * Turn(ax, thumb * 0.5f));
         }
 
+        /// <summary>1 while the eyes are on the mirror.</summary>
+        static float Glance(float t) => S(Mirror, Mirror + 0.2f, t) * (1f - S(Mirror + 0.62f, Mirror + 0.85f, t));
+
         /// <summary>Pose the driver and the screwdriver, with the car at rest on the stage's origin.</summary>
         void Pose(float t, float m, Vector3 gaze)
         {
@@ -381,7 +449,7 @@ namespace WaterRoad
             Vector3 head = At("Head");
             body.localPosition = Z(new Vector3(Eye.x - head.x, Eye.y - 0.075f - head.y, Eye.z + 0.13f - head.z));
             // The face the mirror catches: turned only part of the way to it.
-            float glance = S(Mirror, Mirror + 0.2f, t) * (1f - S(Mirror + 0.62f, Mirror + 0.85f, t));
+            float glance = Glance(t);
             Vector3 face = Vector3.Lerp(new Vector3(gaze.x, gaze.y, 0f), new Vector3(0.20f, -0.92f, 0.04f), glance);
             TurnBone("Head", Yxz(face.x * 0.6f, face.y * 0.6f, face.z));
 
@@ -438,7 +506,7 @@ namespace WaterRoad
             set["mirror"].gameObject.SetActive(!wide);
             set["ext"].gameObject.SetActive(wide);
             bonnet.gameObject.SetActive(!wide);
-            tag.gameObject.SetActive(!wide);
+            label.gameObject.SetActive(!wide);
             driver.gameObject.SetActive(!wide);
             dev.gameObject.SetActive(!wide);
             if (human != null) body.gameObject.SetActive(!wide);
@@ -499,7 +567,7 @@ namespace WaterRoad
                 bonnet.localRotation = C(Xyz(e * 2.2f, 0f, e * 0.9f));
                 bonnet.localPosition = Z(new Vector3(e * 0.8f, 0.3f * S(0f, 0.1f, e) + e * 6f, e * 1.5f));
             }
-            tag.localRotation = C(Xyz(0.06f * Mathf.Sin(t * 3f) + (after > 0f ? -1.2f * S(0f, 0.5f, after) : 0f), 0f, 0.05f * Mathf.Sin(t * 2.3f)));
+            label.localRotation = C(Xyz(0.06f * Mathf.Sin(t * 3f) + (after > 0f ? -1.2f * S(0f, 0.5f, after) : 0f), 0f, 0.05f * Mathf.Sin(t * 2.3f)));
             foreach (Flying s in shards)
             {
                 bool on = after > 0f && !wide;
@@ -574,8 +642,8 @@ namespace WaterRoad
                 if (m > Spark && m < Alive)
                 {
                     float u = Sparks(m, 0.3f, 0.3f, 0.3f);
-                    px += u * 0.1f * (Noise(t * 40f, 1f) - 0.5f);
-                    py += u * 0.1f * (Noise(t * 40f, 6f) - 0.5f);
+                    px += u * 0.06f * (Noise(t * 40f, 1f) - 0.5f);
+                    py += u * 0.06f * (Noise(t * 40f, 6f) - 0.5f);
                     e.z += u * 0.02f;
                 }
                 float w = m - Hit;
@@ -613,7 +681,7 @@ namespace WaterRoad
             if (mirrorCam.enabled)
             {
                 Transform mc = mirrorCam.transform;
-                Vector3 from = car.TransformPoint(new Vector3(0.02f, 1.345f, 0.47f)), to = car.TransformPoint(new Vector3(Eye.x + 0.012f, Eye.y + 0.022f, -0.05f));
+                Vector3 from = car.TransformPoint(new Vector3(0.02f, 1.345f, 0.47f)), to = car.TransformPoint(new Vector3(Eye.x + 0.012f + 0.32f * (1f - Glance(t)), Eye.y + 0.022f, -0.05f));   // at other times it shows the empty back seat
                 mc.position = from;
                 mc.rotation = Quaternion.LookRotation(to - from, car.up);
             }
@@ -642,6 +710,7 @@ namespace WaterRoad
             {
                 over = true;
                 Debug.Log("[WaterRoad] crash intro done" + (skip ? $" (skipped at {t:0.0} s)" : ""));
+                Unhush();
                 current = null;     // the terminal takes the screen in this same frame
                 Destroy(gameObject);
                 onDone?.Invoke();
@@ -688,8 +757,12 @@ namespace WaterRoad
 
         GUIStyle hint;
 
+        float worldVolume = -1f;
+        void Unhush() { if (worldVolume >= 0f) AudioListener.volume = worldVolume; worldVolume = -1f; }
+
         private void OnDestroy()
         {
+            Unhush();
             if (current == this) current = null;
             if (stage != null) Destroy(stage);
             set?.Release();

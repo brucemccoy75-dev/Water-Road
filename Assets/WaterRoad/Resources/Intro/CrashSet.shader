@@ -3,7 +3,7 @@
 // CrashIntro each frame, so nothing of the game's own light, time of day or weather reaches it. The light model and
 // tone curve are the ones the approved mock-up used (Tools/crash-intro/scene.js, three.js).
 // _Kind: 0 lit, 1 its own colour, 2 sky, 3 the river, 4 headlight beams, 5 a picture as it is (the mirror).
-// _Body: 1 the driver, cut away above the collar for the driver's own eyes; 2 hair and eyes, never seen by them.
+// _Body: 1 the driver, cut away above the collar for the driver's own eyes; 2 seen only in the mirror; 3 seen only by their own eyes (the arms).
 Shader "WaterRoad/CrashSet"
 {
     Properties
@@ -107,7 +107,9 @@ Shader "WaterRoad/CrashSet"
 
             half4 frag(V v, bool front : SV_IsFrontFace) : SV_Target
             {
-                if (_Body > 0.5 && distance(_WorldSpaceCameraPos, _CrEye.xyz) < 0.004)
+                bool eyes = distance(_WorldSpaceCameraPos, _CrEye.xyz) < 0.004;
+                if (_Body > 2.5) clip(eyes ? 1.0 : -1.0);
+                else if (_Body > 0.5 && eyes)
                 {
                     float3 c = mul(_CrCarInv, float4(v.world, 1)).xyz;
                     clip(_Body > 1.5 || (c.y > 1.03 && c.z < 0.13) ? -1.0 : 1.0);
@@ -115,7 +117,7 @@ Shader "WaterRoad/CrashSet"
                 float3 toCam = _WorldSpaceCameraPos - v.world;
                 float3 view = normalize(toCam);
 
-                if (_Kind > 4.5) return half4(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, v.uv).rgb, 1);
+                if (_Kind > 4.5) return half4(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, float2(v.uv.x, 1.0 - v.uv.y)).rgb * _Tint.rgb, 1);
                 if (_Kind > 3.5)
                 {
                     float e = pow(abs(dot(normalize(v.normal), view)), 1.6);

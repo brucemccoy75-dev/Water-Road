@@ -22,6 +22,16 @@ namespace WaterRoad
         readonly Shader shader;
         readonly int layer;
 
+        /// <summary>The arms the driver sees, for each sex: the full-detail body's hands and a plain sleeve, in a T-pose
+        /// facing +Z, with the joints they were made on.</summary>
+        public sealed class ArmsData
+        {
+            public readonly List<string> joints = new List<string>();
+            public readonly List<Vector3> at = new List<Vector3>();
+            public Mesh skin, sleeve;
+        }
+        public readonly Dictionary<string, ArmsData> Arms = new Dictionary<string, ArmsData>();
+
         public Transform this[string node] => Nodes[node];
 
         public static CrashSet Load(Transform parent, int layer)
@@ -101,6 +111,47 @@ namespace WaterRoad
                 t.localScale = Vector3.one * r.ReadSingle();
                 t.localRotation = Quaternion.AngleAxis(r.ReadSingle() * Mathf.Rad2Deg, Vector3.up);
             }
+
+            count = r.ReadInt32();
+            for (int i = 0; i < count; i++)
+            {
+                var a = new ArmsData();
+                string sex = Str(r);
+                int joints = r.ReadInt32();
+                for (int k = 0; k < joints; k++) { a.joints.Add(Str(r)); a.at.Add(new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle())); }
+                a.skin = ReadSkinned(r, "Hands " + sex);
+                a.sleeve = ReadSkinned(r, "Sleeves " + sex);
+                Arms[sex] = a;
+            }
+        }
+
+        Mesh ReadSkinned(BinaryReader r, string name)
+        {
+            int nv = r.ReadInt32();
+            float[] p = Floats(r.ReadBytes(r.ReadInt32()));
+            byte[] n = r.ReadBytes(r.ReadInt32());
+            float[] uv = Floats(r.ReadBytes(r.ReadInt32()));
+            byte[] b = r.ReadBytes(r.ReadInt32());
+            float[] w = Floats(r.ReadBytes(r.ReadInt32()));
+            byte[] tri = r.ReadBytes(r.ReadInt32());
+            var vp = new Vector3[nv]; var vn = new Vector3[nv]; var vu = new Vector2[nv]; var vw = new BoneWeight[nv];
+            for (int i = 0; i < nv; i++)
+            {
+                vp[i] = new Vector3(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
+                vn[i] = new Vector3((sbyte)n[i * 3], (sbyte)n[i * 3 + 1], (sbyte)n[i * 3 + 2]).normalized;
+                vu[i] = new Vector2(uv[i * 2], uv[i * 2 + 1]);
+                vw[i] = new BoneWeight
+                {
+                    boneIndex0 = b[i * 4], boneIndex1 = b[i * 4 + 1], boneIndex2 = b[i * 4 + 2], boneIndex3 = b[i * 4 + 3],
+                    weight0 = w[i * 4], weight1 = w[i * 4 + 1], weight2 = w[i * 4 + 2], weight3 = w[i * 4 + 3],
+                };
+            }
+            var t = new int[tri.Length / 4];
+            System.Buffer.BlockCopy(tri, 0, t, 0, tri.Length);
+            var m = Own(new Mesh { name = "Crash " + name });
+            m.vertices = vp; m.normals = vn; m.uv = vu; m.boneWeights = vw; m.triangles = t;
+            m.RecalculateBounds();
+            return m;
         }
 
         static string Str(BinaryReader r) => Encoding.UTF8.GetString(r.ReadBytes(r.ReadInt32()));
