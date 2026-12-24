@@ -232,6 +232,8 @@ namespace WaterRoad
         IEnumerator TheEstate()
         {
             Begin("story_estate", "Story: the Reborn estate");
+            // Onto the bridge from its end: cut across from the west, the way there runs into the ramp's rail.
+            yield return Go(OnFoot(Grounded(new Vector3(Wilds.FordX, 0f, WorldLayout.RiverZ(Wilds.FordX) + 32f))), 1.5f, 500f);
             yield return Look("curio_reborn_gate");
             yield return AskAll("npc:companion_w");
             yield return Look("curio_reborn_iron", "curio_estate_maze", "curio_quiet_stone", "curio_estate_pond", "curio_estate_graves");

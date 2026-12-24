@@ -317,7 +317,8 @@ namespace WaterRoad.Server
             }
             string line = b.wave == 1 ? "The flagstones lift. The first of them climb out, slow, as if they have been asleep a long time."
                 : b.wave == 2 ? "More of them. Some of these were archers once, and their hands remember."
-                : "The whole floor heaves. These ones still wear their armour.";
+                : b.wave == 3 ? "The whole floor heaves. These ones still wear their armour."
+                : "Every flagstone left goes over at once. Whatever is still down there is coming up now.";
             DungeonSay(points[0], $"{line} (Wave {b.wave} of {BasementWaves}.)", 80f);
             Log($"basement wave {b.wave}: {count}");
         }
