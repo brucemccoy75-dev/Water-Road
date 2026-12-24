@@ -40,6 +40,7 @@ namespace WaterRoad
 
         /// <summary>No blow waits longer than this for its weapon: a clip with a longer wind-up starts part-way in.</summary>
         const float LongestWait = 0.5f;
+        const float DrawBow = 0.35f;
         /// <summary>A spell leaves the hand as the server lets it go, so the hands are nearly there already.</summary>
         const float CastWait = 0.12f;
 
@@ -147,10 +148,12 @@ namespace WaterRoad
                 Holding == Style.Pole ? Polearm :
                 both ? BothHands : OneHand;
             Move m = Pick(moves);
-            float wait = Mathf.Min(m.lands, LongestWait);
-            if (!Play(m.state, 0.08f, m.lands - wait)) return 0f;
+            float wait = Mathf.Min(m.lands, LongestWait), fade = 0.08f;
+            if (moves == Shots) { wait = DrawBow; fade = DrawBow * 0.8f; }   // (the clip starts at full draw: the arm takes this long to get there, and holds)
+            if (!Play(m.state, fade, m.lands - wait)) return 0f;
             ownLands = Time.time + wait;
-            if (kind != BlowKind.Shot && at != null) StepIn(at, moves == Kicks ? 1.7f : moves == Punches ? 1.85f : moves == Polearm ? 2.5f : 2.1f, wait);   // (the clips lunge too)
+            if (moves == Shots) loosed = ownLands;
+            if (kind != BlowKind.Shot && at != null) StepIn(at, moves == Kicks ? 1.7f : moves == Punches ? 1.6f : moves == Polearm ? 2.4f : 1.95f, wait);   // (the clips lunge too)
             if (moves == Throws) { goneFrom = ownLands; goneUntil = ownLands + 0.9f; }
             if (kind == BlowKind.Weapon)
             {
@@ -163,6 +166,9 @@ namespace WaterRoad
         float goneFrom = -9f, goneUntil = -9f;   // what it threw is out of its hand, until it takes the next from its bundle
         bool gone;
         Vector3 handRScale;
+        float loosed = -9f;
+        /// <summary>The right hand has the bow's string.</summary>
+        public bool Drawing => Time.time < loosed;
         Vector3 step;
         float stepFrom = -9f, stepLands;
 
@@ -173,7 +179,7 @@ namespace WaterRoad
             PersonBody other = at.GetComponentInChildren<PersonBody>();
             if (other != null && Time.time < other.stepFrom + other.stepLands + 0.55f) to += other.step;   // it is coming the other way
             float far = to.magnitude, s = Mathf.Max(0.5f, transform.lossyScale.y);
-            float gap = Mathf.Clamp(far - reach * s, 0f, 1.1f);
+            float gap = Mathf.Clamp(far - reach * s, -0.6f, 1.1f);   // (too close: it gives ground, and the lunge fills it)
             step = far > 0.1f ? to / far * gap : Vector3.zero;
             stepFrom = Time.time;
             stepLands = Mathf.Max(0.1f, wait);
@@ -332,7 +338,9 @@ namespace WaterRoad
             bool walking = speed > 0.5f && !Glides || swimming || airTime > 0.18f || Anim.GetBool("Sit");
             still = Mathf.MoveTowards(still, walking || dead ? 0f : 1f, dt * 7f);
             Anim.SetLayerWeight(2, still);
-            if (walking && Down || Hunch > 0f && Playing(2, "KnockUp") && !Anim.IsInTransition(2)) Release(walking ? 0.2f : 0.6f);   // (a husk doesn't spring up: it unfolds)
+            if (walking && Down) Release(0.2f);
+            // A husk doesn't spring up: it unfolds.
+            else if (Hunch > 0f && !Anim.IsInTransition(2) && Playing(2, "KnockGround") && Anim.GetCurrentAnimatorStateInfo(2).normalizedTime > 0.15f) Release(0.9f);
 
             // The stance: in once the weapon is out, off again as it goes away. Another weapon: down and up again.
             bool ready = InFight && !dead && (!sheathed || Holding == Style.Fists) && !Anim.GetBool("Sit") && !Anim.GetBool("Gathering");

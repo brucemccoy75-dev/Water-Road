@@ -4,7 +4,7 @@ namespace WaterRoad
 {
     /// <summary>
     /// The string of a held bow (GearVisual.Bow): straight between the tips, or drawn back to the right fist with an
-    /// arrow on it while that fist is behind the bow. Runs after PersonBody has posed the hands.
+    /// arrow on it until the shot leaves. Runs after PersonBody has posed the hands.
     /// </summary>
     [DefaultExecutionOrder(200)]
     public sealed class BowString : MonoBehaviour
@@ -15,19 +15,16 @@ namespace WaterRoad
         public Transform upper, lower, arrow;
 
         const float Thick = 0.006f;
-        const float Longest = 0.75f;    // as far as it can be drawn
 
         void LateUpdate()
         {
             Vector3 a = Vector3.up * tip - away * back, b = Vector3.down * tip - away * back, mid = -away * back;
             Transform fist = body != null && body.Human != null ? body.Human.Bone("hand_r") : null;
             bool drawn = false;
-            if (fist != null && body.InFight)
+            if (fist != null && body.Drawing)
             {
                 Vector3 p = transform.InverseTransformPoint(fist.position);
-                float pulled = -Vector3.Dot(p, away);
-                Vector3 off = p + away * pulled;
-                drawn = pulled > back + 0.06f && pulled < Longest && off.magnitude < 0.3f;
+                drawn = Vector3.Dot(p, away) < -back;
                 if (drawn) mid = p;
             }
             Line(upper, a, mid, Thick);
